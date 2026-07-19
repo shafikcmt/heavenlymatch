@@ -338,6 +338,9 @@ class AdminFeatureController extends Controller
 
     public function notifications()
     {
+        // Placeholder/reference data — hidden unless demo pages are explicitly enabled.
+        abort_unless(config('app.admin_demo_pages_enabled'), 404);
+
         return view('admin.feature.table', [
             'title' => 'Send Notification',
             'description' => 'Starter page for the reference-style notification module.',
