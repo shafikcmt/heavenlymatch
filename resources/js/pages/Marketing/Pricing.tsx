@@ -15,13 +15,15 @@ interface PlanRow {
   duration_months: number
   is_popular: boolean
   badge: string | null
+  features: string[] | null
 }
 
 interface Props {
   plans: Record<string, PlanRow[]>
 }
 
-// Static feature lists per plan tier (from marketing translations)
+// Fallback feature lists per tier (used only when a plan has no DB `features`
+// set — e.g. the synthetic Free tier). Admin-managed plan.features override these.
 const PLAN_FEATURES: Record<string, string[]> = {
   Free:     ['pricing_free_f1', 'pricing_free_f2', 'pricing_free_f3', 'pricing_free_f4', 'pricing_free_f5'],
   Gold:     ['pricing_gold_f1', 'pricing_gold_f2', 'pricing_gold_f3', 'pricing_gold_f4', 'pricing_gold_f5', 'pricing_gold_f6'],
@@ -147,7 +149,12 @@ export default function Pricing({ plans }: Props) {
                 ? `৳${Math.round(Number(selectedRow.price) / duration).toLocaleString('en-IN')}${t('marketing', 'pricing_per_month')}`
                 : ''
 
-            const features = PLAN_FEATURES[tierName] ?? []
+            // Prefer admin-managed plan.features from the DB; fall back to the
+            // static per-tier translation keys when a plan has none set.
+            const dbFeatures = (selectedRow?.features ?? []).filter(Boolean)
+            const features: string[] = dbFeatures.length > 0
+              ? dbFeatures
+              : (PLAN_FEATURES[tierName] ?? []).map(fKey => t('marketing', fKey))
 
             return (
               <div
@@ -182,10 +189,10 @@ export default function Pricing({ plans }: Props) {
                 </div>
 
                 <ul className="space-y-2.5 flex-1 mb-8">
-                  {features.map(fKey => (
-                    <li key={fKey} className="flex items-start gap-2 text-sm text-slate-700">
+                  {features.map((label, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
                       <CheckCircle size={15} className="text-emerald-500 flex-shrink-0 mt-0.5" />
-                      {t('marketing', fKey)}
+                      {label}
                     </li>
                   ))}
                 </ul>

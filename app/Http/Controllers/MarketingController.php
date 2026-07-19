@@ -38,7 +38,7 @@ class MarketingController extends Controller
                 ->orderBy('price')
                 ->get([
                     'id', 'name', 'slug', 'price', 'duration_months',
-                    'is_popular', 'badge', 'color_hex',
+                    'is_popular', 'badge', 'color_hex', 'features',
                 ])
                 ->toArray();
 
