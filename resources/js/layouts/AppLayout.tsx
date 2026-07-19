@@ -97,8 +97,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* ── Sidebar (desktop + mobile drawer) ── */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-white border-r border-slate-200 transition-transform duration-300 ease-in-out',
-          'lg:translate-x-0 lg:static lg:z-auto',
+          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-white border-r border-slate-200 transition-transform duration-300 ease-in-out overflow-y-auto',
+          'lg:translate-x-0 lg:z-40',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -172,7 +172,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* ── Main content ── */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-64">
 
         {/* ── Desktop header (sticky, with account dropdown) ── */}
         <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 border-b border-slate-200 bg-white/95 backdrop-blur px-6">

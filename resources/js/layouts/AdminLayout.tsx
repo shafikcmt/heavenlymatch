@@ -37,8 +37,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Sidebar */}
       <aside className={cn(
-        'fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-slate-900 transition-transform duration-300',
-        'lg:translate-x-0 lg:static lg:z-auto',
+        'fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-slate-900 transition-transform duration-300 overflow-y-auto',
+        'lg:translate-x-0 lg:z-40',
         open ? 'translate-x-0' : '-translate-x-full',
       )}>
         <div className="flex h-14 items-center gap-3 px-4 border-b border-slate-800">
@@ -99,7 +99,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-60">
         {/* Mobile topbar */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-white border-b border-slate-200 px-4 lg:hidden">
           <button onClick={() => setOpen(true)} className="text-slate-500">
