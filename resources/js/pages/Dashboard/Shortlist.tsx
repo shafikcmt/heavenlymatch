@@ -2,6 +2,7 @@
 import { Head, Link, router } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
+import { CountUp } from '@/components/ui/CountUp'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { calcAge, cmToFeetInches } from '@/lib/utils'
 import { type PaginatedResponse } from '@/types'
@@ -43,12 +44,12 @@ export default function Shortlist({ shortlisted }: Props) {
         {/* Header */}
         <div className="hidden lg:flex items-center gap-2 mb-6">
           <h1 className="text-2xl font-bold text-slate-900">{t('dashboard', 'shortlist_title')}</h1>
-          <span className="text-base font-normal text-slate-400">({shortlisted.total})</span>
+          <span className="text-base font-normal text-slate-400">(<CountUp value={shortlisted.total} />)</span>
         </div>
 
         {/* Mobile count */}
         <p className="lg:hidden text-[13px] font-bold text-slate-800 mb-3 px-1">
-          {shortlisted.total} {t('dashboard', 'members_you_shortlisted') || 'Members you have shortlisted'}
+          <CountUp value={shortlisted.total} /> {t('dashboard', 'members_you_shortlisted') || 'Members you have shortlisted'}
         </p>
 
         {shortlisted.data.length === 0 ? (
@@ -144,7 +145,7 @@ export default function Shortlist({ shortlisted }: Props) {
                 return (
                   <div
                     key={profile.registration_id}
-                    className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                    className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm card-hover"
                   >
                     <Link href={route('profile.show', { registrationId: profile.registration_id })}>
                       <div className="h-40 bg-slate-100 relative flex items-center justify-center overflow-hidden">

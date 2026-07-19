@@ -5,6 +5,7 @@ import { ProfileCard } from '@/components/profile/ProfileCard'
 import { Button } from '@/components/ui/Button'
 import { Card, CardBody } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
+import { CountUp } from '@/components/ui/CountUp'
 import type { PageProps, ProfileCard as ProfileCardType, AccessState, CompletionData } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -350,10 +351,10 @@ function FullDashboard({ stats, daily_picks, biodata_completeness, biodata_statu
             </span>
           )}
           {user.membership_status === 'active' && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs px-3 py-1 font-medium">
-              <Star size={11} className="fill-amber-500" />
+            <Badge variant="gold" size="sm" className="px-3 py-1">
+              <Star size={11} className="fill-gold-500 text-gold-600" />
               {t('dashboard', 'trust_premium')}
-            </span>
+            </Badge>
           )}
         </div>
       )}
@@ -432,11 +433,11 @@ function FullDashboard({ stats, daily_picks, biodata_completeness, biodata_statu
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {statItems.map(s => (
           <Link key={s.lk} href={s.href}>
-            <Card className="p-4 hover:shadow-md transition-shadow h-full">
+            <Card className="p-4 card-hover h-full">
               <div className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${s.bg} mb-3`}>
                 <s.icon size={18} className={s.color} />
               </div>
-              <p className="text-2xl font-bold text-slate-900">{s.value}</p>
+              <p className="text-2xl font-bold text-slate-900"><CountUp value={s.value} /></p>
               <p className="text-xs text-slate-500 mt-0.5">{t('dashboard', s.lk)}</p>
             </Card>
           </Link>

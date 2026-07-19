@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { type ProfileCard as ProfileCardType } from '@/types'
 import { useTranslation } from '@/lib/i18n'
+import { CountUp } from '@/components/ui/CountUp'
 import { TrendingUp, ChevronDown, Sparkles, Edit2, Search } from 'lucide-react'
 import { useState } from 'react'
 
@@ -114,7 +115,7 @@ export default function Matches({ matches, hasBiodata, membershipTier }: Props) 
               {/* Count + Edit header */}
               <div className="flex items-center justify-between mb-3 px-1">
                 <p className="text-[13px] font-bold text-slate-800">
-                  {matches.length} {t('dashboard', 'members_match_pref') || 'Members match your preferences'}
+                  <CountUp value={matches.length} /> {t('dashboard', 'members_match_pref') || 'Members match your preferences'}
                 </p>
                 <Link
                   href={route('biodata.wizard')}

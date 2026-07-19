@@ -5,6 +5,7 @@ import { ProfileCard } from '@/components/profile/ProfileCard'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { type PaginatedResponse, type ProfileCard as ProfileCardType } from '@/types'
 import { Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
 import { useState } from 'react'
@@ -287,7 +288,9 @@ export default function Search({ results, filters, membershipTier, platformMode 
           {t('dashboard', 'profiles_found', { count: results.total })}
         </p>
 
-        {results.data.length === 0 ? (
+        {processing ? (
+          <ResultsSkeleton />
+        ) : results.data.length === 0 ? (
           <EmptyState
             icon={SearchIcon}
             title={t('dashboard', 'no_profiles_found')}
@@ -352,5 +355,27 @@ export default function Search({ results, filters, membershipTier, platformMode 
         )}
       </div>
     </AppLayout>
+  )
+}
+
+/** Placeholder grid shown while a search/filter request is in flight. */
+function ResultsSkeleton() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <Skeleton className="h-44 w-full rounded-none" />
+          <div className="p-3.5 space-y-2">
+            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-3 w-3/4" />
+            <div className="flex gap-2 pt-2">
+              <Skeleton className="h-7 w-9" />
+              <Skeleton className="h-7 flex-1" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
