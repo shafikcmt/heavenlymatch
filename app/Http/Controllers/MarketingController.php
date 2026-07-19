@@ -39,11 +39,6 @@ class MarketingController extends Controller
                 ->get([
                     'id', 'name', 'slug', 'price', 'duration_months',
                     'is_popular', 'badge', 'color_hex',
-                    'interest_express_limit', 'profile_show_limit',
-                    'image_upload_limit', 'profile_boost_hours',
-                    'can_see_photos', 'can_send_interest',
-                    'priority_placement', 'contact_view_limit',
-                    'message_limit', 'shortlist_limit',
                 ])
                 ->toArray();
 

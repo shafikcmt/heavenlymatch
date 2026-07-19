@@ -259,6 +259,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/payment-gateways/{id}/toggle', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'toggleActive'])->name('payment-gateways.toggle')->whereNumber('id');
     Route::delete('/payment-gateways/{id}',       [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'destroy'])->name('payment-gateways.destroy')->whereNumber('id');
 
+    // Membership Plans — dedicated CRUD
+    Route::get('/membership-plans',                [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'index'])->name('membership-plans.index');
+    Route::get('/membership-plans/create',         [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'create'])->name('membership-plans.create');
+    Route::post('/membership-plans',               [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'store'])->name('membership-plans.store');
+    Route::post('/membership-plans/{id}/duplicate',[\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'duplicate'])->name('membership-plans.duplicate')->whereNumber('id');
+    Route::get('/membership-plans/{id}/edit',      [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'edit'])->name('membership-plans.edit')->whereNumber('id');
+    Route::put('/membership-plans/{id}',           [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'update'])->name('membership-plans.update')->whereNumber('id');
+    Route::patch('/membership-plans/{id}/toggle',  [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'toggleActive'])->name('membership-plans.toggle')->whereNumber('id');
+    Route::delete('/membership-plans/{id}',        [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'destroy'])->name('membership-plans.destroy')->whereNumber('id');
+
     // Biodata Field Control (Phase E2) — manage sections, fields, custom fields.
     Route::get('/biodata-fields',                    [\App\Http\Controllers\Admin\AdminBiodataFieldController::class, 'index'])->name('biodata-fields.index');
     Route::post('/biodata-fields/sections',          [\App\Http\Controllers\Admin\AdminBiodataFieldController::class, 'storeSection'])->name('biodata-fields.sections.store');
