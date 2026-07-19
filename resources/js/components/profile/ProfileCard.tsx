@@ -21,7 +21,8 @@ function MatchRing({ score }: { score: number }) {
   return (
     <div className="relative h-11 w-11">
       <svg viewBox="0 0 44 44" className="-rotate-90">
-        <circle cx="22" cy="22" r={r} fill="none" stroke="#e2e8f0" strokeWidth="3" />
+        {/* Track uses soft brand green (primary-100) for consistency */}
+        <circle cx="22" cy="22" r={r} fill="none" stroke="#d1f7e6" strokeWidth="3" />
         <circle
           cx="22" cy="22" r={r} fill="none"
           stroke={scoreRingColor(score)}
@@ -79,6 +80,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
 
   const [shortlisted, setShortlisted]     = useState(isShortlisted)
   const [interested, setInterested]       = useState(interestSent)
+  const [justSent, setJustSent]           = useState(false)
   const [showGuard, setShowGuard]         = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy]   = useState(false)
@@ -110,7 +112,10 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
       return
     }
     setInterested(true) // optimistic
+    setJustSent(true)   // trigger one-shot heart pulse
     setInterestBusy(true)
+    // Reset the pulse flag after the 2-iteration animation finishes (~0.8s).
+    window.setTimeout(() => setJustSent(false), 900)
     router.post(
       route('interests.store'),
       { receiver_id: profile.registration_id },
@@ -134,7 +139,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
 
       <article
         className={cn(
-          'group relative flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden transition-all duration-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5',
+          'group relative flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm card-hover',
           profile.is_boosted && 'ring-2 ring-orange-400',
           className,
         )}
@@ -288,7 +293,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
                   : 'bg-primary-600 text-white hover:bg-primary-700',
               )}
             >
-              <Heart size={12} className={interested ? 'fill-emerald-500' : ''} />
+              <Heart size={12} className={cn(interested && 'fill-emerald-500', justSent && 'animate-heart-pulse')} />
               {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
             </button>
 

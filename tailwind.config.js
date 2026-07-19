@@ -25,6 +25,15 @@ export default {
           900: '#003d29',
           950: '#00251a',
         },
+        // Refined gold accent for premium / celebration moments (distinct from amber-*)
+        gold: {
+          50:  '#FBF6E9',
+          100: '#F5EAC7',
+          300: '#E8CE7D',
+          500: '#C9A24B',
+          600: '#AD8636',
+          700: '#8C6A29',
+        },
       },
       borderRadius: {
         '2xl': '1rem',
@@ -47,11 +56,41 @@ export default {
           '0%':   { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        // Subtle entrance for stat numbers (paired with a JS count-up hook)
+        'count-up': {
+          '0%':   { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        // Hover lift for cards (also available as the .card-hover utility)
+        'card-lift': {
+          '0%':   { transform: 'translateY(0)' },
+          '100%': { transform: 'translateY(-4px)' },
+        },
+        // Skeleton loading sweep
+        'shimmer': {
+          '0%':   { 'background-position': '-200% 0' },
+          '100%': { 'background-position': '200% 0' },
+        },
+        // Gentle attention pulse for a freshly received interest heart
+        'heart-pulse': {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%':      { transform: 'scale(1.15)' },
+        },
+        // Mobile bottom-sheet slide up
+        'sheet-up': {
+          '0%':   { transform: 'translateY(100%)' },
+          '100%': { transform: 'translateY(0)' },
+        },
       },
       animation: {
         'ring-draw':       'ring-draw 1s ease-out forwards',
         'slide-in-right':  'slide-in-right 0.3s ease-out',
         'fade-in':         'fade-in 0.2s ease-out',
+        'count-up':        'count-up 0.5s ease-out forwards',
+        'card-lift':       'card-lift 0.3s ease-out forwards',
+        'shimmer':         'shimmer 1.5s linear infinite',
+        'heart-pulse':     'heart-pulse 0.4s ease-in-out 2',
+        'sheet-up':        'sheet-up 0.3s ease-out',
       },
     },
   },

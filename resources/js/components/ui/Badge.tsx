@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 
 interface BadgeProps {
   children: React.ReactNode
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'premium' | 'islamic' | 'outline'
+  variant?: 'default' | 'success' | 'warning' | 'danger' | 'premium' | 'gold' | 'islamic' | 'outline'
   size?: 'sm' | 'default'
   className?: string
 }
@@ -19,6 +19,7 @@ export function Badge({ children, variant = 'default', size = 'default', classNa
           warning:  'bg-amber-50 text-amber-700 border border-amber-200',
           danger:   'bg-red-50 text-red-700 border border-red-200',
           premium:  'bg-amber-100 text-amber-800',
+          gold:     'bg-gold-100 text-gold-700 border border-gold-300',
           islamic:  'bg-emerald-100 text-emerald-800',
           outline:  'border border-slate-300 text-slate-600',
         }[variant],

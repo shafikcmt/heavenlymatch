@@ -201,7 +201,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* ── Mobile header (green brand) ── */}
         <header className="sticky top-0 z-30 lg:hidden">
           {/* Top bar */}
-          <div className="flex h-14 items-center gap-3 bg-primary-700 px-4">
+          <div className="flex h-14 items-center gap-3 bg-gradient-to-r from-primary-700 to-primary-800 px-4">
             {/* Hamburger for sidebar (mobile) */}
             <button
               onClick={() => setSidebarOpen(true)}

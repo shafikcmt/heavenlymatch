@@ -31,11 +31,25 @@ export function MobileBottomNav() {
   const isActive = (href: string, exact: boolean) =>
     exact ? currentPath === href : currentPath.startsWith(href)
 
+  // Index of the active tab drives the sliding underline indicator.
+  const activeIndex = navItems.findIndex(n => isActive(n.href, n.exact))
+  const itemWidthPct = 100 / navItems.length
+
   return (
     <nav
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-50 flex h-16 border-t border-slate-200 bg-white lg:hidden safe-bottom"
     >
+      {/* Sliding active-tab underline (CSS transition, honours reduced motion) */}
+      <span
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute top-0 h-0.5 rounded-full bg-primary-700 transition-transform duration-300 ease-out motion-reduce:transition-none',
+          activeIndex < 0 && 'opacity-0',
+        )}
+        style={{ width: `${itemWidthPct}%`, transform: `translateX(${Math.max(activeIndex, 0) * 100}%)` }}
+      />
+
       {navItems.map(({ key, label, href, icon: Icon, exact }) => {
         const active = isActive(href, exact)
         const isMailbox = key === 'mailbox'
