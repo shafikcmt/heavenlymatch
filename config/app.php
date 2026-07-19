@@ -19,6 +19,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Demo/Reference Pages
+    |--------------------------------------------------------------------------
+    |
+    | Some legacy admin "feature" pages render placeholder/reference data
+    | (support tickets, notification history, interaction stats) rather than
+    | real records. They stay 404 by default so production never exposes fake
+    | data; a developer can opt in locally via ADMIN_DEMO_PAGES_ENABLED=true.
+    |
+    */
+
+    'admin_demo_pages_enabled' => env('ADMIN_DEMO_PAGES_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

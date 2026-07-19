@@ -160,6 +160,9 @@ class AdminFeatureController extends Controller
 
     public function interactions(string $type)
     {
+        // Placeholder/reference data — hidden unless demo pages are explicitly enabled.
+        abort_unless(config('app.admin_demo_pages_enabled'), 404);
+
         $maps = [
             'interests' => [
                 'title' => 'Interests',
@@ -205,6 +208,9 @@ class AdminFeatureController extends Controller
 
     public function tickets(string $scope = 'all')
     {
+        // Placeholder/reference data — hidden unless demo pages are explicitly enabled.
+        abort_unless(config('app.admin_demo_pages_enabled'), 404);
+
         $allTickets = collect([
             ['ticket_no' => 'TKT-1001', 'subject' => 'Unable to upload biodata photo', 'priority' => 'High', 'status' => 'pending', 'updated_at' => now()->subHours(2)],
             ['ticket_no' => 'TKT-1002', 'subject' => 'Manual payment still pending', 'priority' => 'High', 'status' => 'answered', 'updated_at' => now()->subHours(8)],
@@ -257,6 +263,10 @@ class AdminFeatureController extends Controller
                 ];
             });
         } elseif ($type === 'notification-history') {
+            // Placeholder/reference data — hidden unless demo pages are explicitly enabled.
+            // login-history and purchase-history below are real DB-backed and stay live.
+            abort_unless(config('app.admin_demo_pages_enabled'), 404);
+
             $title = 'Notification History';
             $columns = ['Channel', 'Audience', 'Title', 'Sent At'];
             $rows = collect([
