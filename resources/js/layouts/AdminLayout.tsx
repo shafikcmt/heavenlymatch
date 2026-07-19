@@ -3,7 +3,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { useState } from 'react'
 import type { PageProps } from '@/types'
 import {
-  LayoutDashboard, Users, FileText, CreditCard,
+  LayoutDashboard, Users, FileText, CreditCard, Wallet,
   Flag, Settings, Menu, X, Crown, LogOut, ExternalLink, SlidersHorizontal,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -23,6 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: t('admin', 'nav_biodatas'),  href: route('admin.biodatas.index'), match: '/admin/biodatas', icon: FileText },
     { label: t('admin', 'nav_field_control'), href: route('admin.biodata-fields.index'), match: '/admin/biodata-fields', icon: SlidersHorizontal },
     { label: t('admin', 'nav_payments'),  href: route('admin.payments.index'), match: '/admin/payments', icon: CreditCard },
+    { label: t('admin', 'nav_payment_gateways'), href: route('admin.payment-gateways.index'), match: '/admin/payment-gateways', icon: Wallet },
     { label: t('admin', 'nav_reports'),   href: route('admin.reports.index'),  match: '/admin/reports',  icon: Flag },
     { label: t('admin', 'nav_settings'),  href: route('admin.settings.index'), match: '/admin/settings', icon: Settings },
   ]

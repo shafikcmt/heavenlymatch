@@ -5,29 +5,16 @@ import { useForm } from '@inertiajs/react'
 import AdminLayout from '@/layouts/AdminLayout'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n'
-import { Upload, Trash2 } from 'lucide-react'
-
-interface Gateway {
-  id: number
-  name: string
-  slug: string
-  type: string
-  is_active: string
-  merchant_id: string
-  checkout_url: string
-  public_key: string
-  secret_key_set: boolean
-  sandbox: string
-  instructions: string
-}
+import { Upload, Trash2, CreditCard, ArrowRight } from 'lucide-react'
+import { Link } from '@inertiajs/react'
 
 interface Props {
   settings: Record<string, string>
-  gateways: Gateway[]
+  gatewayCount: number
   mediaUrls: Record<string, string | null>
 }
 
-export default function Settings({ settings, gateways, mediaUrls }: Props) {
+export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
   const { t } = useTranslation()
 
   const [uploadBusy, setUploadBusy] = useState<string | null>(null)
@@ -87,28 +74,11 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
         enable_membership_payment:   settings['system.enable_membership_payment'] ?? '1',
       },
     },
-    gateways: gateways.map(gw => ({
-      id:           gw.id,
-      is_active:    gw.is_active,
-      merchant_id:  gw.merchant_id ?? '',
-      checkout_url: gw.checkout_url ?? '',
-      public_key:   gw.public_key ?? '',
-      secret_key:   '',
-      sandbox:      gw.sandbox,
-      instructions: gw.instructions ?? '',
-    })),
   })
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
     put(route('admin.settings.update'))
-  }
-
-  function setGatewayField(index: number, field: keyof (typeof data.gateways)[number], value: string) {
-    const updated = data.gateways.map((gw, i) =>
-      i === index ? { ...gw, [field]: value } : gw
-    )
-    setData('gateways', updated)
   }
 
   return (
@@ -334,115 +304,31 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
             </FormField>
           </section>
 
-          {/* Payment gateways — enable/disable + credentials */}
-          {gateways.length > 0 && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-semibold text-slate-900 mb-1">
-                {t('admin', 'settings_group_payment')}
-              </h2>
-              <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_payment_desc')}</p>
-              <div className="space-y-5">
-                {gateways.map((gw, idx) => {
-                  const row = data.gateways[idx]
-                  if (!row) return null
-                  return (
-                    <div key={gw.id} className="rounded-xl border border-slate-200 p-4">
-                      {/* Header: name + type + active toggle */}
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">{gw.name}</p>
-                          <p className="text-[11px] text-slate-400 uppercase tracking-wide">
-                            {t('admin', 'settings_gateway_type')}: {gw.type}
-                          </p>
-                        </div>
-                        <label className="flex items-center gap-2 cursor-pointer">
-                          <span className="text-xs text-slate-500">
-                            {row.is_active === '1'
-                              ? t('admin', 'settings_gateway_status_on')
-                              : t('admin', 'settings_gateway_status_off')}
-                          </span>
-                          <Toggle
-                            on={row.is_active === '1'}
-                            onToggle={() => setGatewayField(idx, 'is_active', row.is_active === '1' ? '0' : '1')}
-                          />
-                        </label>
-                      </div>
-
-                      <div className="space-y-3">
-                        <FormField label={t('admin', 'settings_merchant_number')}>
-                          <input
-                            type="text"
-                            value={row.merchant_id}
-                            onChange={e => setGatewayField(idx, 'merchant_id', e.target.value)}
-                            placeholder="01XXXXXXXXX"
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
-                          />
-                        </FormField>
-
-                        <FormField
-                          label={t('admin', 'settings_gateway_checkout_url')}
-                          error={errors[`gateways.${idx}.checkout_url`]}
-                        >
-                          <input
-                            type="url"
-                            value={row.checkout_url}
-                            onChange={e => setGatewayField(idx, 'checkout_url', e.target.value)}
-                            placeholder="https://…"
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                          />
-                        </FormField>
-
-                        <FormField label={t('admin', 'settings_gateway_public_key')}>
-                          <input
-                            type="text"
-                            value={row.public_key}
-                            onChange={e => setGatewayField(idx, 'public_key', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
-                          />
-                        </FormField>
-
-                        <FormField label={t('admin', 'settings_gateway_secret_key')}>
-                          <input
-                            type="password"
-                            value={row.secret_key}
-                            onChange={e => setGatewayField(idx, 'secret_key', e.target.value)}
-                            placeholder={gw.secret_key_set ? '••••••••' : ''}
-                            autoComplete="new-password"
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
-                          />
-                          {gw.secret_key_set && (
-                            <p className="mt-1 text-[11px] text-slate-400">{t('admin', 'settings_gateway_secret_set')}</p>
-                          )}
-                        </FormField>
-
-                        <FormField label={t('admin', 'settings_gateway_instructions')}>
-                          <textarea
-                            rows={2}
-                            value={row.instructions}
-                            onChange={e => setGatewayField(idx, 'instructions', e.target.value)}
-                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                          />
-                        </FormField>
-
-                        <FormField label={t('admin', 'settings_gateway_sandbox')}>
-                          <label className="flex items-center gap-3 cursor-pointer">
-                            <Toggle
-                              on={row.sandbox === '1'}
-                              onColor="bg-amber-500"
-                              onToggle={() => setGatewayField(idx, 'sandbox', row.sandbox === '1' ? '0' : '1')}
-                            />
-                            <span className="text-sm text-slate-600">
-                              {row.sandbox === '1' ? 'On' : 'Off'}
-                            </span>
-                          </label>
-                        </FormField>
-                      </div>
-                    </div>
-                  )
-                })}
+          {/* Payment gateways — managed on a dedicated page */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-semibold text-slate-900 mb-1">
+              {t('admin', 'settings_group_payment')}
+            </h2>
+            <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_payment_summary_desc')}</p>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white border border-slate-200">
+                  <CreditCard size={18} className="text-primary-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-800">{t('admin', 'settings_group_payment')}</p>
+                  <p className="text-xs text-slate-400">
+                    {t('admin', 'settings_payment_active_count').replace(':count', String(gatewayCount))}
+                  </p>
+                </div>
               </div>
-            </section>
-          )}
+              <Link href={route('admin.payment-gateways.index')}>
+                <Button type="button" variant="outline" size="sm">
+                  {t('admin', 'settings_manage_gateways')} <ArrowRight size={14} />
+                </Button>
+              </Link>
+            </div>
+          </section>
 
           {/* Social login settings */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5">

@@ -250,6 +250,15 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/media/{key}',        [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadMedia'])->name('settings.media.upload');
     Route::delete('/settings/media/{key}',      [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeMedia'])->name('settings.media.remove');
 
+    // Payment Gateways — dedicated CRUD (moved out of Settings)
+    Route::get('/payment-gateways',               [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payment-gateways.index');
+    Route::get('/payment-gateways/create',        [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'create'])->name('payment-gateways.create');
+    Route::post('/payment-gateways',              [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'store'])->name('payment-gateways.store');
+    Route::get('/payment-gateways/{id}/edit',     [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'edit'])->name('payment-gateways.edit')->whereNumber('id');
+    Route::put('/payment-gateways/{id}',          [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'update'])->name('payment-gateways.update')->whereNumber('id');
+    Route::patch('/payment-gateways/{id}/toggle', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'toggleActive'])->name('payment-gateways.toggle')->whereNumber('id');
+    Route::delete('/payment-gateways/{id}',       [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'destroy'])->name('payment-gateways.destroy')->whereNumber('id');
+
     // Biodata Field Control (Phase E2) — manage sections, fields, custom fields.
     Route::get('/biodata-fields',                    [\App\Http\Controllers\Admin\AdminBiodataFieldController::class, 'index'])->name('biodata-fields.index');
     Route::post('/biodata-fields/sections',          [\App\Http\Controllers\Admin\AdminBiodataFieldController::class, 'storeSection'])->name('biodata-fields.sections.store');
