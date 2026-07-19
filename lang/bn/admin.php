@@ -416,6 +416,26 @@ return [
     'settings_mail_from_address'  => 'প্রেরকের ইমেইল',
     'settings_merchant_number'    => 'মার্চেন্ট নম্বর',
 
+    // ── Membership Payment Control ────────────────────────────────────────────
+    'settings_group_payment_control' => 'সদস্যতা পেমেন্ট নিয়ন্ত্রণ',
+    'settings_payment_control_desc'  => 'সদস্যতা পেমেন্ট ফ্লো-এর প্রধান সুইচ। বন্ধ থাকলে ব্যবহারকারী চেকআউট শুরু বা পেমেন্ট প্রমাণ জমা দিতে পারবেন না।',
+    'settings_enable_payment'        => 'সদস্যতা পেমেন্ট চালু করুন',
+    'settings_payment_enabled'       => 'চালু — ব্যবহারকারী পেমেন্ট করতে পারবেন',
+    'settings_payment_disabled'      => 'বন্ধ — চেকআউট ব্লক করা',
+
+    // ── Payment gateway configuration ─────────────────────────────────────────
+    'settings_payment_desc'          => 'গেটওয়ে চালু করুন ও শংসাপত্র সেট করুন। শুধুমাত্র সক্রিয় গেটওয়ে চেকআউটে দেখা যাবে।',
+    'settings_gateway_type'          => 'ধরন',
+    'settings_gateway_active'        => 'সক্রিয়',
+    'settings_gateway_status_on'     => 'চালু',
+    'settings_gateway_status_off'    => 'বন্ধ',
+    'settings_gateway_checkout_url'  => 'চেকআউট URL',
+    'settings_gateway_public_key'    => 'পাবলিক কী / স্টোর আইডি',
+    'settings_gateway_secret_key'    => 'সিক্রেট কী / স্টোর পাসওয়ার্ড',
+    'settings_gateway_secret_set'    => 'সংরক্ষিত — অপরিবর্তিত রাখতে ফাঁকা রাখুন',
+    'settings_gateway_sandbox'       => 'স্যান্ডবক্স মোড',
+    'settings_gateway_instructions'  => 'পেমেন্ট নির্দেশনা',
+
     // ── Roles ─────────────────────────────────────────────────────────────────
     'role_super_admin' => 'সুপার অ্যাডমিন',
     'role_admin'       => 'অ্যাডমিন',

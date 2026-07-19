@@ -62,6 +62,7 @@ return [
     'payment_pending'     => 'Your payment is under review.',
     'payment_approved'    => 'Your payment was approved. Enjoy your :plan membership!',
     'payment_rejected'    => 'Your payment was rejected. Please contact support.',
+    'payment_disabled'    => 'Membership payment is currently unavailable. Please check back later.',
 
     // Upgrade benefits callout
     'unlock_title'    => 'Why Upgrade?',

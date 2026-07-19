@@ -11,8 +11,14 @@ interface Gateway {
   id: number
   name: string
   slug: string
-  merchant_id: string | null
   type: string
+  is_active: string
+  merchant_id: string
+  checkout_url: string
+  public_key: string
+  secret_key_set: boolean
+  sandbox: string
+  instructions: string
 }
 
 interface Props {
@@ -78,11 +84,18 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
         profile_approval_required:   settings['system.profile_approval_required'] ?? '1',
         require_email_verification:  settings['system.require_email_verification'] ?? '1',
         require_phone_verification:  settings['system.require_phone_verification'] ?? '1',
+        enable_membership_payment:   settings['system.enable_membership_payment'] ?? '1',
       },
     },
     gateways: gateways.map(gw => ({
-      id:          gw.id,
-      merchant_id: gw.merchant_id ?? '',
+      id:           gw.id,
+      is_active:    gw.is_active,
+      merchant_id:  gw.merchant_id ?? '',
+      checkout_url: gw.checkout_url ?? '',
+      public_key:   gw.public_key ?? '',
+      secret_key:   '',
+      sandbox:      gw.sandbox,
+      instructions: gw.instructions ?? '',
     })),
   })
 
@@ -91,9 +104,9 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
     put(route('admin.settings.update'))
   }
 
-  function setGatewayMerchantId(index: number, value: string) {
+  function setGatewayField(index: number, field: keyof (typeof data.gateways)[number], value: string) {
     const updated = data.gateways.map((gw, i) =>
-      i === index ? { id: gw.id, merchant_id: value } : gw
+      i === index ? { ...gw, [field]: value } : gw
     )
     setData('gateways', updated)
   }
@@ -294,27 +307,139 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
             </div>
           </section>
 
-          {/* Payment gateways */}
+          {/* Membership Payment Control — master switch */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="text-sm font-semibold text-slate-900 mb-1">
+              {t('admin', 'settings_group_payment_control')}
+            </h2>
+            <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_payment_control_desc')}</p>
+            <FormField label={t('admin', 'settings_enable_payment')}>
+              <label className="flex items-center gap-3 cursor-pointer">
+                <Toggle
+                  on={data.settings.system.enable_membership_payment === '1'}
+                  onToggle={() => setData('settings', {
+                    ...data.settings,
+                    system: {
+                      ...data.settings.system,
+                      enable_membership_payment: data.settings.system.enable_membership_payment === '1' ? '0' : '1',
+                    },
+                  })}
+                />
+                <span className="text-sm text-slate-600">
+                  {data.settings.system.enable_membership_payment === '1'
+                    ? t('admin', 'settings_payment_enabled')
+                    : t('admin', 'settings_payment_disabled')}
+                </span>
+              </label>
+            </FormField>
+          </section>
+
+          {/* Payment gateways — enable/disable + credentials */}
           {gateways.length > 0 && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5">
-              <h2 className="text-sm font-semibold text-slate-900 mb-4">
+              <h2 className="text-sm font-semibold text-slate-900 mb-1">
                 {t('admin', 'settings_group_payment')}
               </h2>
-              <div className="space-y-4">
-                {gateways.map((gw, idx) => (
-                  <FormField
-                    key={gw.id}
-                    label={`${gw.name} — ${t('admin', 'settings_merchant_number')}`}
-                  >
-                    <input
-                      type="text"
-                      value={data.gateways[idx]?.merchant_id ?? ''}
-                      onChange={e => setGatewayMerchantId(idx, e.target.value)}
-                      placeholder="01XXXXXXXXX"
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                  </FormField>
-                ))}
+              <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_payment_desc')}</p>
+              <div className="space-y-5">
+                {gateways.map((gw, idx) => {
+                  const row = data.gateways[idx]
+                  if (!row) return null
+                  return (
+                    <div key={gw.id} className="rounded-xl border border-slate-200 p-4">
+                      {/* Header: name + type + active toggle */}
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">{gw.name}</p>
+                          <p className="text-[11px] text-slate-400 uppercase tracking-wide">
+                            {t('admin', 'settings_gateway_type')}: {gw.type}
+                          </p>
+                        </div>
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <span className="text-xs text-slate-500">
+                            {row.is_active === '1'
+                              ? t('admin', 'settings_gateway_status_on')
+                              : t('admin', 'settings_gateway_status_off')}
+                          </span>
+                          <Toggle
+                            on={row.is_active === '1'}
+                            onToggle={() => setGatewayField(idx, 'is_active', row.is_active === '1' ? '0' : '1')}
+                          />
+                        </label>
+                      </div>
+
+                      <div className="space-y-3">
+                        <FormField label={t('admin', 'settings_merchant_number')}>
+                          <input
+                            type="text"
+                            value={row.merchant_id}
+                            onChange={e => setGatewayField(idx, 'merchant_id', e.target.value)}
+                            placeholder="01XXXXXXXXX"
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </FormField>
+
+                        <FormField
+                          label={t('admin', 'settings_gateway_checkout_url')}
+                          error={errors[`gateways.${idx}.checkout_url`]}
+                        >
+                          <input
+                            type="url"
+                            value={row.checkout_url}
+                            onChange={e => setGatewayField(idx, 'checkout_url', e.target.value)}
+                            placeholder="https://…"
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </FormField>
+
+                        <FormField label={t('admin', 'settings_gateway_public_key')}>
+                          <input
+                            type="text"
+                            value={row.public_key}
+                            onChange={e => setGatewayField(idx, 'public_key', e.target.value)}
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </FormField>
+
+                        <FormField label={t('admin', 'settings_gateway_secret_key')}>
+                          <input
+                            type="password"
+                            value={row.secret_key}
+                            onChange={e => setGatewayField(idx, 'secret_key', e.target.value)}
+                            placeholder={gw.secret_key_set ? '••••••••' : ''}
+                            autoComplete="new-password"
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                          {gw.secret_key_set && (
+                            <p className="mt-1 text-[11px] text-slate-400">{t('admin', 'settings_gateway_secret_set')}</p>
+                          )}
+                        </FormField>
+
+                        <FormField label={t('admin', 'settings_gateway_instructions')}>
+                          <textarea
+                            rows={2}
+                            value={row.instructions}
+                            onChange={e => setGatewayField(idx, 'instructions', e.target.value)}
+                            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          />
+                        </FormField>
+
+                        <FormField label={t('admin', 'settings_gateway_sandbox')}>
+                          <label className="flex items-center gap-3 cursor-pointer">
+                            <Toggle
+                              on={row.sandbox === '1'}
+                              onColor="bg-amber-500"
+                              onToggle={() => setGatewayField(idx, 'sandbox', row.sandbox === '1' ? '0' : '1')}
+                            />
+                            <span className="text-sm text-slate-600">
+                              {row.sandbox === '1' ? 'On' : 'Off'}
+                            </span>
+                          </label>
+                        </FormField>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </section>
           )}
@@ -432,6 +557,27 @@ export default function Settings({ settings, gateways, mediaUrls }: Props) {
         </section>
       </div>
     </AdminLayout>
+  )
+}
+
+function Toggle({
+  on,
+  onToggle,
+  onColor = 'bg-emerald-500',
+}: {
+  on: boolean
+  onToggle: () => void
+  onColor?: string
+}) {
+  return (
+    <div
+      role="switch"
+      aria-checked={on}
+      onClick={onToggle}
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${on ? onColor : 'bg-slate-300'}`}
+    >
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
+    </div>
   )
 }
 

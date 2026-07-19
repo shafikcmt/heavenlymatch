@@ -417,6 +417,26 @@ return [
     'settings_mail_from_address'  => 'Mail From Address',
     'settings_merchant_number'    => 'Merchant Number',
 
+    // ── Membership Payment Control ────────────────────────────────────────────
+    'settings_group_payment_control' => 'Membership Payment Control',
+    'settings_payment_control_desc'  => 'Master switch for the membership payment flow. When disabled, users cannot start checkout or submit payment proof.',
+    'settings_enable_payment'        => 'Enable Membership Payment',
+    'settings_payment_enabled'       => 'Enabled — users can pay',
+    'settings_payment_disabled'      => 'Disabled — checkout blocked',
+
+    // ── Payment gateway configuration ─────────────────────────────────────────
+    'settings_payment_desc'          => 'Enable gateways and set credentials. Only active gateways appear at checkout.',
+    'settings_gateway_type'          => 'Type',
+    'settings_gateway_active'        => 'Active',
+    'settings_gateway_status_on'     => 'Enabled',
+    'settings_gateway_status_off'    => 'Disabled',
+    'settings_gateway_checkout_url'  => 'Checkout URL',
+    'settings_gateway_public_key'    => 'Public Key / Store ID',
+    'settings_gateway_secret_key'    => 'Secret Key / Store Password',
+    'settings_gateway_secret_set'    => 'Saved — leave blank to keep unchanged',
+    'settings_gateway_sandbox'       => 'Sandbox Mode',
+    'settings_gateway_instructions'  => 'Payment Instructions',
+
     // ── Roles ─────────────────────────────────────────────────────────────────
     'role_super_admin' => 'Super Admin',
     'role_admin'       => 'Admin',

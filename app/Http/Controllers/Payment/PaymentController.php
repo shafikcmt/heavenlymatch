@@ -47,6 +47,7 @@ class PaymentController extends Controller
         return Inertia::render('Upgrade/Plans', [
             'plans'             => $plans,
             'gateways'          => $gateways,
+            'paymentEnabled'    => SystemSetting::bool('system.enable_membership_payment', true),
             'currentPlan'       => $user->membership_plan_name,
             'currentPlanId'     => $user->membership_plan_id,
             'membershipStatus'  => $user->membership_status,
@@ -63,6 +64,11 @@ class PaymentController extends Controller
     // POST /upgrade/checkout
     public function checkout(Request $request): RedirectResponse
     {
+        // Master switch — admin can disable the whole membership payment flow.
+        if (! SystemSetting::bool('system.enable_membership_payment', true)) {
+            return redirect()->route('upgrade.plans')->with('warning', __('pricing.payment_disabled'));
+        }
+
         $validated = $request->validate([
             'plan_id'    => ['required', 'integer', 'exists:membership_plans,id'],
             'gateway_id' => ['required', 'integer', 'exists:payment_gateways,id'],
@@ -146,6 +152,11 @@ class PaymentController extends Controller
     // POST /upgrade/manual/{txn}
     public function manualSubmit(Request $request, string $txnNo): RedirectResponse
     {
+        // Master switch — block proof submission while payment is disabled.
+        if (! SystemSetting::bool('system.enable_membership_payment', true)) {
+            return redirect()->route('upgrade.plans')->with('warning', __('pricing.payment_disabled'));
+        }
+
         $validated = $request->validate([
             'sender_number'           => ['required', 'string', 'regex:/^01[3-9]\d{8}$/'],
             'external_transaction_id' => ['required', 'string', 'min:8', 'max:50'],

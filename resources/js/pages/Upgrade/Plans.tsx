@@ -43,6 +43,7 @@ interface PendingPayment {
 interface Props {
   plans: Plan[]
   gateways: Gateway[]
+  paymentEnabled: boolean
   currentPlan: string | null
   currentPlanId: number | null
   membershipStatus: string
@@ -70,7 +71,7 @@ function getCtaLabel(
 }
 
 export default function Plans({
-  plans, gateways, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
+  plans, gateways, paymentEnabled, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
 }: Props) {
   const { t } = useTranslation()
 
@@ -93,7 +94,7 @@ export default function Plans({
   }
 
   function handleCheckout() {
-    if (!selectedPlan || !selectedGateway || processing) return
+    if (!selectedPlan || !selectedGateway || processing || !paymentEnabled) return
     setProcessing(true)
     router.post(route('upgrade.checkout'), {
       plan_id:    selectedPlan.id,
@@ -114,6 +115,16 @@ export default function Plans({
           <h1 className="text-2xl font-extrabold text-slate-900 mb-2">{t('pricing', 'page_title')}</h1>
           <p className="text-slate-500">{t('pricing', 'page_subtitle')}</p>
         </div>
+
+        {/* Payment disabled banner */}
+        {!paymentEnabled && (
+          <div className="mb-8 rounded-2xl bg-slate-50 border border-slate-200 px-5 py-4 flex items-center gap-3">
+            <AlertCircle size={20} className="text-slate-500 shrink-0" />
+            <p className="text-sm font-medium text-slate-700">
+              {t('pricing', 'payment_disabled')}
+            </p>
+          </div>
+        )}
 
         {/* Active membership banner */}
         {isActive && (
@@ -405,7 +416,7 @@ export default function Plans({
                 <Button
                   size="lg"
                   variant="premium"
-                  disabled={!selectedGateway || processing}
+                  disabled={!selectedGateway || processing || !paymentEnabled}
                   isLoading={processing}
                   onClick={handleCheckout}
                   className="min-w-56"

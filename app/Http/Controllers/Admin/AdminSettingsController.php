@@ -30,6 +30,8 @@ class AdminSettingsController extends Controller
         // User Verification Control — '1' requires verification, '0' skips it.
         'system.require_email_verification',
         'system.require_phone_verification',
+        // Membership Payment Control — '1' allows checkout, '0' blocks the payment flow.
+        'system.enable_membership_payment',
     ];
 
     /** Keys that default to enabled ('1') when no row exists yet. */
@@ -37,6 +39,7 @@ class AdminSettingsController extends Controller
         'system.profile_approval_required',
         'system.require_email_verification',
         'system.require_phone_verification',
+        'system.enable_membership_payment',
     ];
 
     public function index(): Response
@@ -48,9 +51,23 @@ class AdminSettingsController extends Controller
             $settings[$key] = SystemSetting::get($key, $default);
         }
 
-        $gateways = PaymentGateway::where('is_active', true)
-            ->orderBy('sort_order')
-            ->get(['id', 'name', 'slug', 'merchant_id', 'type']);
+        // Load ALL gateways (including disabled) so admin can enable/configure them.
+        $gateways = PaymentGateway::orderBy('sort_order')
+            ->get(['id', 'name', 'slug', 'type', 'merchant_id', 'checkout_url', 'public_key', 'secret_key', 'sandbox', 'is_active', 'instructions'])
+            ->map(fn ($gw) => [
+                'id'             => $gw->id,
+                'name'           => $gw->name,
+                'slug'           => $gw->slug,
+                'type'           => $gw->type,
+                'is_active'      => $gw->is_active ? '1' : '0',
+                'merchant_id'    => $gw->merchant_id ?? '',
+                'checkout_url'   => $gw->checkout_url ?? '',
+                'public_key'     => $gw->public_key ?? '',
+                // Never expose the stored secret; only signal whether one is saved.
+                'secret_key_set' => filled($gw->secret_key),
+                'sandbox'        => $gw->sandbox ? '1' : '0',
+                'instructions'   => $gw->instructions ?? '',
+            ]);
 
         $mediaKeys = ['hero', 'success', 'testimonial'];
         $mediaUrls = [];
@@ -80,9 +97,16 @@ class AdminSettingsController extends Controller
             'settings.system.profile_approval_required'   => 'nullable|string|in:0,1',
             'settings.system.require_email_verification'  => 'nullable|string|in:0,1',
             'settings.system.require_phone_verification'  => 'nullable|string|in:0,1',
+            'settings.system.enable_membership_payment'   => 'nullable|string|in:0,1',
             'gateways'                          => 'array',
             'gateways.*.id'                     => 'required|integer|exists:payment_gateways,id',
+            'gateways.*.is_active'              => 'nullable|string|in:0,1',
             'gateways.*.merchant_id'            => 'nullable|string|max:100',
+            'gateways.*.checkout_url'           => 'nullable|url|max:255',
+            'gateways.*.public_key'             => 'nullable|string|max:255',
+            'gateways.*.secret_key'             => 'nullable|string|max:255',
+            'gateways.*.sandbox'                => 'nullable|string|in:0,1',
+            'gateways.*.instructions'           => 'nullable|string|max:1000',
         ]);
 
         // Save system settings
@@ -96,11 +120,25 @@ class AdminSettingsController extends Controller
             SystemSetting::setMany($flat);
         }
 
-        // Update gateway merchant numbers
+        // Update gateway enable/disable state + credentials
         if (! empty($validated['gateways'])) {
             foreach ($validated['gateways'] as $gwData) {
-                PaymentGateway::where('id', $gwData['id'])
-                    ->update(['merchant_id' => $gwData['merchant_id'] ?? null]);
+                $update = [
+                    'is_active'    => ($gwData['is_active'] ?? '0') === '1',
+                    'merchant_id'  => $gwData['merchant_id'] ?? null,
+                    'checkout_url' => $gwData['checkout_url'] ?? null,
+                    'public_key'   => $gwData['public_key'] ?? null,
+                    'sandbox'      => ($gwData['sandbox'] ?? '0') === '1',
+                    'instructions' => $gwData['instructions'] ?? null,
+                ];
+
+                // Only overwrite the secret when a new value is submitted — a blank
+                // field means "keep the existing secret", never wipe it.
+                if (filled($gwData['secret_key'] ?? null)) {
+                    $update['secret_key'] = $gwData['secret_key'];
+                }
+
+                PaymentGateway::where('id', $gwData['id'])->update($update);
             }
         }
 
