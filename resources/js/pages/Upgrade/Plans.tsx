@@ -256,39 +256,50 @@ export default function Plans({
                       </span>
                     </div>
 
-                    {/* Feature highlights from matrix fields */}
+                    {/* Admin-managed plan.features when set; else derived matrix highlights */}
                     <ul className="space-y-2">
-                      <li className="flex items-start gap-2 text-xs text-slate-600">
-                        <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                        {plan.contact_view_limit === 0
-                          ? t('pricing', 'unlimited')
-                          : plan.contact_view_limit}{' '}
-                        {t('pricing', 'feature_contacts')}
-                      </li>
-                      <li className="flex items-start gap-2 text-xs text-slate-600">
-                        <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                        {plan.message_limit === 0
-                          ? t('pricing', 'unlimited')
-                          : plan.message_limit}{' '}
-                        {t('pricing', 'feature_messages')}
-                      </li>
-                      {plan.priority_placement && (
-                        <li className="flex items-start gap-2 text-xs text-slate-600">
-                          <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                          {t('pricing', 'feature_priority_placement')}
-                        </li>
-                      )}
-                      {plan.family_support && (
-                        <li className="flex items-start gap-2 text-xs text-slate-600">
-                          <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                          {t('pricing', 'feature_family_support')}
-                        </li>
-                      )}
-                      {plan.profile_boost_hours > 0 && (
-                        <li className="flex items-start gap-2 text-xs text-slate-600">
-                          <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
-                          {plan.profile_boost_hours}h {t('pricing', 'feature_boost_hours')}
-                        </li>
+                      {(plan.features?.filter(Boolean).length ?? 0) > 0 ? (
+                        plan.features!.filter(Boolean).map((feature, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-xs text-slate-600">
+                            <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                            {feature}
+                          </li>
+                        ))
+                      ) : (
+                        <>
+                          <li className="flex items-start gap-2 text-xs text-slate-600">
+                            <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                            {plan.contact_view_limit === 0
+                              ? t('pricing', 'unlimited')
+                              : plan.contact_view_limit}{' '}
+                            {t('pricing', 'feature_contacts')}
+                          </li>
+                          <li className="flex items-start gap-2 text-xs text-slate-600">
+                            <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                            {plan.message_limit === 0
+                              ? t('pricing', 'unlimited')
+                              : plan.message_limit}{' '}
+                            {t('pricing', 'feature_messages')}
+                          </li>
+                          {plan.priority_placement && (
+                            <li className="flex items-start gap-2 text-xs text-slate-600">
+                              <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                              {t('pricing', 'feature_priority_placement')}
+                            </li>
+                          )}
+                          {plan.family_support && (
+                            <li className="flex items-start gap-2 text-xs text-slate-600">
+                              <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                              {t('pricing', 'feature_family_support')}
+                            </li>
+                          )}
+                          {plan.profile_boost_hours > 0 && (
+                            <li className="flex items-start gap-2 text-xs text-slate-600">
+                              <CheckCircle size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                              {plan.profile_boost_hours}h {t('pricing', 'feature_boost_hours')}
+                            </li>
+                          )}
+                        </>
                       )}
                     </ul>
                   </button>
