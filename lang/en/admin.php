@@ -425,6 +425,8 @@ return [
     'settings_enable_payment'        => 'Enable Membership Payment',
     'settings_payment_enabled'       => 'Enabled — users can pay',
     'settings_payment_disabled'      => 'Disabled — checkout blocked',
+    'enable_membership_payment_label' => 'Enable Membership Payment',
+    'enable_membership_payment_hint'  => 'When off, users cannot start new checkouts or submit payment proof. Existing active memberships are unaffected, and admins can still approve pending payments.',
 
     // ── Payment gateway configuration ─────────────────────────────────────────
     'settings_payment_desc'          => 'Enable gateways and set credentials. Only active gateways appear at checkout.',

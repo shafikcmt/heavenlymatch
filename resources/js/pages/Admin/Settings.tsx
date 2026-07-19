@@ -283,7 +283,7 @@ export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
               {t('admin', 'settings_group_payment_control')}
             </h2>
             <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_payment_control_desc')}</p>
-            <FormField label={t('admin', 'settings_enable_payment')}>
+            <FormField label={t('admin', 'enable_membership_payment_label')}>
               <label className="flex items-center gap-3 cursor-pointer">
                 <Toggle
                   on={data.settings.system.enable_membership_payment === '1'}
@@ -301,6 +301,7 @@ export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
                     : t('admin', 'settings_payment_disabled')}
                 </span>
               </label>
+              <p className="mt-2 text-xs text-slate-400">{t('admin', 'enable_membership_payment_hint')}</p>
             </FormField>
           </section>
 

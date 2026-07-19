@@ -344,5 +344,8 @@ return [
     'state_badge_hidden'   => 'Hidden',
     'complete_biodata'     => 'Complete Biodata',
 
+    // Membership payment master switch (admin-controlled)
+    'membership_payment_disabled' => 'Membership payments are currently paused. Please try again later.',
+
 ];
 

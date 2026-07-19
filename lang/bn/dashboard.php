@@ -344,5 +344,8 @@ return [
     'state_badge_hidden'   => 'লুকানো',
     'complete_biodata'     => 'বায়োডাটা সম্পূর্ণ করুন',
 
+    // Membership payment master switch (admin-controlled)
+    'membership_payment_disabled' => 'সদস্যতা পেমেন্ট এই মুহূর্তে সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
+
 ];
 

@@ -47,7 +47,7 @@ class PaymentController extends Controller
         return Inertia::render('Upgrade/Plans', [
             'plans'             => $plans,
             'gateways'          => $gateways,
-            'paymentEnabled'    => SystemSetting::bool('system.enable_membership_payment', true),
+            'paymentsEnabled'   => SystemSetting::bool('system.enable_membership_payment', true),
             'currentPlan'       => $user->membership_plan_name,
             'currentPlanId'     => $user->membership_plan_id,
             'membershipStatus'  => $user->membership_status,
@@ -66,7 +66,7 @@ class PaymentController extends Controller
     {
         // Master switch — admin can disable the whole membership payment flow.
         if (! SystemSetting::bool('system.enable_membership_payment', true)) {
-            return redirect()->route('upgrade.plans')->with('warning', __('pricing.payment_disabled'));
+            return redirect()->route('upgrade.plans')->with('error', __('dashboard.membership_payment_disabled'));
         }
 
         $validated = $request->validate([
@@ -154,7 +154,7 @@ class PaymentController extends Controller
     {
         // Master switch — block proof submission while payment is disabled.
         if (! SystemSetting::bool('system.enable_membership_payment', true)) {
-            return redirect()->route('upgrade.plans')->with('warning', __('pricing.payment_disabled'));
+            return redirect()->route('upgrade.plans')->with('error', __('dashboard.membership_payment_disabled'));
         }
 
         $validated = $request->validate([
