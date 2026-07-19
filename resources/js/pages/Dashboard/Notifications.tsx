@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { relativeTime, cn } from '@/lib/utils'
+import { CountUp } from '@/components/ui/CountUp'
 import { type PaginatedResponse } from '@/types'
 import { Bell } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
@@ -60,7 +61,7 @@ export default function Notifications({ notifications, unreadCount }: Props) {
             <h1 className="text-2xl font-bold text-slate-900">{t('dashboard', 'notifications_title')}</h1>
             {unreadCount > 0 && (
               <span className="rounded-full bg-red-500 text-white text-xs font-bold px-2.5 py-0.5">
-                {unreadCount}
+                <CountUp value={unreadCount} />
               </span>
             )}
           </div>

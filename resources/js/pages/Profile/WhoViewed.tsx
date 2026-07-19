@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
+import { CountUp } from '@/components/ui/CountUp'
 import { calcAge, relativeTime } from '@/lib/utils'
 import { type PaginatedResponse } from '@/types'
 import { Eye, Lock } from 'lucide-react'
@@ -31,7 +32,7 @@ export default function WhoViewed({ viewers, isPremium, totalViews }: Props) {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Who Viewed My Profile</h1>
-            <p className="text-sm text-slate-500 mt-1">{totalViews} total profile views</p>
+            <p className="text-sm text-slate-500 mt-1"><CountUp value={totalViews} /> total profile views</p>
           </div>
           <Eye size={24} className="text-slate-300" />
         </div>
@@ -61,7 +62,7 @@ export default function WhoViewed({ viewers, isPremium, totalViews }: Props) {
               const age = viewer.biodata?.birth_date ? calcAge(viewer.biodata.birth_date) : null
 
               return (
-                <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4 flex gap-4 items-center">
+                <div key={i} className="rounded-2xl border border-slate-200 bg-white p-4 flex gap-4 items-center card-hover">
                   <div className="h-12 w-12 rounded-full bg-primary-100 flex items-center justify-center text-xl flex-shrink-0">
                     {viewer.gender === 'male' ? '👨' : '👩'}
                   </div>

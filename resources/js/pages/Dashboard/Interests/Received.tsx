@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
+import { CountUp } from '@/components/ui/CountUp'
 import { calcAge, cmToFeetInches, relativeTime } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 import { type PaginatedResponse } from '@/types'
@@ -97,7 +98,7 @@ export default function Received({ interests, counts, currentStatus }: Props) {
                     ? 'bg-primary-100 text-primary-700'
                     : 'bg-slate-200 text-slate-600',
                 )}>
-                  {tab.count}
+                  <CountUp value={tab.count} />
                 </span>
               )}
             </button>
@@ -125,7 +126,7 @@ export default function Received({ interests, counts, currentStatus }: Props) {
                 const isDeclining = busy && loadingId?.action === 'reject'
 
                 return (
-                  <div key={interest.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <div key={interest.id} className="rounded-2xl border border-slate-200 bg-white p-5 card-hover">
                     <div className="flex gap-4 items-start">
                       <div className="h-14 w-14 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
                         <User size={24} className="text-primary-500" />

@@ -290,7 +290,8 @@ function MatchScoreCircle({ score }: { score: number }) {
   return (
     <div className="relative h-16 w-16">
       <svg viewBox="0 0 64 64" className="-rotate-90 h-full w-full">
-        <circle cx="32" cy="32" r={r} fill="none" stroke="#e2e8f0" strokeWidth="4" />
+        {/* Track uses soft brand green (primary-100) for consistency */}
+        <circle cx="32" cy="32" r={r} fill="none" stroke="#d1f7e6" strokeWidth="4" />
         <circle
           cx="32" cy="32" r={r} fill="none"
           stroke={color}
@@ -1071,8 +1072,8 @@ export default function ProfileShow({
                     </span>
                   )}
                   {profileTrust.isPremium && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] px-2 py-0.5 border border-amber-200 font-medium">
-                      <Star size={9} /> {t('dashboard', 'trust_premium')}
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-gold-50 text-gold-700 text-[10px] px-2 py-0.5 border border-gold-300 font-medium">
+                      <Star size={9} className="fill-gold-500 text-gold-600" /> {t('dashboard', 'trust_premium')}
                     </span>
                   )}
                 </div>

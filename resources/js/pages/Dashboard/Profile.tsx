@@ -3,6 +3,7 @@ import React from 'react'
 import { Head, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
+import { CountUp } from '@/components/ui/CountUp'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Edit2, Camera, CheckCircle, Shield, Star, BadgeCheck } from 'lucide-react'
@@ -187,7 +188,7 @@ function CompletionBar({ score }: { score: number }) {
     <div className="space-y-1">
       <div className="flex justify-between text-xs">
         <span className="text-slate-500">{t('biodata', 'profile_completion').replace(':percent', String(score))}</span>
-        <span className="font-semibold text-slate-700">{score}%</span>
+        <span className="font-semibold text-slate-700"><CountUp value={score} />%</span>
       </div>
       <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
         <div className={cn('h-full rounded-full transition-all duration-500', color)} style={{ width: `${score}%` }} />
