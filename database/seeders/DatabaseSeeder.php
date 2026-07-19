@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
             BiodataFieldSeeder::class,
             DummyMatrimonySeeder::class,
             AdminUserSeeder::class,
+            // Sample marketing features on the migration-seeded membership plans.
+            MembershipPlanFeaturesSeeder::class,
         ]);
     }
 }
