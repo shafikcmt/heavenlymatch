@@ -11,7 +11,7 @@
             <td align="center">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background-color:#ffffff; border-radius:16px; overflow:hidden; border:1px solid #e2e8f0;">
                     <tr>
-                        <td style="background-color:#006847; padding:24px; text-align:center;">
+                        <td style="background-color:#e11d48; padding:24px; text-align:center;">
                             <span style="color:#ffffff; font-size:20px; font-weight:bold; letter-spacing:0.5px;">HeavenlyMatch</span>
                         </td>
                     </tr>

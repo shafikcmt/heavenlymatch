@@ -14,7 +14,7 @@ export default function GuestLayout({ children, title, panel }: Props) {
   const { t } = useTranslation()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-emerald-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 flex flex-col">
       {/* Header */}
       <header className="flex h-16 items-center px-6 border-b border-white/60 bg-white/70 backdrop-blur-sm">
         <Link href="/" className="flex items-center gap-2.5">
@@ -48,7 +48,7 @@ export default function GuestLayout({ children, title, panel }: Props) {
             {/* Form column */}
             <div className="w-full">
               {title && (
-                <h1 className="text-2xl font-bold text-slate-900 text-center mb-6">{title}</h1>
+                <h1 className="font-display text-3xl font-bold text-slate-900 text-center mb-6 tracking-tight">{title}</h1>
               )}
               {children}
             </div>

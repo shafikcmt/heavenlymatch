@@ -347,5 +347,36 @@ return [
     // Membership payment master switch (admin-controlled)
     'membership_payment_disabled' => 'সদস্যতা পেমেন্ট এই মুহূর্তে সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।',
 
+    // ── Command palette (cmd+K search) ───────────────────────────────────────
+    'cmdk_trigger'        => 'নাম, শিক্ষা, অবস্থান দিয়ে খুঁজুন…',
+    'cmdk_placeholder'    => 'নাম, শিক্ষা, অবস্থান দিয়ে খুঁজুন…',
+    'cmdk_hint_open'      => 'খুঁজতে',
+    'cmdk_group_results'  => 'ফলাফল',
+    'cmdk_group_top'      => 'সেরা মিল',
+    'cmdk_group_new'      => 'নতুন প্রোফাইল',
+    'cmdk_group_recent'   => 'সম্প্রতি সক্রিয়',
+    'cmdk_chip_age'       => 'বয়স',
+    'cmdk_chip_religion'  => 'ধর্ম',
+    'cmdk_chip_education' => 'শিক্ষা',
+    'cmdk_chip_location'  => 'অবস্থান',
+    'cmdk_chip_marital'   => 'অবিবাহিত',
+    'cmdk_empty'          => 'কোনো মিল পাওয়া যায়নি। ফিল্টার পরিবর্তন করে দেখুন।',
+    'cmdk_loading'        => 'খোঁজা হচ্ছে…',
+    'cmdk_nav_hint'       => 'নেভিগেট করতে',
+    'cmdk_open_hint'      => 'খুলতে',
+    'cmdk_close_hint'     => 'বন্ধ করতে',
+    'cmdk_match_high'     => 'উচ্চ মিল',
+    'cmdk_match_medium'   => 'ভালো মিল',
+    'cmdk_match_low'      => 'কম মিল',
+    'cmdk_view_all'       => 'সব ফলাফল দেখুন',
+
+    // ── 3D profile card ──────────────────────────────────────────────────────
+    'photo_hidden'    => 'ছবি লুকানো',
+    'request_access'  => 'অ্যাক্সেস অনুরোধ করুন',
+    'message_btn'     => 'বার্তা',
+    'new_badge'       => 'নতুন',
+    'badge_verified'  => 'যাচাইকৃত',
+    'badge_premium'   => 'প্রিমিয়াম',
+
 ];
 

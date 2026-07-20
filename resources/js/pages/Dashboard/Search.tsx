@@ -1,7 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Head, router, useForm } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
-import { ProfileCard } from '@/components/profile/ProfileCard'
+import { ProfileCard3D } from '@/components/profile/ProfileCard3D'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
@@ -317,7 +317,7 @@ export default function Search({ results, filters, membershipTier, platformMode 
             {/* Desktop grid */}
             <div className="hidden lg:grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
               {results.data.map(profile => (
-                <ProfileCard
+                <ProfileCard3D
                   key={profile.registration_id}
                   profile={profile}
                   interestSent={profile.interest_sent ?? false}

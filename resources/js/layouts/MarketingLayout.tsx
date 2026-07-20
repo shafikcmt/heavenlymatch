@@ -13,7 +13,7 @@ export default function MarketingLayout({ children }: Props) {
   const year = new Date().getFullYear()
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col [&_h1]:font-display [&_h2]:font-display [&_h1]:tracking-tight">
       {/* ── Navbar ── */}
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">

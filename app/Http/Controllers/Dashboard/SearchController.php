@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Contracts\MatchingScorerInterface;
 use App\Http\Controllers\Controller;
 use App\Models\Biodata;
 use App\Models\ConnectionRequest;
 use App\Models\Registration;
 use App\Services\PhotoPrivacyService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -15,7 +18,10 @@ use Inertia\Response;
 
 class SearchController extends Controller
 {
-    public function __construct(private PhotoPrivacyService $photoPrivacy) {}
+    public function __construct(
+        private PhotoPrivacyService $photoPrivacy,
+        private MatchingScorerInterface $scorer,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -96,6 +102,12 @@ class SearchController extends Controller
             });
         }
 
+        // Command-palette handoff: boolean chip_* flags resolved against the
+        // seeker's own biodata (e.g. chip_location = my division).
+        if ($user->biodata) {
+            $this->applyChips($request, $query, $user->biodata);
+        }
+
         // Sorting
         $sort = $filters['sort'] ?? 'newest';
         match ($sort) {
@@ -171,5 +183,158 @@ class SearchController extends Controller
             'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
             'platformMode'   => $user->platform_mode,
         ]);
+    }
+
+    /**
+     * Lightweight JSON endpoint powering the command-palette (cmd+K) search.
+     *
+     * When `q` is empty it returns three curated groups (top matches, new,
+     * recently active); when a query is present it returns a single ranked
+     * "results" group. Filter chips resolve against the seeker's own biodata
+     * (e.g. "Location" = my division), so they need no explicit value.
+     */
+    public function quick(Request $request): JsonResponse
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        $bio  = $user->biodata;
+
+        if (! $bio) {
+            return response()->json(['groups' => []]);
+        }
+
+        $q = trim((string) $request->input('q', ''));
+        $hasChips = collect(['chip_age', 'chip_religion', 'chip_education', 'chip_location', 'chip_marital'])
+            ->contains(fn ($chip) => $request->boolean($chip));
+
+        $groups = [];
+
+        // A keyword or any active chip collapses to one coherent filtered list;
+        // a bare palette (no query, no chips) shows the three curated groups.
+        if ($q !== '' || $hasChips) {
+            $query = $this->applyChips($request, $this->paletteBase($user), $bio);
+
+            if ($q !== '') {
+                $kw = '%' . $q . '%';
+                $query->where(function ($sub) use ($kw) {
+                    $sub->whereHas('registration', fn ($r) => $r->where('name', 'like', $kw))
+                        ->orWhere('occupation', 'like', $kw)
+                        ->orWhere('district', 'like', $kw)
+                        ->orWhere('division', 'like', $kw)
+                        ->orWhere('highest_qualification', 'like', $kw);
+                });
+            }
+
+            $items = $query->orderByDesc('completeness_score')->limit(10)->get();
+            $groups[] = ['key' => 'results', 'items' => $this->paletteItems($items, $user, $bio)];
+        } else {
+            // Top matches — already scored by the matching engine.
+            $top = $this->scorer->topMatches($bio, 5)
+                ->map(fn (array $m) => $this->paletteItem($m['biodata'], $user, (int) $m['total_score']))
+                ->all();
+            $groups[] = ['key' => 'top', 'items' => $top];
+
+            $new = $this->applyChips($request, $this->paletteBase($user), $bio)
+                ->orderByDesc('biodatas.created_at')->limit(5)->get();
+            $groups[] = ['key' => 'new', 'items' => $this->paletteItems($new, $user, $bio)];
+
+            $recent = $this->applyChips($request, $this->paletteBase($user), $bio)
+                ->whereNotNull('last_active_at')
+                ->orderByDesc('last_active_at')->limit(5)->get();
+            $groups[] = ['key' => 'recent', 'items' => $this->paletteItems($recent, $user, $bio)];
+        }
+
+        // Drop empty groups so the UI never renders a bare heading.
+        $groups = array_values(array_filter($groups, fn ($g) => count($g['items']) > 0));
+
+        return response()->json(['groups' => $groups]);
+    }
+
+    /** Base eligibility query for palette candidates (gender + mode scoped). */
+    private function paletteBase(Registration $user)
+    {
+        $genderFilter = match ($user->looking_for ?? 'any') {
+            'bride' => 'female',
+            'groom' => 'male',
+            default => null,
+        };
+
+        $query = Biodata::with('registration')
+            ->where('status', 'approved')
+            ->where('is_completed', true)
+            ->where('registration_id', '!=', $user->registration_id)
+            ->whereHas('registration', fn ($r) => $r->where('account_status', 'active'));
+
+        if ($genderFilter) {
+            $query->whereHas('registration', fn ($r) => $r->where('gender', $genderFilter));
+        }
+        if ($user->platform_mode === 'islamic') {
+            $query->whereHas('registration', fn ($r) => $r->where('platform_mode', 'islamic'));
+        }
+
+        return $query;
+    }
+
+    /** Apply the palette's boolean filter chips, resolved from the seeker's biodata. */
+    private function applyChips(Request $request, $query, Biodata $bio)
+    {
+        if ($request->boolean('chip_location') && $bio->division) {
+            $query->where('division', $bio->division);
+        }
+        if ($request->boolean('chip_religion') && $bio->religion) {
+            $query->where('religion', $bio->religion);
+        }
+        if ($request->boolean('chip_education') && $bio->highest_qualification) {
+            $query->where('highest_qualification', $bio->highest_qualification);
+        }
+        if ($request->boolean('chip_marital')) {
+            $query->where('marital_status', 'never_married');
+        }
+        if ($request->boolean('chip_age')) {
+            if ($bio->partner_age_min) {
+                $query->where('birth_date', '<=', now()->subYears((int) $bio->partner_age_min)->format('Y-m-d'));
+            }
+            if ($bio->partner_age_max) {
+                $query->where('birth_date', '>=', now()->subYears((int) $bio->partner_age_max)->format('Y-m-d'));
+            }
+        }
+
+        return $query;
+    }
+
+    /** @param Collection<int, Biodata> $candidates */
+    private function paletteItems(Collection $candidates, Registration $user, Biodata $seekerBio): array
+    {
+        return $candidates->map(function (Biodata $candidate) use ($user, $seekerBio) {
+            $score = (int) ($this->scorer->score($seekerBio, $candidate)['total_score'] ?? 0);
+
+            return $this->paletteItem($candidate, $user, $score);
+        })->all();
+    }
+
+    private function paletteItem(Biodata $candidate, Registration $user, int $score): array
+    {
+        $reg    = $candidate->registration;
+        $photos = $candidate->photos ?? [];
+
+        $photoUrl = ! empty($photos)
+            ? $this->photoPrivacy->photoUrl($candidate->registration_id, 0, $user->registration_id)
+            : null;
+
+        return [
+            'registration_id'       => $candidate->registration_id,
+            'name'                  => $reg?->name ?? '',
+            'gender'                => $reg?->gender ?? 'male',
+            'age'                   => $candidate->birth_date ? (int) now()->diffInYears($candidate->birth_date) : null,
+            'district'              => $candidate->district,
+            'division'              => $candidate->division,
+            'highest_qualification' => $candidate->highest_qualification,
+            'occupation'            => $candidate->occupation,
+            'is_verified'           => $reg?->identity_verification_status === 'verified',
+            'has_photo'             => ! empty($photos),
+            'photo_url'             => $photoUrl,
+            'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
+            'match_score'           => $score,
+        ];
     }
 }

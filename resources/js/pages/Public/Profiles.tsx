@@ -1,10 +1,11 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { useState } from 'react'
 import { Link, router } from '@inertiajs/react'
-import { Search, SlidersHorizontal, X, CheckCircle2, LogIn, MapPin, Briefcase, GraduationCap, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, SlidersHorizontal, X, LogIn, ChevronLeft, ChevronRight } from 'lucide-react'
 import MarketingLayout from '@/layouts/MarketingLayout'
 import { useTranslation } from '@/lib/i18n'
 import { BangladeshAddressPicker, type AddressValue } from '@/components/forms/BangladeshAddressPicker'
+import { PublicProfileCard3D } from '@/components/profile/PublicProfileCard3D'
 import { SeoHead } from '@/components/SeoHead'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -61,20 +62,6 @@ interface Props {
 
 const SECTS = ['Sunni', 'Hanafi', "Shafi'i", 'Maliki', 'Hanbali']
 const MARITAL_STATUSES = ['never_married', 'divorced', 'widowed']
-
-function AvatarPlaceholder({ gender }: { gender: 'male' | 'female' }) {
-  return (
-    <div className={`h-full w-full flex items-center justify-center ${gender === 'female' ? 'bg-gradient-to-br from-rose-50 to-pink-100' : 'bg-gradient-to-br from-blue-50 to-sky-100'}`}>
-      <img
-        src={`/images/marketing/profile-placeholder-${gender}.svg`}
-        alt=""
-        className="h-14 w-14 object-contain opacity-50"
-        aria-hidden="true"
-        onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
-      />
-    </div>
-  )
-}
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -317,74 +304,7 @@ export default function Profiles({ results, filters }: Props) {
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                   {results.data.map(profile => (
-                    <div
-                      key={profile.id}
-                      className="group bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
-                    >
-                      {/* Avatar */}
-                      <div className="relative h-32 overflow-hidden">
-                        <AvatarPlaceholder gender={profile.gender} />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                        {profile.is_verified && (
-                          <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur-sm rounded-full p-0.5">
-                            <CheckCircle2 size={14} className="text-emerald-500" />
-                          </div>
-                        )}
-                        <div className="absolute bottom-2 left-3 flex items-center gap-1.5">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${profile.gender === 'female' ? 'bg-rose-500/90 text-white' : 'bg-blue-500/90 text-white'}`}>
-                            {profile.gender === 'female' ? t('common', 'female') : t('common', 'male')}
-                          </span>
-                          {profile.sect && (
-                            <span className="text-[10px] font-medium bg-white/80 text-slate-700 px-2 py-0.5 rounded-full">{profile.sect}</span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Info */}
-                      <div className="p-3.5">
-                        {/* Age + height */}
-                        <div className="mb-1.5">
-                          <p className="font-semibold text-slate-900 text-sm leading-tight">
-                            {profile.age ? t('marketing', 'public_age_years', { n: profile.age }) : '—'}
-                            {profile.height_cm ? `, ${Math.floor(profile.height_cm / 30.48)}′${Math.round((profile.height_cm / 30.48 % 1) * 12)}″` : ''}
-                          </p>
-                          {profile.marital_status && (
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              {t('biodata', profile.marital_status) || profile.marital_status.replace('_', ' ')}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Details */}
-                        <div className="space-y-0.5 mb-3">
-                          {(profile.district || profile.division) && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                              <MapPin size={10} className="text-slate-300 flex-shrink-0" />
-                              <span className="truncate">{[profile.district, profile.division].filter(Boolean).join(', ')}</span>
-                            </div>
-                          )}
-                          {profile.highest_qualification && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                              <GraduationCap size={10} className="text-slate-300 flex-shrink-0" />
-                              <span className="truncate">{profile.highest_qualification}</span>
-                            </div>
-                          )}
-                          {profile.occupation && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                              <Briefcase size={10} className="text-slate-300 flex-shrink-0" />
-                              <span className="truncate">{profile.occupation}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        <Link
-                          href={route('profiles.show', { registrationId: profile.id })}
-                          className="block text-center text-xs font-semibold text-primary-600 border border-primary-200 rounded-xl py-2 hover:bg-primary-50 hover:border-primary-400 transition-colors"
-                        >
-                          {t('marketing', 'public_view_biodata')} →
-                        </Link>
-                      </div>
-                    </div>
+                    <PublicProfileCard3D key={profile.id} profile={profile} />
                   ))}
                 </div>
 

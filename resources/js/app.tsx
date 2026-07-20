@@ -1,4 +1,6 @@
 import '../css/app.css'
+import '../css/floating-card.css'
+import '../css/profile-card-3d.css'
 
 import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
@@ -33,7 +35,7 @@ createInertiaApp({
   },
 
   progress: {
-    color: '#2563eb',
+    color: '#e11d48',
     showSpinner: true,
   },
 })

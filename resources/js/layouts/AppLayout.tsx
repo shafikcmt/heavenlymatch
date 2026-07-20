@@ -11,6 +11,8 @@ import { useTranslation } from '@/lib/i18n'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { MobileTabs, type MobileTab } from '@/components/mobile/MobileTabs'
 import UserMenu from '@/components/UserMenu'
+import { CommandPalette } from '@/components/search/CommandPalette'
+import { useCommandPalette } from '@/hooks/useCommandPalette'
 
 // Determine which tab key is active from the current path
 function getActiveTab(path: string): string {
@@ -51,6 +53,7 @@ function getPageTitleKey(path: string): string {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { flash, completion, access, unread_notifications } = usePage<PageProps>().props
   const { t } = useTranslation()
+  const { open: cmdkOpen, setOpen: setCmdkOpen, close: closeCmdk } = useCommandPalette()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const activeTab = getActiveTab(currentPath)
@@ -178,7 +181,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <header className="hidden lg:flex sticky top-0 z-30 h-16 items-center gap-4 border-b border-slate-200 bg-white/95 backdrop-blur px-6">
           <h1 className="text-lg font-bold text-slate-900 tracking-tight">{pageTitle}</h1>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-3">
+            {fullAccess && (
+              <button
+                type="button"
+                onClick={() => setCmdkOpen(true)}
+                className="hidden w-64 items-center gap-2 rounded-full bg-slate-100 px-4 py-2.5 text-sm text-slate-500 transition-all duration-normal hover:w-72 hover:bg-slate-200 xl:flex"
+              >
+                <Search size={16} className="shrink-0" />
+                <span className="truncate">{t('dashboard', 'cmdk_trigger')}</span>
+                <kbd className="ml-auto shrink-0 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">⌘K</kbd>
+              </button>
+            )}
             {showBell && (
               <Link
                 href="/notifications"
@@ -215,7 +229,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               HOME
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              {fullAccess && (
+                <button
+                  type="button"
+                  onClick={() => setCmdkOpen(true)}
+                  aria-label={t('dashboard', 'cmdk_placeholder')}
+                  className="text-white/80 hover:text-white"
+                >
+                  <Search size={22} />
+                </button>
+              )}
               {showBell && (
                 <Link
                   href="/notifications"
@@ -276,6 +300,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Mobile bottom navigation */}
         <MobileBottomNav />
       </div>
+
+      {/* Command palette (⌘K) — only for approved users with full access */}
+      {fullAccess && <CommandPalette open={cmdkOpen} onClose={closeCmdk} />}
     </div>
   )
 }

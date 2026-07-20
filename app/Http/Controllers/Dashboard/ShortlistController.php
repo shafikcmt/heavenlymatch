@@ -31,11 +31,13 @@ class ShortlistController extends Controller
                 'registrations.gender',
                 'registrations.platform_mode',
                 'registrations.photo_visibility',
+                'registrations.identity_verification_status',
                 'biodatas.district',
                 'biodatas.division',
                 'biodatas.occupation',
                 'biodatas.height_cm',
                 'biodatas.birth_date',
+                'biodatas.marital_status',
                 'biodatas.photos',
                 'shortlists.created_at as shortlisted_at',
             ])

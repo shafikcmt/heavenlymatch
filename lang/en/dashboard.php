@@ -347,5 +347,36 @@ return [
     // Membership payment master switch (admin-controlled)
     'membership_payment_disabled' => 'Membership payments are currently paused. Please try again later.',
 
+    // ── Command palette (cmd+K search) ───────────────────────────────────────
+    'cmdk_trigger'        => 'Search by name, education, location…',
+    'cmdk_placeholder'    => 'Search by name, education, location…',
+    'cmdk_hint_open'      => 'to search',
+    'cmdk_group_results'  => 'Results',
+    'cmdk_group_top'      => 'Top Matches',
+    'cmdk_group_new'      => 'New Profiles',
+    'cmdk_group_recent'   => 'Recently Active',
+    'cmdk_chip_age'       => 'Age',
+    'cmdk_chip_religion'  => 'Religion',
+    'cmdk_chip_education' => 'Education',
+    'cmdk_chip_location'  => 'Location',
+    'cmdk_chip_marital'   => 'Never Married',
+    'cmdk_empty'          => 'No matches found. Try adjusting filters.',
+    'cmdk_loading'        => 'Searching…',
+    'cmdk_nav_hint'       => 'to navigate',
+    'cmdk_open_hint'      => 'to open',
+    'cmdk_close_hint'     => 'to close',
+    'cmdk_match_high'     => 'High match',
+    'cmdk_match_medium'   => 'Good match',
+    'cmdk_match_low'      => 'Low match',
+    'cmdk_view_all'       => 'View all results',
+
+    // ── 3D profile card ──────────────────────────────────────────────────────
+    'photo_hidden'    => 'Photo Hidden',
+    'request_access'  => 'Request Access',
+    'message_btn'     => 'Message',
+    'new_badge'       => 'New',
+    'badge_verified'  => 'Verified',
+    'badge_premium'   => 'Premium',
+
 ];
 

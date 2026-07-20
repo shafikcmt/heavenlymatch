@@ -8,23 +8,64 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        // Body — Inter (loaded in app.blade.php)
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Display — Playfair Display, for premium serif headings ("Ethereal Modern")
+        display: ['"Playfair Display"', 'ui-serif', 'Georgia', 'Cambria', 'serif'],
+      },
+      // ── Fluid display type ── clamp() so headings scale with the viewport.
+      fontSize: {
+        'display-sm': ['clamp(1.875rem, 1.2rem + 3vw, 2.5rem)',  { lineHeight: '1.15', letterSpacing: '-0.02em' }],
+        'display':    ['clamp(2.25rem, 1.1rem + 5vw, 3.75rem)',  { lineHeight: '1.1',  letterSpacing: '-0.02em' }],
+        'display-lg': ['clamp(2.75rem, 1.0rem + 6vw, 4.5rem)',   { lineHeight: '1.05', letterSpacing: '-0.025em' }],
       },
       colors: {
-        // HeavenlyMatch brand palette — deep Islamic green (#006847)
+        // ── HeavenlyMatch "Ethereal Modern" brand palette ──
+        // Primary — rose (warmth, romance, cultural elegance). primary-600 = #e11d48.
         primary: {
-          50:  '#edfdf5',
-          100: '#d1f7e6',
-          200: '#a5efce',
-          300: '#6de0b0',
-          400: '#2dc98e',
-          500: '#0aad75',
-          600: '#008b5c',
-          700: '#006847',   // main brand green
-          800: '#005237',
-          900: '#003d29',
-          950: '#00251a',
+          50:  '#fff1f2',
+          100: '#ffe4e6',
+          200: '#fecdd3',
+          300: '#fda4af',
+          400: '#fb7185',
+          500: '#f43f5e',
+          600: '#e11d48',   // main brand rose
+          700: '#be123c',
+          800: '#9f1239',
+          900: '#881337',
+          950: '#4c0519',
         },
+        // Secondary — slate (trust, depth, premium feel). secondary-900 = #0f172a.
+        secondary: {
+          DEFAULT: '#0f172a',
+          50:  '#f8fafc',
+          100: '#f1f5f9',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
+          500: '#64748b',
+          600: '#475569',
+          700: '#334155',
+          800: '#1e293b',
+          900: '#0f172a',
+          950: '#020617',
+        },
+        // Accent — amber (highlights, CTAs, celebration). accent-400 = #fbbf24.
+        accent: {
+          DEFAULT: '#fbbf24',
+          50:  '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b',
+          600: '#d97706',
+          700: '#b45309',
+          800: '#92400e',
+          900: '#78350f',
+        },
+        // Surface — page background.
+        surface: '#f8fafc',
         // Refined gold accent for premium / celebration moments (distinct from amber-*)
         gold: {
           50:  '#FBF6E9',
@@ -40,8 +81,22 @@ export default {
         '3xl': '1.5rem',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.07)',
+        // Soft, diffused card shadow — the "Ethereal Modern" resting elevation.
+        card: '0 8px 30px rgb(0 0 0 / 0.04)',
+        // Hover elevation — pairs with the `.card-hover` lift utility.
+        'card-hover': '0 8px 30px rgb(0 0 0 / 0.08)',
+        // Glassmorphism panels.
+        glass: '0 8px 32px rgb(0 0 0 / 0.08)',
         modal: '0 20px 60px -10px rgb(0 0 0 / 0.25)',
+      },
+      transitionTimingFunction: {
+        // Playful overshoot for hover lifts / entrances.
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
+      transitionDuration: {
+        fast: '150ms',
+        normal: '300ms',
+        slow: '500ms',
       },
       keyframes: {
         'ring-draw': {

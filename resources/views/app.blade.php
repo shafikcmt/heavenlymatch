@@ -7,9 +7,9 @@
     {{-- Inertia page title / description are set per-page via usePage() --}}
     <title inertia>{{ config('app.name', 'HeavenlyMatch') }}</title>
 
-    {{-- Fonts --}}
+    {{-- Fonts — Inter (body) + Playfair Display (premium serif headings) --}}
     <link rel="preconnect" href="https://fonts.bunny.net" />
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|playfair-display:500,600,700,800,900&display=swap" rel="stylesheet" />
 
     {{-- Favicon --}}
     <link rel="icon" href="/favicon.ico" sizes="any" />

@@ -27,6 +27,14 @@ return [
     'home_cta_how'        => 'How It Works',
     'home_cta_subtitle'   => 'Free to join · No credit card required · Verified profiles',
 
+    // ── Home — cinematic hero (HeroSection.tsx) ──────────────────────────────
+    'hero2_eyebrow'         => 'Islamic Matrimony, Reimagined',
+    'hero2_cta_create'      => 'Create Biodata',
+    'hero2_badge_profiles'  => ':count+ Profiles',
+    'hero2_badge_verified'  => 'Verified by Scholars',
+    'hero2_badge_privacy'   => '100% Privacy',
+    'hero2_card_match'      => ':score% Match',
+
     // ── Home — stats ──────────────────────────────────────────────────────────
     'home_stat_members'   => 'Active Members',
     'home_stat_marriages' => 'Successful Marriages',
@@ -293,6 +301,9 @@ return [
     'hero_age_to'            => 'Age To',
     'hero_age_any'           => 'Any',
     'hero_division'          => 'Division',
+    'hero_district'          => 'District',
+    'hero_district_any'      => 'Any District',
+    'hero_district_pick_division' => 'Select division first',
     'hero_sect'              => 'Sect / Madhhab',
     'hero_division_any'      => 'Any Division',
     'hero_sect_any'          => 'Any Sect',
@@ -322,6 +333,10 @@ return [
     // ── Home — success stories section ───────────────────────────────────────
     'success_stories_title'    => 'Happy Couples, Blessed Unions',
     'success_stories_subtitle' => 'Stories from our community — anonymised for privacy.',
+    'happily_title'            => 'Happily Ever After',
+    'happily_subtitle'         => 'Real couples who found their match through HeavenlyMatch.',
+    'happily_quote_6'          => 'We were both looking for someone who shared our values. HeavenlyMatch made that search feel safe and blessed from the very first message.',
+    'married_on'               => 'Married :date',
 
     // ── Home — trust section (new cards) ─────────────────────────────────────
     'home_trust_secure_title' => 'Secure Communication',

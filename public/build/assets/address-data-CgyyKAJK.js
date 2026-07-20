@@ -1,0 +1,1 @@
+let n=null,i=null,a=null;async function t(o){const s=await fetch(o);if(!s.ok)throw new Error(`[address-data] ${o} → ${s.status}`);return s.json()}async function r(){return n||(n=await t("/json/divisions.json")),n}async function l(){return i||(i=await t("/json/districts.json")),i}async function c(){return a||(a=await t("/json/upazilas.json")),a}export{r as a,c as b,l};
