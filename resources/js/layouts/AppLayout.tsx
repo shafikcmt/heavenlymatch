@@ -9,7 +9,6 @@ import AppSidebar from '@/components/AppSidebar'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { MobileTabs, type MobileTab } from '@/components/mobile/MobileTabs'
 import UserMenu from '@/components/UserMenu'
-import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
 import { CommandPalette } from '@/components/search/CommandPalette'
@@ -160,7 +159,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
 
             <LanguageSwitcher />
-            <div className="hidden sm:block"><IslamicModeToggle showLabel={false} /></div>
 
             <div className="hidden h-6 w-px bg-slate-200 sm:block" />
             <UserMenu />
