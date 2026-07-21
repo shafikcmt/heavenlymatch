@@ -6,14 +6,18 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\ConnectionRequest;
+use App\Models\Conversation;
 use App\Models\MatchScore;
+use App\Models\Message;
 use App\Models\ProfileView;
 use App\Models\Registration;
+use App\Models\UserNotification;
 use App\Services\MatchingEngine;
 use App\Services\PhotoPrivacyService;
 use App\Services\UserAccessService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -129,7 +133,106 @@ class DashboardController extends Controller
             'rejection_reason'    => $user->biodata?->status === 'rejected' ? $user->biodata?->admin_note : null,
             'recent_visitors'     => $recentVisitors,
             'is_verified'         => $user->identity_verification_status === 'verified',
+            // ── Bento widgets ────────────────────────────────────────────────
+            'my_id'               => $regId,
+            'membership'          => [
+                'plan_name'  => $user->membership_plan_name,
+                'status'     => $user->membership_status,
+                'is_active'  => $user->hasActiveMembership(),
+                'expires_at' => $user->membership_expires_at?->toISOString(),
+            ],
+            'recent_conversations'=> $this->recentConversations($regId),
+            'recent_shortlist'    => $this->recentShortlist($regId),
+            'views_by_day'        => $this->viewsByDay($regId),
+            'recent_activity'     => UserNotification::where('user_id', $regId)
+                ->latest()
+                ->limit(6)
+                ->get(['type', 'title', 'body', 'read_at', 'created_at'])
+                ->map(fn ($n) => [
+                    'type'       => $n->type,
+                    'title'      => $n->title,
+                    'body'       => $n->body,
+                    'is_read'    => $n->read_at !== null,
+                    'created_at' => $n->created_at?->toISOString(),
+                ])->all(),
         ]);
+    }
+
+    /** Per-day profile-view counts for the last 7 days (oldest → newest). */
+    private function viewsByDay(string $regId): array
+    {
+        $counts = ProfileView::where('profile_id', $regId)
+            ->where('viewed_at', '>=', now()->subDays(6)->startOfDay())
+            ->selectRaw('DATE(viewed_at) as d, COUNT(*) as c')
+            ->groupBy('d')
+            ->pluck('c', 'd');
+
+        $out = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = now()->subDays($i);
+            $out[] = [
+                'label' => $day->format('D'),
+                'count' => (int) ($counts[$day->toDateString()] ?? 0),
+            ];
+        }
+
+        return $out;
+    }
+
+    /** Most recently shortlisted people (for the avatar stack). */
+    private function recentShortlist(string $regId): array
+    {
+        return DB::table('shortlists')
+            ->join('registrations', 'shortlists.shortlisted_id', '=', 'registrations.registration_id')
+            ->where('shortlists.user_id', $regId)
+            ->orderByDesc('shortlists.created_at')
+            ->limit(5)
+            ->get(['registrations.registration_id', 'registrations.name', 'registrations.gender'])
+            ->map(fn ($r) => [
+                'registration_id' => $r->registration_id,
+                'name'            => $r->name,
+                'gender'          => $r->gender,
+            ])
+            ->all();
+    }
+
+    /** Last 3 conversations for the Messages widget. */
+    private function recentConversations(string $regId): array
+    {
+        return Conversation::where(function ($q) use ($regId) {
+                $q->where('user_a_id', $regId)->orWhere('user_b_id', $regId);
+            })
+            ->with([
+                'latestMessage',
+                'userA:registration_id,name,gender',
+                'userB:registration_id,name,gender',
+            ])
+            ->orderByDesc('updated_at')
+            ->limit(3)
+            ->get()
+            ->map(function ($c) use ($regId) {
+                $other  = $c->user_a_id === $regId ? $c->userB : $c->userA;
+                $latest = $c->latestMessage;
+
+                return [
+                    'id'             => $c->id,
+                    'other'          => $other ? [
+                        'registration_id' => $other->registration_id,
+                        'name'            => $other->name,
+                        'gender'          => $other->gender,
+                    ] : null,
+                    'latest_message' => $latest ? [
+                        'body'       => $latest->body,
+                        'sender_id'  => $latest->sender_id,
+                        'created_at' => $latest->created_at,
+                    ] : null,
+                    'unread_count'   => Message::where('conversation_id', $c->id)
+                        ->where('sender_id', '!=', $regId)
+                        ->whereNull('read_at')
+                        ->count(),
+                ];
+            })
+            ->all();
     }
 
     /** Zeroed stat block for users who don't yet have matching access. */
