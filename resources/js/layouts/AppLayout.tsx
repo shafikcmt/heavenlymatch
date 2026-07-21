@@ -42,7 +42,7 @@ const MATCH_TABS: MobileTab[] = [
 const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/interests/received', '/profile/who-viewed']
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { auth, flash, completion, access, unread_notifications } = usePage<PageProps>().props
+  const { auth, completion, access, unread_notifications } = usePage<PageProps>().props
   const { t } = useTranslation()
   const { open: cmdkOpen, setOpen: setCmdkOpen, close: closeCmdk } = useCommandPalette()
   const { seedFromAccount } = useIslamicMode()
@@ -207,15 +207,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Flash messages */}
-      {(flash.success || flash.error || flash.warning || flash.info) && (
-        <div className="mx-auto max-w-7xl space-y-2 px-4 pt-4 lg:px-6">
-          {flash.success && <FlashBar tone="success">✓ {flash.success}</FlashBar>}
-          {flash.error && <FlashBar tone="error">✕ {flash.error}</FlashBar>}
-          {flash.warning && <FlashBar tone="warning">⚠ {flash.warning}</FlashBar>}
-          {flash.info && <FlashBar tone="info">ℹ {flash.info}</FlashBar>}
-        </div>
-      )}
+      {/* Flash messages surface as toasts globally (see FlashToaster). */}
 
       {/* Page content */}
       <main className="mx-auto max-w-7xl flex-1 p-4 pb-24 lg:p-6 lg:pb-6">
@@ -330,12 +322,3 @@ function MobileMenu({
   )
 }
 
-function FlashBar({ tone, children }: { tone: 'success' | 'error' | 'warning' | 'info'; children: React.ReactNode }) {
-  const map = {
-    success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-    error:   'bg-red-50 border-red-200 text-red-800',
-    warning: 'bg-amber-50 border-amber-200 text-amber-800',
-    info:    'bg-blue-50 border-blue-200 text-blue-800',
-  }
-  return <div className={cn('rounded-xl border px-4 py-3 text-sm', map[tone])}>{children}</div>
-}

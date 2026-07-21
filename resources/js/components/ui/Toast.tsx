@@ -1,7 +1,12 @@
 import * as ToastPrimitive from '@radix-ui/react-toast'
+import { usePage } from '@inertiajs/react'
 import { CheckCircle2, XCircle, Info, AlertTriangle, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import type { PageProps } from '@/types'
 import React from 'react'
+
+/** Most recent toasts kept on screen; older ones are pushed off the top. */
+const MAX_TOASTS = 3
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
@@ -62,7 +67,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       type: opts.type ?? 'info',
       duration: opts.duration ?? 5000,
     }
-    setToasts((prev) => [...prev, item])
+    // Cap the stack — appending keeps the newest nearest the corner and drops
+    // the oldest off the far end ("new ones push old up").
+    setToasts((prev) => [...prev, item].slice(-MAX_TOASTS))
   }, [])
 
   const api = React.useMemo<ToastContextValue>(
@@ -88,7 +95,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               duration={t.duration}
               onOpenChange={(open) => !open && remove(t.id)}
               className={cn(
-                'toast-root group pointer-events-auto relative w-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-modal',
+                'toast-root group pointer-events-auto relative w-full overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lg',
               )}
             >
               <div className="flex items-start gap-3 p-4 pr-10">
@@ -130,4 +137,34 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   )
+}
+
+/**
+ * Bridges server-driven Inertia flash messages (success/error/warning/info) to
+ * toasts. Mount once, under <ToastProvider>. This is what surfaces auth actions,
+ * form submissions and payment-status updates as toasts — anything that sets a
+ * flash message. Deduped so the same flash never fires twice.
+ */
+export function FlashToaster() {
+  const { flash } = usePage<PageProps>().props
+  const { toast } = useToast()
+  const seen = React.useRef('')
+
+  React.useEffect(() => {
+    const entries = (['success', 'error', 'warning', 'info'] as const)
+      .map((k) => [k, flash?.[k]] as const)
+      .filter((e): e is readonly [ToastType, string] => Boolean(e[1]))
+
+    if (entries.length === 0) return
+
+    const signature = entries.map(([k, v]) => `${k}:${v}`).join('|')
+    if (signature === seen.current) return
+    seen.current = signature
+
+    for (const [type, message] of entries) {
+      toast({ type, title: message })
+    }
+  }, [flash, toast])
+
+  return null
 }
