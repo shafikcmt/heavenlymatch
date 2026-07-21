@@ -1,8 +1,9 @@
 /// <reference path="../types/ziggy.d.ts" />
 import { Link } from '@inertiajs/react'
-import { Crown, Heart } from 'lucide-react'
+import { Crown } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import Footer from '@/components/marketing/Footer'
 
 interface Props {
   children: React.ReactNode
@@ -10,7 +11,6 @@ interface Props {
 
 export default function MarketingLayout({ children }: Props) {
   const { t } = useTranslation()
-  const year = new Date().getFullYear()
 
   return (
     <div className="min-h-screen bg-white flex flex-col [&_h1]:font-display [&_h2]:font-display [&_h1]:tracking-tight">
@@ -48,28 +48,7 @@ export default function MarketingLayout({ children }: Props) {
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-slate-100 py-10 px-4 bg-slate-50">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <Heart size={16} className="text-primary-600 fill-primary-600" />
-              <span className="text-sm font-semibold text-slate-700">HeavenlyMatch</span>
-              <span className="text-sm text-slate-400">·</span>
-              <span className="text-sm text-slate-400">{t('marketing', 'footer_tagline')}</span>
-            </div>
-            <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
-              <Link href={route('how-it-works')} className="hover:text-slate-600 transition-colors">{t('marketing', 'nav_how_it_works')}</Link>
-              <Link href={route('pricing')} className="hover:text-slate-600 transition-colors">{t('marketing', 'nav_pricing')}</Link>
-              <Link href={route('terms')} className="hover:text-slate-600 transition-colors">{t('marketing', 'footer_terms')}</Link>
-              <Link href={route('privacy')} className="hover:text-slate-600 transition-colors">{t('marketing', 'footer_privacy')}</Link>
-              <Link href={route('contact')} className="hover:text-slate-600 transition-colors">{t('marketing', 'footer_contact')}</Link>
-            </nav>
-          </div>
-          <p className="mt-6 text-center text-xs text-slate-400">
-            {t('marketing', 'footer_copyright', { year })}
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

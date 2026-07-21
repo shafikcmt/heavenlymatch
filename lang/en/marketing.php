@@ -18,6 +18,19 @@ return [
     'footer_contact'    => 'Contact',
     'footer_blog'       => 'Blog',
 
+    // ── Footer (redesign) ─────────────────────────────────────────────────────
+    'footer_quick_links'    => 'Quick Links',
+    'footer_support'        => 'Support',
+    'footer_follow'         => 'Follow us',
+    'footer_privacy_policy' => 'Privacy Policy',
+    'footer_email'          => 'support@heavenlymatch.com',
+    'footer_location'       => 'Dhaka, Bangladesh',
+    'newsletter_title'      => 'Stay in the loop',
+    'newsletter_subtitle'   => 'Occasional tips and success stories. No spam.',
+    'newsletter_placeholder'=> 'Your email address',
+    'newsletter_button'     => 'Subscribe',
+    'newsletter_success'    => 'Thanks for subscribing!',
+
     // ── Home — hero ───────────────────────────────────────────────────────────
     'home_trust_badge'    => "Bangladesh's most trusted Halal matrimony platform",
     'home_hero_title'     => 'Find Your Perfect',

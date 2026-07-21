@@ -18,6 +18,19 @@ return [
     'footer_contact'    => 'যোগাযোগ',
     'footer_blog'       => 'ব্লগ',
 
+    // ── Footer (redesign) ─────────────────────────────────────────────────────
+    'footer_quick_links'    => 'দ্রুত লিঙ্ক',
+    'footer_support'        => 'সহায়তা',
+    'footer_follow'         => 'ফলো করুন',
+    'footer_privacy_policy' => 'গোপনীয়তা নীতি',
+    'footer_email'          => 'support@heavenlymatch.com',
+    'footer_location'       => 'ঢাকা, বাংলাদেশ',
+    'newsletter_title'      => 'সংযুক্ত থাকুন',
+    'newsletter_subtitle'   => 'মাঝেমধ্যে টিপস ও সাফল্যের গল্প। কোনো স্প্যাম নয়।',
+    'newsletter_placeholder'=> 'আপনার ইমেইল ঠিকানা',
+    'newsletter_button'     => 'সাবস্ক্রাইব',
+    'newsletter_success'    => 'সাবস্ক্রাইব করার জন্য ধন্যবাদ!',
+
     // ── Home — hero ───────────────────────────────────────────────────────────
     'home_trust_badge'    => 'বাংলাদেশের সবচেয়ে বিশ্বস্ত হালাল বৈবাহিক প্ল্যাটফর্ম',
     'home_hero_title'     => 'আপনার নিখুঁত',
