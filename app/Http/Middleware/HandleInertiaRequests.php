@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
         'settings',
         'verification',
         'seo',
+        'islamic',
     ];
 
     public function version(Request $request): ?string

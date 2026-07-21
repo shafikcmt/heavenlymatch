@@ -7,6 +7,7 @@ import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createRoot } from 'react-dom/client'
 import { route } from 'ziggy-js'
+import { IslamicModeProvider } from '@/contexts/IslamicModeContext'
 
 const appName = (window as unknown as Record<string, unknown>)['appName'] as string || 'HeavenlyMatch'
 
@@ -32,7 +33,11 @@ createInertiaApp({
     // Expose route() as a global — matches the declare function route() in types/ziggy.d.ts
     ;(window as any).route = route
 
-    createRoot(el).render(<App {...props} />)
+    createRoot(el).render(
+      <IslamicModeProvider>
+        <App {...props} />
+      </IslamicModeProvider>,
+    )
   },
 
   progress: {

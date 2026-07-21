@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { calcAge, cmToFeetInches, scoreColor } from '@/lib/utils'
 import {
-  Heart, Send, Eye, EyeOff, Flag, Edit,
+  Heart, Send, Flag, Edit,
   ChevronLeft, ChevronRight, X, Shield,
   CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
   MessageCircle, Phone, MoreHorizontal, User, BookOpen, Users, Camera,
@@ -15,6 +15,23 @@ import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { levelLabelKey } from '@/lib/education'
 import type { PageProps } from '@/types'
+import BlurredPhoto from '@/components/islamic/BlurredPhoto'
+import WaliApprovalCard from '@/components/islamic/WaliApprovalCard'
+import PrayerChips, { type PrayerKey } from '@/components/islamic/PrayerChips'
+import GuardianFields from '@/components/islamic/GuardianFields'
+
+/**
+ * Derive which of the five daily prayers to light up from the aggregate
+ * `prayers_info` value. Only the count-based answers map cleanly to specific
+ * prayers; qualitative answers (sometimes/rarely/never) return null so we fall
+ * back to the plain text row rather than inventing which prayers are observed.
+ */
+const PRAYER_ORDER: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+function prayersToChips(info?: string | null): PrayerKey[] | null {
+  if (info === '5_times') return PRAYER_ORDER
+  if (info === '4_times') return PRAYER_ORDER.slice(0, 4)
+  return null
+}
 
 interface EduRecordView {
   level?: string
@@ -109,6 +126,11 @@ interface BiodataDetail {
   hobbies?: string
   watch_entertainment?: string
   guardian_agree?: boolean
+  // Wali / guardian contact — present only for the owner or a connected viewer
+  // (stripped server-side otherwise). Surfaced via GuardianFields / WaliApprovalCard.
+  guardian_name?: string
+  guardian_relationship?: string
+  guardian_mobile?: string
   why_getting_married?: string
   marriage_thoughts?: string
   marriage_timeline?: string
@@ -418,6 +440,12 @@ export default function ProfileShow({
 
   const genderLabel = profile.gender === 'female' ? 'Her' : 'Him'
 
+  // ── Islamic-mode presentation flags ──
+  const isIslamicProfile = profile.platform_mode === 'islamic'
+  const showWali = isIslamicProfile && !isOwnProfile
+  const prayerChips = prayersToChips(biodata?.prayers_info)
+  const requestPhotoAccessFn = !isOwnProfile && isIslamicProfile ? requestPhotoAccess : undefined
+
   return (
     <AppLayout>
       <Head title={`${profile.name} — Profile`} />
@@ -474,53 +502,16 @@ export default function ProfileShow({
 
         {/* ── Hero photo ── */}
         <div ref={heroRef} className="relative w-full bg-slate-200" style={{ height: '62vw', maxHeight: 340 }}>
-          {activePhoto ? (
-            activePhoto.blurred ? (
-              <div className="h-full w-full flex flex-col items-center justify-center bg-slate-200 gap-3">
-                <EyeOff size={36} className="text-slate-400" />
-                <p className="text-xs text-slate-500 text-center px-6">{t('dashboard', 'photo_hidden_msg')}</p>
-                {!isOwnProfile && profile.platform_mode === 'islamic' && (
-                  accessStatus === 'pending' ? (
-                    <span className="text-xs text-amber-700 bg-amber-100 rounded-full px-3 py-1.5 font-medium">
-                      {t('dashboard', 'photo_request_pending_label')}
-                    </span>
-                  ) : accessStatus === 'granted' ? (
-                    <span className="text-xs text-emerald-700 bg-emerald-100 rounded-full px-3 py-1.5 font-medium">
-                      {t('dashboard', 'photo_request_granted_label')}
-                    </span>
-                  ) : accessStatus === 'denied' ? (
-                    <span className="text-xs text-red-700 bg-red-100 rounded-full px-3 py-1.5 font-medium">
-                      {t('dashboard', 'photo_request_denied_label')}
-                    </span>
-                  ) : (
-                    <button
-                      onClick={requestPhotoAccess}
-                      className="text-xs font-semibold text-primary-700 bg-primary-100 hover:bg-primary-200 rounded-full px-4 py-1.5 transition-colors"
-                    >
-                      {t('dashboard', 'photo_request_access')}
-                    </button>
-                  )
-                )}
-              </div>
-            ) : (
-              <img src={activePhoto.url} alt={profile.name} className="h-full w-full object-cover" />
-            )
-          ) : (
-            <div
-              className={cn(
-                'h-full w-full flex flex-col items-center justify-center gap-2',
-                profile.gender === 'female' ? 'bg-gradient-to-b from-rose-100 to-pink-50' : 'bg-gradient-to-b from-sky-100 to-blue-50',
-              )}
-            >
-              <img
-                src={`/images/avatar-${profile.gender}.svg`}
-                alt={profile.name}
-                className="h-28 w-28 opacity-30"
-                onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
-              />
-              <p className="text-slate-400 text-xs font-semibold tracking-widest uppercase">Image Not Available</p>
-            </div>
-          )}
+          <BlurredPhoto
+            src={activePhoto?.url}
+            alt={profile.name}
+            gender={profile.gender}
+            blurred={!!activePhoto?.blurred}
+            accessStatus={accessStatus}
+            onRequestAccess={requestPhotoAccessFn}
+            rounded="rounded-none"
+            className="absolute inset-0 h-full w-full"
+          />
 
           {/* Back button overlay */}
           <button
@@ -611,6 +602,18 @@ export default function ProfileShow({
           </div>
         </div>
 
+        {/* ── Wali approval (Islamic-mode profiles) ── */}
+        {showWali && (
+          <div className="bg-white px-4 pb-3">
+            <WaliApprovalCard
+              waliName={biodata?.guardian_name}
+              relationship={biodata?.guardian_relationship}
+              phone={biodata?.guardian_mobile}
+              verified={biodata?.wali_approval}
+            />
+          </div>
+        )}
+
         {/* ── Quick action row ── */}
         {!isOwnProfile && (
           <div className="flex bg-white border-t border-b border-slate-100">
@@ -700,6 +703,11 @@ export default function ProfileShow({
                   <MobileRow label={t('dashboard', 'profile_label_sect')} value={biodata.sect} />
                   <MobileRow label={t('biodata', 'fiqh')} value={biodata.fiqh} />
                   <MobileRow label={t('dashboard', 'profile_label_prayers')} value={biodata.prayers_info?.replace(/_times/, ' times daily')} />
+                  {prayerChips && (
+                    <div className="px-4 py-3 border-b border-slate-50">
+                      <PrayerChips active={prayerChips} size="sm" />
+                    </div>
+                  )}
                   <MobileRow label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
                   <MobileRow label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
                   <MobileRow label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
@@ -787,11 +795,20 @@ export default function ProfileShow({
               )}
 
               {/* FAMILY */}
+              {activeMobileTab === 'family' && isIslamicProfile && (
+                <GuardianFields
+                  fatherName={biodata.father_name}
+                  motherName={biodata.mother_name}
+                  wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
+                />
+              )}
+
               {activeMobileTab === 'family' && (
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  <MobileRow label={t('biodata', 'father_name')} value={biodata.father_name} />
+                  {/* Parent names live in the Islamic GuardianFields card above; keep professions here. */}
+                  {!isIslamicProfile && <MobileRow label={t('biodata', 'father_name')} value={biodata.father_name} />}
                   <MobileRow label={t('biodata', 'father_profession')} value={biodata.father_profession} />
-                  <MobileRow label={t('biodata', 'mother_name')} value={biodata.mother_name} />
+                  {!isIslamicProfile && <MobileRow label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
                   <MobileRow label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
                   <MobileRow label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />
                   <MobileRow label={t('dashboard', 'profile_label_family_type')} value={biodata.family_type} />
@@ -982,42 +999,16 @@ export default function ProfileShow({
             {/* Photo card */}
             <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
               <div className="h-56 bg-slate-100 relative flex items-center justify-center">
-                {activePhoto ? (
-                  activePhoto.blurred ? (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-200 px-4">
-                      <EyeOff size={32} className="text-slate-400 mb-2" />
-                      <p className="text-xs text-slate-500 text-center mb-3">{t('dashboard', 'photo_hidden_msg')}</p>
-                      {!isOwnProfile && profile.platform_mode === 'islamic' && (
-                        accessStatus === 'pending' ? (
-                          <span className="text-xs text-amber-700 bg-amber-100 rounded-full px-3 py-1 font-medium">
-                            {t('dashboard', 'photo_request_pending_label')}
-                          </span>
-                        ) : accessStatus === 'granted' ? (
-                          <span className="text-xs text-emerald-700 bg-emerald-100 rounded-full px-3 py-1 font-medium">
-                            {t('dashboard', 'photo_request_granted_label')}
-                          </span>
-                        ) : accessStatus === 'denied' ? (
-                          <span className="text-xs text-red-700 bg-red-100 rounded-full px-3 py-1 font-medium">
-                            {t('dashboard', 'photo_request_denied_label')}
-                          </span>
-                        ) : (
-                          <button
-                            onClick={requestPhotoAccess}
-                            className="text-xs font-medium text-primary-700 bg-primary-100 hover:bg-primary-200 rounded-full px-3 py-1 transition-colors"
-                          >
-                            {t('dashboard', 'photo_request_access')}
-                          </button>
-                        )
-                      )}
-                    </div>
-                  ) : (
-                    <img src={activePhoto.url} alt={profile.name} className="w-full h-full object-cover" />
-                  )
-                ) : (
-                  <div className={`h-full w-full flex items-center justify-center ${profile.gender === 'male' ? 'bg-gradient-to-br from-blue-50 to-sky-100' : 'bg-gradient-to-br from-rose-50 to-pink-100'}`}>
-                    <span className="text-6xl opacity-70">{profile.gender === 'male' ? '👨' : '👩'}</span>
-                  </div>
-                )}
+                <BlurredPhoto
+                  src={activePhoto?.url}
+                  alt={profile.name}
+                  gender={profile.gender}
+                  blurred={!!activePhoto?.blurred}
+                  accessStatus={accessStatus}
+                  onRequestAccess={requestPhotoAccessFn}
+                  rounded="rounded-none"
+                  className="absolute inset-0 h-full w-full"
+                />
 
                 {displayPhotos.length > 1 && (
                   <>
@@ -1144,6 +1135,16 @@ export default function ProfileShow({
                   </button>
                 )}
 
+                {showWali && (
+                  <WaliApprovalCard
+                    waliName={biodata?.guardian_name}
+                    relationship={biodata?.guardian_relationship}
+                    phone={biodata?.guardian_mobile}
+                    verified={biodata?.wali_approval}
+                    className="mt-3"
+                  />
+                )}
+
                 <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
                   <div className="flex items-center gap-1.5 mb-2">
                     <Shield size={13} className="text-amber-600 shrink-0" />
@@ -1166,6 +1167,14 @@ export default function ProfileShow({
               <SECTION title={t('dashboard', 'profile_section_about')}>
                 <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{biodata.about_me}</p>
               </SECTION>
+            )}
+
+            {biodata && isIslamicProfile && (
+              <GuardianFields
+                fatherName={biodata.father_name}
+                motherName={biodata.mother_name}
+                wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
+              />
             )}
 
             {!biodata ? (
@@ -1202,6 +1211,11 @@ export default function ProfileShow({
                   <ROW label={t('dashboard', 'profile_label_sect')} value={biodata.sect} />
                   <ROW label={t('biodata', 'fiqh')} value={biodata.fiqh} />
                   <ROW label={t('dashboard', 'profile_label_prayers')} value={biodata.prayers_info?.replace(/_times/, ' times daily')} />
+                  {prayerChips && (
+                    <div className="py-2 border-b border-slate-50">
+                      <PrayerChips active={prayerChips} />
+                    </div>
+                  )}
                   <ROW label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
                   <ROW label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
                   <ROW label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
@@ -1255,9 +1269,10 @@ export default function ProfileShow({
                 </SECTION>
 
                 <SECTION title={t('dashboard', 'profile_section_family')}>
-                  <ROW label={t('biodata', 'father_name')} value={biodata.father_name} />
+                  {/* Parent names live in the Islamic GuardianFields card above; keep professions here. */}
+                  {!isIslamicProfile && <ROW label={t('biodata', 'father_name')} value={biodata.father_name} />}
                   <ROW label={t('biodata', 'father_profession')} value={biodata.father_profession} />
-                  <ROW label={t('biodata', 'mother_name')} value={biodata.mother_name} />
+                  {!isIslamicProfile && <ROW label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
                   <ROW label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
                   <ROW label={t('dashboard', 'profile_label_family_type')} value={biodata.family_type} />
                   <ROW label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />

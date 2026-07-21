@@ -35,6 +35,35 @@
     pointer-events: none;
   }
 
+  /* ── Islamic Mode utilities ───────────────────────────────────────────────
+     A calm, respectful mode change: photos veil in rather than snap, and
+     mode-specific fields (wali card, guardian section, prayer chips) crossfade.
+     All honour prefers-reduced-motion via the shared block below. */
+
+  /* Photo blur eases in/out (BlurredPhoto) instead of toggling instantly. */
+  .photo-blur-transition {
+    transition: filter var(--duration-normal) ease, transform var(--duration-normal) ease;
+  }
+
+  /* Content that appears/updates when the mode changes (300ms crossfade). */
+  .islamic-mode-fade {
+    transition: opacity var(--duration-normal) ease, background-color var(--duration-normal) ease;
+  }
+
+  /* Whole-app tint when Islamic mode is active — kept extremely subtle so it
+     reads as atmosphere, never a filter. Mirrored via <html class="islamic-mode">. */
+  .islamic-mode body {
+    transition: background-color var(--duration-normal) ease;
+  }
+
+  /* Gender tint helpers for profile surfaces (subtle, non-stereotypical). */
+  .tint-male {
+    @apply bg-gradient-to-br from-blue-50 to-sky-100;
+  }
+  .tint-female {
+    @apply bg-gradient-to-br from-rose-50 to-pink-100;
+  }
+
   .diamond-glow {
     box-shadow: 0 0 0 2px #e11d48, 0 0 16px 2px #e11d4840;
   }
@@ -98,7 +127,9 @@
     .animate-shimmer,
     .animate-heart-pulse,
     .animate-sheet-up,
-    .animate-shake {
+    .animate-shake,
+    .photo-blur-transition,
+    .islamic-mode-fade {
       animation: none !important;
       transition: none !important;
     }

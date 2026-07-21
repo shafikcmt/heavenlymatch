@@ -1,6 +1,6 @@
 /// <reference path="../types/ziggy.d.ts" />
 import { usePage, Link } from '@inertiajs/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { PageProps } from '@/types'
 import {
   Home, Search, Heart, MessageCircle, Star, Bell,
@@ -11,6 +11,8 @@ import { useTranslation } from '@/lib/i18n'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { MobileTabs, type MobileTab } from '@/components/mobile/MobileTabs'
 import UserMenu from '@/components/UserMenu'
+import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
+import { useIslamicMode } from '@/contexts/IslamicModeContext'
 import { CommandPalette } from '@/components/search/CommandPalette'
 import { useCommandPalette } from '@/hooks/useCommandPalette'
 
@@ -51,10 +53,17 @@ function getPageTitleKey(path: string): string {
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { flash, completion, access, unread_notifications } = usePage<PageProps>().props
+  const { auth, flash, completion, access, unread_notifications } = usePage<PageProps>().props
   const { t } = useTranslation()
   const { open: cmdkOpen, setOpen: setCmdkOpen, close: closeCmdk } = useCommandPalette()
+  const { seedFromAccount } = useIslamicMode()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Seed the client Islamic-mode default from the user's persisted account mode.
+  // An explicit header toggle (localStorage) still takes precedence over this.
+  useEffect(() => {
+    seedFromAccount(auth.user?.platform_mode === 'islamic')
+  }, [auth.user?.platform_mode, seedFromAccount])
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const activeTab = getActiveTab(currentPath)
   const pageTitle = t('common', getPageTitleKey(currentPath))
@@ -207,6 +216,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 )}
               </Link>
             )}
+            <IslamicModeToggle />
             <div className="h-6 w-px bg-slate-200" />
             <UserMenu />
           </div>
@@ -254,6 +264,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   )}
                 </Link>
               )}
+
+              {/* Islamic mode — icon-only pill on the compact brand bar */}
+              <IslamicModeToggle inverted showLabel={false} />
 
               {/* Profile dropdown — identity, mode, language, settings, logout */}
               <UserMenu inverted />
