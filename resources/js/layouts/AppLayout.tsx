@@ -2,12 +2,10 @@
 import { usePage, Link } from '@inertiajs/react'
 import { useEffect, useState } from 'react'
 import type { PageProps } from '@/types'
-import {
-  Home, Search, Heart, MessageCircle, Star, Bell,
-  Menu, X, Sparkles, Crown, TrendingUp, FileEdit, Settings, LogOut,
-} from 'lucide-react'
+import { Search, Bell, Menu, Crown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
+import AppSidebar from '@/components/AppSidebar'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { MobileTabs, type MobileTab } from '@/components/mobile/MobileTabs'
 import UserMenu from '@/components/UserMenu'
@@ -16,7 +14,8 @@ import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
 import { CommandPalette } from '@/components/search/CommandPalette'
 import { useCommandPalette } from '@/hooks/useCommandPalette'
-import { SlidingNav, type SlidingNavItem } from '@/components/SlidingNav'
+
+const LS_COLLAPSED = 'hm_sidebar_collapsed'
 
 // Determine which tab key is active from the current path
 function getActiveTab(path: string): string {
@@ -42,20 +41,27 @@ const MATCH_TABS: MobileTab[] = [
 const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/interests/received', '/profile/who-viewed']
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { auth, completion, access, unread_notifications } = usePage<PageProps>().props
+  const { auth, access, unread_notifications } = usePage<PageProps>().props
   const { t } = useTranslation()
   const { open: cmdkOpen, setOpen: setCmdkOpen, close: closeCmdk } = useCommandPalette()
   const { seedFromAccount } = useIslamicMode()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() =>
+    typeof window !== 'undefined' && window.localStorage.getItem(LS_COLLAPSED) === '1',
+  )
   const [scrolled, setScrolled] = useState(false)
 
   // Seed the client Islamic-mode default from the user's persisted account mode.
-  // An explicit header toggle (localStorage) still takes precedence over this.
   useEffect(() => {
     seedFromAccount(auth.user?.platform_mode === 'islamic')
   }, [auth.user?.platform_mode, seedFromAccount])
 
-  // Header gains a shadow once the page is scrolled past 10px.
+  // Persist the desktop collapse preference.
+  useEffect(() => {
+    window.localStorage.setItem(LS_COLLAPSED, collapsed ? '1' : '0')
+  }, [collapsed])
+
+  // Top bar gains a shadow once the page is scrolled past 10px.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10)
     onScroll()
@@ -63,85 +69,58 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Lock body scroll while the full-screen mobile menu is open.
+  // Lock body scroll while the mobile drawer is open.
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    document.body.style.overflow = sidebarOpen ? 'hidden' : ''
     return () => { document.body.style.overflow = '' }
-  }, [menuOpen])
+  }, [sidebarOpen])
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const activeTab = getActiveTab(currentPath)
 
   // Matching features unlock only once the biodata is approved.
   const fullAccess = access ? access.can_access_matches : true
-  // Match-list tabs + notification bell are only meaningful for approved users.
   const showTabs = fullAccess && TAB_PATHS.some(p => currentPath.startsWith(p))
   const showBell = fullAccess
 
-  // Conditional nav: before approval show only Dashboard + Biodata
-  const biodataItem = {
-    label: access && !access.has_biodata ? t('dashboard', 'complete_biodata') : t('common', 'edit_biodata'),
-    href: '/biodata/wizard',
-    icon: FileEdit,
-  }
-  const navItems = fullAccess
-    ? [
-        { label: t('common', 'dashboard'),     href: '/dashboard',          icon: Home },
-        { label: t('common', 'matches'),       href: '/matches',            icon: Sparkles },
-        { label: t('common', 'search'),        href: '/search',             icon: Search },
-        { label: t('common', 'interests'),     href: '/interests/received', icon: Heart },
-        { label: t('common', 'inbox'),         href: '/inbox',              icon: MessageCircle },
-        { label: t('common', 'shortlist'),     href: '/shortlist',          icon: Star },
-        { label: t('common', 'notifications'), href: '/notifications',      icon: Bell },
-      ]
-    : [
-        { label: t('common', 'dashboard'), href: '/dashboard', icon: Home },
-        biodataItem,
-      ]
-
-  const isActive = (href: string) => currentPath === href || currentPath.startsWith(href + '/')
-
-  const slidingItems: SlidingNavItem[] = navItems.map(({ label, href }) => ({
-    label,
-    href,
-    active: isActive(href),
-    badge: href === '/notifications' && unread_notifications > 0 ? unread_notifications : undefined,
-  }))
-
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* ── Glassmorphism header ── */}
-      <header
-        className={cn(
-          'sticky top-0 z-40 border-b border-white/20 bg-white/80 backdrop-blur-xl transition-shadow duration-300',
-          scrolled && 'shadow-sm',
-        )}
-      >
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 lg:px-6">
-          {/* Hamburger (mobile) */}
+      {/* ── Primary nav: collapsible sidebar (desktop) / drawer (mobile) ── */}
+      <AppSidebar
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed(v => !v)}
+        mobileOpen={sidebarOpen}
+        onCloseMobile={() => setSidebarOpen(false)}
+      />
+
+      {/* ── Content column (offset by the sidebar on desktop) ── */}
+      <div className={cn('flex min-h-screen flex-col transition-all duration-300', collapsed ? 'lg:ml-16' : 'lg:ml-64')}>
+        {/* ── Slim top bar ── */}
+        <header
+          className={cn(
+            'sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/20 bg-white/80 px-4 backdrop-blur-xl transition-shadow duration-300 lg:px-6',
+            scrolled && 'shadow-sm',
+          )}
+        >
+          {/* Hamburger (mobile) opens the sidebar drawer */}
           <button
-            onClick={() => setMenuOpen(true)}
+            onClick={() => setSidebarOpen(true)}
             aria-label={t('common', 'menu') || 'Menu'}
             className="text-slate-600 hover:text-slate-900 lg:hidden"
           >
             <Menu size={22} />
           </button>
 
-          {/* Logo — rose accent */}
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600 shadow-sm shadow-primary-600/30">
+          {/* Logo — mobile only (desktop logo lives in the sidebar) */}
+          <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600">
               <Crown size={16} className="text-white" />
             </span>
-            <span className="hidden font-bold tracking-tight text-slate-900 sm:inline">HeavenlyMatch</span>
+            <span className="font-bold tracking-tight text-slate-900 sm:inline">HeavenlyMatch</span>
           </Link>
 
-          {/* Center nav — sliding pill */}
-          <nav className="mx-auto hidden lg:block">
-            <SlidingNav items={slidingItems} />
-          </nav>
-
           {/* Right cluster */}
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {fullAccess && (
               <button
                 type="button"
@@ -165,9 +144,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </button>
             )}
 
-            <div className="hidden sm:block"><LanguageSwitcher /></div>
-            <div className="hidden sm:block"><IslamicModeToggle showLabel={false} /></div>
-
             {showBell && (
               <Link
                 href="/notifications"
@@ -183,10 +159,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             )}
 
+            <LanguageSwitcher />
+            <div className="hidden sm:block"><IslamicModeToggle showLabel={false} /></div>
+
             <div className="hidden h-6 w-px bg-slate-200 sm:block" />
             <UserMenu />
           </div>
-        </div>
+        </header>
 
         {/* Scrollable match tabs — only on match-list pages (mobile) */}
         {showTabs && (
@@ -194,25 +173,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <MobileTabs tabs={MATCH_TABS} activeKey={activeTab} />
           </div>
         )}
-      </header>
 
-      {/* ── Full-screen mobile menu ── */}
-      {menuOpen && (
-        <MobileMenu
-          navItems={navItems}
-          isActive={isActive}
-          unread={unread_notifications}
-          completion={completion}
-          onClose={() => setMenuOpen(false)}
-        />
-      )}
+        {/* Flash messages surface as toasts globally (see FlashToaster). */}
 
-      {/* Flash messages surface as toasts globally (see FlashToaster). */}
-
-      {/* Page content */}
-      <main className="mx-auto max-w-7xl flex-1 p-4 pb-24 lg:p-6 lg:pb-6">
-        {children}
-      </main>
+        {/* Page content */}
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-24 lg:p-6 lg:pb-6">
+          {children}
+        </main>
+      </div>
 
       <MobileBottomNav />
 
@@ -221,104 +189,3 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     </div>
   )
 }
-
-interface NavItem {
-  label: string
-  href: string
-  icon: typeof Home
-}
-
-function MobileMenu({
-  navItems, isActive, unread, completion, onClose,
-}: {
-  navItems: NavItem[]
-  isActive: (href: string) => boolean
-  unread: number
-  completion: PageProps['completion']
-  onClose: () => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white/95 backdrop-blur-xl lg:hidden">
-      {/* Overlay header */}
-      <div className="flex h-16 items-center gap-2 px-4">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600">
-          <Crown size={16} className="text-white" />
-        </span>
-        <span className="font-bold tracking-tight text-slate-900">HeavenlyMatch</span>
-        <button onClick={onClose} aria-label={t('common', 'close') || 'Close'} className="ml-auto rounded-full p-2 text-slate-500 hover:bg-slate-100">
-          <X size={22} />
-        </button>
-      </div>
-
-      {/* Staggered nav links */}
-      <nav className="flex-1 overflow-y-auto px-4 py-2">
-        {navItems.map(({ label, href, icon: Icon }, i) => {
-          const active = isActive(href)
-          const badge = href === '/notifications' && unread > 0 ? unread : 0
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onClose}
-              style={{ animationDelay: `${i * 45}ms`, animationFillMode: 'backwards' }}
-              className={cn(
-                'animate-fade-in mb-1 flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base font-semibold transition-colors',
-                active ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-100',
-              )}
-            >
-              <Icon size={20} className={active ? 'text-primary-700' : 'text-slate-400'} />
-              {label}
-              {badge > 0 && (
-                <span className="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white">
-                  {badge > 9 ? '9+' : badge}
-                </span>
-              )}
-            </Link>
-          )
-        })}
-
-        {/* Completion nudge */}
-        {completion && completion.percentage < 100 && (
-          <Link
-            href={completion.next_step_url}
-            onClick={onClose}
-            style={{ animationDelay: `${navItems.length * 45}ms`, animationFillMode: 'backwards' }}
-            className="animate-fade-in mt-2 block rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3"
-          >
-            <div className="mb-1 flex items-center justify-between">
-              <span className="flex items-center gap-1 text-sm font-medium text-amber-800">
-                <TrendingUp size={12} /> {t('dashboard', 'profile_pct', { n: completion.percentage })}
-              </span>
-              <span className="text-xs text-amber-600">{t('dashboard', 'profile_complete_cta')}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-amber-200">
-              <div className="h-full rounded-full bg-amber-500 transition-all" style={{ width: `${completion.percentage}%` }} />
-            </div>
-          </Link>
-        )}
-      </nav>
-
-      {/* Overlay footer — preferences + account */}
-      <div className="space-y-3 border-t border-slate-100 p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">{t('common', 'language')}</span>
-          <LanguageSwitcher />
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-500">{t('common', 'mode')}</span>
-          <IslamicModeToggle />
-        </div>
-        <div className="flex gap-2 pt-1">
-          <Link href="/settings" onClick={onClose} className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <Settings size={16} /> {t('common', 'settings')}
-          </Link>
-          <Link href={route('logout')} method="post" as="button" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary-50 py-2.5 text-sm font-semibold text-primary-600 hover:bg-primary-100">
-            <LogOut size={16} /> {t('common', 'logout')}
-          </Link>
-        </div>
-      </div>
-    </div>
-  )
-}
-
