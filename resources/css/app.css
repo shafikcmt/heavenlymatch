@@ -28,6 +28,38 @@
   }
 }
 
+@layer components {
+  /* ── Button ripple ── spawned by Button.tsx on press; a currentColor circle
+     that scales out and fades. Button base is relative + overflow-hidden. */
+  .btn-ripple {
+    position: absolute;
+    border-radius: 9999px;
+    transform: scale(0);
+    background: currentColor;
+    opacity: 0.3;
+    pointer-events: none;
+    animation: btn-ripple 600ms linear;
+  }
+
+  /* ── Toast ── entrance/exit + swipe handled by Radix data-state/data-swipe. */
+  .toast-root[data-state='open'] {
+    animation: toast-in 0.3s var(--ease-spring);
+  }
+  .toast-root[data-state='closed'] {
+    animation: toast-out 0.2s ease-in forwards;
+  }
+  .toast-root[data-swipe='move'] {
+    transform: translateX(var(--radix-toast-swipe-move-x));
+  }
+  .toast-root[data-swipe='cancel'] {
+    transform: translateX(0);
+    transition: transform 0.2s ease-out;
+  }
+  .toast-root[data-swipe='end'] {
+    animation: toast-out 0.2s ease-in forwards;
+  }
+}
+
 @layer utilities {
   .private-photo {
     -webkit-user-select: none;
@@ -66,6 +98,50 @@
 
   .diamond-glow {
     box-shadow: 0 0 0 2px #e11d48, 0 0 16px 2px #e11d4840;
+  }
+
+  /* Keyframes for the ripple + toast utilities defined in the components layer. */
+  @keyframes btn-ripple {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(-16px) scale(0.96);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+  @media (min-width: 640px) {
+    @keyframes toast-in {
+      from {
+        transform: translateX(100%) scale(0.96);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+  }
+  @keyframes toast-out {
+    to {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-progress {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
   }
 
   .gradient-text {
@@ -128,6 +204,8 @@
     .animate-heart-pulse,
     .animate-sheet-up,
     .animate-shake,
+    .btn-ripple,
+    .toast-root,
     .photo-blur-transition,
     .islamic-mode-fade {
       animation: none !important;

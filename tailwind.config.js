@@ -143,6 +143,15 @@ export default {
           '30%, 50%, 70%':   { transform: 'translateX(-4px)' },
           '40%, 60%':        { transform: 'translateX(4px)' },
         },
+        // Modal panel: scale + fade entrance/exit (spring on the way in)
+        'modal-in': {
+          '0%':   { opacity: '0', transform: 'scale(0.95)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        'modal-out': {
+          '0%':   { opacity: '1', transform: 'scale(1)' },
+          '100%': { opacity: '0', transform: 'scale(0.95)' },
+        },
       },
       animation: {
         'ring-draw':       'ring-draw 1s ease-out forwards',
@@ -154,6 +163,8 @@ export default {
         'heart-pulse':     'heart-pulse 0.4s ease-in-out 2',
         'sheet-up':        'sheet-up 0.3s ease-out',
         'shake':           'shake 0.4s ease-in-out',
+        'modal-in':        'modal-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'modal-out':       'modal-out 0.15s ease-in forwards',
       },
     },
   },

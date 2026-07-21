@@ -8,6 +8,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createRoot } from 'react-dom/client'
 import { route } from 'ziggy-js'
 import { IslamicModeProvider } from '@/contexts/IslamicModeContext'
+import { ToastProvider } from '@/components/ui/Toast'
 
 const appName = (window as unknown as Record<string, unknown>)['appName'] as string || 'HeavenlyMatch'
 
@@ -35,7 +36,9 @@ createInertiaApp({
 
     createRoot(el).render(
       <IslamicModeProvider>
-        <App {...props} />
+        <ToastProvider>
+          <App {...props} />
+        </ToastProvider>
       </IslamicModeProvider>,
     )
   },
