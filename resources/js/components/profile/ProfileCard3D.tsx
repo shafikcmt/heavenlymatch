@@ -1,7 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { useState } from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
-import { Heart, MessageCircle, ArrowRight, EyeOff, Lock, MapPin, X } from 'lucide-react'
+import { Heart, MessageCircle, ArrowRight, EyeOff, Lock, MapPin, X, BarChart3 } from 'lucide-react'
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -14,7 +14,17 @@ interface Props {
   isShortlisted?: boolean
   interestSent?: boolean
   isNew?: boolean
+  /** Denser, equal-height layout (shorter photo, icon-only breakdown + access). */
+  compact?: boolean
   className?: string
+}
+
+const SCORE_LABEL: Record<string, string> = {
+  age:        'score_age',
+  location:   'score_location',
+  religion:   'score_religion',
+  education:  'score_education',
+  occupation: 'score_occupation',
 }
 
 export function ProfileCard3D({
@@ -22,6 +32,7 @@ export function ProfileCard3D({
   isShortlisted = false,
   interestSent = false,
   isNew = false,
+  compact = false,
   className,
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -31,6 +42,7 @@ export function ProfileCard3D({
   const [shortlisted, setShortlisted] = useState(isShortlisted)
   const [interested, setInterested] = useState(interestSent)
   const [showGuard, setShowGuard] = useState(false)
+  const [showBreakdown, setShowBreakdown] = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy] = useState(false)
 
@@ -49,6 +61,15 @@ export function ProfileCard3D({
   ]
     .filter(Boolean)
     .join(', ')
+
+  const breakdownEntries = Object.entries(profile.score_breakdown ?? {}).filter(([, v]) => v > 0)
+  const hasBreakdown = breakdownEntries.length > 0
+
+  // ── Compact sizing tokens ──
+  const ringSize = compact ? 44 : 60
+  const ringStroke = compact ? 3 : 4
+  const actIconSize = compact ? 14 : 16
+  const actBtn = compact ? 'p-1.5' : 'p-2'
 
   const toggleShortlist = () => {
     if (shortlistBusy) return
@@ -116,10 +137,43 @@ export function ProfileCard3D({
         </div>
       )}
 
-      <div ref={tiltRef} className={cn('tilt-card group relative rounded-3xl hover:z-10', className)}>
-        <div className="relative overflow-hidden rounded-3xl border border-white/30 bg-white/80 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] backdrop-blur-lg">
+      {/* Score-breakdown modal — keeps the card height fixed (no inline expansion). */}
+      {showBreakdown && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowBreakdown(false)}>
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl" onClick={e => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BarChart3 size={16} className="text-primary-600" />
+                <h3 className="text-sm font-bold text-slate-900">{t('dashboard', 'score_breakdown')}</h3>
+              </div>
+              <button onClick={() => setShowBreakdown(false)} className="text-slate-400 hover:text-slate-600">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="space-y-2">
+              {breakdownEntries.map(([key, val]) => (
+                <div key={key} className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500">{t('dashboard', SCORE_LABEL[key] ?? key)}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-primary-500" style={{ width: `${Math.min(100, val)}%` }} />
+                    </div>
+                    <span className="w-6 text-right font-medium text-slate-700">{val}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div ref={tiltRef} className={cn('tilt-card group relative rounded-3xl hover:z-10', compact && 'h-full', className)}>
+        <div className={cn(
+          'relative overflow-hidden rounded-3xl border border-white/30 bg-white/80 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] backdrop-blur-lg',
+          compact && 'flex h-full flex-col',
+        )}>
           {/* ── Photo area ── */}
-          <div className="relative aspect-[4/5] overflow-hidden bg-slate-100">
+          <div className={cn('relative overflow-hidden bg-slate-100', compact ? 'aspect-square' : 'aspect-[4/5]')}>
             {profile.blurred ? (
               <>
                 <img
@@ -130,8 +184,8 @@ export function ProfileCard3D({
                   onError={e => { (e.target as HTMLImageElement).src = `/images/avatar-${profile.gender}.svg` }}
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900/30 text-white backdrop-blur-md">
-                  <EyeOff size={30} className="opacity-90" />
-                  <span className="text-sm font-semibold">{t('dashboard', 'photo_hidden')}</span>
+                  <EyeOff size={compact ? 24 : 30} className="opacity-90" />
+                  <span className={cn('font-semibold', compact ? 'text-xs' : 'text-sm')}>{t('dashboard', 'photo_hidden')}</span>
                 </div>
               </>
             ) : profile.has_photo && profile.photo_url ? (
@@ -153,7 +207,7 @@ export function ProfileCard3D({
                     : 'bg-gradient-to-br from-blue-50 to-sky-100',
                 )}
               >
-                <img src={`/images/avatar-${profile.gender}.svg`} alt={profile.name} className="h-20 w-20 opacity-40" />
+                <img src={`/images/avatar-${profile.gender}.svg`} alt={profile.name} className={cn('opacity-40', compact ? 'h-14 w-14' : 'h-20 w-20')} />
               </div>
             )}
 
@@ -161,7 +215,7 @@ export function ProfileCard3D({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent to-transparent" />
 
             {/* Badges (top-left) */}
-            <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+            <div className={cn('absolute flex flex-col items-start', compact ? 'left-2 top-2 gap-1' : 'left-3 top-3 gap-1.5')}>
               {profile.is_verified && <ProfileBadge variant="verified" title={t('dashboard', 'badge_verified')} />}
               {profile.is_premium && <ProfileBadge variant="premium" title={t('dashboard', 'badge_premium')} />}
               {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
@@ -169,23 +223,30 @@ export function ProfileCard3D({
 
             {/* Halal mode (top-right) */}
             {profile.platform_mode === 'islamic' && (
-              <span className="absolute right-3 top-3 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+              <span className={cn(
+                'absolute rounded-full bg-emerald-500/90 font-bold text-white backdrop-blur-sm',
+                compact ? 'right-2 top-2 px-1.5 py-0.5 text-[9px]' : 'right-3 top-3 px-2 py-0.5 text-[10px]',
+              )}>
                 ☪ {t('dashboard', 'halal_badge')}
               </span>
             )}
           </div>
 
           {/* ── Info area ── */}
-          <div className={cn('relative px-4 pb-4', score != null ? 'pt-9' : 'pt-6')}>
+          <div className={cn(
+            'relative',
+            compact ? 'flex flex-1 flex-col px-3 pb-3' : 'px-4 pb-4',
+            score != null ? (compact ? 'pt-7' : 'pt-9') : (compact ? 'pt-5' : 'pt-6'),
+          )}>
             {/* Compatibility ring around avatar (straddles the divider, left) */}
             {score != null && (
-              <div className="absolute -top-8 left-4">
-                <CompatibilityRing score={score} size={60} stroke={4}>
+              <div className={cn('absolute', compact ? '-top-6 left-3' : '-top-8 left-4')}>
+                <CompatibilityRing score={score} size={ringSize} stroke={ringStroke}>
                   <img
                     src={avatar}
                     alt=""
                     aria-hidden="true"
-                    className="h-11 w-11 rounded-full object-cover ring-2 ring-white"
+                    className={cn('rounded-full object-cover ring-2 ring-white', compact ? 'h-8 w-8' : 'h-11 w-11')}
                     onError={e => { (e.target as HTMLImageElement).src = `/images/avatar-${profile.gender}.svg` }}
                   />
                 </CompatibilityRing>
@@ -200,31 +261,34 @@ export function ProfileCard3D({
 
             {/* Floating action bar (straddles the divider, right) — hidden when photo is private */}
             {!profile.blurred && (
-              <div className="absolute -top-5 right-4 flex items-center gap-0.5 rounded-full bg-white/90 p-1 shadow-lg backdrop-blur">
+              <div className={cn(
+                'absolute flex items-center gap-0.5 rounded-full bg-white/90 p-1 shadow-lg backdrop-blur',
+                compact ? '-top-4 right-3' : '-top-5 right-4',
+              )}>
                 <button
                   type="button"
                   onClick={toggleShortlist}
                   disabled={shortlistBusy}
                   aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-                  className="rounded-full p-2 transition-colors hover:bg-slate-100 disabled:opacity-60"
+                  className={cn('rounded-full transition-colors hover:bg-slate-100 disabled:opacity-60', actBtn)}
                 >
-                  <Heart size={16} className={shortlisted ? 'fill-primary-500 text-primary-500' : 'text-slate-500'} />
+                  <Heart size={actIconSize} className={shortlisted ? 'fill-primary-500 text-primary-500' : 'text-slate-500'} />
                 </button>
                 <button
                   type="button"
                   onClick={handleInterest}
                   disabled={interested || interestBusy}
                   aria-label={t('dashboard', 'message_btn')}
-                  className="rounded-full p-2 transition-colors hover:bg-slate-100 disabled:opacity-60"
+                  className={cn('rounded-full transition-colors hover:bg-slate-100 disabled:opacity-60', actBtn)}
                 >
-                  <MessageCircle size={16} className={interested ? 'fill-emerald-100 text-emerald-500' : 'text-slate-500'} />
+                  <MessageCircle size={actIconSize} className={interested ? 'fill-emerald-100 text-emerald-500' : 'text-slate-500'} />
                 </button>
                 <Link
                   href={profileUrl}
                   aria-label={t('dashboard', 'view_profile')}
-                  className="rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100"
+                  className={cn('rounded-full text-slate-500 transition-colors hover:bg-slate-100', actBtn)}
                 >
-                  <ArrowRight size={16} />
+                  <ArrowRight size={actIconSize} />
                 </Link>
               </div>
             )}
@@ -232,13 +296,16 @@ export function ProfileCard3D({
             {/* Name */}
             <Link
               href={profileUrl}
-              className="block truncate font-display text-xl font-bold text-slate-900 transition-colors hover:text-primary-600"
+              className={cn(
+                'block truncate font-display font-bold text-slate-900 transition-colors hover:text-primary-600',
+                compact ? 'text-base' : 'text-xl',
+              )}
             >
               {profile.name}
             </Link>
 
             {/* Age · location */}
-            <p className="mt-0.5 flex items-center gap-1 text-sm text-slate-500">
+            <p className={cn('mt-0.5 flex items-center gap-1 text-slate-500', compact ? 'text-xs' : 'text-sm')}>
               <span>{profile.age ? `${profile.age} ${t('common', 'yrs')}` : '—'}</span>
               {location && (
                 <>
@@ -249,22 +316,56 @@ export function ProfileCard3D({
               )}
             </p>
 
-            {/* Request Access (private photo) */}
-            {profile.blurred && (
-              <button
-                type="button"
-                onClick={handleInterest}
-                disabled={interested || interestBusy}
-                className={cn(
-                  'mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-70',
-                  interested
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'bg-primary-600 text-white hover:bg-primary-700',
-                )}
-              >
-                <Lock size={14} />
-                {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'request_access')}
-              </button>
+            {compact ? (
+              /* Uniform bottom bar — same height whether it shows the access button
+                 or the breakdown icon (or nothing), so every card lines up. */
+              <div className="mt-auto flex min-h-[2.25rem] items-end pt-2.5">
+                {profile.blurred ? (
+                  <button
+                    type="button"
+                    onClick={handleInterest}
+                    disabled={interested || interestBusy}
+                    title={t('dashboard', 'request_access')}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-70',
+                      interested
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100',
+                    )}
+                  >
+                    <Lock size={12} />
+                    {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'request_access')}
+                  </button>
+                ) : hasBreakdown ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowBreakdown(true)}
+                    aria-label={t('dashboard', 'score_breakdown')}
+                    title={t('dashboard', 'score_breakdown')}
+                    className="inline-flex items-center justify-center rounded-full bg-slate-100 p-1.5 text-slate-500 transition-colors hover:bg-primary-50 hover:text-primary-600"
+                  >
+                    <BarChart3 size={15} />
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              /* Non-compact (Search / Shortlist) — unchanged full-width access pill. */
+              profile.blurred && (
+                <button
+                  type="button"
+                  onClick={handleInterest}
+                  disabled={interested || interestBusy}
+                  className={cn(
+                    'mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-70',
+                    interested
+                      ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'bg-primary-600 text-white hover:bg-primary-700',
+                  )}
+                >
+                  <Lock size={14} />
+                  {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'request_access')}
+                </button>
+              )
             )}
           </div>
         </div>
