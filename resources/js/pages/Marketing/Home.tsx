@@ -186,26 +186,26 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
 
       {/* ── Search band — overlaps the hero bottom ─────────────────────────────── */}
       <div className="relative z-20 -mt-14 px-4 pb-4">
-        <div className="mx-auto max-w-4xl rounded-2xl border border-white/60 bg-white/80 p-5 shadow-glass backdrop-blur-xl sm:p-6">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-white/60 bg-white/80 p-4 shadow-glass backdrop-blur-xl sm:p-6">
           <form
             onSubmit={handleHeroSearch}
-            className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-4"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end lg:gap-3"
           >
-            {/* Looking for */}
-            <div className="lg:flex-1">
+            {/* Looking for — segmented control */}
+            <div className="sm:col-span-2 lg:w-auto">
               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                 {t('marketing', 'hero_looking_for')}
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex h-11 rounded-xl border border-slate-200 bg-slate-100 p-1">
                 {(['bride', 'groom'] as const).map(v => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => setLookingFor(v)}
-                    className={`h-11 rounded-xl border-2 text-sm font-semibold transition-all ${
+                    className={`flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors lg:flex-none lg:px-6 ${
                       lookingFor === v
-                        ? 'border-primary-600 bg-primary-600 text-white shadow-sm'
-                        : 'border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50'
+                        ? 'bg-primary-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     {v === 'bride' ? t('marketing', 'hero_bride_label') : t('marketing', 'hero_groom_label')}
@@ -215,7 +215,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
             </div>
 
             {/* Age From */}
-            <div className="lg:w-28">
+            <div className="lg:w-24">
               <SelectField
                 label={t('marketing', 'hero_age_from')}
                 value={heroSearch.age_min}
@@ -229,7 +229,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
             </div>
 
             {/* Age To */}
-            <div className="lg:w-28">
+            <div className="lg:w-24">
               <SelectField
                 label={t('marketing', 'hero_age_to')}
                 value={heroSearch.age_max}
@@ -245,7 +245,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
             </div>
 
             {/* Location — division (resets district on change) */}
-            <div className="lg:w-36">
+            <div className="lg:w-40">
               <SelectField
                 label={t('marketing', 'hero_division')}
                 value={heroSearch.division}
@@ -261,7 +261,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
             </div>
 
             {/* Location — district (cascades from division) */}
-            <div className="lg:w-36">
+            <div className="lg:w-52">
               <SelectField
                 label={t('marketing', 'hero_district')}
                 value={heroSearch.district}
@@ -278,14 +278,16 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
               </SelectField>
             </div>
 
-            {/* Submit */}
-            <button
-              type="submit"
-              className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-7 text-sm font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-700 active:scale-[0.98] lg:w-auto"
-            >
-              <Search size={16} />
-              {t('marketing', 'hero_search_btn')}
-            </button>
+            {/* Submit — fills the remaining width on desktop */}
+            <div className="sm:col-span-2 lg:flex-1">
+              <button
+                type="submit"
+                className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-7 text-sm font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-700 active:scale-[0.98]"
+              >
+                <Search size={16} />
+                {t('marketing', 'hero_search_btn')}
+              </button>
+            </div>
           </form>
         </div>
       </div>
