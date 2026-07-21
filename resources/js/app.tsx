@@ -37,7 +37,14 @@ createInertiaApp({
     createRoot(el).render(
       <IslamicModeProvider>
         <ToastProvider>
-          <App {...props} />
+          {/* Keyed wrapper replays the fade+rise entrance on each navigation. */}
+          <App {...props}>
+            {({ Component, key, props: pageProps }) => (
+              <div key={key} className="page-transition">
+                <Component {...pageProps} />
+              </div>
+            )}
+          </App>
         </ToastProvider>
       </IslamicModeProvider>,
     )

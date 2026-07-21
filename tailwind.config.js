@@ -152,6 +152,22 @@ export default {
           '0%':   { opacity: '1', transform: 'scale(1)' },
           '100%': { opacity: '0', transform: 'scale(0.95)' },
         },
+        // Gentle idle bob for hero art / floating accents.
+        'float': {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%':      { transform: 'translateY(-10px)' },
+        },
+        // Pop-in for badges / freshly added items.
+        'pop': {
+          '0%':   { transform: 'scale(0)', opacity: '0' },
+          '70%':  { transform: 'scale(1.2)' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        // Subtle page entrance (fade + rise), paired with Inertia navigation.
+        'page-in': {
+          '0%':   { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'ring-draw':       'ring-draw 1s ease-out forwards',
@@ -165,6 +181,9 @@ export default {
         'shake':           'shake 0.4s ease-in-out',
         'modal-in':        'modal-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
         'modal-out':       'modal-out 0.15s ease-in forwards',
+        'float':           'float 6s ease-in-out infinite',
+        'pop':             'pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        'page-in':         'page-in 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
       },
     },
   },

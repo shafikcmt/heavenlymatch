@@ -26,6 +26,87 @@
   .glass {
     @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-glass;
   }
+
+  /* Larger hover lift for feature cards — pairs with hover:shadow-lg. */
+  .card-hover-lg {
+    transition: transform var(--duration-normal) var(--ease-spring),
+                box-shadow var(--duration-normal) var(--ease-spring);
+    @apply hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* ── Scroll reveal (useScrollReveal / <Reveal>) ──────────────────────────
+     Elements start hidden + offset and transition to their resting state when
+     `.is-visible` is added by the IntersectionObserver. Direction comes from a
+     modifier class; stagger via inline transition-delay. */
+  .reveal {
+    opacity: 0;
+    transition: opacity var(--duration-slow) cubic-bezier(0.4, 0, 0.2, 1),
+                transform var(--duration-slow) cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity, transform;
+  }
+  .reveal-fade-up    { transform: translateY(24px); }
+  .reveal-fade-in    { transform: none; }
+  .reveal-scale-in   { transform: scale(0.94); }
+  .reveal-slide-left { transform: translateX(32px); }
+  .reveal-slide-right { transform: translateX(-32px); }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Center-out animated underline for text links. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    right: 50%;
+    bottom: -2px;
+    height: 2px;
+    background: currentColor;
+    transition: left var(--duration-normal) var(--ease-spring),
+                right var(--duration-normal) var(--ease-spring);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    left: 0;
+    right: 0;
+  }
+
+  /* Favorite heart burst — radial particles fired on `.is-bursting`. */
+  .heart-burst {
+    position: relative;
+  }
+  .heart-burst::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle, theme('colors.primary.400') 20%, transparent 22%) 12% 20% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.primary.500') 20%, transparent 22%) 88% 22% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.accent.400') 20%, transparent 22%) 18% 82% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.primary.400') 20%, transparent 22%) 82% 80% / 22% 22% no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .heart-burst.is-bursting::before {
+    animation: heart-burst 0.5s ease-out;
+  }
+
+  /* Pull-to-refresh spinner (mobile) — arc that spins while pulling/refreshing. */
+  .ptr-spinner {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 2px solid theme('colors.slate.200');
+    border-top-color: theme('colors.primary.600');
+  }
+  .ptr-spinner.is-spinning {
+    animation: ptr-spin 0.7s linear infinite;
+  }
 }
 
 @layer components {
@@ -143,6 +224,18 @@
       transform: scaleX(0);
     }
   }
+  @keyframes heart-burst {
+    0%   { opacity: 1; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes ptr-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Inertia page transition — replayed on each navigation (see app.tsx). */
+  .page-transition {
+    animation: page-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
 
   .gradient-text {
     background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
@@ -204,14 +297,28 @@
     .animate-heart-pulse,
     .animate-sheet-up,
     .animate-shake,
+    .animate-float,
+    .animate-pop,
+    .animate-page-in,
     .btn-ripple,
     .toast-root,
+    .page-transition,
+    .reveal,
+    .link-underline::after,
+    .heart-burst.is-bursting::before,
+    .ptr-spinner.is-spinning,
     .photo-blur-transition,
     .islamic-mode-fade {
       animation: none !important;
       transition: none !important;
     }
-    .card-hover:hover {
+    /* Reveal must not leave content stuck hidden/offset when motion is off. */
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .card-hover:hover,
+    .card-hover-lg:hover {
       transform: none;
     }
   }
