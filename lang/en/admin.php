@@ -30,6 +30,31 @@ return [
     'recent_users'       => 'Recent Registrations',
     'revenue_label'      => 'Total Revenue (BDT)',
 
+    // ── Dashboard shell (redesign) ───────────────────────────────────────────
+    'search_placeholder'    => 'Search users…',
+    'notifications'         => 'Notifications',
+    'no_pending_items'      => 'Nothing pending 🎉',
+    'toggle_theme'          => 'Toggle theme',
+    'collapse_sidebar'      => 'Collapse sidebar',
+    'expand_sidebar'        => 'Expand sidebar',
+    'breadcrumb_home'       => 'Admin',
+    'sign_out'              => 'Sign out',
+    // Headline cards
+    'pending_approvals'     => 'Pending Approvals',
+    'revenue_today'         => "Today's Revenue",
+    'vs_yesterday'          => 'vs yesterday',
+    'last_7_days'           => 'last 7 days',
+    // Charts
+    'chart_user_growth'     => 'User Growth',
+    'chart_user_growth_sub' => 'Last 30 days',
+    'chart_revenue'         => 'Revenue',
+    'chart_revenue_sub'     => 'Last 6 months',
+    'chart_gender'          => 'Gender Split',
+    'chart_top_locations'   => 'Top Locations',
+    'chart_no_data'         => 'No data yet',
+    'gender_male'           => 'Male',
+    'gender_female'         => 'Female',
+
     // ── User management ──────────────────────────────────────────────────────
     'users_title'          => 'User Management',
     'user_details'         => 'User Details',

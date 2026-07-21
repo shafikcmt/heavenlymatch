@@ -94,6 +94,14 @@ class HandleInertiaRequests extends Middleware
                     ->whereNull('read_at')
                     ->count()
                 : 0,
+            // Admin-only pending queue counts for the dashboard header bell.
+            // Returns null (no queries) for non-admins.
+            'admin_pending' => fn () => ($user && $user->is_admin) ? [
+                'payments' => \App\Models\PaymentTransaction::where('status', 'pending')
+                    ->whereNotNull('external_transaction_id')->count(),
+                'biodatas' => \App\Models\Biodata::where('status', 'pending')->count(),
+                'reports'  => \App\Models\ProfileReport::whereIn('status', ['open', 'reviewing'])->count(),
+            ] : null,
             'locale'        => $locale,
             'translations'  => fn () => $this->loadTranslations($locale),
             'googleEnabled'   => $this->isSocialEnabled('google'),

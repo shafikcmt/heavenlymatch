@@ -58,7 +58,14 @@ export interface PageProps {
   completion: CompletionData | null
   access: AccessState | null
   unread_notifications: number
+  admin_pending: AdminPending | null
   [key: string]: unknown
+}
+
+export interface AdminPending {
+  payments: number
+  biodatas: number
+  reports: number
 }
 
 export interface ProfileCard {

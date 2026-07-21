@@ -30,6 +30,31 @@ return [
     'recent_users'       => 'সাম্প্রতিক নিবন্ধন',
     'revenue_label'      => 'মোট আয় (টাকা)',
 
+    // ── Dashboard shell (redesign) ───────────────────────────────────────────
+    'search_placeholder'    => 'ব্যবহারকারী খুঁজুন…',
+    'notifications'         => 'নোটিফিকেশন',
+    'no_pending_items'      => 'কিছুই অপেক্ষমাণ নেই 🎉',
+    'toggle_theme'          => 'থিম পরিবর্তন',
+    'collapse_sidebar'      => 'সাইডবার সংকুচিত করুন',
+    'expand_sidebar'        => 'সাইডবার প্রসারিত করুন',
+    'breadcrumb_home'       => 'অ্যাডমিন',
+    'sign_out'              => 'সাইন আউট',
+    // Headline cards
+    'pending_approvals'     => 'অনুমোদনের অপেক্ষায়',
+    'revenue_today'         => 'আজকের আয়',
+    'vs_yesterday'          => 'গতকালের তুলনায়',
+    'last_7_days'           => 'গত ৭ দিন',
+    // Charts
+    'chart_user_growth'     => 'ব্যবহারকারী বৃদ্ধি',
+    'chart_user_growth_sub' => 'গত ৩০ দিন',
+    'chart_revenue'         => 'আয়',
+    'chart_revenue_sub'     => 'গত ৬ মাস',
+    'chart_gender'          => 'লিঙ্গ বিভাজন',
+    'chart_top_locations'   => 'শীর্ষ অবস্থান',
+    'chart_no_data'         => 'এখনও কোনো ডেটা নেই',
+    'gender_male'           => 'পুরুষ',
+    'gender_female'         => 'নারী',
+
     // ── User management ──────────────────────────────────────────────────────
     'users_title'          => 'ব্যবহারকারী ব্যবস্থাপনা',
     'user_details'         => 'ব্যবহারকারীর বিবরণ',
