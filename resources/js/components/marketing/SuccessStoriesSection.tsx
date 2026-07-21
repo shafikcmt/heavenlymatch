@@ -1,6 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link } from '@inertiajs/react'
-import { Lock } from 'lucide-react'
+import { Lock, Heart, Quote } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 
@@ -35,51 +35,52 @@ const FALLBACK = [
   { id: 6, couple: 'Sabbir & Maisha', date: 'Jan 2024', quoteKey: 'happily_quote_6',    islamic: false },
 ] as const
 
-// Gentle height variation so the multi-column layout reads as a masonry.
-const ASPECTS = ['aspect-[3/4]', 'aspect-[4/5]', 'aspect-[3/4]', 'aspect-[5/6]', 'aspect-[3/4]', 'aspect-[4/5]']
-
 // ── Card ──────────────────────────────────────────────────────────────────────
 
-function StoryCard({ story, aspect, marriedLabel }: { story: SuccessStory; aspect: string; marriedLabel: string }) {
+function StoryCard({ story, marriedLabel }: { story: SuccessStory; marriedLabel: string }) {
+  // No real photo → a small warm badge stands in for the couple (keeps the card
+  // compact instead of blowing up the rings/heart illustration).
+  const hasPhoto = story.image_url && story.image_url !== PLACEHOLDER
+
   return (
-    <figure className="group mb-5 break-inside-avoid overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition-all duration-normal hover:shadow-card-hover">
-      <div className={cn('relative overflow-hidden', aspect)}>
-        <img
-          src={story.image_url || PLACEHOLDER}
-          alt={story.couple_names}
-          loading="lazy"
-          className={cn(
-            'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105',
-            story.is_islamic_mode && 'scale-110 blur-md group-hover:scale-125',
-          )}
-          onError={e => {
-            ;(e.target as HTMLImageElement).src = PLACEHOLDER
-          }}
-        />
+    <figure className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-card transition-all duration-normal hover:-translate-y-1 hover:shadow-card-hover">
+      <div className="mb-3 flex items-center gap-3">
+        {hasPhoto ? (
+          <img
+            src={story.image_url}
+            alt={story.couple_names}
+            loading="lazy"
+            className={cn(
+              'h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm',
+              story.is_islamic_mode && 'blur-sm',
+            )}
+            onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
+          />
+        ) : (
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-100 to-amber-100 ring-2 ring-white">
+            <Heart size={18} className="fill-rose-400 text-rose-500" />
+          </span>
+        )}
 
-        {/* Bottom-up scrim — lightens on hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent to-transparent transition-colors duration-normal group-hover:from-slate-900/60" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-slate-900">{story.couple_names}</p>
+          <p className="text-xs text-slate-400">{marriedLabel}</p>
+        </div>
 
-        {/* Islamic-mode privacy pill */}
         {story.is_islamic_mode && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-slate-700 shadow-sm backdrop-blur">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
             <Lock size={9} />
             Islamic mode
           </span>
         )}
-
-        {/* Quote — slides up slightly on hover */}
-        <blockquote className="absolute inset-x-0 bottom-0 p-4">
-          <p className="translate-y-1 font-display text-sm italic leading-snug text-white transition-transform duration-normal ease-spring group-hover:translate-y-0">
-            &ldquo;{story.quote}&rdquo;
-          </p>
-        </blockquote>
       </div>
 
-      <figcaption className="p-4">
-        <p className="font-semibold text-slate-900">{story.couple_names}</p>
-        <p className="mt-0.5 text-xs text-slate-500">{marriedLabel}</p>
-      </figcaption>
+      <blockquote className="relative flex-1">
+        <Quote size={16} className="mb-1 text-primary-200" aria-hidden />
+        <p className="font-display text-sm italic leading-relaxed text-slate-600 line-clamp-4">
+          {story.quote}
+        </p>
+      </blockquote>
     </figure>
   )
 }
@@ -105,21 +106,20 @@ export default function SuccessStoriesSection({ stories, featuredImageUrl }: Pro
     <section className="bg-slate-50 px-4 py-16 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             {t('marketing', 'happily_title')}
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-slate-500">
+          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
             {t('marketing', 'happily_subtitle')}
           </p>
         </div>
 
-        {/* Masonry — 1 / 2 / 3 columns */}
-        <div className="gap-5 sm:columns-2 lg:columns-3">
-          {resolved.map((story, i) => (
+        {/* Equal-height grid — 1 / 2 / 3 / 4 columns */}
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {resolved.map(story => (
             <StoryCard
               key={story.id}
               story={story}
-              aspect={ASPECTS[i % ASPECTS.length]!}
               marriedLabel={t('marketing', 'married_on', { date: story.married_date })}
             />
           ))}
