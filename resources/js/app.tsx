@@ -38,14 +38,19 @@ createInertiaApp({
     createRoot(el).render(
       <IslamicModeProvider>
         <ToastProvider>
-          <FlashToaster />
-          <OfflineIndicator />
-          {/* Keyed wrapper replays the fade+rise entrance on each navigation. */}
           <App {...props}>
             {({ Component, key, props: pageProps }) => (
-              <div key={key} className="page-transition">
-                <Component {...pageProps} />
-              </div>
+              <>
+                {/* Rendered INSIDE <App> so usePage() / useTranslation() have
+                    Inertia's page context. These persist across navigations
+                    (only the keyed page div below remounts, replaying the
+                    entrance animation). */}
+                <FlashToaster />
+                <OfflineIndicator />
+                <div key={key} className="page-transition">
+                  <Component {...pageProps} />
+                </div>
+              </>
             )}
           </App>
         </ToastProvider>
