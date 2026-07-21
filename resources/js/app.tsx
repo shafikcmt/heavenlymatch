@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { route } from 'ziggy-js'
 import { IslamicModeProvider } from '@/contexts/IslamicModeContext'
 import { ToastProvider } from '@/components/ui/Toast'
+import { OfflineIndicator } from '@/components/ui/OfflineIndicator'
 
 const appName = (window as unknown as Record<string, unknown>)['appName'] as string || 'HeavenlyMatch'
 
@@ -37,6 +38,7 @@ createInertiaApp({
     createRoot(el).render(
       <IslamicModeProvider>
         <ToastProvider>
+          <OfflineIndicator />
           {/* Keyed wrapper replays the fade+rise entrance on each navigation. */}
           <App {...props}>
             {({ Component, key, props: pageProps }) => (

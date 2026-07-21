@@ -167,4 +167,31 @@ return [
     'today'         => 'আজ',
     'yesterday'     => 'গতকাল',
 
+    // ── Empty / error / offline states ───────────────────────────────────────
+    'retry'                 => 'আবার চেষ্টা করুন',
+    'go_home'               => 'হোমে যান',
+    'refresh'               => 'রিফ্রেশ',
+    'view_status'           => 'স্ট্যাটাস দেখুন',
+
+    'empty_no_results_title'   => 'কোনো ম্যাচ পাওয়া যায়নি',
+    'empty_no_results_desc'    => 'আরও প্রোফাইল দেখতে আপনার ফিল্টার শিথিল করুন।',
+    'empty_no_results_reset'   => 'ফিল্টার রিসেট করুন',
+    'empty_no_messages_title'  => 'আপনার ইনবক্স খালি',
+    'empty_no_messages_cta'    => 'প্রোফাইল ব্রাউজ করুন',
+    'empty_no_favorites_title' => 'আপনি এখনও কাউকে শর্টলিস্ট করেননি',
+    'empty_no_favorites_cta'   => 'ম্যাচ খুঁজুন',
+    'empty_no_notifications_title' => 'সব দেখা হয়ে গেছে!',
+    'empty_payment_pending_title'  => 'পেমেন্ট যাচাই চলছে',
+    'empty_payment_pending_desc'   => 'আমাদের অ্যাডমিন ২৪ ঘণ্টার মধ্যে আপনার পেমেন্ট যাচাই করবেন।',
+    'empty_profile_incomplete_title' => 'খুঁজে পেতে আপনার প্রোফাইল সম্পূর্ণ করুন',
+    'empty_profile_incomplete_cta'   => 'প্রোফাইল সম্পূর্ণ করুন',
+
+    'error_404_title'  => 'পেজ খুঁজে পাওয়া যায়নি',
+    'error_404_desc'   => 'আপনি যে পেজটি খুঁজছেন তা নেই বা সরানো হয়েছে।',
+    'error_500_title'  => 'কিছু একটা সমস্যা হয়েছে',
+    'error_500_desc'   => 'আমাদের টিমকে জানানো হয়েছে। একটু পরে আবার চেষ্টা করুন।',
+    'offline_title'    => 'আপনি অফলাইন',
+    'offline_desc'     => 'আপনার সংযোগ পরীক্ষা করুন — আমরা স্বয়ংক্রিয়ভাবে পুনরায় সংযোগ করব।',
+    'reconnecting'     => 'পুনরায় সংযোগ করা হচ্ছে…',
+
 ];

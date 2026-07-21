@@ -62,6 +62,27 @@ export function SkeletonCard({ className, ...props }: SkeletonProps) {
   )
 }
 
+/** A vertical list of avatar + two-line rows (inbox/notification placeholders). */
+export function SkeletonList({
+  rows = 5,
+  className,
+  ...props
+}: SkeletonProps & { rows?: number }) {
+  return (
+    <div className={cn('divide-y divide-slate-100', className)} {...props}>
+      {Array.from({ length: rows }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 py-3">
+          <SkeletonAvatar size={11} />
+          <div className="flex-1">
+            <Skeleton className="mb-2 h-3.5 w-1/3" />
+            <Skeleton className="h-3 w-2/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 /** Profile-card placeholder: avatar + name/meta lines + action row. */
 export function SkeletonProfile({ className, ...props }: SkeletonProps) {
   return (
