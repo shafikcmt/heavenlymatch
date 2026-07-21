@@ -18,4 +18,26 @@ return [
     'safety_notice'    => 'Keep conversations respectful. Never share personal phone numbers, financial details, or external links.',
     'report_link'      => 'Report this conversation',
 
+    // ── Premium chat UI ──────────────────────────────────────────────────────
+    'search_ph'        => 'Search conversations',
+    'select_title'     => 'Select a conversation',
+    'select_sub'       => 'Choose a conversation from the list to start chatting.',
+    'start_greeting'   => 'Start your conversation with a greeting.',
+    'online'           => 'Online',
+    'last_seen'        => 'Last seen :time',
+    'today'            => 'Today',
+    'yesterday'        => 'Yesterday',
+    'more'             => 'More',
+    'view_profile'     => 'View profile',
+    'report'           => 'Report',
+    'block'            => 'Block',
+    'attach'           => 'Attach file',
+    'emoji'            => 'Emoji',
+    'wali_cc'          => 'Include my Wali (guardian)',
+    'wali_cc_hint'     => 'A copy of your messages will be shared with your guardian (coming soon).',
+    'greeting_1'       => 'As-salamu alaykum',
+    'greeting_2'       => 'Wa alaykum as-salam wa rahmatullah',
+    'greeting_3'       => 'JazakAllah khair',
+    'greeting_4'       => 'How are you? In sha Allah, well.',
+
 ];

@@ -136,6 +136,13 @@ export default {
           '0%':   { transform: 'translateY(100%)' },
           '100%': { transform: 'translateY(0)' },
         },
+        // Wizard: shake a card/field on validation error
+        'shake': {
+          '10%, 90%':        { transform: 'translateX(-1px)' },
+          '20%, 80%':        { transform: 'translateX(2px)' },
+          '30%, 50%, 70%':   { transform: 'translateX(-4px)' },
+          '40%, 60%':        { transform: 'translateX(4px)' },
+        },
       },
       animation: {
         'ring-draw':       'ring-draw 1s ease-out forwards',
@@ -146,6 +153,7 @@ export default {
         'shimmer':         'shimmer 1.5s linear infinite',
         'heart-pulse':     'heart-pulse 0.4s ease-in-out 2',
         'sheet-up':        'sheet-up 0.3s ease-out',
+        'shake':           'shake 0.4s ease-in-out',
       },
     },
   },

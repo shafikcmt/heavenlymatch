@@ -1,6 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Head, router, useForm } from '@inertiajs/react'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -8,6 +8,9 @@ import { SearchableSelect } from '@/components/ui/SearchableSelect'
 import WritingAssistant from '@/components/ui/WritingAssistant'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
+import { Stepper } from '@/components/biodata/Stepper'
+import { SectionHeader, WizardSection } from '@/components/biodata/WizardSection'
+import { ChoiceChips, ChoiceCards, IslamicHighlightCard } from '@/components/biodata/IslamicFieldCard'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import {
@@ -1191,7 +1194,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     router.put(route('profile.photos.primary', index), {}, { preserveScroll: true })
   }
 
-  const { data, setData, post, processing, errors } = useForm<BiodataData>({
+  const { data, setData, post, processing, errors, isDirty } = useForm<BiodataData>({
     ...biodata,
     education_details: toEduList(biodata.education_details),
     brothers_details: toSiblingList(biodata.brothers_details),
@@ -1448,6 +1451,38 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const currentLabel = t('biodata', `step_labels.${step}`)
   const currentHelper = t('biodata', `step_helper.${step}`)
 
+  // ── Wizard UX: validation shake + scroll-to-error + 30s autosave ─────────────
+  const hasStepErrors = Object.keys(errors).length > 0
+  const errorKey = Object.keys(errors).join(',')
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (errorKey) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [errorKey])
+
+  const [savedToast, setSavedToast] = useState(false)
+  // Latest form state in a ref so the autosave interval can stay stable.
+  const autosaveRef = useRef({ data, isDirty, processing, savingDraft, step })
+  autosaveRef.current = { data, isDirty, processing, savingDraft, step }
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const s = autosaveRef.current
+      // Only when there are unsaved edits and nothing else is in flight.
+      if (!s.isDirty || s.processing || s.savingDraft) return
+      router.post(
+        route('biodata.save', { step: s.step }),
+        { ...(s.data as Record<string, unknown>), save_draft: true },
+        {
+          preserveScroll: true,
+          onSuccess: () => {
+            setSavedToast(true)
+            window.setTimeout(() => setSavedToast(false), 2000)
+          },
+        },
+      )
+    }, 30000)
+    return () => window.clearInterval(id)
+  }, [])
+
   const maritalStatusOpts = [
     { value: 'never_married', label: t('biodata', 'never_married') },
     { value: 'married',       label: t('biodata', 'married') },
@@ -1615,74 +1650,25 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
       <div className="max-w-[772px] mx-auto px-4 py-6 sm:py-8">
 
-        {/* Step-based progress (each step = 10%) */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="font-semibold text-primary-600 uppercase tracking-wide">
-              {t('biodata', 'wizard_subtitle', { step: String(step), total: String(totalSteps) })}
-            </span>
-            <span className="font-bold text-slate-700 tabular-nums">{step * 10}%</span>
-          </div>
-          <div className="h-2 rounded-full bg-slate-200 overflow-hidden mb-5">
-            <div
-              className="h-full rounded-full bg-primary-600 transition-all duration-500"
-              style={{ width: `${step * 10}%` }}
-            />
-          </div>
-
-          {/* Step circles with centered connector line */}
-          <div className="relative px-1">
-            <div className="absolute top-4 left-3 right-3 h-0.5 bg-slate-200" />
-            <div
-              className="absolute top-4 left-3 h-0.5 bg-emerald-400 transition-all duration-500"
-              style={{ width: `calc((100% - 1.5rem) * ${(step - 1) / (totalSteps - 1)})` }}
-            />
-            <div className="relative flex justify-between">
-              {Array.from({ length: totalSteps }, (_, i) => i + 1).map(num => {
-                const Icon = STEP_ICONS[num] ?? User
-                const done = step > num
-                const active = step === num
-                const clickable = num < step
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    title={steps[num]}
-                    onClick={() => clickable ? router.get(route('biodata.wizard', { step: num })) : undefined}
-                    className={cn('flex items-center justify-center', clickable ? 'cursor-pointer' : 'cursor-default')}
-                  >
-                    <span className={cn(
-                      'h-8 w-8 rounded-full flex items-center justify-center transition-all duration-200',
-                      done   ? 'bg-emerald-500 text-white hover:scale-105' :
-                      active ? 'bg-primary-600 text-white ring-4 ring-primary-100 scale-110 shadow-sm' :
-                               'bg-white text-slate-300 border-2 border-slate-200',
-                    )}>
-                      {done ? <CheckCircle size={15} /> : <Icon size={15} />}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
+        {/* Premium stepper (horizontal on desktop, scrollable rail on mobile) */}
+        <Stepper
+          steps={steps}
+          icons={STEP_ICONS}
+          current={step}
+          total={totalSteps}
+          onJump={num => router.get(route('biodata.wizard', { step: num }))}
+        />
 
         {/* Form card */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-
-          {/* Card header */}
-          <div className={cn('px-6 py-5 border-b border-slate-100',
-            step === 1 ? 'bg-gradient-to-r from-primary-50 via-white to-emerald-50' : 'bg-slate-50',
-          )}>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold text-primary-500 uppercase tracking-widest mb-0.5">
-                  {t('biodata', 'wizard_subtitle', { step: String(step), total: String(totalSteps) })}
-                </p>
-                <h2 className="text-lg font-bold text-slate-900 leading-tight">{currentLabel}</h2>
-                {currentHelper && (
-                  <p className="text-sm text-slate-500 mt-0.5 leading-snug">{currentHelper}</p>
-                )}
-              </div>
+        <WizardSection>
+          <SectionHeader
+            icon={STEP_ICONS[step] ?? User}
+            eyebrow={t('biodata', 'wizard_subtitle', { step: String(step), total: String(totalSteps) })}
+            title={currentLabel}
+            description={currentHelper || undefined}
+            progress={step * 10}
+            accent={step === 1}
+            action={
               <button
                 type="button"
                 onClick={saveDraft}
@@ -1692,11 +1678,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 <Save size={13} />
                 {savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}
               </button>
-            </div>
-          </div>
+            }
+          />
 
-          {/* Form */}
-          <form onSubmit={submit} className="p-6 space-y-5">
+          {/* Form — fades in on each server-driven step load */}
+          <form ref={formRef} onSubmit={submit} className={cn('p-6 space-y-5 animate-fade-in', hasStepErrors && 'animate-shake')}>
 
             {/* ── Step 1: Basic Information ── */}
             {step === 1 && (
@@ -1919,7 +1905,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         />
                       )}
                       {fcVisible('prayers_info') && (
-                        <SearchableSelect
+                        <ChoiceChips
                           label={fcLabel('prayers_info', t('biodata', 'prayers_info'))}
                           value={data.prayers_info ?? ''}
                           onChange={v => setData('prayers_info', v as never)}
@@ -1944,23 +1930,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       <SectionLabel>Appearance & Dress</SectionLabel>
                       {user.gender === 'female' ? (
                         <>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <SearchableSelect
-                              label={fcLabel('hijab_info', t('biodata', 'hijab_info'))}
-                              value={data.hijab_info ?? ''}
-                              onChange={v => setData('hijab_info', v as never)}
-                              options={hijabOpts}
-                              error={errors.hijab_info}
-                              required={fcRequired('hijab_info')}
-                            />
-                            <Input
-                              label={`${t('biodata', 'niqab_since')} (${t('common', 'optional')})`}
-                              value={data.niqab_since ?? ''}
-                              onChange={e => setData('niqab_since', e.target.value as never)}
-                              error={errors.niqab_since}
-                              placeholder={t('biodata', 'since_ph')}
-                            />
-                          </div>
+                          <ChoiceCards
+                            label={fcLabel('hijab_info', t('biodata', 'hijab_info'))}
+                            value={data.hijab_info ?? ''}
+                            onChange={v => setData('hijab_info', v as never)}
+                            options={hijabOpts}
+                            error={errors.hijab_info}
+                            required={fcRequired('hijab_info')}
+                          />
+                          <Input
+                            label={`${t('biodata', 'niqab_since')} (${t('common', 'optional')})`}
+                            value={data.niqab_since ?? ''}
+                            onChange={e => setData('niqab_since', e.target.value as never)}
+                            error={errors.niqab_since}
+                            placeholder={t('biodata', 'since_ph')}
+                          />
                           <WizardTextarea
                             label={`${t('biodata', 'purdah_details')} (${t('common', 'optional')})`}
                             value={(data.purdah_details as string) ?? ''}
@@ -1974,25 +1958,22 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         </>
                       ) : (
                         <>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <SearchableSelect
-                              label={fcLabel('beard_info', t('biodata', 'beard_info'))}
-                              value={data.beard_info ?? ''}
-                              onChange={v => setData('beard_info', v as never)}
-                              options={BEARD_OPTIONS}
-                              error={errors.beard_info}
-                              allowFreeText
-                              required={fcRequired('beard_info')}
-                            />
-                            <SearchableSelect
-                              label={t('biodata', 'clothing_style') || 'Clothing Style'}
-                              value={data.clothing_style ?? ''}
-                              onChange={v => setData('clothing_style', v as never)}
-                              options={CLOTHING_OPTIONS}
-                              error={errors.clothing_style}
-                              allowFreeText
-                            />
-                          </div>
+                          <ChoiceCards
+                            label={fcLabel('beard_info', t('biodata', 'beard_info'))}
+                            value={data.beard_info ?? ''}
+                            onChange={v => setData('beard_info', v as never)}
+                            options={BEARD_OPTIONS}
+                            error={errors.beard_info}
+                            required={fcRequired('beard_info')}
+                          />
+                          <SearchableSelect
+                            label={t('biodata', 'clothing_style') || 'Clothing Style'}
+                            value={data.clothing_style ?? ''}
+                            onChange={v => setData('clothing_style', v as never)}
+                            options={CLOTHING_OPTIONS}
+                            error={errors.clothing_style}
+                            allowFreeText
+                          />
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                             <Input
                               label={`${t('biodata', 'beard_since')} (${t('common', 'optional')})`}
@@ -2069,8 +2050,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
 
                     {user.mode === 'islamic' && (
-                      <div className="rounded-xl bg-amber-50 border border-amber-100 p-4 space-y-3">
-                        <SectionLabel>Islamic Mode</SectionLabel>
+                      <IslamicHighlightCard icon={HeartHandshake} title="Islamic Mode">
                         <WizardToggle
                           value={!!data.wali_approval}
                           label={t('biodata', 'wali_approval')}
@@ -2092,7 +2072,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                             <span>{t('biodata', 'practicing_scale_max')}</span>
                           </div>
                         </div>
-                      </div>
+                      </IslamicHighlightCard>
                     )}
                   </>
                 )}
@@ -3427,12 +3407,20 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             </div>
 
           </form>
-        </div>
+        </WizardSection>
 
         <p className="text-center text-xs text-slate-400 mt-4">
           {t('biodata', 'wizard_review_notice')}
         </p>
       </div>
+
+      {/* Autosave confirmation toast */}
+      {savedToast && (
+        <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-lg animate-fade-in">
+          <CheckCircle size={15} className="text-emerald-400" />
+          {t('biodata', 'wizard_autosaved')}
+        </div>
+      )}
     </AppLayout>
   )
 }

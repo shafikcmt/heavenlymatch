@@ -1,6 +1,7 @@
 import '../css/app.css'
 import '../css/floating-card.css'
 import '../css/profile-card-3d.css'
+import '../css/chat.css'
 
 import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
