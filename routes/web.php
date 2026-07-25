@@ -251,6 +251,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/settings',                     [\App\Http\Controllers\Admin\AdminSettingsController::class, 'update'])->name('settings.update');
     Route::post('/settings/media/{key}',        [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadMedia'])->name('settings.media.upload');
     Route::delete('/settings/media/{key}',      [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeMedia'])->name('settings.media.remove');
+    Route::post('/settings/app-icon',           [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadAppIcon'])->name('settings.app-icon.upload');
 
     // Payment Gateways — dedicated CRUD (moved out of Settings)
     Route::get('/payment-gateways',               [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payment-gateways.index');

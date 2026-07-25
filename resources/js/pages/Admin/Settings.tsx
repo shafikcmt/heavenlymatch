@@ -12,9 +12,10 @@ interface Props {
   settings: Record<string, string>
   gatewayCount: number
   mediaUrls: Record<string, string | null>
+  appIcon: { url: string; is_custom: boolean }
 }
 
-export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
+export default function Settings({ settings, gatewayCount, mediaUrls, appIcon }: Props) {
   const { t } = useTranslation()
 
   const [uploadBusy, setUploadBusy] = useState<string | null>(null)
@@ -22,6 +23,7 @@ export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
   const heroRef = useRef<HTMLInputElement>(null)
   const successRef = useRef<HTMLInputElement>(null)
   const testimonialRef = useRef<HTMLInputElement>(null)
+  const appIconRef = useRef<HTMLInputElement>(null)
 
   const inputRefs: Record<string, React.RefObject<HTMLInputElement | null>> = {
     hero: heroRef,
@@ -49,6 +51,20 @@ export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
     setUploadBusy(key)
     router.delete(route('admin.settings.media.remove', { key }), {
       onFinish: () => setUploadBusy(null),
+    })
+  }
+
+  const uploadAppIcon = () => {
+    const file = appIconRef.current?.files?.[0]
+    if (!file) return
+    setUploadBusy('app_icon')
+    const fd = new FormData()
+    fd.append('image', file)
+    router.post(route('admin.settings.app-icon.upload'), fd, {
+      onFinish: () => {
+        setUploadBusy(null)
+        if (appIconRef.current) appIconRef.current.value = ''
+      },
     })
   }
 
@@ -441,6 +457,45 @@ export default function Settings({ settings, gatewayCount, mediaUrls }: Props) {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* App icon (PWA) — regenerates /icons/*.png on upload, no code deploy */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 mt-6">
+          <h2 className="text-sm font-semibold text-slate-900 mb-1">
+            {t('admin', 'settings_group_app_icon')}
+          </h2>
+          <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_app_icon_hint')}</p>
+
+          <div className="flex items-start gap-3">
+            <img
+              src={appIcon.url}
+              alt=""
+              className="h-16 w-16 shrink-0 rounded-2xl border border-slate-200 object-cover"
+              onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden' }}
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={appIconRef}
+                type="file"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
+                className="block text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-medium file:bg-slate-50 hover:file:bg-slate-100 file:cursor-pointer"
+              />
+              <button
+                type="button"
+                disabled={uploadBusy === 'app_icon'}
+                onClick={uploadAppIcon}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+              >
+                <Upload size={13} />
+                {uploadBusy === 'app_icon' ? '…' : t('admin', 'image_upload_btn')}
+              </button>
+            </div>
+          </div>
+
+          {/* PWA manifest cache caveat — expected behaviour, not a bug */}
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            {t('admin', 'settings_app_icon_cache_note')}
+          </p>
         </section>
       </div>
     </AdminLayout>

@@ -40,6 +40,32 @@ function wasInstalled(): boolean {
   }
 }
 
+/**
+ * Mobile-only gate. HeavenlyMatch is a phone app, so install is never offered on
+ * desktop — even if a browser fires `beforeinstallprompt` there. Prefers the
+ * server-computed flag from the blade head; falls back to a client UA check.
+ */
+function isMobile(): boolean {
+  if (typeof window === 'undefined') return false
+  const flag = (window as unknown as { __hmIsMobile?: boolean }).__hmIsMobile
+  if (typeof flag === 'boolean') return flag
+  return /Android|iPhone|iPad|iPod|Mobile|Windows Phone|webOS|BlackBerry/i.test(navigator.userAgent)
+}
+
+/**
+ * True for iOS Safari specifically — the only iOS browser that supports
+ * "Add to Home Screen", and one where `beforeinstallprompt` never fires (so we
+ * fall back to a manual instructions sheet). Chrome/Firefox/Edge/Opera on iOS
+ * are excluded since they can't install.
+ */
+function isIosSafari(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent
+  const isIos = /iP(hone|od|ad)/.test(ua)
+  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)
+  return isIos && isSafari
+}
+
 function markInstalled(): void {
   try {
     localStorage.setItem(INSTALLED_KEY, 'true')
@@ -78,7 +104,15 @@ export function subscribe(cb: () => void): () => void {
  * non-functional button is never shown.
  */
 export function getCanInstall(): boolean {
-  return deferredPrompt !== null && !isStandalone() && !wasInstalled()
+  return isMobile() && deferredPrompt !== null && !isStandalone() && !wasInstalled()
+}
+
+/**
+ * Show the manual iOS "Add to Home Screen" hint instead of a native prompt:
+ * iOS Safari only, not already installed, and no native prompt captured.
+ */
+export function getShowIosHint(): boolean {
+  return isMobile() && isIosSafari() && deferredPrompt === null && !isStandalone() && !wasInstalled()
 }
 
 /** Trigger the native install prompt. No-op if none is available. */

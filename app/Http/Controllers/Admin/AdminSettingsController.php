@@ -10,6 +10,8 @@ use App\Models\SystemSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Intervention\Image\ImageManagerStatic as Image;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,10 +63,19 @@ class AdminSettingsController extends Controller
             $mediaUrls[$mk] = $path ? Storage::disk('public')->url($path) : null;
         }
 
+        // Current PWA app icon — served from the fixed /icons path. The version
+        // query only cache-busts THIS admin preview, never the manifest/assets.
+        $iconUpdatedAt = SystemSetting::get('branding.app_icon_updated_at', '');
+        $iconVersion   = $iconUpdatedAt ? strtotime($iconUpdatedAt) : @filemtime(public_path('icons/icon-512.png'));
+
         return Inertia::render('Admin/Settings', [
             'settings'     => $settings,
             'gatewayCount' => $gatewayCount,
             'mediaUrls'    => $mediaUrls,
+            'appIcon'      => [
+                'url'       => '/icons/icon-512.png?v=' . $iconVersion,
+                'is_custom' => (bool) SystemSetting::get('branding.app_icon_path', ''),
+            ],
         ]);
     }
 
@@ -132,5 +143,39 @@ class AdminSettingsController extends Controller
         SystemSetting::setValue("marketing.{$key}_image", '', 'string');
 
         return back()->with('success', __('admin.image_removed'));
+    }
+
+    /**
+     * Replace the PWA app icon. Regenerates the fixed /icons/*.png files from an
+     * uploaded square image (overwriting the placeholders), so the static
+     * manifest never needs to change. No code deploy required to rebrand.
+     */
+    public function uploadAppIcon(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048',
+                        Rule::dimensions()->minWidth(192)->minHeight(192)],
+        ], ['image.dimensions' => __('admin.app_icon_min_dimensions')]);
+
+        $file = $request->file('image');
+
+        // Reject clearly non-square images (allow ~10% tolerance).
+        [$w, $h] = getimagesize($file->getPathname());
+        if ($w && $h && abs($w - $h) / max($w, $h) > 0.1) {
+            return back()->withErrors(['image' => __('admin.app_icon_not_square')]);
+        }
+
+        // Generate the fixed PWA icon files (overwrites placeholders).
+        $dir = public_path('icons');
+        Image::make($file->getPathname())->fit(512)->save($dir . '/icon-512.png');
+        Image::make($file->getPathname())->fit(192)->save($dir . '/icon-192.png');
+        Image::make($file->getPathname())->fit(180)->save($dir . '/apple-touch-icon.png');
+
+        // Archive the original + record state (drives the admin preview).
+        $stored = $file->store('branding', 'public');
+        SystemSetting::setValue('branding.app_icon_path', $stored, 'string');
+        SystemSetting::setValue('branding.app_icon_updated_at', now()->toDateTimeString(), 'string');
+
+        return back()->with('success', __('admin.app_icon_updated'));
     }
 }

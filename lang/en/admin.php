@@ -631,6 +631,14 @@ return [
     'image_removed'              => 'Image removed.',
     'no_image_uploaded'          => 'No image uploaded — using default placeholder.',
 
+    // ── App icon (PWA) ───────────────────────────────────────────────────────
+    'settings_group_app_icon'    => 'App Icon (PWA)',
+    'settings_app_icon_hint'     => 'Square PNG recommended, at least 512×512. This becomes the installed app / home-screen icon.',
+    'settings_app_icon_cache_note' => 'Note: users who already installed the app keep the old icon until they reinstall or their browser refreshes the manifest cache. This is a normal PWA limitation, not a bug.',
+    'app_icon_updated'           => 'App icon updated.',
+    'app_icon_not_square'        => 'Please upload a square image (width and height should be roughly equal).',
+    'app_icon_min_dimensions'    => 'The image must be at least 192×192 pixels.',
+
     // ── Biodata Field Control (Phase E2) ─────────────────────────────────────
     'bf_title'        => 'Biodata Field Control',
     'bf_subtitle'     => 'Manage biodata sections and fields — labels, order, visibility, and custom fields.',

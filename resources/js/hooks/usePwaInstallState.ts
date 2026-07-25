@@ -1,13 +1,17 @@
 import { useSyncExternalStore } from 'react'
-import { subscribe, getCanInstall, promptInstall } from '@/lib/pwa'
+import { subscribe, getCanInstall, getShowIosHint, promptInstall } from '@/lib/pwa'
 
 /**
  * Shared PWA install state for any "Get App" button (header, footer, …).
- * `canInstall` is false unless a `beforeinstallprompt` was captured and the app
- * isn't already installed — so callers can simply render nothing when false.
+ * - `canInstall`: a `beforeinstallprompt` was captured and the app isn't
+ *   installed → clicking should call `promptInstall()`.
+ * - `showIosHint`: iOS Safari (no native prompt) and not installed → clicking
+ *   should show the manual "Add to Home Screen" instructions instead.
+ * Callers render nothing when both are false.
  */
 export function usePwaInstallState() {
-  // getCanInstall doubles as the server snapshot (returns false — SSR-safe).
+  // These getters double as the server snapshot (SSR-safe: false off-browser).
   const canInstall = useSyncExternalStore(subscribe, getCanInstall, getCanInstall)
-  return { canInstall, promptInstall }
+  const showIosHint = useSyncExternalStore(subscribe, getShowIosHint, getShowIosHint)
+  return { canInstall, promptInstall, showIosHint }
 }
