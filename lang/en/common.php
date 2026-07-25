@@ -27,6 +27,8 @@ return [
     'interests'     => 'Interests',
     'inbox'         => 'Inbox',
     'shortlist'     => 'Shortlist',
+    'islamic_profiles' => 'Islamic Profiles',
+    'general_profiles' => 'General Profiles',
     'notifications' => 'Notifications',
     'settings'      => 'Settings',
     'logout'        => 'Logout',

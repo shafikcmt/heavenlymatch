@@ -100,6 +100,32 @@ class DashboardController extends Controller
             }
         );
 
+        // ── Mode-split daily picks (Islamic vs General carousels) ─────────────
+        // Same scored pool as $dailyPicks above, partitioned by the candidate's
+        // platform_mode so the dashboard can render one carousel per mode. The
+        // General carousel doubles as the opposite-mode preview for Islamic users
+        // (and vice-versa) — mirroring the explicit SearchController@opposite view.
+        $modePicks = Cache::remember(
+            "daily_picks_by_mode:{$regId}:" . now()->toDateString(),
+            (int) now()->diffInSeconds(now()->endOfDay()),
+            function () use ($user) {
+                $bio = $user->biodata;
+                if (! $bio) return ['islamic' => [], 'general' => []];
+
+                $split = ['islamic' => [], 'general' => []];
+                foreach ($this->engine->topMatches($bio, 40) as $m) {
+                    $reg = $m['biodata']->registration;
+                    if (! $reg) continue;
+                    $mode = $reg->platform_mode === 'islamic' ? 'islamic' : 'general';
+                    if (count($split[$mode]) >= 5) continue; // same per-carousel limit as daily picks
+                    $card = $this->formatProfile($reg, $m['total_score'], $m['score_breakdown'], $user);
+                    if ($card) $split[$mode][] = $card;
+                }
+
+                return $split;
+            }
+        );
+
         // ── Recent visitors (premium sees names, free sees blurred count) ─────
         $recentVisitors = \App\Models\ProfileView::where('profile_id', $regId)
             ->whereNotNull('viewer_id')
@@ -128,6 +154,8 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard/Index', [
             'stats'               => $stats,
             'daily_picks'         => $dailyPicks,
+            'daily_picks_islamic' => $modePicks['islamic'],
+            'daily_picks_general' => $modePicks['general'],
             'biodata_completeness'=> $completeness,
             'biodata_status'      => $user->biodata?->status,
             'rejection_reason'    => $user->biodata?->status === 'rejected' ? $user->biodata?->admin_note : null,

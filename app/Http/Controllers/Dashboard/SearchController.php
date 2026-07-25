@@ -18,12 +18,45 @@ use Inertia\Response;
 
 class SearchController extends Controller
 {
+    /**
+     * A profile counts as "just joined" for this many days after registration.
+     * NOTE: no prior time window existed — "Just Joined" was only a sort order —
+     * so this constant introduces the window rather than matching an old value.
+     */
+    private const NEW_BADGE_WINDOW_DAYS = 7;
+
     public function __construct(
         private PhotoPrivacyService $photoPrivacy,
         private MatchingScorerInterface $scorer,
     ) {}
 
     public function index(Request $request): Response
+    {
+        return $this->renderListing($request);
+    }
+
+    /**
+     * Opposite-mode browse — an explicit, opt-in listing of profiles in the mode
+     * OPPOSITE to the current user's (general ⇄ islamic). This is the ONLY entry
+     * point that bypasses the Islamic-only discovery guard applied by
+     * renderListing(); default Search / Matches / command palette stay mode-scoped.
+     */
+    public function opposite(Request $request): Response
+    {
+        /** @var Registration $user */
+        $user         = Auth::user();
+        $oppositeMode = $user->platform_mode === 'islamic' ? 'general' : 'islamic';
+
+        return $this->renderListing($request, $oppositeMode);
+    }
+
+    /**
+     * Shared listing pipeline for both default search and opposite-mode browse.
+     * When $forceMode is null the default mode scoping applies (Islamic users
+     * locked to Islamic profiles); when set it filters to exactly that mode and
+     * bypasses the guard — used only by opposite().
+     */
+    private function renderListing(Request $request, ?string $forceMode = null): Response
     {
         /** @var Registration $user */
         $user    = Auth::user();
@@ -53,7 +86,12 @@ class SearchController extends Controller
             $query->whereHas('registration', fn($q) => $q->where('gender', $genderFilter));
         }
 
-        if ($user->platform_mode === 'islamic') {
+        // Mode scoping. $forceMode (opposite-mode browse) explicitly overrides the
+        // default guard; otherwise Islamic-mode users stay locked to Islamic
+        // profiles and General-mode users see all modes (existing behaviour).
+        if ($forceMode !== null) {
+            $query->whereHas('registration', fn($q) => $q->where('platform_mode', $forceMode));
+        } elseif ($user->platform_mode === 'islamic') {
             $query->whereHas('registration', fn($q) => $q->where('platform_mode', 'islamic'));
         }
 
@@ -135,8 +173,49 @@ class SearchController extends Controller
                 ->all()
         );
 
+        // ── "New" badge (default listing only) ────────────────────────────
+        // A profile shows the badge when it registered within the recent window
+        // AND this user hasn't already been shown it. Opposite-mode browse
+        // ($forceMode set) is left untouched — no badge, no dismissals recorded.
+        $newIds = [];
+        if ($forceMode === null) {
+            $threshold = now()->subDays(self::NEW_BADGE_WINDOW_DAYS);
+            $dismissedIds = array_flip(
+                DB::table('new_badge_dismissals')
+                    ->where('user_id', $user->registration_id)
+                    ->whereIn('profile_id', $pageIds)
+                    ->pluck('profile_id')
+                    ->all()
+            );
+
+            foreach ($results->getCollection() as $biodata) {
+                $joinedAt = $biodata->registration?->created_at;
+                if ($joinedAt
+                    && $joinedAt->greaterThanOrEqualTo($threshold)
+                    && ! isset($dismissedIds[$biodata->registration_id])
+                ) {
+                    $newIds[$biodata->registration_id] = true;
+                }
+            }
+
+            // Record dismissals for the profiles shown as "new" this render, so
+            // the badge disappears for THIS user on subsequent views. Runs after
+            // $newIds is built from the pre-insert state, so the badge still
+            // shows on this first render. insertOrIgnore skips the unique pair.
+            if (! empty($newIds)) {
+                $now  = now();
+                $rows = array_map(fn ($pid) => [
+                    'user_id'      => $user->registration_id,
+                    'profile_id'   => $pid,
+                    'dismissed_at' => $now,
+                ], array_keys($newIds));
+
+                DB::table('new_badge_dismissals')->insertOrIgnore($rows);
+            }
+        }
+
         // Transform Biodata records into ProfileCard-shaped objects
-        $results->through(function (Biodata $biodata) use ($user, $sentInterestIds, $shortlistedIds) {
+        $results->through(function (Biodata $biodata) use ($user, $sentInterestIds, $shortlistedIds, $newIds) {
             $reg    = $biodata->registration;
             $photos = $biodata->photos ?? [];
 
@@ -174,6 +253,7 @@ class SearchController extends Controller
                 'score_breakdown'       => null,
                 'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
                 'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
+                'is_new'                => isset($newIds[$biodata->registration_id]),
             ];
         });
 
@@ -182,6 +262,7 @@ class SearchController extends Controller
             'filters'        => $filters,
             'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
             'platformMode'   => $user->platform_mode,
+            'oppositeMode'   => $forceMode, // null = default search; 'islamic'|'general' = opposite browse
         ]);
     }
 

@@ -19,6 +19,7 @@ const LS_COLLAPSED = 'hm_sidebar_collapsed'
 // Determine which tab key is active from the current path
 function getActiveTab(path: string): string {
   if (path.startsWith('/matches'))             return 'matches'
+  if (path.startsWith('/search/opposite'))     return 'opposite'
   if (path.startsWith('/search'))              return 'search'
   if (path.startsWith('/shortlist'))           return 'shortlist'
   if (path.startsWith('/interests/received'))  return 'mutual'
@@ -76,6 +77,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const activeTab = getActiveTab(currentPath)
+
+  // Opposite-mode browse tab: General users get "Islamic Profiles", Islamic users
+  // get "General Profiles". Inserted right after the "Just Joined" tab below.
+  const oppositeTab: MobileTab = {
+    key: 'opposite',
+    label: auth.user?.platform_mode === 'islamic'
+      ? t('common', 'general_profiles')
+      : t('common', 'islamic_profiles'),
+    href: '/search/opposite',
+  }
+  // Insert the opposite-mode tab immediately after "Just Joined" (the `search`
+  // tab), keeping every other tab in its existing order.
+  const matchTabs = MATCH_TABS.flatMap(tab =>
+    tab.key === 'search' ? [tab, oppositeTab] : [tab],
+  )
 
   // Matching features unlock only once the biodata is approved.
   const fullAccess = access ? access.can_access_matches : true
@@ -158,17 +174,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             )}
 
-            <LanguageSwitcher />
-
-            <div className="hidden h-6 w-px bg-slate-200 sm:block" />
-            <UserMenu />
+            {/* Language + account menu live in the top bar on desktop only.
+                On mobile these move to the Profile tab (bottom nav → Profile),
+                keeping the top bar uncluttered. */}
+            <div className="hidden lg:block">
+              <LanguageSwitcher />
+            </div>
+            <div className="hidden h-6 w-px bg-slate-200 lg:block" />
+            <div className="hidden lg:block">
+              <UserMenu />
+            </div>
           </div>
         </header>
 
         {/* Scrollable match tabs — only on match-list pages (mobile) */}
         {showTabs && (
           <div className="lg:hidden">
-            <MobileTabs tabs={MATCH_TABS} activeKey={activeTab} />
+            <MobileTabs tabs={matchTabs} activeKey={activeTab} />
           </div>
         )}
 

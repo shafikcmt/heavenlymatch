@@ -2,7 +2,7 @@
 import { Link, usePage } from '@inertiajs/react'
 import {
   Home, Search, Heart, MessageCircle, Star, Sparkles, Crown,
-  FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X,
+  FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -32,7 +32,7 @@ interface SidebarItem {
  * here.
  */
 export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }: Props) {
-  const { access, completion } = usePage<PageProps>().props
+  const { auth, access, completion } = usePage<PageProps>().props
   const { t } = useTranslation()
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
 
@@ -45,6 +45,15 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
     href: '/biodata/wizard',
     icon: FileEdit,
   }
+  // Opposite-mode browse: General users get "Islamic Profiles", Islamic users
+  // get "General Profiles" (bypasses the Islamic-only guard for this view only).
+  const oppositeItem: SidebarItem = {
+    label: auth.user?.platform_mode === 'islamic'
+      ? t('common', 'general_profiles')
+      : t('common', 'islamic_profiles'),
+    href: '/search/opposite',
+    icon: Users,
+  }
   const navItems: SidebarItem[] = fullAccess
     ? [
         { label: t('common', 'dashboard'), href: '/dashboard',          icon: Home },
@@ -53,13 +62,21 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'interests'), href: '/interests/received', icon: Heart },
         { label: t('common', 'inbox'),     href: '/inbox',              icon: MessageCircle },
         { label: t('common', 'shortlist'), href: '/shortlist',          icon: Star },
+        oppositeItem,
       ]
     : [
         { label: t('common', 'dashboard'), href: '/dashboard', icon: Home },
         biodataItem,
       ]
 
-  const isActive = (href: string) => currentPath === href || currentPath.startsWith(href + '/')
+  const isActive = (href: string) => {
+    // Keep the generic Search item from also lighting up on /search/opposite,
+    // which has its own dedicated nav entry.
+    if (href === '/search') {
+      return currentPath === '/search' || (currentPath.startsWith('/search/') && !currentPath.startsWith('/search/opposite'))
+    }
+    return currentPath === href || currentPath.startsWith(href + '/')
+  }
 
   return (
     <>

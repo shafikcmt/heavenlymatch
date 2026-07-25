@@ -30,6 +30,8 @@ interface DashboardStats {
 interface Props {
   stats: DashboardStats
   daily_picks: ProfileCardType[]
+  daily_picks_islamic?: ProfileCardType[]
+  daily_picks_general?: ProfileCardType[]
   biodata_completeness: number
   biodata_status?: string | null
   rejection_reason?: string | null
@@ -70,7 +72,8 @@ export default function Dashboard(props: Props) {
       <Head title="Dashboard" />
       <DashboardBento
         stats={props.stats}
-        dailyPicks={props.daily_picks}
+        islamicPicks={props.daily_picks_islamic ?? []}
+        generalPicks={props.daily_picks_general ?? []}
         completion={completion}
         completeness={props.biodata_completeness}
         membership={props.membership ?? { plan_name: null, status: null, is_active: false, expires_at: null }}
@@ -79,6 +82,7 @@ export default function Dashboard(props: Props) {
         viewsByDay={props.views_by_day ?? []}
         activity={props.recent_activity ?? []}
         myId={props.my_id ?? ''}
+        userMode={user.platform_mode ?? 'general'}
       />
     </AppLayout>
   )

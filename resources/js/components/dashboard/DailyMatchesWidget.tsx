@@ -6,7 +6,7 @@ import { useTranslation } from '@/lib/i18n'
 import { BentoWidget } from './BentoWidget'
 import type { ProfileCard } from './types'
 
-function MiniCard({ p }: { p: ProfileCard }) {
+export function MiniCard({ p }: { p: ProfileCard }) {
   return (
     <Link
       href={route('profile.show', { registrationId: p.registration_id })}
@@ -49,6 +49,56 @@ export function DailyMatchesWidget({ matches, index }: { matches: ProfileCard[];
       index={index}
       action={
         <Link href={route('matches.index')} className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700">
+          {t('dashboard', 'bento_matches_all')}
+          <ArrowRight size={13} />
+        </Link>
+      }
+    >
+      {matches.length === 0 ? (
+        <div className="flex h-full min-h-[8rem] flex-col items-center justify-center text-center">
+          <p className="text-sm text-slate-400">{t('dashboard', 'bento_matches_empty')}</p>
+        </div>
+      ) : (
+        <>
+          <div className="scrollbar-none -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+            {matches.map(p => (
+              <MiniCard key={p.registration_id} p={p} />
+            ))}
+          </div>
+          <p className="mt-2 text-center text-[11px] text-slate-300 sm:hidden">{t('dashboard', 'bento_swipe_hint')}</p>
+        </>
+      )}
+    </BentoWidget>
+  )
+}
+
+/**
+ * Mode-scoped matches carousel — same MiniCard + horizontal snap-scroll as
+ * DailyMatchesWidget, but with a caller-supplied title and "See all" target so
+ * the dashboard can render one carousel per platform mode (Islamic / General).
+ */
+export function ModeMatchesWidget({
+  matches,
+  title,
+  seeAllHref,
+  index,
+}: {
+  matches: ProfileCard[]
+  title: string
+  seeAllHref: string
+  index?: number
+}) {
+  const { t } = useTranslation()
+
+  return (
+    <BentoWidget
+      title={title}
+      icon={Sparkles}
+      iconClass="bg-violet-50 text-violet-600"
+      span="lg:col-span-2"
+      index={index}
+      action={
+        <Link href={seeAllHref} className="inline-flex items-center gap-1 text-xs font-semibold text-primary-600 hover:text-primary-700">
           {t('dashboard', 'bento_matches_all')}
           <ArrowRight size={13} />
         </Link>

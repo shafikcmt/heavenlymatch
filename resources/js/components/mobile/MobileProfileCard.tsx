@@ -5,6 +5,7 @@ import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { useState } from 'react'
+import { ProfileBadge } from '@/components/profile/ProfileBadge'
 
 interface Props {
   profile: ProfileCardType
@@ -12,6 +13,7 @@ interface Props {
   pageFrom?: number
   isShortlisted?: boolean
   interestSent?: boolean
+  isNew?: boolean
   className?: string
 }
 
@@ -58,6 +60,7 @@ export function MobileProfileCard({
   pageFrom = 1,
   isShortlisted = false,
   interestSent = false,
+  isNew = false,
   className,
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -199,6 +202,7 @@ export function MobileProfileCard({
             <div className="flex items-start justify-between gap-1">
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span className="text-[11px] text-slate-500 font-mono">{profile.registration_id}</span>
+                {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
                 {profile.is_premium && (
                   <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wide">
                     Platinum ⚡

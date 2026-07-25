@@ -2,7 +2,7 @@
 import { Link, usePage } from '@inertiajs/react'
 import { Home, Search, Mail, Crown, User, FileEdit, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { PageProps } from '@/types'
+import type { PageProps, AuthUser } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 
 const FULL_NAV = [
@@ -22,7 +22,7 @@ const ONBOARD_NAV = [
 ]
 
 export function MobileBottomNav() {
-  const { unread_notifications, access } = usePage<PageProps>().props
+  const { unread_notifications, access, auth } = usePage<PageProps>().props
   const { t } = useTranslation()
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const fullAccess = access ? access.can_access_matches : true
@@ -53,6 +53,10 @@ export function MobileBottomNav() {
       {navItems.map(({ key, label, href, icon: Icon, exact }) => {
         const active = isActive(href, exact)
         const isMailbox = key === 'mailbox'
+        const isProfile = key === 'profile'
+        // Nudge dot on the Profile tab while onboarding is incomplete.
+        const profileIncomplete =
+          isProfile && !!auth.user && (!auth.user.biodata_complete || !auth.user.is_email_verified)
         return (
           <Link
             key={key}
@@ -61,18 +65,25 @@ export function MobileBottomNav() {
             className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors active:bg-slate-50"
           >
             <span className="relative">
-              <Icon
-                size={22}
-                className={cn(
-                  'transition-colors',
-                  active ? 'text-primary-700 fill-primary-700' : 'text-slate-400',
-                )}
-                strokeWidth={active ? 2.5 : 1.8}
-              />
+              {isProfile && auth.user ? (
+                <ProfileTabAvatar user={auth.user} active={active} />
+              ) : (
+                <Icon
+                  size={22}
+                  className={cn(
+                    'transition-colors',
+                    active ? 'text-primary-700 fill-primary-700' : 'text-slate-400',
+                  )}
+                  strokeWidth={active ? 2.5 : 1.8}
+                />
+              )}
               {isMailbox && unread_notifications > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
                   {unread_notifications > 9 ? '9+' : unread_notifications}
                 </span>
+              )}
+              {profileIncomplete && (
+                <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
               )}
             </span>
             <span
@@ -87,5 +98,24 @@ export function MobileBottomNav() {
         )
       })}
     </nav>
+  )
+}
+
+/**
+ * Profile tab glyph — the user's own primary photo as a small circular avatar.
+ * Falls back to the gender avatar SVG when no photo is uploaded (the same
+ * fallback the top-bar account menu uses), so the image never breaks.
+ */
+function ProfileTabAvatar({ user, active }: { user: AuthUser; active: boolean }) {
+  const src = user.photo_url ?? `/images/avatar-${user.gender === 'female' ? 'female' : 'male'}.svg`
+  return (
+    <span
+      className={cn(
+        'block h-[26px] w-[26px] overflow-hidden rounded-full ring-2 transition-colors',
+        active ? 'ring-primary-700' : 'ring-slate-200',
+      )}
+    >
+      <img src={src} alt="" className="h-full w-full object-cover" />
+    </span>
   )
 }

@@ -27,6 +27,8 @@ interface Props {
   filters: Filters
   membershipTier: string
   platformMode: string
+  /** When set, this is the opposite-mode browse view ('islamic' | 'general'). */
+  oppositeMode?: string | null
 }
 
 function FilterSelect({ name, label, value, onChange, options }: {
@@ -50,11 +52,18 @@ function FilterSelect({ name, label, value, onChange, options }: {
   )
 }
 
-export default function Search({ results, filters, membershipTier, platformMode }: Props) {
+export default function Search({ results, filters, membershipTier, platformMode, oppositeMode }: Props) {
   const { t } = useTranslation()
   const [showFilters, setShowFilters] = useState(
     Object.values(filters).some(v => v != null && v !== '' && v !== 'newest'),
   )
+
+  // Opposite-mode browse reuses this page but must keep submitting/clearing to
+  // its own route, and shows the opposite mode's title.
+  const listRoute = oppositeMode ? 'search.opposite' : 'search.index'
+  const pageTitle = oppositeMode
+    ? t('common', oppositeMode === 'islamic' ? 'islamic_profiles' : 'general_profiles')
+    : t('dashboard', 'search_title')
 
   const { data, setData, get, processing } = useForm<Filters>({
     age_min: filters.age_min ?? '',
@@ -77,11 +86,11 @@ export default function Search({ results, filters, membershipTier, platformMode 
 
   const search = (e: React.FormEvent) => {
     e.preventDefault()
-    get(route('search.index'), { preserveState: true, preserveScroll: true })
+    get(route(listRoute), { preserveState: true, preserveScroll: true })
   }
 
   const clearFilters = () => {
-    router.get(route('search.index'), {}, { preserveState: false })
+    router.get(route(listRoute), {}, { preserveState: false })
   }
 
   const hasActiveFilters = Object.entries(data)
@@ -97,11 +106,11 @@ export default function Search({ results, filters, membershipTier, platformMode 
 
   return (
     <AppLayout>
-      <Head title={t('dashboard', 'search_title')} />
+      <Head title={pageTitle} />
 
       <div className="max-w-6xl mx-auto">
         {/* Page title (desktop only) */}
-        <h1 className="hidden lg:block text-2xl font-bold text-slate-900 mb-6">{t('dashboard', 'search_title')}</h1>
+        <h1 className="hidden lg:block text-2xl font-bold text-slate-900 mb-6">{pageTitle}</h1>
 
         <form onSubmit={search}>
           {/* Search bar + controls */}
@@ -296,7 +305,7 @@ export default function Search({ results, filters, membershipTier, platformMode 
             title={t('dashboard', 'no_profiles_found')}
             description={hasActiveFilters ? t('dashboard', 'try_different_filters') || 'Try adjusting your filters to find more profiles.' : undefined}
             ctaLabel={hasActiveFilters ? t('dashboard', 'clear_filters') : t('dashboard', 'browse_profiles')}
-            ctaHref={hasActiveFilters ? route('search.index') : route('matches.index')}
+            ctaHref={hasActiveFilters ? route(listRoute) : route('matches.index')}
           />
         ) : (
           <>
@@ -310,6 +319,7 @@ export default function Search({ results, filters, membershipTier, platformMode 
                   pageFrom={results.from ?? 1}
                   interestSent={profile.interest_sent ?? false}
                   isShortlisted={profile.is_shortlisted ?? false}
+                  isNew={profile.is_new ?? false}
                 />
               ))}
             </div>
@@ -322,6 +332,7 @@ export default function Search({ results, filters, membershipTier, platformMode 
                   profile={profile}
                   interestSent={profile.interest_sent ?? false}
                   isShortlisted={profile.is_shortlisted ?? false}
+                  isNew={profile.is_new ?? false}
                 />
               ))}
             </div>
