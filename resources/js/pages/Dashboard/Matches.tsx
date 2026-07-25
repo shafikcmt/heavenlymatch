@@ -1,61 +1,19 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Head, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
-import { ProfileCard } from '@/components/profile/ProfileCard'
+import { ProfileCard3D } from '@/components/profile/ProfileCard3D'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
 import { type ProfileCard as ProfileCardType } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { CountUp } from '@/components/ui/CountUp'
-import { TrendingUp, ChevronDown, Sparkles, Edit2, Search } from 'lucide-react'
-import { useState } from 'react'
+import { TrendingUp, Sparkles, Edit2 } from 'lucide-react'
 
 interface Props {
   matches: ProfileCardType[]
   hasBiodata: boolean
   membershipTier: string
-}
-
-const SCORE_LABEL: Record<string, string> = {
-  age:        'score_age',
-  location:   'score_location',
-  religion:   'score_religion',
-  education:  'score_education',
-  occupation: 'score_occupation',
-}
-
-function ScoreBreakdown({ breakdown, t }: { breakdown: Record<string, number>; t: (ns: string, k: string) => string }) {
-  const [open, setOpen] = useState(false)
-  const entries = Object.entries(breakdown).filter(([, v]) => v > 0)
-  if (entries.length === 0) return null
-
-  return (
-    <div className="mt-2 px-1">
-      <button
-        onClick={() => setOpen(v => !v)}
-        className="flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium"
-      >
-        {t('dashboard', 'score_breakdown')}
-        <ChevronDown size={12} className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
-      </button>
-      {open && (
-        <div className="mt-1.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 space-y-1">
-          {entries.map(([key, val]) => (
-            <div key={key} className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">{t('dashboard', SCORE_LABEL[key] ?? key)}</span>
-              <div className="flex items-center gap-2">
-                <div className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full rounded-full bg-primary-500" style={{ width: `${Math.min(100, val)}%` }} />
-                </div>
-                <span className="text-slate-700 font-medium w-6 text-right">{val}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
 }
 
 export default function Matches({ matches, hasBiodata, membershipTier }: Props) {
@@ -141,19 +99,17 @@ export default function Matches({ matches, hasBiodata, membershipTier }: Props) 
               </div>
             </div>
 
-            {/* ── Desktop: grid ── */}
-            <div className="hidden lg:grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+            {/* ── Desktop: grid (equal-height cards) ── */}
+            <div className="hidden items-stretch gap-4 lg:grid lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
               {matches.map(profile => (
-                <div key={profile.registration_id}>
-                  <ProfileCard
-                    profile={profile}
-                    interestSent={profile.interest_sent ?? false}
-                    isShortlisted={profile.is_shortlisted ?? false}
-                  />
-                  {profile.score_breakdown && Object.keys(profile.score_breakdown).length > 0 && (
-                    <ScoreBreakdown breakdown={profile.score_breakdown} t={t} />
-                  )}
-                </div>
+                <ProfileCard3D
+                  key={profile.registration_id}
+                  profile={profile}
+                  compact
+                  className="h-full"
+                  interestSent={profile.interest_sent ?? false}
+                  isShortlisted={profile.is_shortlisted ?? false}
+                />
               ))}
             </div>
           </>

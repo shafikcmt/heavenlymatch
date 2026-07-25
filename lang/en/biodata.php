@@ -11,6 +11,7 @@ return [
     'wizard_title'      => 'Complete Your Biodata',
     'wizard_subtitle'   => 'Step :step of :total',
     'wizard_save_draft' => 'Save Draft',
+    'wizard_autosaved'  => 'Saved',
     'wizard_complete'   => 'Complete & Submit',
     'wizard_next'       => 'Save & Continue',
     'wizard_progress'   => ':percent% Complete',

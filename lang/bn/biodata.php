@@ -8,6 +8,7 @@ return [
     'wizard_title'      => 'আপনার বায়োডাটা পূরণ করুন',
     'wizard_subtitle'   => 'ধাপ :step / :total',
     'wizard_save_draft' => 'ড্রাফট সংরক্ষণ করুন',
+    'wizard_autosaved'  => 'সংরক্ষিত হয়েছে',
     'wizard_complete'   => 'সম্পন্ন করুন ও জমা দিন',
     'wizard_next'       => 'সংরক্ষণ করুন ও পরবর্তী',
     'wizard_progress'   => ':percent% সম্পন্ন',

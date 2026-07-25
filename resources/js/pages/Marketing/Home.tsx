@@ -1,14 +1,17 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link, usePage, router } from '@inertiajs/react'
 import {
   Shield, CheckCircle, Lock, Users, CreditCard, MapPin,
   UserCheck, ChevronLeft, ChevronRight, Star, Check, X, Flag,
-  Search, Heart, MessageCircle, ClipboardList, ShieldCheck, BadgeCheck,
+  Search, Heart, MessageCircle, ClipboardList, ShieldCheck,
 } from 'lucide-react'
 import MarketingLayout from '@/layouts/MarketingLayout'
 import { useTranslation } from '@/lib/i18n'
 import { SeoHead } from '@/components/SeoHead'
+import HeroSection from '@/components/marketing/HeroSection'
+import SuccessStoriesSection from '@/components/marketing/SuccessStoriesSection'
+import { loadDivisions, loadDistricts, type Division, type District } from '@/lib/address-data'
 import type { PageProps } from '@/types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -33,12 +36,6 @@ interface Props {
 }
 
 // ── Static data ───────────────────────────────────────────────────────────────
-
-const TRUST_POINTS = [
-  { icon: BadgeCheck, key: 'home_trust_verified_title' },
-  { icon: Lock,       key: 'home_trust_privacy_title' },
-  { icon: ShieldCheck, key: 'home_trust_secure_title' },
-] as const
 
 const STEPS = [
   { n: '1', icon: ClipboardList, titleKey: 'home_step1_title', descKey: 'home_step1_desc', colorClass: 'bg-primary-100 text-primary-600' },
@@ -75,18 +72,12 @@ const TESTIMONIAL_KEYS = [
   { initials: 'T.A.', locationKey: 'testimonial_5_location', textKey: 'testimonial_5_text' },
 ] as const
 
-const SUCCESS_STORIES = TESTIMONIAL_KEYS.slice(0, 3)
-
 const COMPARISON_ROWS = [
   { leftKey: 'comparison_row_1_left', rightKey: 'comparison_row_1_right' },
   { leftKey: 'comparison_row_2_left', rightKey: 'comparison_row_2_right' },
   { leftKey: 'comparison_row_3_left', rightKey: 'comparison_row_3_right' },
   { leftKey: 'comparison_row_4_left', rightKey: 'comparison_row_4_right' },
   { leftKey: 'comparison_row_5_left', rightKey: 'comparison_row_5_right' },
-] as const
-
-const SUCCESS_FEATURES = [
-  'success_feat_1', 'success_feat_2', 'success_feat_3', 'success_feat_4',
 ] as const
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -115,14 +106,27 @@ function SelectField({
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function Home({ heroImageUrl, successImageUrl, featuredProfiles = [] }: Props) {
-  const { t } = useTranslation()
+export default function Home({ successImageUrl, featuredProfiles = [], totalApproved }: Props) {
+  const { t, locale } = useTranslation()
   const { auth } = usePage<PageProps>().props
   const isLoggedIn = !!auth?.user
 
-  // Hero search form
+  // Search band (under the hero)
   const [lookingFor, setLookingFor] = useState<'bride' | 'groom'>('bride')
-  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '' })
+  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '', division: '', district: '' })
+  const [divisions, setDivisions] = useState<Division[]>([])
+  const [allDistricts, setAllDistricts] = useState<District[]>([])
+
+  useEffect(() => {
+    loadDivisions().then(setDivisions).catch(() => setDivisions([]))
+    loadDistricts().then(setAllDistricts).catch(() => setAllDistricts([]))
+  }, [])
+
+  // Districts belonging to the selected division (matched by division id).
+  const selectedDivisionId = divisions.find(d => d.name === heroSearch.division)?.id
+  const districtOptions = selectedDivisionId
+    ? allDistricts.filter(d => d.division_id === selectedDivisionId)
+    : []
 
   // Quick registration form
   const [quickReg, setQuickReg] = useState({ name: '', mobile: '', profile_for: 'self' })
@@ -153,6 +157,8 @@ export default function Home({ heroImageUrl, successImageUrl, featuredProfiles =
     params.set('looking_for', lookingFor)
     if (heroSearch.age_min) params.set('age_min', heroSearch.age_min)
     if (heroSearch.age_max) params.set('age_max', heroSearch.age_max)
+    if (heroSearch.division) params.set('division', heroSearch.division)
+    if (heroSearch.district) params.set('district', heroSearch.district)
     const qs = params.toString()
 
     if (isLoggedIn) {
@@ -175,113 +181,116 @@ export default function Home({ heroImageUrl, successImageUrl, featuredProfiles =
     <MarketingLayout>
       <SeoHead pageKey="home" />
 
-      {/* ── Hero: heading + search ─────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-slate-950 flex items-center min-h-[78vh]">
-        {/* Background */}
-        {heroImageUrl ? (
-          <img
-            src={heroImageUrl}
-            alt=""
-            className="absolute inset-0 w-full h-full object-cover opacity-30"
-            aria-hidden="true"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-primary-950 to-violet-950" />
-        )}
-        {/* Soft radial accents */}
-        <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-primary-600/25 blur-3xl" aria-hidden="true" />
-        <div className="absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-transparent to-slate-950/70" aria-hidden="true" />
+      {/* ── Hero: cinematic ────────────────────────────────────────────────── */}
+      <HeroSection featuredProfiles={featuredProfiles} totalApproved={totalApproved} />
 
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-4 py-16 sm:py-20">
-          {/* Heading */}
-          <div className="text-center text-white mb-8 sm:mb-10">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
-              {t('marketing', 'quick_reg_title')}
-            </h1>
-          </div>
-
-          {/* Centered horizontal search card */}
-          <div className="bg-white/95 backdrop-blur rounded-2xl shadow-2xl ring-1 ring-black/5 p-6 sm:p-7">
-            <form
-              onSubmit={handleHeroSearch}
-              className="flex flex-col md:flex-row md:items-end gap-4 md:gap-5"
-            >
-              {/* Looking for */}
-              <div className="md:flex-1">
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                  {t('marketing', 'hero_looking_for')}
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['bride', 'groom'] as const).map(v => (
-                    <button
-                      key={v}
-                      type="button"
-                      onClick={() => setLookingFor(v)}
-                      className={`h-11 rounded-xl text-sm font-semibold border-2 transition-all ${
-                        lookingFor === v
-                          ? 'border-primary-600 bg-primary-600 text-white shadow-sm'
-                          : 'border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50'
-                      }`}
-                    >
-                      {v === 'bride' ? t('marketing', 'hero_bride_label') : t('marketing', 'hero_groom_label')}
-                    </button>
-                  ))}
-                </div>
+      {/* ── Search band — overlaps the hero bottom ─────────────────────────────── */}
+      <div className="relative z-20 -mt-14 px-4 pb-4">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-white/60 bg-white/80 p-4 shadow-glass backdrop-blur-xl sm:p-6">
+          <form
+            onSubmit={handleHeroSearch}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-end lg:gap-3"
+          >
+            {/* Looking for — segmented control */}
+            <div className="sm:col-span-2 lg:w-auto">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {t('marketing', 'hero_looking_for')}
+              </label>
+              <div className="flex h-11 rounded-xl border border-slate-200 bg-slate-100 p-1">
+                {(['bride', 'groom'] as const).map(v => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setLookingFor(v)}
+                    className={`flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors lg:flex-none lg:px-6 ${
+                      lookingFor === v
+                        ? 'bg-primary-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {v === 'bride' ? t('marketing', 'hero_bride_label') : t('marketing', 'hero_groom_label')}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Age From */}
-              <div className="md:w-32">
-                <SelectField
-                  label={t('marketing', 'hero_age_from')}
-                  value={heroSearch.age_min}
-                  onChange={v => setHeroSearch(s => ({ ...s, age_min: v }))}
-                >
-                  <option value="">{t('marketing', 'hero_age_any')}</option>
-                  {Array.from({ length: 43 }, (_, i) => i + 18).map(age => (
+            {/* Age From */}
+            <div className="lg:w-24">
+              <SelectField
+                label={t('marketing', 'hero_age_from')}
+                value={heroSearch.age_min}
+                onChange={v => setHeroSearch(s => ({ ...s, age_min: v }))}
+              >
+                <option value="">{t('marketing', 'hero_age_any')}</option>
+                {Array.from({ length: 43 }, (_, i) => i + 18).map(age => (
+                  <option key={age} value={age}>{age}</option>
+                ))}
+              </SelectField>
+            </div>
+
+            {/* Age To */}
+            <div className="lg:w-24">
+              <SelectField
+                label={t('marketing', 'hero_age_to')}
+                value={heroSearch.age_max}
+                onChange={v => setHeroSearch(s => ({ ...s, age_max: v }))}
+              >
+                <option value="">{t('marketing', 'hero_age_any')}</option>
+                {Array.from({ length: 43 }, (_, i) => i + 18)
+                  .filter(age => !heroSearch.age_min || age >= parseInt(heroSearch.age_min, 10))
+                  .map(age => (
                     <option key={age} value={age}>{age}</option>
                   ))}
-                </SelectField>
-              </div>
+              </SelectField>
+            </div>
 
-              {/* Age To */}
-              <div className="md:w-32">
-                <SelectField
-                  label={t('marketing', 'hero_age_to')}
-                  value={heroSearch.age_max}
-                  onChange={v => setHeroSearch(s => ({ ...s, age_max: v }))}
-                >
-                  <option value="">{t('marketing', 'hero_age_any')}</option>
-                  {Array.from({ length: 43 }, (_, i) => i + 18)
-                    .filter(age => !heroSearch.age_min || age >= parseInt(heroSearch.age_min, 10))
-                    .map(age => (
-                      <option key={age} value={age}>{age}</option>
-                    ))}
-                </SelectField>
-              </div>
+            {/* Location — division (resets district on change) */}
+            <div className="lg:w-40">
+              <SelectField
+                label={t('marketing', 'hero_division')}
+                value={heroSearch.division}
+                onChange={v => setHeroSearch(s => ({ ...s, division: v, district: '' }))}
+              >
+                <option value="">{t('marketing', 'hero_division_any')}</option>
+                {divisions.map(d => (
+                  <option key={d.id} value={d.name}>
+                    {locale === 'bn' ? d.bn_name : d.name}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
 
-              {/* Submit */}
+            {/* Location — district (cascades from division) */}
+            <div className="lg:w-52">
+              <SelectField
+                label={t('marketing', 'hero_district')}
+                value={heroSearch.district}
+                onChange={v => setHeroSearch(s => ({ ...s, district: v }))}
+              >
+                <option value="">
+                  {heroSearch.division ? t('marketing', 'hero_district_any') : t('marketing', 'hero_district_pick_division')}
+                </option>
+                {districtOptions.map(d => (
+                  <option key={d.id} value={d.name}>
+                    {locale === 'bn' ? d.bn_name : d.name}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+
+            {/* Submit — fills the remaining width on desktop */}
+            <div className="sm:col-span-2 lg:flex-1">
               <button
                 type="submit"
-                className="w-full md:w-auto flex items-center justify-center gap-2 h-11 px-7 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 active:scale-[0.98] transition-all shadow-lg shadow-primary-900/30 whitespace-nowrap"
+                className="flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-600 px-7 text-sm font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-700 active:scale-[0.98]"
               >
                 <Search size={16} />
                 {t('marketing', 'hero_search_btn')}
               </button>
-            </form>
-          </div>
-
-          {/* Slim trust strip */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-slate-300">
-            {TRUST_POINTS.map(({ icon: Icon, key }) => (
-              <span key={key} className="inline-flex items-center gap-2">
-                <Icon size={16} className="text-emerald-400" />
-                {t('marketing', key)}
-              </span>
-            ))}
-          </div>
+            </div>
+          </form>
         </div>
-      </section>
+      </div>
 
       {/* ── Quick Registration CTA ────────────────────────────────────────────── */}
       <section className="bg-gradient-to-r from-primary-700 via-primary-600 to-violet-600 py-10 px-4">
@@ -456,88 +465,8 @@ export default function Home({ heroImageUrl, successImageUrl, featuredProfiles =
         </div>
       </section>
 
-      {/* ── Success Stories ───────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-slate-50">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-900 mb-1.5">
-              {t('marketing', 'success_stories_title')}
-            </h2>
-            <p className="text-slate-500 text-sm">{t('marketing', 'success_stories_subtitle')}</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            {/* Left: Success image */}
-            <div className="rounded-3xl overflow-hidden shadow-xl aspect-[4/3]">
-              {successImageUrl ? (
-                <img
-                  src={successImageUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  aria-hidden="true"
-                  onError={e => {
-                    (e.target as HTMLImageElement).style.display = 'none'
-                  }}
-                />
-              ) : (
-                <div className="h-full w-full bg-gradient-to-br from-emerald-500 to-primary-700 flex items-center justify-center">
-                  <div className="text-center text-white px-6">
-                    <Heart size={48} className="mx-auto mb-3 opacity-80 fill-white/30" />
-                    <p className="font-bold text-2xl mb-1">3,200+</p>
-                    <p className="text-sm text-emerald-100">Blessed Unions</p>
-                    <p className="text-xs text-emerald-200 mt-1">Alhamdulillah</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Right: Story cards */}
-            <div className="space-y-4">
-              {SUCCESS_STORIES.map(story => (
-                <div key={story.initials} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="flex items-start gap-3">
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-primary-400 to-violet-500 flex items-center justify-center flex-shrink-0 shadow-sm">
-                      <span className="text-white font-bold text-xs">{story.initials}</span>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex gap-0.5 mb-1.5">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} size={11} className="text-amber-400 fill-amber-400" />
-                        ))}
-                      </div>
-                      <blockquote className="text-slate-700 text-sm leading-relaxed italic line-clamp-3">
-                        &ldquo;{t('marketing', story.textKey)}&rdquo;
-                      </blockquote>
-                      <p className="text-xs text-slate-400 mt-2 flex items-center gap-1">
-                        <MapPin size={11} />
-                        {t('marketing', story.locationKey)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              <ul className="space-y-2 pt-2">
-                {SUCCESS_FEATURES.map(key => (
-                  <li key={key} className="flex items-center gap-2.5 text-sm text-slate-700">
-                    <span className="flex-shrink-0 h-5 w-5 rounded-full bg-emerald-100 flex items-center justify-center">
-                      <Check size={11} className="text-emerald-600" strokeWidth={3} />
-                    </span>
-                    {t('marketing', key)}
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href={route('register')}
-                className="flex items-center justify-center h-11 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors shadow-md mt-4"
-              >
-                {t('marketing', 'success_cta')} →
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ── Success Stories (masonry) ──────────────────────────────────────────── */}
+      <SuccessStoriesSection featuredImageUrl={successImageUrl} />
 
       {/* ── How It Works ─────────────────────────────────────────────────────── */}
       <section className="py-16 px-4 bg-white">
@@ -597,7 +526,7 @@ export default function Home({ heroImageUrl, successImageUrl, featuredProfiles =
               {t('marketing', 'member_story_label')}
             </span>
 
-            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-emerald-400 to-primary-600 flex items-center justify-center mx-auto mb-5 shadow-md">
+            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center mx-auto mb-5 shadow-md">
               <span className="text-white font-bold text-base">{current.initials}</span>
             </div>
 

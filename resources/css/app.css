@@ -5,13 +5,139 @@
 @layer base {
   :root {
     --radius: 0.625rem;
+
+    /* ── Motion tokens ("Ethereal Modern") ── */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --duration-fast: 150ms;
+    --duration-normal: 300ms;
+    --duration-slow: 500ms;
   }
 }
 
 @layer components {
-  /* Site-wide card hover lift — use instead of repeating hover styles inline. */
+  /* Site-wide card hover lift — soft diffused elevation + spring easing. */
   .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+    transition: transform var(--duration-normal) var(--ease-spring),
+                box-shadow var(--duration-normal) var(--ease-spring);
+    @apply hover:-translate-y-1 hover:shadow-card-hover;
+  }
+
+  /* Glassmorphism panel — frosted surface for premium overlays / nav. */
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-glass;
+  }
+
+  /* Larger hover lift for feature cards — pairs with hover:shadow-lg. */
+  .card-hover-lg {
+    transition: transform var(--duration-normal) var(--ease-spring),
+                box-shadow var(--duration-normal) var(--ease-spring);
+    @apply hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* ── Scroll reveal (useScrollReveal / <Reveal>) ──────────────────────────
+     Elements start hidden + offset and transition to their resting state when
+     `.is-visible` is added by the IntersectionObserver. Direction comes from a
+     modifier class; stagger via inline transition-delay. */
+  .reveal {
+    opacity: 0;
+    transition: opacity var(--duration-slow) cubic-bezier(0.4, 0, 0.2, 1),
+                transform var(--duration-slow) cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: opacity, transform;
+  }
+  .reveal-fade-up    { transform: translateY(24px); }
+  .reveal-fade-in    { transform: none; }
+  .reveal-scale-in   { transform: scale(0.94); }
+  .reveal-slide-left { transform: translateX(32px); }
+  .reveal-slide-right { transform: translateX(-32px); }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Center-out animated underline for text links. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    right: 50%;
+    bottom: -2px;
+    height: 2px;
+    background: currentColor;
+    transition: left var(--duration-normal) var(--ease-spring),
+                right var(--duration-normal) var(--ease-spring);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    left: 0;
+    right: 0;
+  }
+
+  /* Favorite heart burst — radial particles fired on `.is-bursting`. */
+  .heart-burst {
+    position: relative;
+  }
+  .heart-burst::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background:
+      radial-gradient(circle, theme('colors.primary.400') 20%, transparent 22%) 12% 20% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.primary.500') 20%, transparent 22%) 88% 22% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.accent.400') 20%, transparent 22%) 18% 82% / 22% 22% no-repeat,
+      radial-gradient(circle, theme('colors.primary.400') 20%, transparent 22%) 82% 80% / 22% 22% no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .heart-burst.is-bursting::before {
+    animation: heart-burst 0.5s ease-out;
+  }
+
+  /* Pull-to-refresh spinner (mobile) — arc that spins while pulling/refreshing. */
+  .ptr-spinner {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 2px solid theme('colors.slate.200');
+    border-top-color: theme('colors.primary.600');
+  }
+  .ptr-spinner.is-spinning {
+    animation: ptr-spin 0.7s linear infinite;
+  }
+}
+
+@layer components {
+  /* ── Button ripple ── spawned by Button.tsx on press; a currentColor circle
+     that scales out and fades. Button base is relative + overflow-hidden. */
+  .btn-ripple {
+    position: absolute;
+    border-radius: 9999px;
+    transform: scale(0);
+    background: currentColor;
+    opacity: 0.3;
+    pointer-events: none;
+    animation: btn-ripple 600ms linear;
+  }
+
+  /* ── Toast ── entrance/exit + swipe handled by Radix data-state/data-swipe. */
+  .toast-root[data-state='open'] {
+    animation: toast-in 0.3s var(--ease-spring);
+  }
+  .toast-root[data-state='closed'] {
+    animation: toast-out 0.2s ease-in forwards;
+  }
+  .toast-root[data-swipe='move'] {
+    transform: translateX(var(--radix-toast-swipe-move-x));
+  }
+  .toast-root[data-swipe='cancel'] {
+    transform: translateX(0);
+    transition: transform 0.2s ease-out;
+  }
+  .toast-root[data-swipe='end'] {
+    animation: toast-out 0.2s ease-in forwards;
   }
 }
 
@@ -22,12 +148,97 @@
     pointer-events: none;
   }
 
+  /* ── Islamic Mode utilities ───────────────────────────────────────────────
+     A calm, respectful mode change: photos veil in rather than snap, and
+     mode-specific fields (wali card, guardian section, prayer chips) crossfade.
+     All honour prefers-reduced-motion via the shared block below. */
+
+  /* Photo blur eases in/out (BlurredPhoto) instead of toggling instantly. */
+  .photo-blur-transition {
+    transition: filter var(--duration-normal) ease, transform var(--duration-normal) ease;
+  }
+
+  /* Content that appears/updates when the mode changes (300ms crossfade). */
+  .islamic-mode-fade {
+    transition: opacity var(--duration-normal) ease, background-color var(--duration-normal) ease;
+  }
+
+  /* Whole-app tint when Islamic mode is active — kept extremely subtle so it
+     reads as atmosphere, never a filter. Mirrored via <html class="islamic-mode">. */
+  .islamic-mode body {
+    transition: background-color var(--duration-normal) ease;
+  }
+
+  /* Gender tint helpers for profile surfaces (subtle, non-stereotypical). */
+  .tint-male {
+    @apply bg-gradient-to-br from-blue-50 to-sky-100;
+  }
+  .tint-female {
+    @apply bg-gradient-to-br from-rose-50 to-pink-100;
+  }
+
   .diamond-glow {
-    box-shadow: 0 0 0 2px #006847, 0 0 16px 2px #00684740;
+    box-shadow: 0 0 0 2px #e11d48, 0 0 16px 2px #e11d4840;
+  }
+
+  /* Keyframes for the ripple + toast utilities defined in the components layer. */
+  @keyframes btn-ripple {
+    to {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(-16px) scale(0.96);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+  @media (min-width: 640px) {
+    @keyframes toast-in {
+      from {
+        transform: translateX(100%) scale(0.96);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+      }
+    }
+  }
+  @keyframes toast-out {
+    to {
+      transform: scale(0.96);
+      opacity: 0;
+    }
+  }
+  @keyframes toast-progress {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes heart-burst {
+    0%   { opacity: 1; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(1.6); }
+  }
+  @keyframes ptr-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Inertia page transition — replayed on each navigation (see app.tsx). */
+  .page-transition {
+    animation: page-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #006847 0%, #2dc98e 100%);
+    background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -84,11 +295,31 @@
     .animate-card-lift,
     .animate-shimmer,
     .animate-heart-pulse,
-    .animate-sheet-up {
+    .animate-sheet-up,
+    .animate-shake,
+    .animate-float,
+    .animate-pop,
+    .animate-spin,
+    .animate-page-in,
+    .btn-ripple,
+    .toast-root,
+    .page-transition,
+    .reveal,
+    .link-underline::after,
+    .heart-burst.is-bursting::before,
+    .ptr-spinner.is-spinning,
+    .photo-blur-transition,
+    .islamic-mode-fade {
       animation: none !important;
       transition: none !important;
     }
-    .card-hover:hover {
+    /* Reveal must not leave content stuck hidden/offset when motion is off. */
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .card-hover:hover,
+    .card-hover-lg:hover {
       transform: none;
     }
   }

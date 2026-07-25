@@ -27,6 +27,8 @@ return [
     'interests'     => 'Interests',
     'inbox'         => 'Inbox',
     'shortlist'     => 'Shortlist',
+    'islamic_profiles' => 'Islamic Profiles',
+    'general_profiles' => 'General Profiles',
     'notifications' => 'Notifications',
     'settings'      => 'Settings',
     'logout'        => 'Logout',
@@ -170,5 +172,32 @@ return [
     'days_ago'      => ':n days ago',
     'today'         => 'Today',
     'yesterday'     => 'Yesterday',
+
+    // ── Empty / error / offline states ───────────────────────────────────────
+    'retry'                 => 'Retry',
+    'go_home'               => 'Go Home',
+    'refresh'               => 'Refresh',
+    'view_status'           => 'View Status',
+
+    'empty_no_results_title'   => 'No matches found',
+    'empty_no_results_desc'    => 'Try broadening your filters to see more people.',
+    'empty_no_results_reset'   => 'Reset Filters',
+    'empty_no_messages_title'  => 'Your inbox is empty',
+    'empty_no_messages_cta'    => 'Browse Profiles',
+    'empty_no_favorites_title' => "You haven't shortlisted anyone yet",
+    'empty_no_favorites_cta'   => 'Discover Matches',
+    'empty_no_notifications_title' => "You're all caught up!",
+    'empty_payment_pending_title'  => 'Payment under review',
+    'empty_payment_pending_desc'   => 'Our admin will verify your payment within 24 hours.',
+    'empty_profile_incomplete_title' => 'Complete your profile to get discovered',
+    'empty_profile_incomplete_cta'   => 'Complete Your Profile',
+
+    'error_404_title'  => 'Page not found',
+    'error_404_desc'   => "The page you're looking for doesn't exist or has moved.",
+    'error_500_title'  => 'Something went wrong',
+    'error_500_desc'   => 'Our team has been notified. Please try again in a moment.',
+    'offline_title'    => "You're offline",
+    'offline_desc'     => "Check your connection — we'll reconnect automatically.",
+    'reconnecting'     => 'Reconnecting…',
 
 ];

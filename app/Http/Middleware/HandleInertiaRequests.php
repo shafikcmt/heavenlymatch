@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Models\Registration;
+use App\Services\PhotoPrivacyService;
 use App\Services\ProfileCompletionService;
 use App\Services\UserAccessService;
 use Illuminate\Http\Request;
@@ -33,6 +34,7 @@ class HandleInertiaRequests extends Middleware
         'settings',
         'verification',
         'seo',
+        'islamic',
     ];
 
     public function version(Request $request): ?string
@@ -70,6 +72,10 @@ class HandleInertiaRequests extends Middleware
                     'is_email_verified' => $user->is_email_verified,
                     'biodata_status'    => $user->biodata?->status,
                     'biodata_complete'  => (bool) $user->biodata?->is_completed,
+                    // Own primary photo (for the mobile bottom-nav Profile tab).
+                    // Null when no photo is uploaded — the frontend falls back to
+                    // a gender avatar.
+                    'photo_url'         => $this->ownPrimaryPhotoUrl($user),
                 ] : null,
             ],
             'completion' => fn () => $user
@@ -93,11 +99,48 @@ class HandleInertiaRequests extends Middleware
                     ->whereNull('read_at')
                     ->count()
                 : 0,
+            // Admin-only pending queue counts for the dashboard header bell.
+            // Returns null (no queries) for non-admins.
+            'admin_pending' => fn () => ($user && $user->is_admin) ? [
+                'payments' => \App\Models\PaymentTransaction::where('status', 'pending')
+                    ->whereNotNull('external_transaction_id')->count(),
+                'biodatas' => \App\Models\Biodata::where('status', 'pending')->count(),
+                'reports'  => \App\Models\ProfileReport::whereIn('status', ['open', 'reviewing'])->count(),
+            ] : null,
             'locale'        => $locale,
             'translations'  => fn () => $this->loadTranslations($locale),
             'googleEnabled'   => $this->isSocialEnabled('google'),
             'facebookEnabled' => $this->isSocialEnabled('facebook'),
         ]);
+    }
+
+    /**
+     * Resolve a serving URL for the authenticated user's own primary photo,
+     * or null when they have no photos. Uses the same signed-token proxy the
+     * profile page uses; the viewer is the owner, so no blur/privacy applies.
+     */
+    private function ownPrimaryPhotoUrl(Registration $user): ?string
+    {
+        $photos = $user->biodata?->photos ?? [];
+
+        if (empty($photos)) {
+            return null;
+        }
+
+        // Prefer the flagged primary photo; fall back to the first.
+        $index = 0;
+        foreach ($photos as $i => $photo) {
+            if (! empty($photo['is_primary'])) {
+                $index = $i;
+                break;
+            }
+        }
+
+        return app(PhotoPrivacyService::class)->photoUrl(
+            $user->registration_id,
+            $index,
+            $user->registration_id,
+        );
     }
 
     private function isSocialEnabled(string $provider): bool

@@ -137,7 +137,9 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
 
         // Matches & Search
         Route::get('/matches',   [MatchController::class, 'index'])->name('matches.index');
-        Route::get('/search',    [SearchController::class, 'index'])->name('search.index');
+        Route::get('/search',          [SearchController::class, 'index'])->name('search.index');
+        Route::get('/search/opposite', [SearchController::class, 'opposite'])->name('search.opposite');
+        Route::get('/search/quick',    [SearchController::class, 'quick'])->name('search.quick');
 
         // Interests / connection requests
         Route::get('/interests/received',        [InterestController::class, 'received'])->name('interests.received');

@@ -29,7 +29,12 @@ class PublicPageController extends Controller
         $successPath = SystemSetting::get('marketing.success_image', '');
 
         $featuredProfiles = collect();
+        $totalApproved    = 0;
         try {
+            $totalApproved = Biodata::where('status', 'approved')
+                ->where('is_completed', true)
+                ->count();
+
             $featuredProfiles = Biodata::where('status', 'approved')
                 ->where('is_completed', true)
                 ->with('registration:registration_id,name,gender,identity_verification_status,account_status')
@@ -56,6 +61,7 @@ class PublicPageController extends Controller
             'heroImageUrl'     => $heroPath ? Storage::disk('public')->url($heroPath) : null,
             'successImageUrl'  => $successPath ? Storage::disk('public')->url($successPath) : null,
             'featuredProfiles' => $featuredProfiles,
+            'totalApproved'    => $totalApproved,
         ]);
     }
 

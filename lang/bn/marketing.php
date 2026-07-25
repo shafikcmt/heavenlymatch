@@ -18,6 +18,19 @@ return [
     'footer_contact'    => 'যোগাযোগ',
     'footer_blog'       => 'ব্লগ',
 
+    // ── Footer (redesign) ─────────────────────────────────────────────────────
+    'footer_quick_links'    => 'দ্রুত লিঙ্ক',
+    'footer_support'        => 'সহায়তা',
+    'footer_follow'         => 'ফলো করুন',
+    'footer_privacy_policy' => 'গোপনীয়তা নীতি',
+    'footer_email'          => 'support@heavenlymatch.com',
+    'footer_location'       => 'ঢাকা, বাংলাদেশ',
+    'newsletter_title'      => 'সংযুক্ত থাকুন',
+    'newsletter_subtitle'   => 'মাঝেমধ্যে টিপস ও সাফল্যের গল্প। কোনো স্প্যাম নয়।',
+    'newsletter_placeholder'=> 'আপনার ইমেইল ঠিকানা',
+    'newsletter_button'     => 'সাবস্ক্রাইব',
+    'newsletter_success'    => 'সাবস্ক্রাইব করার জন্য ধন্যবাদ!',
+
     // ── Home — hero ───────────────────────────────────────────────────────────
     'home_trust_badge'    => 'বাংলাদেশের সবচেয়ে বিশ্বস্ত হালাল বৈবাহিক প্ল্যাটফর্ম',
     'home_hero_title'     => 'আপনার নিখুঁত',
@@ -26,6 +39,14 @@ return [
     'home_cta_register'   => 'বিনামূল্যে প্রোফাইল তৈরি করুন',
     'home_cta_how'        => 'কীভাবে কাজ করে',
     'home_cta_subtitle'   => 'যোগ দিতে বিনামূল্যে · ক্রেডিট কার্ড লাগবে না · যাচাইকৃত প্রোফাইল',
+
+    // ── Home — cinematic hero (HeroSection.tsx) ──────────────────────────────
+    'hero2_eyebrow'         => 'ইসলামিক বিবাহ, নতুন রূপে',
+    'hero2_cta_create'      => 'বায়োডাটা তৈরি করুন',
+    'hero2_badge_profiles'  => ':count+ প্রোফাইল',
+    'hero2_badge_verified'  => 'আলেমদের দ্বারা যাচাইকৃত',
+    'hero2_badge_privacy'   => '১০০% গোপনীয়তা',
+    'hero2_card_match'      => ':score% মিল',
 
     // ── Home — stats ──────────────────────────────────────────────────────────
     'home_stat_members'   => 'সক্রিয় সদস্য',
@@ -293,6 +314,9 @@ return [
     'hero_age_to'            => 'বয়স পর্যন্ত',
     'hero_age_any'           => 'যেকোনো',
     'hero_division'          => 'বিভাগ',
+    'hero_district'          => 'জেলা',
+    'hero_district_any'      => 'যেকোনো জেলা',
+    'hero_district_pick_division' => 'আগে বিভাগ নির্বাচন করুন',
     'hero_sect'              => 'মাজহাব / সম্প্রদায়',
     'hero_division_any'      => 'যেকোনো বিভাগ',
     'hero_sect_any'          => 'যেকোনো মাজহাব',
@@ -322,6 +346,10 @@ return [
     // ── Home — success stories section ───────────────────────────────────────
     'success_stories_title'    => 'সুখী দম্পতি, বরকতময় মিলন',
     'success_stories_subtitle' => 'আমাদের সম্প্রদায়ের গল্প — গোপনীয়তার জন্য বেনামী রাখা হয়েছে।',
+    'happily_title'            => 'সুখে-শান্তিতে বসবাস',
+    'happily_subtitle'         => 'হেভেনলিম্যাচের মাধ্যমে জীবনসঙ্গী খুঁজে পাওয়া বাস্তব দম্পতিরা।',
+    'happily_quote_6'          => 'আমরা দুজনেই এমন কাউকে খুঁজছিলাম যে আমাদের মূল্যবোধ ভাগ করে নেয়। হেভেনলিম্যাচ প্রথম বার্তা থেকেই সেই অনুসন্ধানকে নিরাপদ ও বরকতময় করে তুলেছে।',
+    'married_on'               => 'বিবাহ :date',
 
     // ── Home — trust section (new cards) ─────────────────────────────────────
     'home_trust_secure_title' => 'নিরাপদ যোগাযোগ',

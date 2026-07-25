@@ -8,8 +8,10 @@ import {
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import type { PageProps } from '@/types'
-import ModeBadge, { ModeAvatarDot } from '@/components/ModeBadge'
+import { ModeAvatarDot, modeVisual } from '@/components/ModeBadge'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
+import { useIslamicMode } from '@/contexts/IslamicModeContext'
 
 interface Props {
   /** Render the trigger for a dark/green header (mobile brand bar). */
@@ -27,6 +29,7 @@ interface Props {
 export default function UserMenu({ inverted = false }: Props) {
   const { auth } = usePage<PageProps>().props
   const { t } = useTranslation()
+  const { islamic } = useIslamicMode()
   const user = auth.user!
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -50,6 +53,11 @@ export default function UserMenu({ inverted = false }: Props) {
   const avatarSrc = `/images/avatar-${user.gender === 'female' ? 'female' : 'male'}.svg`
   const isPremium = user.membership_status === 'active'
   const isExpired = user.membership_status === 'expired'
+
+  // The mode is shown ONLY as an icon (avatar-corner dot + dropdown toggle).
+  // Reflect the active client mode so the icon stays in sync with the toggle.
+  const activeMode = islamic ? 'islamic' : 'general'
+  const { Icon: ModeIcon } = modeVisual(activeMode)
 
   const items = [
     { label: t('common', 'my_profile'),   href: route('dashboard.profile'), icon: User },
@@ -80,7 +88,7 @@ export default function UserMenu({ inverted = false }: Props) {
           >
             <img src={avatarSrc} alt={user.name} className="h-full w-full object-cover" />
           </span>
-          <ModeAvatarDot mode={user.platform_mode} />
+          <ModeAvatarDot mode={activeMode} />
         </span>
         {/* Name + ID + mode (desktop / wider trigger only) */}
         <span className="hidden sm:flex items-center gap-2">
@@ -92,7 +100,6 @@ export default function UserMenu({ inverted = false }: Props) {
               {user.registration_id}
             </span>
           </span>
-          {!inverted && <ModeBadge mode={user.platform_mode} compact />}
         </span>
         <ChevronDown
           size={16}
@@ -112,7 +119,7 @@ export default function UserMenu({ inverted = false }: Props) {
                 <span className="h-11 w-11 rounded-full overflow-hidden ring-2 ring-white/40 bg-white/15 flex items-center justify-center">
                   <img src={avatarSrc} alt={user.name} className="h-full w-full object-cover" />
                 </span>
-                <ModeAvatarDot mode={user.platform_mode} size="md" />
+                <ModeAvatarDot mode={activeMode} size="md" />
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-bold truncate">{user.name}</p>
@@ -182,8 +189,8 @@ export default function UserMenu({ inverted = false }: Props) {
               {t('common', 'menu_preferences')}
             </p>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">{t('common', 'mode')}</span>
-              <ModeBadge mode={user.platform_mode} size="md" />
+              <ModeIcon size={16} className={cn('shrink-0', islamic ? 'text-emerald-600' : 'text-sky-600')} />
+              <IslamicModeToggle showLabel={false} />
             </div>
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">

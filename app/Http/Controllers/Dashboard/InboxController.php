@@ -29,8 +29,8 @@ class InboxController extends Controller
             })
             ->with([
                 'latestMessage',
-                'userA:registration_id,name,gender',
-                'userB:registration_id,name,gender',
+                'userA:registration_id,name,gender,platform_mode',
+                'userB:registration_id,name,gender,platform_mode',
             ])
             ->orderByDesc('updated_at')
             ->paginate(20)
@@ -40,6 +40,7 @@ class InboxController extends Controller
                     'registration_id' => $other->registration_id,
                     'name'            => $other->name,
                     'gender'          => $other->gender,
+                    'platform_mode'   => $other->platform_mode,
                 ] : null;
                 $convo->unread_count = Message::where('conversation_id', $convo->id)
                     ->where('sender_id', '!=', $myId)
@@ -82,11 +83,56 @@ class InboxController extends Controller
         $other = Registration::with('biodata')->where('registration_id', $otherId)->first();
 
         return Inertia::render('Dashboard/Inbox/Thread', [
-            'conversation' => $conversation,
-            'messages'     => $messages,
-            'other'        => $other,
-            'myId'         => $myId,
+            'conversation'  => $conversation,
+            'messages'      => $messages,
+            'other'         => $other,
+            'myId'          => $myId,
+            'conversations' => $this->sidebarConversations($myId),
         ]);
+    }
+
+    /**
+     * Compact conversation list for the split-view sidebar (latest 50).
+     * Mirrors the shape produced by index()'s paginated `through()`.
+     */
+    private function sidebarConversations(string $myId): array
+    {
+        return Conversation::where(function ($q) use ($myId) {
+                $q->where('user_a_id', $myId)->orWhere('user_b_id', $myId);
+            })
+            ->with([
+                'latestMessage',
+                'userA:registration_id,name,gender,platform_mode',
+                'userB:registration_id,name,gender,platform_mode',
+            ])
+            ->orderByDesc('updated_at')
+            ->limit(50)
+            ->get()
+            ->map(function ($convo) use ($myId) {
+                $other = $convo->user_a_id === $myId ? $convo->userB : $convo->userA;
+                $latest = $convo->latestMessage;
+
+                return [
+                    'id'                => $convo->id,
+                    'updated_at'        => $convo->updated_at,
+                    'unread_count'      => Message::where('conversation_id', $convo->id)
+                        ->where('sender_id', '!=', $myId)
+                        ->whereNull('read_at')
+                        ->count(),
+                    'latest_message'    => $latest ? [
+                        'body'       => $latest->body,
+                        'sender_id'  => $latest->sender_id,
+                        'created_at' => $latest->created_at,
+                    ] : null,
+                    'other_participant' => $other ? [
+                        'registration_id' => $other->registration_id,
+                        'name'            => $other->name,
+                        'gender'          => $other->gender,
+                        'platform_mode'   => $other->platform_mode,
+                    ] : null,
+                ];
+            })
+            ->all();
     }
 
     public function send(Request $request, int $conversationId): JsonResponse

@@ -13,6 +13,8 @@ export interface AuthUser {
   is_email_verified: boolean
   biodata_status: 'draft' | 'pending' | 'approved' | 'rejected' | 'hidden' | null
   biodata_complete: boolean
+  /** Own primary photo serving URL, or null when no photo is uploaded. */
+  photo_url: string | null
 }
 
 export interface Flash {
@@ -58,7 +60,14 @@ export interface PageProps {
   completion: CompletionData | null
   access: AccessState | null
   unread_notifications: number
+  admin_pending: AdminPending | null
   [key: string]: unknown
+}
+
+export interface AdminPending {
+  payments: number
+  biodatas: number
+  reports: number
 }
 
 export interface ProfileCard {
@@ -91,6 +100,8 @@ export interface ProfileCard {
   score_breakdown: Record<string, number> | null
   interest_sent?: boolean
   is_shortlisted?: boolean
+  /** Registered within the recent window and not yet seen by this user. */
+  is_new?: boolean
 }
 
 export interface PaginatedResponse<T> {

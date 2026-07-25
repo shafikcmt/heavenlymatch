@@ -1,9 +1,15 @@
 import '../css/app.css'
+import '../css/floating-card.css'
+import '../css/profile-card-3d.css'
+import '../css/chat.css'
 
 import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createRoot } from 'react-dom/client'
 import { route } from 'ziggy-js'
+import { IslamicModeProvider } from '@/contexts/IslamicModeContext'
+import { ToastProvider, FlashToaster } from '@/components/ui/Toast'
+import { OfflineIndicator } from '@/components/ui/OfflineIndicator'
 
 const appName = (window as unknown as Record<string, unknown>)['appName'] as string || 'HeavenlyMatch'
 
@@ -29,11 +35,31 @@ createInertiaApp({
     // Expose route() as a global — matches the declare function route() in types/ziggy.d.ts
     ;(window as any).route = route
 
-    createRoot(el).render(<App {...props} />)
+    createRoot(el).render(
+      <IslamicModeProvider>
+        <ToastProvider>
+          <App {...props}>
+            {({ Component, key, props: pageProps }) => (
+              <>
+                {/* Rendered INSIDE <App> so usePage() / useTranslation() have
+                    Inertia's page context. These persist across navigations
+                    (only the keyed page div below remounts, replaying the
+                    entrance animation). */}
+                <FlashToaster />
+                <OfflineIndicator />
+                <div key={key} className="page-transition">
+                  <Component {...pageProps} />
+                </div>
+              </>
+            )}
+          </App>
+        </ToastProvider>
+      </IslamicModeProvider>,
+    )
   },
 
   progress: {
-    color: '#2563eb',
+    color: '#e11d48',
     showSpinner: true,
   },
 })

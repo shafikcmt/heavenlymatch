@@ -4,8 +4,9 @@ import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { CountUp } from '@/components/ui/CountUp'
 import { EmptyState } from '@/components/mobile/EmptyState'
+import { ProfileCard3D } from '@/components/profile/ProfileCard3D'
 import { calcAge, cmToFeetInches } from '@/lib/utils'
-import { type PaginatedResponse } from '@/types'
+import { type PaginatedResponse, type ProfileCard as ProfileCardType } from '@/types'
 import { Heart, EyeOff, Star, Search, X } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -16,11 +17,13 @@ interface ShortlistedProfile {
   gender: string
   platform_mode: string
   photo_visibility?: string
+  identity_verification_status?: string
   district?: string
   division?: string
   occupation?: string
   height_cm?: number
   birth_date?: string
+  marital_status?: string | null
   photo_url?: string | null
   has_photo?: boolean
   shortlisted_at: string
@@ -28,6 +31,41 @@ interface ShortlistedProfile {
 
 interface Props {
   shortlisted: PaginatedResponse<ShortlistedProfile>
+}
+
+/** Adapt a lean shortlist row into the ProfileCard shape ProfileCard3D expects. */
+function toProfileCard(p: ShortlistedProfile): ProfileCardType {
+  return {
+    registration_id: p.registration_id,
+    name: p.name,
+    gender: (p.gender as 'male' | 'female') ?? 'male',
+    age: p.birth_date ? calcAge(p.birth_date) : null,
+    marital_status: p.marital_status ?? null,
+    religion: 'Islam',
+    sect: null,
+    highest_qualification: null,
+    occupation: p.occupation ?? null,
+    occupation_category: null,
+    district: p.district ?? null,
+    division: p.division ?? null,
+    residing_country: 'Bangladesh',
+    height_cm: p.height_cm ?? null,
+    is_featured: false,
+    is_verified: p.identity_verification_status === 'verified',
+    is_premium: false,
+    is_boosted: false,
+    platform_mode: (p.platform_mode as 'general' | 'islamic') ?? 'general',
+    photo_visibility: (p.photo_visibility as 'public' | 'members_only' | 'blurred') ?? 'members_only',
+    has_photo: p.has_photo ?? false,
+    photo_url: p.photo_url ?? null,
+    blurred: p.photo_visibility === 'blurred',
+    completeness_score: 0,
+    last_active_at: null,
+    match_score: null,
+    score_breakdown: null,
+    interest_sent: false,
+    is_shortlisted: true,
+  }
 }
 
 export default function Shortlist({ shortlisted }: Props) {
@@ -136,61 +174,15 @@ export default function Shortlist({ shortlisted }: Props) {
               })}
             </div>
 
-            {/* Desktop: card grid */}
+            {/* Desktop: 3D card grid — the Heart toggle un-shortlists. */}
             <div className="hidden lg:grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-              {shortlisted.data.map(profile => {
-                const age     = profile.birth_date ? calcAge(profile.birth_date) : null
-                const blurred = profile.photo_visibility === 'blurred'
-
-                return (
-                  <div
-                    key={profile.registration_id}
-                    className="group rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm card-hover"
-                  >
-                    <Link href={route('profile.show', { registrationId: profile.registration_id })}>
-                      <div className="h-40 bg-slate-100 relative flex items-center justify-center overflow-hidden">
-                        {profile.has_photo && profile.photo_url && !blurred ? (
-                          <img
-                            src={profile.photo_url}
-                            alt={profile.name}
-                            className="w-full h-full object-cover transition-transform group-hover:scale-105 duration-300"
-                            onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
-                          />
-                        ) : blurred ? (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-200">
-                            <EyeOff size={24} className="text-slate-400 mb-1" />
-                            <p className="text-xs text-slate-500 text-center px-3">{t('dashboard', 'photo_hidden_msg')}</p>
-                          </div>
-                        ) : (
-                          <div className={cn('h-full w-full flex items-center justify-center', profile.gender === 'male' ? 'bg-gradient-to-br from-blue-50 to-sky-100' : 'bg-gradient-to-br from-rose-50 to-pink-100')}>
-                            <span className="text-5xl opacity-70">{profile.gender === 'male' ? '👨' : '👩'}</span>
-                          </div>
-                        )}
-                        {profile.platform_mode === 'islamic' && (
-                          <span className="absolute top-2 right-2 text-xs bg-emerald-500 text-white px-2 py-0.5 rounded-full">
-                            {t('dashboard', 'halal_badge')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-4">
-                        <p className="font-semibold text-slate-900 truncate">{profile.name}</p>
-                        <p className="text-sm text-slate-500 mt-0.5">
-                          {[age ? `${age} ${t('common', 'yrs')}` : null, profile.district, profile.occupation].filter(Boolean).join(' · ')}
-                        </p>
-                        {profile.height_cm && <p className="text-xs text-slate-400 mt-1">{cmToFeetInches(profile.height_cm)}</p>}
-                      </div>
-                    </Link>
-                    <div className="px-4 pb-4 flex gap-2">
-                      <Link href={route('profile.show', { registrationId: profile.registration_id })} className="flex-1">
-                        <Button variant="outline" size="sm" className="w-full">{t('dashboard', 'view_profile')}</Button>
-                      </Link>
-                      <Button variant="ghost" size="sm" onClick={() => removeFromShortlist(profile.registration_id)} className="text-red-500 hover:text-red-600 hover:bg-red-50 shrink-0">
-                        {t('dashboard', 'shortlist_remove')}
-                      </Button>
-                    </div>
-                  </div>
-                )
-              })}
+              {shortlisted.data.map(profile => (
+                <ProfileCard3D
+                  key={profile.registration_id}
+                  profile={toProfileCard(profile)}
+                  isShortlisted
+                />
+              ))}
             </div>
 
             {/* Pagination */}
