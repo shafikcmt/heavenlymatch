@@ -16,11 +16,27 @@
     <link rel="icon" href="/images/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
 
+    {{-- PWA --}}
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#e11d48" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
     {{-- Scripts & Styles (Vite) --}}
     @routes
     @viteReactRefresh
     @vite(['resources/js/app.tsx'])
     @inertiaHead
+
+    {{-- Register the service worker (required for PWA installability) --}}
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+    </script>
 </head>
 <body class="h-full font-sans antialiased bg-slate-50 text-slate-900">
     @inertia

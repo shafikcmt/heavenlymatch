@@ -9,7 +9,7 @@ const FULL_NAV = [
   { key: 'home',    label: 'nav_home',    href: '/dashboard',        icon: Home,   exact: true },
   { key: 'search',  label: 'nav_search',  href: '/search',           icon: Search, exact: false },
   { key: 'mailbox', label: 'nav_mailbox', href: '/inbox',            icon: Mail,   exact: false },
-  { key: 'upgrade', label: 'nav_upgrade', href: '/upgrade/plans',    icon: Crown,  exact: false },
+  { key: 'upgrade', label: 'nav_upgrade', href: '/upgrade',          icon: Crown,  exact: false },
   { key: 'profile', label: 'nav_profile', href: '/dashboard/profile',icon: User,   exact: false },
 ]
 

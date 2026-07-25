@@ -153,10 +153,10 @@ export function MobileProfileCard({
 
         {/* Card main row */}
         <Link href={profileUrl} className="flex gap-3 p-3 pt-4">
-          {/* Profile image */}
-          <div className="relative shrink-0">
+          {/* Profile image — square, height auto-matches the text column beside it */}
+          <div className="relative shrink-0 self-stretch">
             <div
-              className="h-[82px] w-[82px] rounded-full overflow-hidden bg-slate-100 border-2 border-white shadow-sm"
+              className="h-full min-h-[82px] w-[82px] rounded-2xl overflow-hidden bg-slate-100 border-2 border-white shadow-sm"
               style={{ boxShadow: '0 0 0 2px #e2e8f0' }}
             >
               {profile.has_photo && profile.photo_url ? (
@@ -190,7 +190,7 @@ export function MobileProfileCard({
 
             {/* Serial number badge */}
             {serialNumber !== null && (
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-slate-700 px-1.5 py-0.5 text-[9px] font-bold text-white leading-none">
+              <span className="absolute bottom-1 left-1 rounded-full bg-slate-700 px-1.5 py-0.5 text-[9px] font-bold text-white leading-none shadow">
                 #{String(serialNumber).padStart(2, '0')}
               </span>
             )}

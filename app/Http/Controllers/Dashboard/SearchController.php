@@ -132,12 +132,9 @@ class SearchController extends Controller
         }
 
         if (!empty($filters['keyword'])) {
-            $kw = '%' . $filters['keyword'] . '%';
-            $query->where(function ($q) use ($kw) {
-                $q->where('about_me', 'like', $kw)
-                  ->orWhere('occupation', 'like', $kw)
-                  ->orWhere('district', 'like', $kw);
-            });
+            // Search by profile ID (registration_id, e.g. "HM000014"). Partial
+            // LIKE so "14" or "HM0000" both resolve to "HM000014".
+            $query->where('registration_id', 'like', '%' . $filters['keyword'] . '%');
         }
 
         // Command-palette handoff: boolean chip_* flags resolved against the

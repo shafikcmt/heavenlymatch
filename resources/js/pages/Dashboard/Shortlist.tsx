@@ -117,8 +117,8 @@ export default function Shortlist({ shortlisted }: Props) {
                       href={route('profile.show', { registrationId: profile.registration_id })}
                       className="flex gap-3 p-3"
                     >
-                      {/* Avatar */}
-                      <div className="h-[72px] w-[72px] rounded-full overflow-hidden bg-slate-100 shrink-0 border-2 border-slate-200">
+                      {/* Avatar — square, height auto-matches the text column beside it */}
+                      <div className="h-full min-h-[72px] w-[72px] self-stretch rounded-2xl overflow-hidden bg-slate-100 shrink-0 border-2 border-slate-200">
                         {profile.has_photo && profile.photo_url && !blurred ? (
                           <img
                             src={profile.photo_url}

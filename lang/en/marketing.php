@@ -11,6 +11,7 @@ return [
     'nav_contact'       => 'Contact',
     'nav_sign_in'       => 'Login',
     'nav_join_free'     => 'Join Free',
+    'nav_get_app'       => 'Get App',
     'footer_copyright'  => '© :year HeavenlyMatch. All rights reserved.',
     'footer_tagline'    => 'Privacy-first matrimony for Muslims.',
     'footer_terms'      => 'Terms',

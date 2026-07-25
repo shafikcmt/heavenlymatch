@@ -11,6 +11,7 @@ return [
     'nav_contact'       => 'যোগাযোগ',
     'nav_sign_in'       => 'লগইন',
     'nav_join_free'     => 'বিনামূল্যে যোগ দিন',
+    'nav_get_app'       => 'অ্যাপ নিন',
     'footer_copyright'  => '© :year হেভেনলিম্যাচ। সর্বস্বত্ব সংরক্ষিত।',
     'footer_tagline'    => 'মুসলিমদের জন্য গোপনীয়তা-প্রথম বৈবাহিক প্ল্যাটফর্ম।',
     'footer_terms'      => 'শর্তাবলী',

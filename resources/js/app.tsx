@@ -3,6 +3,10 @@ import '../css/floating-card.css'
 import '../css/profile-card-3d.css'
 import '../css/chat.css'
 
+// Attach PWA install listeners as early as possible (captures beforeinstallprompt
+// before React mounts). Side-effect import only.
+import '@/lib/pwa'
+
 import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { createRoot } from 'react-dom/client'

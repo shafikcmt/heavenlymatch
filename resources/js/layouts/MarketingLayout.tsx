@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react'
 import { Crown } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import GetAppButton from '@/components/pwa/GetAppButton'
 import Footer from '@/components/marketing/Footer'
 
 interface Props {
@@ -26,6 +27,7 @@ export default function MarketingLayout({ children }: Props) {
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             <LanguageSwitcher />
+            <GetAppButton />
             <Link
               href={route('login')}
               className="inline-flex items-center text-sm font-semibold text-slate-700 hover:text-primary-700 px-2.5 sm:px-3.5 py-2 rounded-lg hover:bg-slate-100 transition-colors"

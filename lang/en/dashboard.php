@@ -63,7 +63,7 @@ return [
 
     // ── Search ────────────────────────────────────────────────────────────────
     'search_title'          => 'Search Profiles',
-    'search_placeholder'    => 'Search by name, location…',
+    'search_placeholder'    => 'Search by ID…',
     'filter_age_range'      => 'Age Range',
     'filter_division'       => 'Division',
     'filter_district'       => 'District',

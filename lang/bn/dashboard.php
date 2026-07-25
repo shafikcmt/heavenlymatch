@@ -63,7 +63,7 @@ return [
 
     // ── Search ────────────────────────────────────────────────────────────────
     'search_title'          => 'প্রোফাইল অনুসন্ধান',
-    'search_placeholder'    => 'নাম, অবস্থান দিয়ে অনুসন্ধান করুন…',
+    'search_placeholder'    => 'আইডি দিয়ে অনুসন্ধান করুন…',
     'filter_age_range'      => 'বয়সের পরিসীমা',
     'filter_division'       => 'বিভাগ',
     'filter_district'       => 'জেলা',
