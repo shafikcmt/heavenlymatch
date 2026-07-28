@@ -315,6 +315,8 @@ return [
     'hero_looking_for'       => 'আমি খুঁজছি একজন',
     'hero_bride_label'       => 'কনে',
     'hero_groom_label'       => 'বর',
+    'hero_looking_bride'     => 'কনে খুঁজছি',
+    'hero_looking_groom'     => 'বর খুঁজছি',
     'hero_age_from'          => 'বয়স থেকে',
     'hero_age_to'            => 'বয়স পর্যন্ত',
     'hero_age_any'           => 'যেকোনো',

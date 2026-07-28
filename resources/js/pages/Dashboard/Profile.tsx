@@ -1,5 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import React from 'react'
+import React, { useState } from 'react'
 import { Head, Link, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
@@ -264,6 +264,39 @@ function TextBlock({ label, value }: { label: string; value?: string | null }) {
   )
 }
 
+// Own-profile photo frame. The backend always returns a signed serving URL, but
+// the underlying file can 404 (missing on disk) — so fall back to a clean
+// placeholder on load error instead of showing a broken image. Aspect ratio is
+// kept identical (3/4) whether a photo shows or the placeholder does.
+function ProfilePhotoFrame({ url, alt }: { url?: string; alt: string }) {
+  const { t } = useTranslation()
+  const [failed, setFailed] = useState(false)
+
+  if (url && !failed) {
+    return (
+      <img
+        src={url}
+        alt={alt}
+        onError={() => setFailed(true)}
+        className="w-full aspect-[3/4] object-cover"
+      />
+    )
+  }
+
+  return (
+    <div className="w-full aspect-[3/4] bg-slate-100 flex flex-col items-center justify-center gap-3 px-4 text-slate-400">
+      <Camera size={32} />
+      <span className="text-xs text-center">{t('biodata', 'photo_no_photos')}</span>
+      <Link href={route('profile.photos.index')} className="w-full max-w-[11rem]">
+        <Button size="sm" className="w-full">
+          <Camera size={14} />
+          {t('biodata', 'photo_upload_btn')}
+        </Button>
+      </Link>
+    </div>
+  )
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function MyProfile({ biodata, photos, user, trust }: Props) {
@@ -287,22 +320,14 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
         <div className="flex flex-col lg:flex-row gap-6">
 
           {/* ── Sidebar ─────────────────────────────────────────────── */}
-          <aside className="lg:w-64 shrink-0 space-y-4">
+          {/* Responsive width: centered + capped while stacked (xs on mobile,
+              sm on tablet) so all sidebar cards stay aligned; reverts to the
+              fixed left column on desktop (lg) — the working layout, unchanged. */}
+          <aside className="w-full max-w-xs sm:max-w-sm mx-auto space-y-4 lg:w-64 lg:max-w-none lg:mx-0 lg:shrink-0">
 
-            {/* Photo card */}
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              {primaryPhoto?.url ? (
-                <img
-                  src={primaryPhoto.url}
-                  alt={user.name}
-                  className="w-full aspect-[3/4] object-cover"
-                />
-              ) : (
-                <div className="w-full aspect-[3/4] bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-400">
-                  <Camera size={36} />
-                  <span className="text-xs">{t('biodata', 'photo_no_photos')}</span>
-                </div>
-              )}
+            {/* Photo card — fills the (now responsively-sized) sidebar column */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <ProfilePhotoFrame url={primaryPhoto?.url} alt={user.name} />
 
               <div className="px-4 py-3 space-y-3">
                 <div>
@@ -315,18 +340,14 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                 {biodata && <CompletionBar score={score} />}
 
                 <div className="space-y-2 pt-1">
-                  <Link href={route('profile.photos.index')} className="block">
-                    <Button
-                      size="sm"
-                      className="w-full"
-                      variant={photos.length === 0 ? 'default' : 'outline'}
-                    >
-                      <Camera size={14} />
-                      {photos.length === 0
-                        ? t('biodata', 'photo_upload_btn')
-                        : t('dashboard', 'manage_photos')}
-                    </Button>
-                  </Link>
+                  {photos.length > 0 && (
+                    <Link href={route('profile.photos.index')} className="block">
+                      <Button size="sm" className="w-full" variant="outline">
+                        <Camera size={14} />
+                        {t('dashboard', 'manage_photos')}
+                      </Button>
+                    </Link>
+                  )}
                   <Link href={route('biodata.wizard', { step: 1 })} className="block">
                     <Button variant="ghost" size="sm" className="w-full">
                       {t('dashboard', 'edit_biodata')}

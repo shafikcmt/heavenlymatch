@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 import { Check, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -41,7 +42,12 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
         <span className="font-bold tabular-nums text-slate-700">{pct}%</span>
       </div>
       <div className="mb-5 h-2 overflow-hidden rounded-full bg-slate-200">
-        <div className="h-full rounded-full bg-primary-600 transition-all duration-500" style={{ width: `${pct}%` }} />
+        <motion.div
+          className="h-full rounded-full bg-primary-600"
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+        />
       </div>
 
       {/* Desktop: horizontal labeled stepper */}
@@ -93,7 +99,7 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
 
       {/* Mobile: scrollable icon rail + current label */}
       <div className="md:hidden">
-        <div ref={railRef} className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+        <div ref={railRef} className="scrollbar-none flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1">
           {nums.map(n => {
             const Icon = icons[n] ?? User
             const done = current > n
@@ -108,7 +114,7 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
                 title={label(n)}
                 onClick={() => clickable && onJump(n)}
                 className={cn(
-                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all',
+                  'flex h-8 w-8 shrink-0 snap-center items-center justify-center rounded-full transition-all',
                   done
                     ? 'bg-emerald-500 text-white'
                     : active
@@ -121,7 +127,6 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
             )
           })}
         </div>
-        <p className="mt-2 text-sm font-semibold text-slate-800">{label(current)}</p>
       </div>
     </div>
   )

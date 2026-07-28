@@ -17,16 +17,16 @@ export default function MarketingLayout({ children }: Props) {
     <div className="min-h-screen bg-white flex flex-col [&_h1]:font-display [&_h2]:font-display [&_h1]:tracking-tight">
       {/* ── Navbar ── */}
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link href={route('home')} className="flex items-center gap-2 flex-shrink-0">
-            <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-600 to-violet-600 flex items-center justify-center">
+        <div className="max-w-6xl mx-auto px-4 h-16 w-full flex items-center justify-between gap-3">
+          <Link href={route('home')} className="flex items-center gap-2 min-w-0">
+            <div className="h-8 w-8 flex-shrink-0 rounded-xl bg-gradient-to-br from-primary-600 to-violet-600 flex items-center justify-center">
               <Crown size={16} className="text-white" />
             </div>
-            <span className="font-bold text-slate-900 text-base sm:text-lg tracking-tight">HeavenlyMatch</span>
+            <span className="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate">HeavenlyMatch</span>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <LanguageSwitcher />
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+            <LanguageSwitcher className="hidden sm:flex" />
             <GetAppButton />
             <Link
               href={route('login')}

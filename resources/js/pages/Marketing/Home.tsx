@@ -1,5 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link, usePage, router } from '@inertiajs/react'
 import {
   Shield, CheckCircle, Lock, Users, CreditCard, MapPin,
@@ -11,7 +11,6 @@ import { useTranslation } from '@/lib/i18n'
 import { SeoHead } from '@/components/SeoHead'
 import HeroSection from '@/components/marketing/HeroSection'
 import SuccessStoriesSection from '@/components/marketing/SuccessStoriesSection'
-import { loadDivisions, loadDistricts, type Division, type District } from '@/lib/address-data'
 import type { PageProps } from '@/types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -107,26 +106,13 @@ function SelectField({
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function Home({ successImageUrl, featuredProfiles = [], totalApproved }: Props) {
-  const { t, locale } = useTranslation()
+  const { t } = useTranslation()
   const { auth } = usePage<PageProps>().props
   const isLoggedIn = !!auth?.user
 
   // Search band (under the hero)
   const [lookingFor, setLookingFor] = useState<'bride' | 'groom'>('bride')
-  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '', division: '', district: '' })
-  const [divisions, setDivisions] = useState<Division[]>([])
-  const [allDistricts, setAllDistricts] = useState<District[]>([])
-
-  useEffect(() => {
-    loadDivisions().then(setDivisions).catch(() => setDivisions([]))
-    loadDistricts().then(setAllDistricts).catch(() => setAllDistricts([]))
-  }, [])
-
-  // Districts belonging to the selected division (matched by division id).
-  const selectedDivisionId = divisions.find(d => d.name === heroSearch.division)?.id
-  const districtOptions = selectedDivisionId
-    ? allDistricts.filter(d => d.division_id === selectedDivisionId)
-    : []
+  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '' })
 
   // Quick registration form
   const [quickReg, setQuickReg] = useState({ name: '', mobile: '', profile_for: 'self' })
@@ -157,8 +143,6 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
     params.set('looking_for', lookingFor)
     if (heroSearch.age_min) params.set('age_min', heroSearch.age_min)
     if (heroSearch.age_max) params.set('age_max', heroSearch.age_max)
-    if (heroSearch.division) params.set('division', heroSearch.division)
-    if (heroSearch.district) params.set('district', heroSearch.district)
     const qs = params.toString()
 
     if (isLoggedIn) {
@@ -208,7 +192,17 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    {v === 'bride' ? t('marketing', 'hero_bride_label') : t('marketing', 'hero_groom_label')}
+                    {v === 'bride' ? (
+                      <>
+                        <span className="sm:hidden">{t('marketing', 'hero_bride_label')}</span>
+                        <span className="hidden sm:inline">{t('marketing', 'hero_looking_bride')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="sm:hidden">{t('marketing', 'hero_groom_label')}</span>
+                        <span className="hidden sm:inline">{t('marketing', 'hero_looking_groom')}</span>
+                      </>
+                    )}
                   </button>
                 ))}
               </div>
@@ -241,40 +235,6 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
                   .map(age => (
                     <option key={age} value={age}>{age}</option>
                   ))}
-              </SelectField>
-            </div>
-
-            {/* Location — division (resets district on change) */}
-            <div className="lg:w-40">
-              <SelectField
-                label={t('marketing', 'hero_division')}
-                value={heroSearch.division}
-                onChange={v => setHeroSearch(s => ({ ...s, division: v, district: '' }))}
-              >
-                <option value="">{t('marketing', 'hero_division_any')}</option>
-                {divisions.map(d => (
-                  <option key={d.id} value={d.name}>
-                    {locale === 'bn' ? d.bn_name : d.name}
-                  </option>
-                ))}
-              </SelectField>
-            </div>
-
-            {/* Location — district (cascades from division) */}
-            <div className="lg:w-52">
-              <SelectField
-                label={t('marketing', 'hero_district')}
-                value={heroSearch.district}
-                onChange={v => setHeroSearch(s => ({ ...s, district: v }))}
-              >
-                <option value="">
-                  {heroSearch.division ? t('marketing', 'hero_district_any') : t('marketing', 'hero_district_pick_division')}
-                </option>
-                {districtOptions.map(d => (
-                  <option key={d.id} value={d.name}>
-                    {locale === 'bn' ? d.bn_name : d.name}
-                  </option>
-                ))}
               </SelectField>
             </div>
 

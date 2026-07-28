@@ -35,7 +35,7 @@ export default function HeroSection({ totalApproved }: Props) {
   const searchHref = isLoggedIn ? route('search.index') : route('profiles.index')
 
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden bg-surface">
+    <section className="relative flex min-h-[80vh] items-center overflow-hidden bg-surface sm:min-h-screen">
       {/* ── Animated gradient-mesh background ── */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-rose-50 via-slate-50 to-amber-50" />
       <div className="hm-mesh-layer pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true">
@@ -45,7 +45,7 @@ export default function HeroSection({ totalApproved }: Props) {
       </div>
 
       {/* ── Central content ── */}
-      <div className="relative z-10 mx-auto w-full max-w-3xl px-4 py-24 text-center">
+      <div className="relative z-10 mx-auto w-full max-w-3xl px-4 py-14 text-center sm:py-24">
         {/* Eyebrow */}
         <div
           className="hm-rise mb-6 inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/70 px-4 py-1.5 text-xs font-semibold text-primary-700 shadow-sm backdrop-blur-md"

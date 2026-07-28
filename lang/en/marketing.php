@@ -315,6 +315,8 @@ return [
     'hero_looking_for'       => "I'm looking for a",
     'hero_bride_label'       => 'Bride',
     'hero_groom_label'       => 'Groom',
+    'hero_looking_bride'     => 'Looking for Bride',
+    'hero_looking_groom'     => 'Looking for Groom',
     'hero_age_from'          => 'Age From',
     'hero_age_to'            => 'Age To',
     'hero_age_any'           => 'Any',

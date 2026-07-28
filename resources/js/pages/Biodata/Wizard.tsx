@@ -1,6 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Head, router, useForm } from '@inertiajs/react'
 import { useState, useRef, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -9,14 +10,14 @@ import WritingAssistant from '@/components/ui/WritingAssistant'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
 import { Stepper } from '@/components/biodata/Stepper'
-import { SectionHeader, WizardSection } from '@/components/biodata/WizardSection'
+import { WizardSection } from '@/components/biodata/WizardSection'
 import { ChoiceChips, ChoiceCards, IslamicHighlightCard } from '@/components/biodata/IslamicFieldCard'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import {
   CheckCircle, Save, Plus, Trash2, Camera, Upload, X, Star,
   User, MapPin, Moon, GraduationCap, HeartPulse, Users, HeartHandshake,
-  Search, Phone, ClipboardCheck, AlertTriangle, Pencil,
+  Search, Phone, ClipboardCheck, AlertTriangle, Pencil, ArrowLeft, ArrowRight,
 } from 'lucide-react'
 import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
 import PhoneNumberInput from '@/components/forms/PhoneNumberInput'
@@ -1450,6 +1451,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   // ── Translated option builders ───────────────────────────────────────────────
   const currentLabel = t('biodata', `step_labels.${step}`)
   const currentHelper = t('biodata', `step_helper.${step}`)
+  const StepIcon = STEP_ICONS[step] ?? User
 
   // ── Wizard UX: validation shake + scroll-to-error + 30s autosave ─────────────
   const hasStepErrors = Object.keys(errors).length > 0
@@ -1659,30 +1661,41 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
           onJump={num => router.get(route('biodata.wizard', { step: num }))}
         />
 
-        {/* Form card */}
-        <WizardSection>
-          <SectionHeader
-            icon={STEP_ICONS[step] ?? User}
-            eyebrow={t('biodata', 'wizard_subtitle', { step: String(step), total: String(totalSteps) })}
-            title={currentLabel}
-            description={currentHelper || undefined}
-            progress={step * 10}
-            accent={step === 1}
-            action={
-              <button
-                type="button"
-                onClick={saveDraft}
-                disabled={savingDraft || processing}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-colors disabled:opacity-50 shrink-0 shadow-sm"
-              >
-                <Save size={13} />
-                {savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}
-              </button>
-            }
-          />
+        {/* Compact step header — icon + 1-line title + 1-line subtitle, Save Draft
+            right-aligned. Step number/progress live only in the Stepper above. */}
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white shadow-sm">
+            <StepIcon size={18} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-lg font-bold leading-tight text-slate-900 truncate">{currentLabel}</h2>
+            {currentHelper && (
+              <p className="text-xs leading-snug text-slate-500 line-clamp-1">{currentHelper}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={saveDraft}
+            disabled={savingDraft || processing}
+            aria-label={t('biodata', 'wizard_save_draft')}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-colors disabled:opacity-50 shrink-0 shadow-sm"
+          >
+            <Save size={13} />
+            <span className="hidden sm:inline">{savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}</span>
+          </button>
+        </div>
 
-          {/* Form — fades in on each server-driven step load */}
-          <form ref={formRef} onSubmit={submit} className={cn('p-6 space-y-5 animate-fade-in', hasStepErrors && 'animate-shake')}>
+        {/* Form card — starts directly with the step fields */}
+        <WizardSection>
+          {/* Form — each step fades + slides in on server-driven load */}
+          <form ref={formRef} onSubmit={submit} className={cn('p-6', hasStepErrors && 'animate-shake')}>
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.28, ease: 'easeOut' }}
+              className="space-y-5"
+            >
 
             {/* ── Step 1: Basic Information ── */}
             {step === 1 && (
@@ -3380,11 +3393,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
               {step > 1 && (
                 <Button
                   type="button"
-                  variant="outline"
-                  className="sm:w-auto sm:px-6"
+                  variant="ghost"
+                  className="group sm:w-auto sm:px-6"
                   onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
+                  leftIcon={<ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />}
                 >
-                  ← {t('common', 'back')}
+                  {t('common', 'back')}
                 </Button>
               )}
               {step === totalSteps && (
@@ -3399,13 +3413,24 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   {savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}
                 </Button>
               )}
-              <Button type="submit" className="flex-1" size="lg" isLoading={processing}>
+              <Button
+                type="submit"
+                size="lg"
+                isLoading={processing}
+                className="group flex-1 hover:shadow-xl hover:shadow-primary-600/30 sm:hover:scale-[1.02]"
+                rightIcon={
+                  step !== totalSteps
+                    ? <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+                    : undefined
+                }
+              >
                 {step === totalSteps
                   ? (alreadyCompleted ? t('biodata', 'wizard_update') : t('biodata', 'wizard_complete'))
-                  : `${t('biodata', 'wizard_next')} →`}
+                  : t('biodata', 'wizard_next')}
               </Button>
             </div>
 
+          </motion.div>
           </form>
         </WizardSection>
 
