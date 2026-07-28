@@ -35,6 +35,13 @@ return [
     'my_profile'    => 'My Profile',
     'edit_biodata'  => 'Edit Biodata',
     'account_menu'  => 'Account',
+    'menu'          => 'Menu',
+
+    // ── Smart header greeting (time-of-day) ──────────────────────────────────
+    'greeting_morning'   => 'Good morning',
+    'greeting_afternoon' => 'Good afternoon',
+    'greeting_evening'   => 'Good evening',
+    'greeting_sub'       => 'Here are your matches for today.',
 
     // ── Account / profile menu ────────────────────────────────────────────────
     'menu_preferences'   => 'Preferences',

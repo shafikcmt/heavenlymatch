@@ -290,8 +290,8 @@ export default function Payments({ pending, recent, stats }: Props) {
         {recent.length > 0 && (
           <section>
             <h2 className="text-base font-semibold text-slate-900 mb-3">{t('admin', 'recent_decisions')}</h2>
-            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-              <table className="w-full text-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
+              <table className="w-full text-sm min-w-[640px]">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50">
                     <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500">{t('admin', 'col_user')}</th>

@@ -3,8 +3,9 @@ import { Head, usePage, useForm } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { Tabs, type TabItem } from '@/components/ui/Tabs'
+import { RadioCard } from '@/components/ui/RadioCard'
 import { useState } from 'react'
-import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { CheckCircle, AlertCircle, Shield, Globe, Lock, Trash2 } from 'lucide-react'
 import type { PageProps } from '@/types'
@@ -45,10 +46,10 @@ export default function Settings({ user }: Props) {
 
   const deleteForm = useForm({ password: '' })
 
-  const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    { key: 'account',  label: t('settings', 'tab_account'),  icon: <Globe size={15} /> },
-    { key: 'password', label: t('settings', 'tab_password'), icon: <Lock size={15} /> },
-    { key: 'danger',   label: t('settings', 'tab_danger'),   icon: <Trash2 size={15} /> },
+  const tabs: TabItem[] = [
+    { value: 'account',  label: <TabLabel icon={<Globe size={15} />} text={t('settings', 'tab_account')} /> },
+    { value: 'password', label: <TabLabel icon={<Lock size={15} />} text={t('settings', 'tab_password')} /> },
+    { value: 'danger',   label: <TabLabel icon={<Trash2 size={15} />} text={t('settings', 'tab_danger')} /> },
   ]
 
   return (
@@ -77,24 +78,13 @@ export default function Settings({ user }: Props) {
           </div>
         )}
 
-        {/* Tab nav */}
-        <div className="flex gap-1 bg-slate-100 rounded-xl p-1">
-          {tabs.map(tb => (
-            <button
-              key={tb.key}
-              onClick={() => setTab(tb.key)}
-              className={cn(
-                'flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition-all',
-                tab === tb.key
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700',
-              )}
-            >
-              {tb.icon}
-              {tb.label}
-            </button>
-          ))}
-        </div>
+        {/* Tab nav — animated primary underline slider (keyboard + ARIA via Tabs) */}
+        <Tabs
+          variant="line"
+          items={tabs}
+          value={tab}
+          onChange={(v) => setTab(v as Tab)}
+        />
 
         {/* ── Account Tab ── */}
         {tab === 'account' && (
@@ -143,27 +133,14 @@ export default function Settings({ user }: Props) {
             <Section title={t('settings', 'section_language')}>
               <div className="grid grid-cols-2 gap-3">
                 {(['en', 'bn'] as const).map(lang => (
-                  <label
+                  <RadioCard
                     key={lang}
-                    className={cn(
-                      'flex items-center gap-3 rounded-xl border-2 px-4 py-3 cursor-pointer transition-all',
-                      profileForm.data.preferred_language === lang
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-slate-200 hover:border-slate-300',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="preferred_language"
-                      value={lang}
-                      checked={profileForm.data.preferred_language === lang}
-                      onChange={() => profileForm.setData('preferred_language', lang)}
-                      className="accent-primary-600"
-                    />
-                    <span className="text-sm font-medium text-slate-800">
-                      {lang === 'en' ? t('settings', 'language_en') : t('settings', 'language_bn')}
-                    </span>
-                  </label>
+                    name="preferred_language"
+                    value={lang}
+                    checked={profileForm.data.preferred_language === lang}
+                    onChange={() => profileForm.setData('preferred_language', lang)}
+                    label={lang === 'en' ? t('settings', 'language_en') : t('settings', 'language_bn')}
+                  />
                 ))}
               </div>
               <p className="text-xs text-slate-400">{t('settings', 'language_save_hint')}</p>
@@ -176,28 +153,15 @@ export default function Settings({ user }: Props) {
                   { value: 'general', label: t('settings', 'platform_general'), desc: t('settings', 'platform_general_desc') },
                   { value: 'islamic', label: t('settings', 'platform_islamic'), desc: t('settings', 'platform_islamic_desc') },
                 ] as const).map(m => (
-                  <label
+                  <RadioCard
                     key={m.value}
-                    className={cn(
-                      'flex flex-col gap-0.5 rounded-xl border-2 px-4 py-3 cursor-pointer transition-all',
-                      profileForm.data.platform_mode === m.value
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-slate-200 hover:border-slate-300',
-                    )}
-                  >
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="platform_mode"
-                        value={m.value}
-                        checked={profileForm.data.platform_mode === m.value}
-                        onChange={() => profileForm.setData('platform_mode', m.value)}
-                        className="accent-primary-600"
-                      />
-                      <span className="text-sm font-semibold text-slate-800">{m.label}</span>
-                    </div>
-                    <p className="text-xs text-slate-500 pl-5">{m.desc}</p>
-                  </label>
+                    name="platform_mode"
+                    value={m.value}
+                    checked={profileForm.data.platform_mode === m.value}
+                    onChange={() => profileForm.setData('platform_mode', m.value)}
+                    label={m.label}
+                    description={m.desc}
+                  />
                 ))}
               </div>
             </Section>
@@ -210,28 +174,15 @@ export default function Settings({ user }: Props) {
                   { value: 'members_only', label: t('settings', 'photo_vis_members'),  desc: t('settings', 'photo_vis_members_desc') },
                   { value: 'blurred',      label: t('settings', 'photo_vis_blurred'),  desc: t('settings', 'photo_vis_blurred_desc') },
                 ] as const).map(v => (
-                  <label
+                  <RadioCard
                     key={v.value}
-                    className={cn(
-                      'flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors',
-                      profileForm.data.photo_visibility === v.value
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-slate-200 hover:bg-slate-50',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="photo_visibility"
-                      value={v.value}
-                      checked={profileForm.data.photo_visibility === v.value}
-                      onChange={() => profileForm.setData('photo_visibility', v.value)}
-                      className="accent-primary-600 mt-0.5"
-                    />
-                    <div>
-                      <p className="text-sm font-medium text-slate-800">{v.label}</p>
-                      <p className="text-xs text-slate-400">{v.desc}</p>
-                    </div>
-                  </label>
+                    name="photo_visibility"
+                    value={v.value}
+                    checked={profileForm.data.photo_visibility === v.value}
+                    onChange={() => profileForm.setData('photo_visibility', v.value)}
+                    label={v.label}
+                    description={v.desc}
+                  />
                 ))}
               </div>
 
@@ -348,6 +299,15 @@ export default function Settings({ user }: Props) {
         )}
       </div>
     </AppLayout>
+  )
+}
+
+function TabLabel({ icon, text }: { icon: React.ReactNode; text: string }) {
+  return (
+    <span className="flex items-center justify-center gap-1.5">
+      {icon}
+      {text}
+    </span>
   )
 }
 

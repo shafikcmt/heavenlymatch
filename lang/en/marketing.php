@@ -63,14 +63,14 @@ return [
     'home_modes_title'    => 'Two modes, one mission',
     'home_modes_subtitle' => 'Choose the experience that fits your values. Switch anytime.',
     'home_mode_general_title' => 'General Mode',
-    'home_mode_general_desc'  => 'Browse freely, photos visible to members, message after mutual interest.',
+    'home_mode_general_desc'  => 'Open browsing. Photos visible to members.',
     'home_mode_general_f1'    => 'Photos visible to verified members',
     'home_mode_general_f2'    => 'Smart compatibility matching',
     'home_mode_general_f3'    => 'Direct messaging after acceptance',
     'home_mode_general_f4'    => 'Advanced search filters',
     'home_mode_islamic_badge'  => '★ Most Chosen',
     'home_mode_islamic_title'  => 'Islamic / Halal Mode',
-    'home_mode_islamic_desc'   => 'Biodata-first approach with photo privacy and Wali notification system.',
+    'home_mode_islamic_desc'   => 'Biodata-first. Photos private, Wali notified.',
     'home_mode_islamic_f1'     => 'Photos blurred by default',
     'home_mode_islamic_f2'     => 'Guardian / Wali notified',
     'home_mode_islamic_f3'     => 'Request photo access respectfully',
@@ -78,34 +78,34 @@ return [
 
     // ── Home — trust features ─────────────────────────────────────────────────
     'home_trust_title'        => 'Built for trust & privacy',
-    'home_trust_subtitle'     => 'Every feature is designed with your dignity and family values in mind.',
+    'home_trust_subtitle'     => 'Designed around your dignity and family values.',
     'home_trust_privacy_title'=> 'Privacy-First Profiles',
-    'home_trust_privacy_desc' => 'Control who sees your photos. Blur or restrict access until you are ready.',
+    'home_trust_privacy_desc' => 'You control who sees your photos.',
     'home_trust_verified_title'=> 'Verified Biodata',
-    'home_trust_verified_desc' => 'Our team manually reviews profiles. Fake profiles are removed immediately.',
+    'home_trust_verified_desc' => 'Every biodata manually reviewed. Fakes removed.',
     'home_trust_guardian_title'=> 'Guardian / Wali Friendly',
-    'home_trust_guardian_desc' => 'Involve your family at every step. Guardian notifications built-in.',
+    'home_trust_guardian_desc' => 'Family involved at every step.',
     'home_trust_halal_title'   => 'Islamic / Halal Mode',
     'home_trust_halal_desc'    => 'Dedicated mode with photo restrictions and Shariah-compliant matching process.',
     'home_trust_payment_title' => 'Manual Payment Support',
-    'home_trust_payment_desc'  => 'Pay via bKash, Nagad, or bank transfer. No international card required.',
+    'home_trust_payment_desc'  => 'bKash, Nagad, or bank. No card needed.',
     'home_trust_bd_title'      => 'Bangladesh-First',
     'home_trust_bd_desc'       => 'Designed for Bangladeshi Muslim families at home and abroad.',
 
     // ── Home — steps ──────────────────────────────────────────────────────────
     'home_steps_title'  => 'Simple, safe, halal',
     'home_step1_title'  => 'Create Your Biodata',
-    'home_step1_desc'   => 'Fill your detailed profile in guided steps. Education, family, religion, and more.',
+    'home_step1_desc'   => 'Guided steps: education, family, religion.',
     'home_step2_title'  => 'Get Verified',
-    'home_step2_desc'   => 'Our team reviews your profile. Verified badge builds trust with families.',
+    'home_step2_desc'   => 'Team-reviewed. Earn your verified badge.',
     'home_step3_title'  => 'Search & Match',
-    'home_step3_desc'   => 'Browse compatible profiles using advanced filters. Smart matching suggestions daily.',
+    'home_step3_desc'   => 'Smart matches daily. Filter your way.',
     'home_step4_title'  => 'Send Interest Safely',
-    'home_step4_desc'   => 'Send interest with dignity. Chat only after both parties accept. Guardian notified.',
+    'home_step4_desc'   => 'Chat only after both accept. Guardian notified.',
 
     // ── Home — final CTA ─────────────────────────────────────────────────────
     'home_final_title'    => 'Start your journey today',
-    'home_final_subtitle' => 'Thousands of families found their match on HeavenlyMatch. Your story starts here.',
+    'home_final_subtitle' => 'Thousands found their match. Your story starts here.',
     'home_final_cta'      => 'Create Free Profile',
     'home_view_pricing'   => 'View Pricing',
 
@@ -272,18 +272,18 @@ return [
 
     // ── Home — testimonials ───────────────────────────────────────────────────
     'testimonials_title'    => 'Member Feedback',
-    'testimonials_subtitle' => 'Sample stories illustrating the kind of experience our members share.',
+    'testimonials_subtitle' => 'The kind of experience members share.',
     'member_story_label'    => 'Sample Story',
     'testimonial_1_location' => 'Dhaka',
-    'testimonial_1_text'     => 'Alhamdulillah — I found my husband within 3 months. The biodata system is very professional and my family felt comfortable throughout the entire process.',
+    'testimonial_1_text'     => 'Alhamdulillah — found my husband in 3 months. My family felt at ease throughout.',
     'testimonial_2_location' => 'Chattogram',
-    'testimonial_2_text'     => "As a practicing Muslim, I was worried about finding a halal platform. HeavenlyMatch's Islamic mode was exactly what I needed. Very respectful process from start to finish.",
+    'testimonial_2_text'     => 'The Islamic mode was exactly what I needed. Respectful, start to finish.',
     'testimonial_3_location' => 'Rajshahi',
-    'testimonial_3_text'     => 'My parents were involved from the very beginning. The guardian notification feature gave everyone peace of mind. May Allah bless this platform.',
+    'testimonial_3_text'     => 'Guardian notifications gave my parents peace of mind from day one.',
     'testimonial_4_location' => 'Sylhet',
-    'testimonial_4_text'     => 'Paying via bKash was very easy. The profiles are genuine and I could filter by district and education. Very well designed for Bangladeshi Muslims.',
+    'testimonial_4_text'     => 'Easy bKash payment, genuine profiles, filters made for Bangladeshi Muslims.',
     'testimonial_5_location' => 'Cumilla',
-    'testimonial_5_text'     => 'The photo privacy feature is outstanding. I only showed my photo to serious candidates. This is how Islamic matrimony should work — with dignity.',
+    'testimonial_5_text'     => 'Photo privacy is outstanding — shown only to serious candidates. Matrimony with dignity.',
 
     // ── Home — success section ────────────────────────────────────────────────
     'success_section_title' => 'Blessed Unions Every Month',
@@ -346,21 +346,21 @@ return [
 
     // ── Home — how it works 5th step ─────────────────────────────────────────
     'home_step5_title'  => 'Start Conversation',
-    'home_step5_desc'   => 'Once both parties accept, chat opens securely. Family members can be included.',
+    'home_step5_desc'   => 'Secure chat opens on mutual accept.',
 
     // ── Home — success stories section ───────────────────────────────────────
     'success_stories_title'    => 'Happy Couples, Blessed Unions',
     'success_stories_subtitle' => 'Stories from our community — anonymised for privacy.',
     'happily_title'            => 'Happily Ever After',
-    'happily_subtitle'         => 'Real couples who found their match through HeavenlyMatch.',
+    'happily_subtitle'         => 'Real couples matched on HeavenlyMatch.',
     'happily_quote_6'          => 'We were both looking for someone who shared our values. HeavenlyMatch made that search feel safe and blessed from the very first message.',
     'married_on'               => 'Married :date',
 
     // ── Home — trust section (new cards) ─────────────────────────────────────
     'home_trust_secure_title' => 'Secure Communication',
-    'home_trust_secure_desc'  => 'End-to-end secure messaging. Contact details shared only after mutual acceptance.',
+    'home_trust_secure_desc'  => 'Secure messaging. Contacts shared only on accept.',
     'home_trust_report_title' => 'Report & Block Support',
-    'home_trust_report_desc'  => 'Report fake profiles or inappropriate content. Our team acts within 24 hours.',
+    'home_trust_report_desc'  => 'Report abuse — we act within 24 hours.',
 
     // ── Public guest profile search & detail pages ────────────────────────────
     'public_profiles_heading'    => 'Browse Biodata Profiles',

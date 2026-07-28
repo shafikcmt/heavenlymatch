@@ -31,6 +31,13 @@ return [
     'my_profile'    => 'আমার প্রোফাইল',
     'edit_biodata'  => 'বায়োডাটা সম্পাদনা',
     'account_menu'  => 'অ্যাকাউন্ট',
+    'menu'          => 'মেনু',
+
+    // ── Smart header greeting (time-of-day) ──────────────────────────────────
+    'greeting_morning'   => 'শুভ সকাল',
+    'greeting_afternoon' => 'শুভ অপরাহ্ন',
+    'greeting_evening'   => 'শুভ সন্ধ্যা',
+    'greeting_sub'       => 'আজকের জন্য আপনার ম্যাচগুলো দেখুন।',
 
     // ── Account / profile menu ────────────────────────────────────────────────
     'menu_preferences'   => 'পছন্দসমূহ',

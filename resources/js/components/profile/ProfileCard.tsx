@@ -4,7 +4,7 @@ import { MapPin, GraduationCap, Briefcase, Heart, Star, Flame, CheckCircle2, X }
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches, scoreRingColor } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface Props {
   profile: ProfileCardType
@@ -21,8 +21,8 @@ function MatchRing({ score }: { score: number }) {
   return (
     <div className="relative h-11 w-11">
       <svg viewBox="0 0 44 44" className="-rotate-90">
-        {/* Track uses soft brand green (primary-100) for consistency */}
-        <circle cx="22" cy="22" r={r} fill="none" stroke="#d1f7e6" strokeWidth="3" />
+        {/* Track uses the soft brand rose (primary-100 = #ffe4e6) for consistency */}
+        <circle cx="22" cy="22" r={r} fill="none" stroke="#ffe4e6" strokeWidth="3" />
         <circle
           cx="22" cy="22" r={r} fill="none"
           stroke={scoreRingColor(score)}
@@ -42,15 +42,34 @@ function MatchRing({ score }: { score: number }) {
 
 function CompletionGuard({ nextStepUrl, onClose }: { nextStepUrl: string; onClose: () => void }) {
   const { t } = useTranslation()
+
+  // Esc-to-close (spec a11y rule). Radix Modal covers this elsewhere; this
+  // lightweight guard keeps its inline look but must still honour Escape.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 animate-fade-in"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="completion-guard-title"
+    >
       <div
         className="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold text-slate-900">{t('dashboard', 'interest_block_title')}</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+          <h3 id="completion-guard-title" className="font-bold text-slate-900">{t('dashboard', 'interest_block_title')}</h3>
+          <button
+            onClick={onClose}
+            aria-label={t('common', 'close')}
+            className="rounded-full p-1 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+          >
             <X size={18} />
           </button>
         </div>
@@ -273,7 +292,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               disabled={shortlistBusy}
               aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
               className={cn(
-                'flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60',
+                'flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-60 motion-reduce:active:scale-100',
                 shortlisted
                   ? 'border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100'
                   : 'border-slate-200 text-slate-500 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-600',
@@ -287,7 +306,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               disabled={interested || interestBusy}
               aria-label={t('dashboard', 'interest_btn')}
               className={cn(
-                'flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-colors disabled:opacity-70',
+                'flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-70 motion-reduce:active:scale-100',
                 interested
                   ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
                   : 'bg-primary-600 text-white hover:bg-primary-700',
@@ -299,7 +318,8 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
 
             <Link
               href={route('profile.show', { registrationId: profile.registration_id })}
-              className="flex items-center justify-center rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 transition-colors"
+              aria-label={t('dashboard', 'view_profile')}
+              className="flex items-center justify-center rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-500 transition-[colors,transform] active:scale-95 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 motion-reduce:active:scale-100"
             >
               →
             </Link>
