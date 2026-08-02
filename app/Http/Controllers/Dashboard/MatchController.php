@@ -8,6 +8,7 @@ use App\Models\ConnectionRequest;
 use App\Models\Registration;
 use App\Services\PhotoPrivacyService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -20,22 +21,39 @@ class MatchController extends Controller
         private PhotoPrivacyService $photoPrivacy,
     ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
         /** @var Registration $user */
         $user = Auth::user();
         $biodata = $user->biodata;
+
+        // Same filter field set as SearchController, minus `sort` (matches are
+        // always ranked by compatibility).
+        $filters = $request->only([
+            'age_min', 'age_max', 'height_cm_min', 'height_cm_max',
+            'division', 'district', 'residing_country',
+            'marital_status', 'education', 'occupation_category',
+            'income_min', 'income_max', 'keyword',
+        ]);
 
         if (!$biodata) {
             return Inertia::render('Dashboard/Matches', [
                 'matches'        => [],
                 'hasBiodata'     => false,
                 'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
+                'filters'        => $filters,
             ]);
         }
 
-        $limit   = $user->hasActiveMembership() ? 50 : 10;
-        $matches = $this->scorer->topMatches($biodata, $limit);
+        $limit = $user->hasActiveMembership() ? 50 : 10;
+        // Score the whole candidate pool (topMatches scores every candidate
+        // regardless of the limit arg), apply the listing filters, then cap to
+        // the membership limit — so filtering runs across all matches, not just
+        // the top N.
+        $matches = $this->applyFilters(
+            $this->scorer->topMatches($biodata, PHP_INT_MAX),
+            $filters,
+        )->take($limit)->values();
 
         $candidateIds = $matches->map(fn($item) => $item['biodata']->registration_id)->all();
         $sentInterestIds = array_flip(
@@ -99,7 +117,43 @@ class MatchController extends Controller
             'matches'        => $transformed->values(),
             'hasBiodata'     => true,
             'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
+            'filters'        => $filters,
         ]);
+    }
+
+    /**
+     * Filter the scored match collection by the listing filters. Mirrors the
+     * field set SearchController applies, so both listings behave consistently.
+     *
+     * @param  Collection<int, array{biodata: \App\Models\Biodata, total_score: int, score_breakdown: array}>  $scored
+     * @return Collection<int, array{biodata: \App\Models\Biodata, total_score: int, score_breakdown: array}>
+     */
+    private function applyFilters(Collection $scored, array $filters): Collection
+    {
+        return $scored->filter(function (array $item) use ($filters): bool {
+            $bio = $item['biodata'];
+
+            $age = $bio->birth_date ? (int) now()->diffInYears($bio->birth_date) : null;
+            if (!empty($filters['age_min']) && ($age === null || $age < (int) $filters['age_min'])) return false;
+            if (!empty($filters['age_max']) && ($age === null || $age > (int) $filters['age_max'])) return false;
+
+            if (!empty($filters['height_cm_min']) && (int) $bio->height_cm < (int) $filters['height_cm_min']) return false;
+            if (!empty($filters['height_cm_max']) && (int) $bio->height_cm > (int) $filters['height_cm_max']) return false;
+
+            if (!empty($filters['division']) && $bio->division !== $filters['division']) return false;
+            if (!empty($filters['district']) && $bio->district !== $filters['district']) return false;
+            if (!empty($filters['residing_country']) && $bio->residing_country !== $filters['residing_country']) return false;
+            if (!empty($filters['marital_status']) && $bio->marital_status !== $filters['marital_status']) return false;
+            if (!empty($filters['occupation_category']) && $bio->occupation_category !== $filters['occupation_category']) return false;
+            if (!empty($filters['education']) && $bio->highest_qualification !== $filters['education']) return false;
+
+            if (!empty($filters['income_min']) && (int) $bio->monthly_income < (int) $filters['income_min']) return false;
+            if (!empty($filters['income_max']) && (int) $bio->monthly_income > (int) $filters['income_max']) return false;
+
+            if (!empty($filters['keyword']) && stripos((string) $bio->registration_id, (string) $filters['keyword']) === false) return false;
+
+            return true;
+        });
     }
 
     public function score(string $targetId): \Illuminate\Http\JsonResponse

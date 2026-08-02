@@ -5,6 +5,7 @@ import { ProfileCard3D } from '@/components/profile/ProfileCard3D'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
+import { ProfileFilterBar, type ProfileFilters } from '@/components/profile/ProfileFilterBar'
 import { type ProfileCard as ProfileCardType } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { CountUp } from '@/components/ui/CountUp'
@@ -14,9 +15,10 @@ interface Props {
   matches: ProfileCardType[]
   hasBiodata: boolean
   membershipTier: string
+  filters: ProfileFilters
 }
 
-export default function Matches({ matches, hasBiodata, membershipTier }: Props) {
+export default function Matches({ matches, hasBiodata, membershipTier, filters }: Props) {
   const { t } = useTranslation()
   const isPremium = membershipTier === 'premium'
 
@@ -54,6 +56,11 @@ export default function Matches({ matches, hasBiodata, membershipTier }: Props) 
               <Button size="sm">{t('dashboard', 'start_biodata')}</Button>
             </Link>
           </div>
+        )}
+
+        {/* Filter bar — compatibility ranking is fixed, so the sort control is hidden. */}
+        {hasBiodata && (
+          <ProfileFilterBar filters={filters} routeName="matches.index" showSort={false} />
         )}
 
         {matches.length === 0 ? (
