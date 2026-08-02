@@ -148,9 +148,11 @@ export default function Search({ results, filters, membershipTier, platformMode,
               {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-primary-500" />}
             </Button>
 
-            <Button type="submit" isLoading={processing} className="shrink-0">
-              <SearchIcon size={16} className="sm:hidden" />
-              <span className="hidden sm:inline">{t('common', 'search_action')}</span>
+            {/* Desktop-only submit; on mobile the redundant round search button
+                is dropped (Enter in the keyword field still submits, and the
+                header/bottom-nav search entry points cover discovery). */}
+            <Button type="submit" isLoading={processing} className="shrink-0 hidden sm:inline-flex">
+              {t('common', 'search_action')}
             </Button>
           </div>
 
