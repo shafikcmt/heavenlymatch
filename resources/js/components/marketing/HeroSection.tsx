@@ -1,8 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import { Link, usePage } from '@inertiajs/react'
-import { Sparkles, Users, ShieldCheck, Lock, ArrowRight, Search } from 'lucide-react'
+import { Link } from '@inertiajs/react'
+import { Sparkles, Users, ShieldCheck, Lock, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
-import type { PageProps } from '@/types'
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -28,11 +27,8 @@ interface Props {
 
 export default function HeroSection({ totalApproved }: Props) {
   const { t } = useTranslation()
-  const { auth } = usePage<PageProps>().props
-  const isLoggedIn = !!auth?.user
 
   const profileCount = (totalApproved && totalApproved > 0 ? totalApproved : 10000).toLocaleString('en-US')
-  const searchHref = isLoggedIn ? route('search.index') : route('profiles.index')
 
   return (
     <section className="relative flex min-h-[80vh] items-center overflow-hidden bg-surface sm:min-h-screen">
@@ -85,13 +81,6 @@ export default function HeroSection({ totalApproved }: Props) {
           >
             {t('marketing', 'hero2_cta_create')}
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
-          </Link>
-          <Link
-            href={searchHref}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-900/15 bg-white px-8 py-4 text-base font-semibold text-slate-900 shadow-sm transition-all duration-normal hover:border-slate-900/30 hover:bg-slate-50 sm:w-auto"
-          >
-            <Search size={18} />
-            {t('marketing', 'hero_search_btn')}
           </Link>
         </div>
 

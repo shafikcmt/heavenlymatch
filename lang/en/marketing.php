@@ -320,6 +320,7 @@ return [
     'hero_age_from'          => 'Age From',
     'hero_age_to'            => 'Age To',
     'hero_age_any'           => 'Any',
+    'hero_mother_tongue'     => 'Mother Tongue',
     'hero_division'          => 'Division',
     'hero_district'          => 'District',
     'hero_district_any'      => 'Any District',

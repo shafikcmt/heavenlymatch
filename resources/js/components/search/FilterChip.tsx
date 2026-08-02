@@ -14,10 +14,10 @@ export function FilterChip({ label, active, onToggle }: Props) {
       aria-pressed={active}
       onClick={onToggle}
       className={cn(
-        'rounded-full px-3 py-1 text-xs font-medium transition-colors duration-fast',
+        'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-fast',
         active
           ? 'bg-primary-600 text-white shadow-sm'
-          : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 active:bg-slate-200',
       )}
     >
       {label}

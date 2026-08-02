@@ -21,7 +21,7 @@ class PublicProfileController extends Controller
         $filters = $request->only([
             'looking_for', 'age_min', 'age_max',
             'division', 'district', 'upazila',
-            'marital_status', 'sect',
+            'marital_status', 'sect', 'mother_tongue',
         ]);
 
         $query = Biodata::query()
@@ -50,7 +50,7 @@ class PublicProfileController extends Controller
         }
 
         // Location + attribute filters (column names match biodata schema exactly)
-        foreach (['division', 'district', 'upazila', 'marital_status', 'sect'] as $field) {
+        foreach (['division', 'district', 'upazila', 'marital_status', 'sect', 'mother_tongue'] as $field) {
             if (!empty($filters[$field])) {
                 try {
                     $query->where($field, $filters[$field]);

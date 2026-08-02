@@ -11,6 +11,7 @@ import { useTranslation } from '@/lib/i18n'
 import { SeoHead } from '@/components/SeoHead'
 import HeroSection from '@/components/marketing/HeroSection'
 import SuccessStoriesSection from '@/components/marketing/SuccessStoriesSection'
+import { MOTHER_TONGUE_OPTIONS } from '@/lib/profileOptions'
 import type { PageProps } from '@/types'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -112,7 +113,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
 
   // Search band (under the hero)
   const [lookingFor, setLookingFor] = useState<'bride' | 'groom'>('bride')
-  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '' })
+  const [heroSearch, setHeroSearch] = useState({ age_min: '', age_max: '', mother_tongue: '' })
 
   // Quick registration form
   const [quickReg, setQuickReg] = useState({ name: '', mobile: '', profile_for: 'self' })
@@ -143,6 +144,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
     params.set('looking_for', lookingFor)
     if (heroSearch.age_min) params.set('age_min', heroSearch.age_min)
     if (heroSearch.age_max) params.set('age_max', heroSearch.age_max)
+    if (heroSearch.mother_tongue) params.set('mother_tongue', heroSearch.mother_tongue)
     const qs = params.toString()
 
     if (isLoggedIn) {
@@ -235,6 +237,20 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
                   .map(age => (
                     <option key={age} value={age}>{age}</option>
                   ))}
+              </SelectField>
+            </div>
+
+            {/* Mother Tongue */}
+            <div className="sm:col-span-2 lg:w-40">
+              <SelectField
+                label={t('marketing', 'hero_mother_tongue')}
+                value={heroSearch.mother_tongue}
+                onChange={v => setHeroSearch(s => ({ ...s, mother_tongue: v }))}
+              >
+                <option value="">{t('marketing', 'hero_age_any')}</option>
+                {MOTHER_TONGUE_OPTIONS.map(o => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </SelectField>
             </div>
 

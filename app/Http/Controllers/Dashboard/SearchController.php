@@ -67,6 +67,7 @@ class SearchController extends Controller
             'religion', 'sect', 'is_practicing',
             'complexion', 'family_type', 'platform_mode',
             'income_min', 'income_max', 'keyword', 'sort',
+            'mother_tongue',
         ]);
 
         $looking_for = $user->looking_for ?? 'any';
@@ -122,6 +123,16 @@ class SearchController extends Controller
 
         if (!empty($filters['education'])) {
             $query->where('highest_qualification', $filters['education']);
+        }
+
+        // Religion filter (previously read into $filters but not applied). Sect
+        // is intentionally left unfiltered here.
+        if (!empty($filters['religion'])) {
+            $query->where('religion', $filters['religion']);
+        }
+
+        if (!empty($filters['mother_tongue'])) {
+            $query->where('mother_tongue', $filters['mother_tongue']);
         }
 
         if (!empty($filters['income_min'])) {
@@ -212,47 +223,7 @@ class SearchController extends Controller
         }
 
         // Transform Biodata records into ProfileCard-shaped objects
-        $results->through(function (Biodata $biodata) use ($user, $sentInterestIds, $shortlistedIds, $newIds) {
-            $reg    = $biodata->registration;
-            $photos = $biodata->photos ?? [];
-
-            $photoUrl = !empty($photos)
-                ? $this->photoPrivacy->photoUrl($biodata->registration_id, 0, $user->registration_id)
-                : null;
-
-            return [
-                'registration_id'       => $biodata->registration_id,
-                'name'                  => $reg?->name ?? '',
-                'gender'                => $reg?->gender ?? 'male',
-                'age'                   => $biodata->birth_date ? (int) now()->diffInYears($biodata->birth_date) : null,
-                'marital_status'        => $biodata->marital_status,
-                'religion'              => $biodata->religion ?? 'Islam',
-                'sect'                  => $biodata->sect,
-                'highest_qualification' => $biodata->highest_qualification,
-                'occupation'            => $biodata->occupation,
-                'occupation_category'   => $biodata->occupation_category,
-                'district'              => $biodata->district,
-                'division'              => $biodata->division,
-                'residing_country'      => $biodata->residing_country ?? 'Bangladesh',
-                'height_cm'             => $biodata->height_cm,
-                'is_featured'           => (bool) $biodata->is_featured,
-                'is_verified'           => $reg?->identity_verification_status === 'verified',
-                'is_premium'            => $reg?->hasActiveMembership() ?? false,
-                'is_boosted'            => false,
-                'platform_mode'         => $reg?->platform_mode ?? 'general',
-                'photo_visibility'      => $reg?->photo_visibility ?? 'members_only',
-                'has_photo'             => !empty($photos),
-                'photo_url'             => $photoUrl,
-                'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
-                'completeness_score'    => $biodata->completeness_score ?? 0,
-                'last_active_at'        => $biodata->last_active_at?->toISOString(),
-                'match_score'           => null,
-                'score_breakdown'       => null,
-                'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
-                'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
-                'is_new'                => isset($newIds[$biodata->registration_id]),
-            ];
-        });
+        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds));
 
         return Inertia::render('Dashboard/Search', [
             'results'        => $results,
@@ -278,12 +249,49 @@ class SearchController extends Controller
         $bio  = $user->biodata;
 
         if (! $bio) {
-            return response()->json(['groups' => []]);
+            return response()->json(['total' => null, 'cards' => [], 'groups' => []]);
         }
 
         $q = trim((string) $request->input('q', ''));
         $hasChips = collect(['chip_age', 'chip_religion', 'chip_education', 'chip_location', 'chip_marital'])
             ->contains(fn ($chip) => $request->boolean($chip));
+
+        // Header search-panel value filters (single category + sub-value).
+        $valueFilters = array_filter([
+            'religion'            => $request->input('religion'),
+            'education'           => $request->input('education'),
+            'occupation_category' => $request->input('occupation_category'),
+            'division'            => $request->input('division'),
+        ], fn ($v) => $v !== null && $v !== '');
+
+        // Value-filter mode powers the header panel: full profile cards plus a
+        // real total count for the "X members match" line.
+        if (! empty($valueFilters)) {
+            $query = $this->applyChips($request, $this->paletteBase($user), $bio);
+            $this->applyValueFilters($query, $valueFilters);
+            if ($q !== '') {
+                $this->applyKeyword($query, $q);
+            }
+
+            $total   = (clone $query)->count();
+            $matches = $query->orderByDesc('completeness_score')->limit(24)->get();
+
+            $pageIds = $matches->pluck('registration_id')->all();
+            $sentInterestIds = array_flip(
+                ConnectionRequest::where('sender_id', $user->registration_id)
+                    ->whereIn('receiver_id', $pageIds)->pluck('receiver_id')->all()
+            );
+            $shortlistedIds = array_flip(
+                DB::table('shortlists')->where('user_id', $user->registration_id)
+                    ->whereIn('shortlisted_id', $pageIds)->pluck('shortlisted_id')->all()
+            );
+
+            $cards = $matches
+                ->map(fn (Biodata $b) => $this->toCard($b, $user, $sentInterestIds, $shortlistedIds))
+                ->values()->all();
+
+            return response()->json(['total' => $total, 'cards' => $cards, 'groups' => []]);
+        }
 
         $groups = [];
 
@@ -291,16 +299,8 @@ class SearchController extends Controller
         // a bare palette (no query, no chips) shows the three curated groups.
         if ($q !== '' || $hasChips) {
             $query = $this->applyChips($request, $this->paletteBase($user), $bio);
-
             if ($q !== '') {
-                $kw = '%' . $q . '%';
-                $query->where(function ($sub) use ($kw) {
-                    $sub->whereHas('registration', fn ($r) => $r->where('name', 'like', $kw))
-                        ->orWhere('occupation', 'like', $kw)
-                        ->orWhere('district', 'like', $kw)
-                        ->orWhere('division', 'like', $kw)
-                        ->orWhere('highest_qualification', 'like', $kw);
-                });
+                $this->applyKeyword($query, $q);
             }
 
             $items = $query->orderByDesc('completeness_score')->limit(10)->get();
@@ -325,7 +325,7 @@ class SearchController extends Controller
         // Drop empty groups so the UI never renders a bare heading.
         $groups = array_values(array_filter($groups, fn ($g) => count($g['items']) > 0));
 
-        return response()->json(['groups' => $groups]);
+        return response()->json(['total' => null, 'cards' => [], 'groups' => $groups]);
     }
 
     /** Base eligibility query for palette candidates (gender + mode scoped). */
@@ -413,6 +413,93 @@ class SearchController extends Controller
             'photo_url'             => $photoUrl,
             'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
             'match_score'           => $score,
+        ];
+    }
+
+    /** Keyword search across name + a few biodata columns. */
+    private function applyKeyword($query, string $q): void
+    {
+        $kw = '%' . $q . '%';
+        $query->where(function ($sub) use ($kw) {
+            $sub->whereHas('registration', fn ($r) => $r->where('name', 'like', $kw))
+                ->orWhere('occupation', 'like', $kw)
+                ->orWhere('district', 'like', $kw)
+                ->orWhere('division', 'like', $kw)
+                ->orWhere('highest_qualification', 'like', $kw);
+        });
+    }
+
+    /**
+     * Apply the header-panel value filters. Field set mirrors the full search
+     * page (religion / education / profession / division).
+     *
+     * @param  array<string,string>  $filters
+     */
+    private function applyValueFilters($query, array $filters): void
+    {
+        if (! empty($filters['religion'])) {
+            $query->where('religion', $filters['religion']);
+        }
+        if (! empty($filters['education'])) {
+            $query->where('highest_qualification', $filters['education']);
+        }
+        if (! empty($filters['occupation_category'])) {
+            $query->where('occupation_category', $filters['occupation_category']);
+        }
+        if (! empty($filters['division'])) {
+            $query->where('division', $filters['division']);
+        }
+    }
+
+    /**
+     * Transform a Biodata record into the ProfileCard shape used by the listing
+     * cards. Shared by the full search page and the header search panel.
+     *
+     * @param  array<string,bool>  $sentInterestIds
+     * @param  array<string,bool>  $shortlistedIds
+     * @param  array<string,bool>  $newIds
+     * @return array<string,mixed>
+     */
+    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = []): array
+    {
+        $reg    = $biodata->registration;
+        $photos = $biodata->photos ?? [];
+
+        $photoUrl = !empty($photos)
+            ? $this->photoPrivacy->photoUrl($biodata->registration_id, 0, $user->registration_id)
+            : null;
+
+        return [
+            'registration_id'       => $biodata->registration_id,
+            'name'                  => $reg?->name ?? '',
+            'gender'                => $reg?->gender ?? 'male',
+            'age'                   => $biodata->birth_date ? (int) now()->diffInYears($biodata->birth_date) : null,
+            'marital_status'        => $biodata->marital_status,
+            'religion'              => $biodata->religion ?? 'Islam',
+            'sect'                  => $biodata->sect,
+            'highest_qualification' => $biodata->highest_qualification,
+            'occupation'            => $biodata->occupation,
+            'occupation_category'   => $biodata->occupation_category,
+            'district'              => $biodata->district,
+            'division'              => $biodata->division,
+            'residing_country'      => $biodata->residing_country ?? 'Bangladesh',
+            'height_cm'             => $biodata->height_cm,
+            'is_featured'           => (bool) $biodata->is_featured,
+            'is_verified'           => $reg?->identity_verification_status === 'verified',
+            'is_premium'            => $reg?->hasActiveMembership() ?? false,
+            'is_boosted'            => false,
+            'platform_mode'         => $reg?->platform_mode ?? 'general',
+            'photo_visibility'      => $reg?->photo_visibility ?? 'members_only',
+            'has_photo'             => !empty($photos),
+            'photo_url'             => $photoUrl,
+            'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
+            'completeness_score'    => $biodata->completeness_score ?? 0,
+            'last_active_at'        => $biodata->last_active_at?->toISOString(),
+            'match_score'           => null,
+            'score_breakdown'       => null,
+            'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
+            'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
+            'is_new'                => isset($newIds[$biodata->registration_id]),
         ];
     }
 }

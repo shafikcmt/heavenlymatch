@@ -369,6 +369,12 @@ return [
     'cmdk_match_medium'   => 'Good match',
     'cmdk_match_low'      => 'Low match',
     'cmdk_view_all'       => 'View all results',
+    // Header search-panel category tabs + match count
+    'cmdk_cat_religious'  => 'Religious',
+    'cmdk_cat_education'  => 'Education',
+    'cmdk_cat_profession' => 'Profession',
+    'cmdk_cat_location'   => 'Location',
+    'cmdk_pref_match_count' => ':count Members who match your preferred selection',
 
     // ── 3D profile card ──────────────────────────────────────────────────────
     'photo_hidden'    => 'Photo Hidden',

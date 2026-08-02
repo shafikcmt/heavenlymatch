@@ -369,6 +369,12 @@ return [
     'cmdk_match_medium'   => 'ভালো মিল',
     'cmdk_match_low'      => 'কম মিল',
     'cmdk_view_all'       => 'সব ফলাফল দেখুন',
+    // Header search-panel category tabs + match count
+    'cmdk_cat_religious'  => 'ধর্মীয়',
+    'cmdk_cat_education'  => 'শিক্ষা',
+    'cmdk_cat_profession' => 'পেশা',
+    'cmdk_cat_location'   => 'অবস্থান',
+    'cmdk_pref_match_count' => ':count জন সদস্য আপনার পছন্দের সাথে মিলছে',
 
     // ── 3D profile card ──────────────────────────────────────────────────────
     'photo_hidden'    => 'ছবি লুকানো',

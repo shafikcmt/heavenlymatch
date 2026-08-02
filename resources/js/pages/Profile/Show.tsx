@@ -259,7 +259,7 @@ const MOBILE_TABS = [
 
 function MobileSectionTabs({ active, onChange }: { active: string; onChange: (k: string) => void }) {
   return (
-    <div className="flex items-center justify-between px-4 py-4 bg-white border-b border-slate-100">
+    <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-4 bg-white border-b border-slate-100">
       {MOBILE_TABS.map((tab, i) => {
         const Icon = tab.icon
         const isActive = tab.key === active
@@ -392,7 +392,7 @@ export default function ProfileShow({
   const [showGuard, setShowGuard]               = useState(false)
   const [photoIdx, setPhotoIdx]                 = useState(0)
   const [accessStatus, setAccessStatus]         = useState(photoAccessStatus)
-  const [activeMobileTab, setActiveMobileTab]   = useState('basics')
+  const [activeSection, setActiveSection]       = useState('basics')
   const [stickyVisible, setStickyVisible]       = useState(false)
 
   const heroRef = useRef<HTMLDivElement>(null)
@@ -406,6 +406,35 @@ export default function ProfileShow({
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Scrollspy — highlight the section currently under the sticky tab row. All
+  // five sections render at once now, so this only drives the active icon.
+  useEffect(() => {
+    if (!biodata) return
+    const keys = ['basics', 'religious', 'contact', 'family', 'partner']
+    const observer = new IntersectionObserver(
+      entries => {
+        const inView = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        if (inView[0]) setActiveSection(inView[0].target.id)
+      },
+      // Active band sits just below the sticky tab row (~110px) down to 30% vh.
+      { rootMargin: '-110px 0px -70% 0px', threshold: 0 },
+    )
+    keys.forEach(k => {
+      const el = document.getElementById(k)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [biodata])
+
+  // Smooth-scroll to a section when its icon is tapped. Each section carries a
+  // scroll-margin-top so it lands just below the sticky tab row.
+  const scrollToSection = (key: string) => {
+    setActiveSection(key)
+    document.getElementById(key)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const requestPhotoAccess = () => {
     router.post(
@@ -669,15 +698,15 @@ export default function ProfileShow({
           </div>
         )}
 
-        {/* ── Section tabs ── */}
-        <MobileSectionTabs active={activeMobileTab} onChange={setActiveMobileTab} />
+        {/* ── Section tabs (sticky; scrollspy-driven active state) ── */}
+        <MobileSectionTabs active={activeSection} onChange={scrollToSection} />
 
         {/* ── Section content ── */}
         <div className="bg-slate-50 px-4 py-4 space-y-4">
           {biodata ? (
             <>
               {/* BASICS */}
-              {activeMobileTab === 'basics' && (
+              <section id="basics" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   <MobileRow label={t('common', 'gender')} value={profile.gender ? t('common', profile.gender) : null} />
                   <MobileRow label={t('dashboard', 'profile_label_marital')} value={biodata.marital_status?.replace(/_/g, ' ')} />
@@ -694,10 +723,10 @@ export default function ProfileShow({
                   <MobileRow label={t('biodata', 'present_address')} value={presentAddr || null} />
                   <MobileRow label={t('biodata', 'permanent_address')} value={permanentAddr || null} />
                 </div>
-              )}
+              </section>
 
               {/* RELIGIOUS */}
-              {activeMobileTab === 'religious' && (
+              <section id="religious" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   <MobileRow label={t('dashboard', 'profile_label_religion')} value={biodata.religion} />
                   <MobileRow label={t('dashboard', 'profile_label_sect')} value={biodata.sect} />
@@ -746,10 +775,10 @@ export default function ProfileShow({
                     </div>
                   )}
                 </div>
-              )}
+              </section>
 
               {/* CONTACT / EDUCATION */}
-              {activeMobileTab === 'contact' && (
+              <section id="contact" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   <MobileRow label={t('biodata', 'education_system')} value={eduSystemLabel} />
                   <MobileRow label={t('dashboard', 'profile_label_qual')} value={eduLevelLabel(biodata.highest_qualification)} />
@@ -792,18 +821,18 @@ export default function ProfileShow({
                     </ul>
                   </div>
                 </div>
-              )}
+              </section>
 
               {/* FAMILY */}
-              {activeMobileTab === 'family' && isIslamicProfile && (
-                <GuardianFields
-                  fatherName={biodata.father_name}
-                  motherName={biodata.mother_name}
-                  wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
-                />
-              )}
+              <section id="family" className="scroll-mt-[112px] space-y-4">
+                {isIslamicProfile && (
+                  <GuardianFields
+                    fatherName={biodata.father_name}
+                    motherName={biodata.mother_name}
+                    wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
+                  />
+                )}
 
-              {activeMobileTab === 'family' && (
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   {/* Parent names live in the Islamic GuardianFields card above; keep professions here. */}
                   {!isIslamicProfile && <MobileRow label={t('biodata', 'father_name')} value={biodata.father_name} />}
@@ -874,10 +903,10 @@ export default function ProfileShow({
                     </>
                   )}
                 </div>
-              )}
+              </section>
 
               {/* PARTNER */}
-              {activeMobileTab === 'partner' && (
+              <section id="partner" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   {(biodata.partner_age_min != null || biodata.partner_age_max != null) && (
                     <MobileRow
@@ -921,7 +950,7 @@ export default function ProfileShow({
                     </div>
                   )}
                 </div>
-              )}
+              </section>
             </>
           ) : (
             <div className="rounded-2xl bg-white p-6 text-center">

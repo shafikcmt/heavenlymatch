@@ -320,6 +320,7 @@ return [
     'hero_age_from'          => 'বয়স থেকে',
     'hero_age_to'            => 'বয়স পর্যন্ত',
     'hero_age_any'           => 'যেকোনো',
+    'hero_mother_tongue'     => 'মাতৃভাষা',
     'hero_division'          => 'বিভাগ',
     'hero_district'          => 'জেলা',
     'hero_district_any'      => 'যেকোনো জেলা',

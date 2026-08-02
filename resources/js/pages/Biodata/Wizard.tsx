@@ -25,6 +25,7 @@ import {
   levelsForSystem, recordLevelsFor, isRecordLevelValid,
   isHighestValidForSystem, nextDefaultLevel, rankOf, levelLabelKey, isEduSystem,
 } from '@/lib/education'
+import { RELIGION_OPTIONS, OCCUPATION_CATEGORIES } from '@/lib/profileOptions'
 
 // SSC / O-Level / Dakhil / Sanawiyah / SSC-Vocational all sit at this rank.
 // Anything below it ("low qualification") needs no detailed education records.
@@ -523,13 +524,8 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
 
 // ─── Static option lists ──────────────────────────────────────────────────────
 
-const RELIGION_OPTIONS = [
-  { value: 'Islam', label: 'Islam' },
-  { value: 'Hinduism', label: 'Hinduism' },
-  { value: 'Christianity', label: 'Christianity' },
-  { value: 'Buddhism', label: 'Buddhism' },
-  { value: 'Other', label: 'Other' },
-]
+// RELIGION_OPTIONS now lives in @/lib/profileOptions (shared with the header
+// search panel) — imported above.
 
 const BD_CITY_OPTIONS = [
   'Dhaka', 'Chittagong (Chattogram)', 'Sylhet', 'Rajshahi', 'Khulna',
@@ -1520,20 +1516,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   ]
   // Education System + Highest Qualification options now come from @/lib/education
   // (system-driven). The old flat eduMethodOpts/qualOpts lists were removed.
-  const occCatOpts = [
-    { value: 'business',        label: t('biodata', 'occ_business') },
-    { value: 'service_govt',    label: t('biodata', 'occ_service_govt') },
-    { value: 'service_private', label: t('biodata', 'occ_service_private') },
-    { value: 'education',       label: t('biodata', 'occ_education') },
-    { value: 'medical',         label: t('biodata', 'occ_medical') },
-    { value: 'engineering',     label: t('biodata', 'occ_engineering') },
-    { value: 'it',              label: t('biodata', 'occ_it') },
-    { value: 'abroad_job',      label: t('biodata', 'occ_abroad_job') },
-    { value: 'student',         label: t('biodata', 'occ_student') },
-    { value: 'housewife',       label: t('biodata', 'occ_housewife') },
-    { value: 'agriculture',     label: t('biodata', 'occ_agriculture') },
-    { value: 'other',           label: t('biodata', 'occ_other') },
-  ]
+  const occCatOpts = OCCUPATION_CATEGORIES.map(o => ({ value: o.value, label: t('biodata', o.labelKey) }))
   const familyTypeOpts = [
     { value: 'joint',    label: t('biodata', 'family_joint') },
     { value: 'nuclear',  label: t('biodata', 'family_nuclear') },

@@ -36,8 +36,8 @@ export const SearchResultItem = forwardRef<HTMLButtonElement, Props>(
         onClick={onSelect}
         onMouseMove={onHover}
         className={cn(
-          'flex w-full items-center gap-3 border-l-2 px-3 py-2.5 text-left transition-colors',
-          active ? 'border-primary-600 bg-slate-50' : 'border-transparent hover:bg-slate-50',
+          'flex w-full items-center gap-3 border-l-2 px-4 py-2.5 text-left transition-colors',
+          active ? 'border-primary-600 bg-slate-50' : 'border-transparent hover:bg-slate-50 active:bg-slate-100',
         )}
       >
         {/* Avatar */}
