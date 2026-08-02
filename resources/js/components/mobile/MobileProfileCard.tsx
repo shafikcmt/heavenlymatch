@@ -153,10 +153,15 @@ export function MobileProfileCard({
 
         {/* Card main row */}
         <Link href={profileUrl} className="flex gap-3 p-3 pt-4">
-          {/* Profile image — square, height auto-matches the text column beside it */}
+          {/* Profile image — square, height auto-matches the text column beside it.
+              Real uploaded photos get a more rounded ("rounded-square") frame;
+              the placeholder avatar keeps the plain square/rounded-md shape. */}
           <div className="relative shrink-0 self-stretch">
             <div
-              className="h-full min-h-[82px] w-[82px] rounded-2xl overflow-hidden bg-slate-100 border-2 border-white shadow-sm"
+              className={cn(
+                'h-full min-h-[82px] w-[82px] overflow-hidden bg-slate-100 border-2 border-white shadow-sm',
+                profile.has_photo && profile.photo_url ? 'rounded-3xl' : 'rounded-md',
+              )}
               style={{ boxShadow: '0 0 0 2px #e2e8f0' }}
             >
               {profile.has_photo && profile.photo_url ? (
