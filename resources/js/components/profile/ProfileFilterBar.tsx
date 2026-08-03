@@ -139,8 +139,9 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
         </Button>
       </div>
 
-      {/* Filter toggle — own row below the search bar, right-aligned. */}
-      <div className="mb-3 flex justify-end">
+      {/* Filter toggle (desktop) — own row below the search bar, right-aligned.
+          On mobile it becomes a fixed floating action button (see below). */}
+      <div className="mb-3 hidden sm:flex justify-end">
         <Button
           type="button"
           variant="outline"
@@ -152,6 +153,21 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
           {hasActiveFilters && <span className="h-2 w-2 rounded-full bg-primary-500" />}
         </Button>
       </div>
+
+      {/* Filter FAB (mobile only) — icon-only, fixed bottom-right, stays put on
+          scroll. Sits above the MobileBottomNav (h-16) and below it in z-order.
+          Reuses the same toggle handler as the desktop button. */}
+      <button
+        type="button"
+        onClick={() => setShowFilters(v => !v)}
+        aria-label={t('common', 'filter')}
+        className="sm:hidden fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg transition-transform active:scale-95"
+      >
+        <SlidersHorizontal size={22} />
+        {hasActiveFilters && (
+          <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
+        )}
+      </button>
 
       {/* Advanced filters panel */}
       {showFilters && (

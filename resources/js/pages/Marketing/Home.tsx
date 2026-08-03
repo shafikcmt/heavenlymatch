@@ -5,6 +5,7 @@ import {
   Shield, CheckCircle, Lock, Users, CreditCard, MapPin,
   UserCheck, ChevronLeft, ChevronRight, Star, Check, X, Flag,
   Search, Heart, MessageCircle, ClipboardList, ShieldCheck,
+  Globe, Moon,
 } from 'lucide-react'
 import MarketingLayout from '@/layouts/MarketingLayout'
 import { useTranslation } from '@/lib/i18n'
@@ -348,10 +349,10 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Featured Profile Slider ───────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-slate-900 mb-1.5">{t('marketing', 'featured_profiles_title')}</h2>
+          <div className="text-center mb-10">
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('marketing', 'featured_profiles_title')}</h2>
             <p className="text-slate-500 text-sm">{t('marketing', 'featured_profiles_subtitle')}</p>
           </div>
 
@@ -445,7 +446,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       <SuccessStoriesSection featuredImageUrl={successImageUrl} />
 
       {/* ── How It Works ─────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('marketing', 'home_steps_title')}</h2>
@@ -471,7 +472,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Trust & Safety ────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-slate-50">
+      <section className="py-12 sm:py-16 px-4 bg-slate-50">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('marketing', 'home_trust_title')}</h2>
@@ -492,9 +493,9 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Testimonials ─────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-slate-900 mb-1.5">{t('marketing', 'testimonials_title')}</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('marketing', 'testimonials_title')}</h2>
           <p className="text-slate-500 text-sm mb-10">{t('marketing', 'testimonials_subtitle')}</p>
 
           <div className="relative bg-white rounded-3xl border border-slate-200 shadow-sm p-8 sm:p-10">
@@ -554,7 +555,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Comparison ───────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-slate-50">
+      <section className="py-12 sm:py-16 px-4 bg-slate-50">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">{t('marketing', 'comparison_title')}</h2>
 
@@ -585,7 +586,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Two Modes ────────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">
             {t('marketing', 'home_modes_title')}
@@ -595,7 +596,9 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-3xl border-2 border-blue-200 bg-blue-50 p-7">
-              <div className="text-3xl mb-4">🌐</div>
+              <div className="h-12 w-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
+                <Globe size={24} />
+              </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">{t('marketing', 'home_mode_general_title')}</h3>
               <p className="text-slate-600 text-sm mb-5">{t('marketing', 'home_mode_general_desc')}</p>
               <ul className="space-y-2">
@@ -612,7 +615,9 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
               <div className="absolute -top-3 right-6 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">
                 {t('marketing', 'home_mode_islamic_badge')}
               </div>
-              <div className="text-3xl mb-4">☪️</div>
+              <div className="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                <Moon size={24} />
+              </div>
               <h3 className="text-lg font-bold text-slate-900 mb-2">{t('marketing', 'home_mode_islamic_title')}</h3>
               <p className="text-slate-600 text-sm mb-5">{t('marketing', 'home_mode_islamic_desc')}</p>
               <ul className="space-y-2">
@@ -629,7 +634,7 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
       </section>
 
       {/* ── Final CTA ────────────────────────────────────────────────────────── */}
-      <section className="py-16 px-4 bg-gradient-to-r from-primary-600 to-violet-600 text-white">
+      <section className="py-12 sm:py-16 px-4 bg-gradient-to-r from-primary-600 to-violet-600 text-white">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">{t('marketing', 'home_final_title')}</h2>
           <p className="text-primary-100 mb-8 text-base">{t('marketing', 'home_final_subtitle')}</p>

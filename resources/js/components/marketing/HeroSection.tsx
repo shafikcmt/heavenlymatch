@@ -84,23 +84,21 @@ export default function HeroSection({ totalApproved }: Props) {
           </Link>
         </div>
 
-        {/* Trust badges */}
+        {/* Trust badges — uniform chips that wrap tidily on small screens */}
         <div
-          className="hm-rise mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-slate-600"
+          className="hm-rise mt-10 flex flex-wrap items-center justify-center gap-2.5"
           style={{ animationDelay: '550ms' }}
         >
-          <span className="inline-flex items-center gap-2">
-            <Users size={16} className="text-primary-600" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md">
+            <Users size={15} className="text-primary-600" />
             {t('marketing', 'hero2_badge_profiles', { count: profileCount })}
           </span>
-          <span className="hidden h-4 w-px bg-slate-300 sm:block" />
-          <span className="inline-flex items-center gap-2">
-            <ShieldCheck size={16} className="text-emerald-600" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md">
+            <ShieldCheck size={15} className="text-emerald-600" />
             {t('marketing', 'hero2_badge_verified')}
           </span>
-          <span className="hidden h-4 w-px bg-slate-300 sm:block" />
-          <span className="inline-flex items-center gap-2">
-            <Lock size={16} className="text-primary-600" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/60 bg-white/70 px-3.5 py-1.5 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-md">
+            <Lock size={15} className="text-primary-600" />
             {t('marketing', 'hero2_badge_privacy')}
           </span>
         </div>

@@ -65,7 +65,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
         ) : (
           <>
             {/* Mobile list */}
-            <div className="lg:hidden space-y-3">
+            <div className="lg:hidden space-y-2">
               {results.data.map((profile, i) => (
                 <MobileProfileCard
                   key={profile.registration_id}

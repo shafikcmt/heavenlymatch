@@ -507,24 +507,26 @@ export default function ProfileShow({
 
         {/* ── Sticky compact header (appears after hero scrolls off) ── */}
         {stickyVisible && (
-          <div className="fixed top-[112px] left-0 right-0 z-40 flex items-center gap-3 bg-primary-700 px-4 py-2.5 shadow-md">
+          <div className="fixed top-[112px] left-0 right-0 z-40 flex items-center gap-3.5 bg-gradient-to-r from-primary-800 to-primary-700 px-3 py-3 shadow-lg ring-1 ring-black/5">
             <button
               onClick={() => window.history.back()}
               aria-label="Back"
-              className="text-white/80 hover:text-white"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white active:bg-white/20"
             >
               <ChevronLeft size={22} />
             </button>
-            <div className="h-9 w-9 rounded-full overflow-hidden bg-white/20 shrink-0">
+            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/20 shadow-sm ring-2 ring-white/30">
               {activePhoto && !activePhoto.blurred ? (
                 <img src={activePhoto.url} alt={profile.name} className="h-full w-full object-cover" />
               ) : (
-                <User size={20} className="text-white m-auto mt-1" />
+                <div className="flex h-full w-full items-center justify-center">
+                  <User size={20} className="text-white/90" />
+                </div>
               )}
             </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white truncate leading-tight">{profile.name}</p>
-              <p className="text-[10px] text-white/70 font-mono">{profile.registration_id}</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-semibold leading-tight tracking-tight text-white">{profile.name}</p>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-white/70">{profile.registration_id}</p>
             </div>
           </div>
         )}
