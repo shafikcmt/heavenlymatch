@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/react'
 import { Button } from '@/components/ui/Button'
 import { Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
 
@@ -25,6 +26,13 @@ interface Props {
   showSort?: boolean
   /** Notifies the parent while a filter request is in flight (drives its skeleton). */
   onLoadingChange?: (loading: boolean) => void
+  /**
+   * Opt-in mobile collapse for the search + sort row. When `false`, the row is
+   * hidden on mobile (< lg) and revealed by the host page's toggle; it always
+   * shows on desktop (lg+). When omitted, the row stays visible everywhere
+   * (preserves behaviour for pages like Matches that don't opt in).
+   */
+  mobileControlsOpen?: boolean
 }
 
 function FilterSelect({ name, label, value, onChange, options }: {
@@ -53,7 +61,7 @@ function FilterSelect({ name, label, value, onChange, options }: {
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange }: Props) {
+export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange, mobileControlsOpen }: Props) {
   const { t } = useTranslation()
   const [showFilters, setShowFilters] = useState(
     Object.values(filters).some(v => v != null && v !== '' && v !== 'newest'),
@@ -105,8 +113,14 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
 
   return (
     <form onSubmit={search}>
-      {/* Search bar + controls */}
-      <div className="flex gap-2 mb-2 flex-wrap sm:flex-nowrap">
+      {/* Search bar + controls. Collapsible on mobile when the host page opts in
+          (mobileControlsOpen === false → hidden < lg); always shown on lg+. */}
+      <div
+        className={cn(
+          'gap-2 mb-2 flex-wrap sm:flex-nowrap lg:flex',
+          mobileControlsOpen === false ? 'hidden' : 'flex',
+        )}
+      >
         <div className="relative flex-1 min-w-0">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
           <input

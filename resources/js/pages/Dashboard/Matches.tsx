@@ -91,8 +91,8 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
                 </Link>
               </div>
 
-              {/* Profile list */}
-              <div className="space-y-2">
+              {/* Profile list — full-bleed rows separated by hairline dividers */}
+              <div className="-mx-4 border-t border-slate-100">
                 {matches.map((profile, i) => (
                   <MobileProfileCard
                     key={profile.registration_id}

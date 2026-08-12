@@ -1,6 +1,20 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link, router, usePage } from '@inertiajs/react'
-import { Star, MessageSquare, CheckCircle2, MoreVertical, X } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import {
+  Star,
+  Heart,
+  MessageSquare,
+  Cake,
+  Ruler,
+  UserCheck,
+  MapPin,
+  Briefcase,
+  GraduationCap,
+  Flame,
+  BadgeCheck,
+  X,
+} from 'lucide-react'
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -54,6 +68,16 @@ function CompletionGuard({ nextStepUrl, onClose }: { nextStepUrl: string; onClos
   )
 }
 
+/** One item on the age/height/marital meta line: a small icon plus its value. */
+function MetaItem({ icon: Icon, children }: { icon: typeof Cake; children: React.ReactNode }) {
+  return (
+    <span className="flex items-center gap-1 whitespace-nowrap">
+      <Icon size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
 export function MobileProfileCard({
   profile,
   index,
@@ -65,6 +89,7 @@ export function MobileProfileCard({
 }: Props) {
   const { completion } = usePage<PageProps>().props
   const { t } = useTranslation()
+  const reduceMotion = useReducedMotion()
 
   const [shortlisted, setShortlisted]     = useState(isShortlisted)
   const [interested, setInterested]       = useState(interestSent)
@@ -73,6 +98,12 @@ export function MobileProfileCard({
   const [interestBusy, setInterestBusy]   = useState(false)
 
   const serialNumber = index !== undefined ? pageFrom + index : null
+
+  // "Online now" when the profile was active within the last hour (mirrors the
+  // desktop ProfileCard rule).
+  const isOnline = profile.last_active_at
+    ? Date.now() - new Date(profile.last_active_at).getTime() < 3_600_000
+    : false
 
   const toggleShortlist = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -114,18 +145,23 @@ export function MobileProfileCard({
     )
   }
 
-  // Build compact detail string like reference: "26 yrs, 5 ft 1 in, Sunni, Unmarried, Bachelors, Executive, Dhaka, Bangladesh"
-  const details = [
-    profile.age ? `${profile.age} ${t('common', 'yrs')}` : null,
-    profile.height_cm ? cmToFeetInches(profile.height_cm) : null,
-    profile.religion ?? null,
-    profile.marital_status ? t('biodata', profile.marital_status) : null,
-    profile.highest_qualification ? t('biodata', `qual_${profile.highest_qualification}`) : null,
-    profile.occupation ?? null,
-    profile.district ?? null,
-    profile.division ?? null,
-    profile.residing_country !== 'Bangladesh' ? profile.residing_country : 'Bangladesh',
-  ].filter(Boolean).join(', ')
+  // Line 2 — age · height · marital status (each rendered with its own icon).
+  const height = profile.height_cm ? cmToFeetInches(profile.height_cm) : null
+
+  // Line 3 — home district + country only (no division / full address). When the
+  // member resides outside Bangladesh, show that country instead.
+  const country =
+    profile.residing_country && profile.residing_country !== 'Bangladesh'
+      ? profile.residing_country
+      : 'Bangladesh'
+  const location = [profile.district, country].filter(Boolean).join(', ')
+
+  // Line 4 — prefer occupation, fall back to highest qualification.
+  const work = profile.occupation
+    ? { icon: Briefcase, text: profile.occupation }
+    : profile.highest_qualification
+      ? { icon: GraduationCap, text: t('biodata', `qual_${profile.highest_qualification}`) }
+      : null
 
   const profileUrl = route('profile.show', { registrationId: profile.registration_id })
 
@@ -135,152 +171,167 @@ export function MobileProfileCard({
         <CompletionGuard nextStepUrl={completion.next_step_url} onClose={() => setShowGuard(false)} />
       )}
 
-      <article
+      <motion.article
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-40px' }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
         className={cn(
-          'relative bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200 active:scale-[0.99]',
-          profile.is_boosted && 'ring-1 ring-orange-400',
+          // Full-bleed row: no side border/rounding/margin — a hairline bottom
+          // divider separates cards instead of a gap.
+          'relative flex gap-3 border-b border-slate-100 bg-white px-4 py-3',
+          // Left accent bar signals boosted / featured without extra text.
+          profile.is_boosted && 'border-l-2 border-l-orange-400',
+          !profile.is_boosted && profile.is_featured && 'border-l-2 border-l-violet-500',
           className,
         )}
       >
-        {/* Featured ribbon */}
-        {profile.is_featured && (
-          <div className="absolute top-0 left-0 z-10">
-            <span className="inline-block bg-violet-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-br-xl">
-              FEATURED
-            </span>
+        {/* Photo — fixed portrait box. Any uploaded aspect ratio is cropped to
+            fill via object-cover so it can never stretch or overflow. */}
+        <Link href={profileUrl} className="relative shrink-0">
+          <div className="h-[120px] w-[100px] overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
+            {profile.has_photo && profile.photo_url ? (
+              <img
+                src={profile.photo_url}
+                alt={profile.name}
+                className={cn('h-full w-full object-cover', profile.blurred && 'blur-md')}
+                draggable={false}
+                onError={e => { (e.target as HTMLImageElement).src = `/images/avatar-${profile.gender}.svg` }}
+              />
+            ) : (
+              <div
+                className={cn(
+                  'flex h-full w-full items-center justify-center',
+                  profile.gender === 'female'
+                    ? 'bg-gradient-to-br from-rose-50 to-pink-100'
+                    : 'bg-gradient-to-br from-blue-50 to-sky-100',
+                )}
+              >
+                <img src={`/images/avatar-${profile.gender}.svg`} alt="" className="h-12 w-12 opacity-40" />
+              </div>
+            )}
           </div>
-        )}
 
-        {/* Card main row */}
-        <Link href={profileUrl} className="flex gap-3 p-3 pt-4">
-          {/* Profile image — fixed square box. Any uploaded aspect ratio
-              (portrait/landscape/huge) is cropped to fill via object-cover, so
-              it can never stretch, squish, or overflow the card. Same rounded
-              frame + ring for a real photo and the fallback avatar. */}
-          <div className="relative shrink-0 self-start">
-            <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-white bg-slate-100 shadow-sm ring-1 ring-slate-200">
-              {profile.has_photo && profile.photo_url ? (
-                <img
-                  src={profile.photo_url}
-                  alt={profile.name}
-                  className={cn(
-                    'h-full w-full object-cover',
-                    profile.blurred && 'blur-md',
-                  )}
-                  draggable={false}
-                  onError={e => { (e.target as HTMLImageElement).src = `/images/avatar-${profile.gender}.svg` }}
-                />
-              ) : (
-                <div
-                  className={cn(
-                    'h-full w-full flex items-center justify-center',
-                    profile.gender === 'female'
-                      ? 'bg-gradient-to-br from-rose-50 to-pink-100'
-                      : 'bg-gradient-to-br from-blue-50 to-sky-100',
-                  )}
-                >
-                  <img
-                    src={`/images/avatar-${profile.gender}.svg`}
-                    alt=""
-                    className="h-10 w-10 opacity-40"
-                  />
-                </div>
+          {/* Boosted flame — icon only, no text */}
+          {profile.is_boosted && (
+            <span className="absolute left-1.5 top-1.5 rounded-full bg-orange-500 p-1 shadow">
+              <Flame size={11} className="text-white" aria-hidden="true" />
+            </span>
+          )}
+
+          {/* Serial number */}
+          {serialNumber !== null && (
+            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-slate-800/85 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white shadow">
+              #{String(serialNumber).padStart(2, '0')}
+            </span>
+          )}
+
+          {/* Online-status dot — soft pulse when active */}
+          {isOnline && (
+            <span
+              className="absolute bottom-1.5 right-1.5 flex h-3 w-3 items-center justify-center"
+              aria-label={t('dashboard', 'online_now')}
+            >
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+            </span>
+          )}
+        </Link>
+
+        {/* Info column */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Text block links to the profile */}
+          <Link href={profileUrl} className="block min-w-0">
+            {/* Line 1 — name (registration id) */}
+            <div className="flex items-center gap-1.5">
+              <h3 className="min-w-0 truncate text-[15px] font-bold leading-tight text-slate-900">
+                {profile.name}
+                <span className="ml-1 font-mono text-[11px] font-normal text-slate-400">
+                  ({profile.registration_id})
+                </span>
+              </h3>
+              {profile.is_verified && <BadgeCheck size={14} className="shrink-0 text-sky-500" aria-hidden="true" />}
+              {profile.is_premium && <Star size={13} className="shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />}
+            </div>
+
+            {/* Badge row (new) */}
+            {isNew && (
+              <div className="mt-1">
+                <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />
+              </div>
+            )}
+
+            {/* Line 2 — age · height · marital status */}
+            <div className="mt-1.5 flex items-center gap-2 overflow-hidden text-xs text-slate-600">
+              {profile.age != null && (
+                <MetaItem icon={Cake}>{`${profile.age} ${t('common', 'yrs')}`}</MetaItem>
+              )}
+              {height && <MetaItem icon={Ruler}>{height}</MetaItem>}
+              {profile.marital_status && (
+                <MetaItem icon={UserCheck}>
+                  <span className="truncate">{t('biodata', profile.marital_status)}</span>
+                </MetaItem>
               )}
             </div>
 
-            {/* Serial number badge */}
-            {serialNumber !== null && (
-              <span className="absolute bottom-1 left-1 rounded-full bg-slate-700 px-1.5 py-0.5 text-[9px] font-bold text-white leading-none shadow">
-                #{String(serialNumber).padStart(2, '0')}
-              </span>
+            {/* Line 3 — location (district + country only) */}
+            {location && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                <MapPin size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="truncate">{location}</span>
+              </p>
             )}
-          </div>
 
-          {/* Info */}
-          <div className="flex-1 min-w-0">
-            {/* ID row */}
-            <div className="flex items-start justify-between gap-1">
-              <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                <span className="text-[11px] text-slate-500 font-mono">{profile.registration_id}</span>
-                {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
-                {profile.is_premium && (
-                  <span className="text-[10px] font-bold text-teal-600 uppercase tracking-wide">
-                    Platinum ⚡
-                  </span>
-                )}
-              </div>
-              <button
-                aria-label="More options"
-                onClick={e => { e.preventDefault(); e.stopPropagation() }}
-                className="shrink-0 p-1 rounded-full hover:bg-slate-100 transition-colors text-slate-400"
-              >
-                <MoreVertical size={15} />
-              </button>
-            </div>
-
-            {/* Name */}
-            <p className="text-[15px] font-bold text-slate-900 leading-tight mt-0.5 truncate">
-              {profile.name}
-            </p>
-
-            {/* Detail line */}
-            <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-3">
-              {details || '—'}
-            </p>
-          </div>
-        </Link>
-
-        {/* Action row */}
-        <div className="flex border-t border-slate-100">
-          <button
-            onClick={toggleShortlist}
-            disabled={shortlistBusy}
-            aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-            className={cn(
-              'flex flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors active:bg-slate-50 disabled:opacity-60',
-              shortlisted ? 'text-amber-500' : 'text-rose-700',
+            {/* Line 4 — occupation or qualification */}
+            {work && (
+              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                <work.icon size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="truncate">{work.text}</span>
+              </p>
             )}
-          >
-            <Star
-              size={14}
-              className={cn(shortlisted ? 'fill-amber-500' : 'fill-rose-700')}
-              strokeWidth={0}
-            />
-            {t('dashboard', 'shortlist_add') || 'Shortlist'}
-          </button>
-
-          <div className="w-px bg-slate-100" />
-
-          <Link
-            href={profileUrl}
-            className="flex flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-rose-700 transition-colors active:bg-slate-50"
-          >
-            <MessageSquare size={14} className="fill-rose-700" strokeWidth={0} />
-            {t('dashboard', 'chat_now') || 'Chat Now'}
           </Link>
 
-          <div className="w-px bg-slate-100" />
+          {/* Action row */}
+          <div className="mt-auto flex items-center gap-2 pt-2.5">
+            <button
+              onClick={toggleShortlist}
+              disabled={shortlistBusy}
+              aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100',
+                shortlisted
+                  ? 'border-amber-300 bg-amber-50 text-amber-500'
+                  : 'border-slate-200 text-slate-400 hover:border-amber-300 hover:text-amber-500',
+              )}
+            >
+              <Star size={16} className={cn(shortlisted && 'fill-amber-500')} />
+            </button>
 
-          <button
-            onClick={handleInterest}
-            disabled={interested || interestBusy}
-            aria-label={t('dashboard', 'interest_btn')}
-            className={cn(
-              'flex flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors active:bg-slate-50 disabled:opacity-60',
-              interested ? 'text-emerald-600' : 'text-rose-700',
-            )}
-          >
-            <CheckCircle2
-              size={14}
-              className={cn(interested ? 'text-emerald-600' : 'fill-rose-700 text-rose-700')}
-              strokeWidth={interested ? 2 : 0}
-            />
-            {interested
-              ? (t('dashboard', 'interest_sent_label') || 'Sent')
-              : (t('dashboard', 'interest_btn') || 'Send Interest')}
-          </button>
+            <button
+              onClick={handleInterest}
+              disabled={interested || interestBusy}
+              aria-label={t('dashboard', 'interest_btn')}
+              className={cn(
+                'flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
+                interested
+                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'bg-primary-600 text-white hover:bg-primary-700',
+              )}
+            >
+              <Heart size={14} className={cn(interested && 'fill-emerald-500 text-emerald-600')} />
+              {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
+            </button>
+
+            <Link
+              href={profileUrl}
+              aria-label={t('dashboard', 'chat_now')}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition-transform active:scale-95 hover:border-primary-300 hover:text-primary-600 motion-reduce:active:scale-100"
+            >
+              <MessageSquare size={16} />
+            </Link>
+          </div>
         </div>
-      </article>
+      </motion.article>
     </>
   )
 }

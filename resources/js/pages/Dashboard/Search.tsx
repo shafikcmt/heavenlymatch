@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { ProfileFilterBar, type ProfileFilters } from '@/components/profile/ProfileFilterBar'
 import { type PaginatedResponse, type ProfileCard as ProfileCardType } from '@/types'
-import { Search as SearchIcon } from 'lucide-react'
+import { Search as SearchIcon, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from '@/lib/i18n'
 
@@ -24,6 +24,9 @@ interface Props {
 export default function Search({ results, filters, membershipTier, platformMode, oppositeMode }: Props) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
+  // Mobile only: the search-by-ID + sort row is collapsed by default and revealed
+  // via the inline toggle below. Desktop (lg+) always shows it.
+  const [showMobileSearchBar, setShowMobileSearchBar] = useState(false)
 
   // Opposite-mode browse reuses this page but must keep submitting/clearing to
   // its own route, and shows the opposite mode's title.
@@ -45,12 +48,28 @@ export default function Search({ results, filters, membershipTier, platformMode,
         {/* Page title (desktop only) */}
         <h1 className="hidden lg:block text-2xl font-bold text-slate-900 mb-6">{pageTitle}</h1>
 
-        <ProfileFilterBar filters={filters} routeName={listRoute} onLoadingChange={setLoading} />
+        <ProfileFilterBar
+          filters={filters}
+          routeName={listRoute}
+          onLoadingChange={setLoading}
+          mobileControlsOpen={showMobileSearchBar}
+        />
 
-        {/* Results count */}
-        <p className="text-xs text-slate-500 mb-3">
-          {t('dashboard', 'profiles_found', { count: results.total })}
-        </p>
+        {/* Results count + mobile search toggle (icon hidden on desktop) */}
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-xs text-slate-500">
+            {t('dashboard', 'profiles_found', { count: results.total })}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowMobileSearchBar(v => !v)}
+            aria-label={t('dashboard', 'search_placeholder')}
+            aria-expanded={showMobileSearchBar}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-transform hover:bg-slate-50 active:scale-95 lg:hidden"
+          >
+            {showMobileSearchBar ? <X size={16} /> : <SearchIcon size={16} />}
+          </button>
+        </div>
 
         {loading ? (
           <ResultsSkeleton />
@@ -64,8 +83,8 @@ export default function Search({ results, filters, membershipTier, platformMode,
           />
         ) : (
           <>
-            {/* Mobile list */}
-            <div className="lg:hidden space-y-2">
+            {/* Mobile list — full-bleed rows separated by hairline dividers */}
+            <div className="lg:hidden -mx-4 border-t border-slate-100">
               {results.data.map((profile, i) => (
                 <MobileProfileCard
                   key={profile.registration_id}
