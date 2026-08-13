@@ -3,7 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   Star,
-  Heart,
+  CheckCircle2,
   MessageSquare,
   Cake,
   Ruler,
@@ -179,13 +179,15 @@ export function MobileProfileCard({
         className={cn(
           // Full-bleed row: no side border/rounding/margin — a hairline bottom
           // divider separates cards instead of a gap.
-          'relative flex gap-3 border-b border-slate-100 bg-white px-4 py-3',
+          'relative border-b border-slate-100 bg-white px-4 py-3',
           // Left accent bar signals boosted / featured without extra text.
           profile.is_boosted && 'border-l-2 border-l-orange-400',
           !profile.is_boosted && profile.is_featured && 'border-l-2 border-l-violet-500',
           className,
         )}
       >
+        {/* Top: photo + info block */}
+        <div className="flex gap-3">
         {/* Photo — fixed portrait box. Any uploaded aspect ratio is cropped to
             fill via object-cover so it can never stretch or overflow. */}
         <Link href={profileUrl} className="relative shrink-0">
@@ -290,47 +292,50 @@ export function MobileProfileCard({
               </p>
             )}
           </Link>
-
-          {/* Action row — compact, visually balanced. Interest keeps its filled
-              primary colour as the CTA but matches the icon buttons' height. */}
-          <div className="mt-auto flex items-center gap-2 pt-2">
-            <button
-              onClick={toggleShortlist}
-              disabled={shortlistBusy}
-              aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100',
-                shortlisted
-                  ? 'border-amber-300 bg-amber-50 text-amber-500'
-                  : 'border-slate-200 text-slate-400 hover:border-amber-300 hover:text-amber-500',
-              )}
-            >
-              <Star size={13} className={cn(shortlisted && 'fill-amber-500')} />
-            </button>
-
-            <button
-              onClick={handleInterest}
-              disabled={interested || interestBusy}
-              aria-label={t('dashboard', 'interest_btn')}
-              className={cn(
-                'flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg px-3 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
-                interested
-                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'bg-primary-600 text-white hover:bg-primary-700',
-              )}
-            >
-              <Heart size={13} className={cn(interested && 'fill-emerald-500 text-emerald-600')} />
-              {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
-            </button>
-
-            <Link
-              href={profileUrl}
-              aria-label={t('dashboard', 'chat_now')}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition-transform active:scale-95 hover:border-primary-300 hover:text-primary-600 motion-reduce:active:scale-100"
-            >
-              <MessageSquare size={13} />
-            </Link>
           </div>
+        </div>
+
+        {/* Action row — full-width footer: 3 equal icon+label columns. No button
+            chrome; only the icon carries the accent colour, label stays neutral. */}
+        <div className="mt-3 grid grid-cols-3 border-t border-slate-100 pt-2.5">
+          <button
+            onClick={toggleShortlist}
+            disabled={shortlistBusy}
+            aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
+            className="flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100"
+          >
+            <Star size={15} className={cn('shrink-0 text-primary-600', shortlisted && 'fill-primary-600')} />
+            <span className="truncate">
+              {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
+            </span>
+          </button>
+
+          <Link
+            href={profileUrl}
+            aria-label={t('dashboard', 'chat_now')}
+            className="flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 motion-reduce:active:scale-100"
+          >
+            <MessageSquare size={15} className="shrink-0 text-primary-600" />
+            <span className="truncate">{t('dashboard', 'chat_now')}</span>
+          </Link>
+
+          <button
+            onClick={handleInterest}
+            disabled={interested || interestBusy}
+            aria-label={t('dashboard', 'interest_btn')}
+            className={cn(
+              'flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
+              interested ? 'text-emerald-700' : 'text-slate-700',
+            )}
+          >
+            <CheckCircle2
+              size={15}
+              className={cn('shrink-0', interested ? 'fill-emerald-500 text-emerald-600' : 'text-primary-600')}
+            />
+            <span className="truncate">
+              {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
+            </span>
+          </button>
         </div>
       </motion.article>
     </>
