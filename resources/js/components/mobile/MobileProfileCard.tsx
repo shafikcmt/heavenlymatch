@@ -291,20 +291,21 @@ export function MobileProfileCard({
             )}
           </Link>
 
-          {/* Action row */}
-          <div className="mt-auto flex items-center gap-2 pt-2.5">
+          {/* Action row — compact, visually balanced. Interest keeps its filled
+              primary colour as the CTA but matches the icon buttons' height. */}
+          <div className="mt-auto flex items-center gap-2 pt-2">
             <button
               onClick={toggleShortlist}
               disabled={shortlistBusy}
               aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100',
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100',
                 shortlisted
                   ? 'border-amber-300 bg-amber-50 text-amber-500'
                   : 'border-slate-200 text-slate-400 hover:border-amber-300 hover:text-amber-500',
               )}
             >
-              <Star size={16} className={cn(shortlisted && 'fill-amber-500')} />
+              <Star size={13} className={cn(shortlisted && 'fill-amber-500')} />
             </button>
 
             <button
@@ -312,22 +313,22 @@ export function MobileProfileCard({
               disabled={interested || interestBusy}
               aria-label={t('dashboard', 'interest_btn')}
               className={cn(
-                'flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
+                'flex h-8 shrink-0 items-center justify-center gap-1 rounded-lg px-3 text-[11px] font-semibold transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
                 interested
                   ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
                   : 'bg-primary-600 text-white hover:bg-primary-700',
               )}
             >
-              <Heart size={14} className={cn(interested && 'fill-emerald-500 text-emerald-600')} />
+              <Heart size={13} className={cn(interested && 'fill-emerald-500 text-emerald-600')} />
               {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
             </button>
 
             <Link
               href={profileUrl}
               aria-label={t('dashboard', 'chat_now')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition-transform active:scale-95 hover:border-primary-300 hover:text-primary-600 motion-reduce:active:scale-100"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition-transform active:scale-95 hover:border-primary-300 hover:text-primary-600 motion-reduce:active:scale-100"
             >
-              <MessageSquare size={16} />
+              <MessageSquare size={13} />
             </Link>
           </div>
         </div>

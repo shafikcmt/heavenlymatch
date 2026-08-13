@@ -26,13 +26,6 @@ interface Props {
   showSort?: boolean
   /** Notifies the parent while a filter request is in flight (drives its skeleton). */
   onLoadingChange?: (loading: boolean) => void
-  /**
-   * Opt-in mobile collapse for the search + sort row. When `false`, the row is
-   * hidden on mobile (< lg) and revealed by the host page's toggle; it always
-   * shows on desktop (lg+). When omitted, the row stays visible everywhere
-   * (preserves behaviour for pages like Matches that don't opt in).
-   */
-  mobileControlsOpen?: boolean
 }
 
 function FilterSelect({ name, label, value, onChange, options }: {
@@ -61,7 +54,7 @@ function FilterSelect({ name, label, value, onChange, options }: {
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange, mobileControlsOpen }: Props) {
+export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange }: Props) {
   const { t } = useTranslation()
   const [showFilters, setShowFilters] = useState(
     Object.values(filters).some(v => v != null && v !== '' && v !== 'newest'),
@@ -113,12 +106,13 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
 
   return (
     <form onSubmit={search}>
-      {/* Search bar + controls. Collapsible on mobile when the host page opts in
-          (mobileControlsOpen === false → hidden < lg); always shown on lg+. */}
+      {/* Search bar + controls. On mobile (< lg) this is revealed by the filter
+          FAB via the shared `showFilters` state, giving one bottom entry point for
+          search + sort + filters; on desktop (lg+) it is always visible. */}
       <div
         className={cn(
           'gap-2 mb-2 flex-wrap sm:flex-nowrap lg:flex',
-          mobileControlsOpen === false ? 'hidden' : 'flex',
+          showFilters ? 'flex' : 'hidden',
         )}
       >
         <div className="relative flex-1 min-w-0">
