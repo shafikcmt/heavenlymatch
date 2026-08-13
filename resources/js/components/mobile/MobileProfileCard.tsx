@@ -240,8 +240,9 @@ export function MobileProfileCard({
           )}
         </Link>
 
-        {/* Info column */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        {/* Info column — vertically centred so the text block balances against
+            the photo height. */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
           {/* Text block links to the profile */}
           <Link href={profileUrl} className="block min-w-0">
             {/* Line 1 — name (registration id) */}
@@ -263,30 +264,33 @@ export function MobileProfileCard({
               </div>
             )}
 
-            {/* Line 2 — age · height · marital status */}
-            <div className="mt-1.5 flex items-center gap-2 overflow-hidden text-xs text-slate-600">
+            {/* Line 2 — age · height */}
+            <div className="mt-1 flex items-center gap-2 overflow-hidden text-xs leading-snug text-slate-600">
               {profile.age != null && (
                 <MetaItem icon={Cake}>{`${profile.age} ${t('common', 'yrs')}`}</MetaItem>
               )}
               {height && <MetaItem icon={Ruler}>{height}</MetaItem>}
-              {profile.marital_status && (
-                <MetaItem icon={UserCheck}>
-                  <span className="truncate">{t('biodata', profile.marital_status)}</span>
-                </MetaItem>
-              )}
             </div>
 
-            {/* Line 3 — location (district + country only) */}
+            {/* Line 3 — marital status (own line) */}
+            {profile.marital_status && (
+              <p className="mt-1 flex items-center gap-1 text-xs leading-snug text-slate-600">
+                <UserCheck size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="truncate">{t('biodata', profile.marital_status)}</span>
+              </p>
+            )}
+
+            {/* Line 4 — location (district + country only) */}
             {location && (
-              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+              <p className="mt-1 flex items-center gap-1 text-xs leading-snug text-slate-500">
                 <MapPin size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
                 <span className="truncate">{location}</span>
               </p>
             )}
 
-            {/* Line 4 — occupation or qualification */}
+            {/* Line 5 — occupation or qualification */}
             {work && (
-              <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+              <p className="mt-1 flex items-center gap-1 text-xs leading-snug text-slate-500">
                 <work.icon size={12} className="shrink-0 text-slate-400" aria-hidden="true" />
                 <span className="truncate">{work.text}</span>
               </p>
