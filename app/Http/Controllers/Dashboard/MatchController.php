@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Contracts\MatchingScorerInterface;
 use App\Http\Controllers\Controller;
 use App\Models\ConnectionRequest;
+use App\Models\ProfileView;
 use App\Models\Registration;
 use App\Services\PhotoPrivacyService;
 use Illuminate\Http\Request;
@@ -69,9 +70,16 @@ class MatchController extends Controller
                 ->pluck('shortlisted_id')
                 ->all()
         );
+        // Profiles this user has already opened before — single query, no N+1.
+        $viewedIds = array_flip(
+            ProfileView::where('viewer_id', $user->registration_id)
+                ->whereIn('profile_id', $candidateIds)
+                ->pluck('profile_id')
+                ->all()
+        );
 
         // Transform into ProfileCard-shaped objects
-        $transformed = $matches->map(function (array $item) use ($user, $sentInterestIds, $shortlistedIds) {
+        $transformed = $matches->map(function (array $item) use ($user, $sentInterestIds, $shortlistedIds, $viewedIds) {
             $candidate = $item['biodata'];
             $reg       = $candidate->registration;
             $photos    = $candidate->photos ?? [];
@@ -110,6 +118,7 @@ class MatchController extends Controller
                 'score_breakdown'       => $item['score_breakdown'],
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
                 'is_shortlisted'        => isset($shortlistedIds[$candidate->registration_id]),
+                'is_viewed_by_me'       => isset($viewedIds[$candidate->registration_id]),
             ];
         });
 

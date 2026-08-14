@@ -77,6 +77,7 @@ return [
     'download'       => 'Download',
     'search_action'  => 'Search',
     'filter'         => 'Filter',
+    'apply'          => 'Apply',
     'clear'          => 'Clear',
     'any'            => 'Any',
     'filter_min'     => 'Min',

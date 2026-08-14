@@ -6,7 +6,9 @@ use App\Models\Biodata;
 use App\Models\Registration;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DummyMatrimonySeeder extends Seeder
@@ -34,6 +36,8 @@ class DummyMatrimonySeeder extends Seeder
                 'looking_for'          => $isMale ? 'bride' : 'groom',
                 'platform_mode'        => 'general',
                 'preferred_language'   => 'bn',
+                // Public so the demo placeholder photos render unblurred in listings.
+                'photo_visibility'     => 'public',
                 'email'                => $email,
                 'is_email_verified'    => true,
                 'is_mobile_verified'   => true,
@@ -116,6 +120,14 @@ class DummyMatrimonySeeder extends Seeder
                 'status'                 => $profile['approval_status'],
             ]);
 
+            // Attach a safe, license-free placeholder photo (gender-matched),
+            // stored locally exactly like a real upload. Only set when a photo is
+            // available so a fetch failure never nulls an existing photo on re-seed.
+            $photoEntry = $this->resolveDummyPhoto($user->registration_id, $gender, $profile['name']);
+            if ($photoEntry !== null) {
+                $biodata['photos'] = [$photoEntry];
+            }
+
             Biodata::updateOrCreate(
                 ['registration_id' => $user->registration_id],
                 $this->onlyExistingColumns('biodatas', $biodata)
@@ -123,6 +135,72 @@ class DummyMatrimonySeeder extends Seeder
         }
 
         $this->command?->info('Dummy profiles seeded. Demo password: ' . $this->password);
+    }
+
+    /**
+     * Resolve a gender-matched placeholder photo for a dummy profile, stored on
+     * the same `private` disk / `photos/{id}/...` path that real uploads use, so
+     * PhotoController@serve can read and serve it. Returns a photos[] entry or
+     * null if no image could be fetched (serve then falls back to a default
+     * avatar). Idempotent: reuses an already-downloaded file on re-seed.
+     */
+    private function resolveDummyPhoto(string $registrationId, string $gender, string $name): ?array
+    {
+        $path = 'photos/' . $registrationId . '/avatar.jpg';
+
+        if (! Storage::disk('private')->exists($path)) {
+            $bytes = $this->fetchAvatarBytes($gender, $name);
+
+            if ($bytes === null) {
+                $this->command?->warn("  · No placeholder photo fetched for {$registrationId}; default avatar will be used.");
+                return null;
+            }
+
+            Storage::disk('private')->put($path, $bytes);
+        }
+
+        return [
+            'path'        => $path,
+            'is_primary'  => true,
+            'uploaded_at' => now()->toISOString(),
+        ];
+    }
+
+    /**
+     * Fetch placeholder-avatar image bytes from license-free sources. Primary:
+     * xsgames gender-matched random headshots. Fallback: DiceBear illustrated
+     * avatars (raster PNG, deterministic by name). Both are raster images so the
+     * Intervention-based serve pipeline can process them. Returns null on failure.
+     *
+     * verify=false is used only here because this runs during LOCAL dev seeding to
+     * pull public placeholder images; it is never used by request-serving code.
+     */
+    private function fetchAvatarBytes(string $gender, string $name): ?string
+    {
+        $g = $gender === 'female' ? 'female' : 'male';
+
+        $sources = [
+            "https://xsgames.co/randomusers/avatar.php?g={$g}",
+            'https://api.dicebear.com/9.x/avataaars/png?seed=' . urlencode($name),
+        ];
+
+        foreach ($sources as $url) {
+            try {
+                $res = Http::withOptions(['verify' => false])->timeout(20)->get($url);
+
+                if (
+                    $res->successful()
+                    && str_starts_with((string) $res->header('Content-Type'), 'image/')
+                    && strlen((string) $res->body()) > 500
+                ) {
+                    return $res->body();
+                }
+            } catch (\Throwable $e) {
+                // Try the next source.
+            }
+        }
+
+        return null;
     }
 
     private function onlyExistingColumns(string $table, array $data): array

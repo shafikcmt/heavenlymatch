@@ -135,6 +135,8 @@ return [
     'shortlist_added'     => 'শর্টলিস্টে যোগ করা হয়েছে',
     'shortlist_removed'   => 'শর্টলিস্ট থেকে সরানো হয়েছে',
     'online_now'          => 'অনলাইন',
+    'viewed_by_me'        => 'আপনি এই প্রোফাইলটি দেখেছেন',
+    'not_viewed_by_me'    => 'আপনি এখনও এই প্রোফাইলটি দেখেননি',
     'halal_badge'         => 'হালাল',
     'connected_label'     => 'সংযুক্ত',
     'interest_sent_label' => 'আগ্রহ পাঠানো হয়েছে',
@@ -369,6 +371,9 @@ return [
     'cmdk_match_medium'   => 'ভালো মিল',
     'cmdk_match_low'      => 'কম মিল',
     'cmdk_view_all'       => 'সব ফলাফল দেখুন',
+    // Header search-panel heading (click-driven, no text input)
+    'cmdk_search_by_category' => 'বিভাগ অনুসারে খুঁজুন',
+    'cmdk_category_hint'      => 'সন্ধান সংকুচিত করতে একটি বিভাগে ট্যাপ করুন',
     // Header search-panel category tabs + match count
     'cmdk_cat_religious'  => 'ধর্মীয়',
     'cmdk_cat_education'  => 'শিক্ষা',

@@ -1,5 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { router } from '@inertiajs/react'
 import { Search, X, ArrowRight, Pencil } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -54,7 +55,6 @@ function KbdHint({ children }: { children: React.ReactNode }) {
 
 export function CommandPalette({ open, onClose }: Props) {
   const { t, locale } = useTranslation()
-  const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey | null>(null)
   const [selectedValue, setSelectedValue] = useState('')
   const [divisions, setDivisions] = useState<Division[]>([])
@@ -65,7 +65,6 @@ export function CommandPalette({ open, onClose }: Props) {
   const [loading, setLoading] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const inputRef = useRef<HTMLInputElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const activeCategory = useMemo(
@@ -88,14 +87,12 @@ export function CommandPalette({ open, onClose }: Props) {
     }
   }, [selectedCategory, divisions, locale, t])
 
-  // Focus the input + lock body scroll while open.
+  // Lock body scroll while open.
   useEffect(() => {
     if (!open) return
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 20)
     const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      window.clearTimeout(timer)
       document.body.style.overflow = prevOverflow
     }
   }, [open])
@@ -115,7 +112,6 @@ export function CommandPalette({ open, onClose }: Props) {
     const timer = window.setTimeout(async () => {
       try {
         const params = new URLSearchParams()
-        if (query.trim()) params.set('q', query.trim())
         if (activeCategory && selectedValue) params.set(activeCategory.param, selectedValue)
 
         const res = await fetch(`${route('search.quick')}?${params.toString()}`, {
@@ -139,7 +135,7 @@ export function CommandPalette({ open, onClose }: Props) {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [open, query, selectedCategory, selectedValue, activeCategory])
+  }, [open, selectedCategory, selectedValue, activeCategory])
 
   // Keep the active row in view (groups mode).
   useEffect(() => {
@@ -167,7 +163,6 @@ export function CommandPalette({ open, onClose }: Props) {
   // Hand the current query + selected filter off to the full /search page.
   const viewAllResults = () => {
     const params = new URLSearchParams()
-    if (query.trim()) params.set('keyword', query.trim())
     if (activeCategory && selectedValue) params.set(activeCategory.param, selectedValue)
     const qs = params.toString()
     router.visit(route('search.index') + (qs ? `?${qs}` : ''))
@@ -197,7 +192,9 @@ export function CommandPalette({ open, onClose }: Props) {
   // Running counter so each rendered item maps to its flat-list index.
   let runningIndex = -1
 
-  return (
+  // Portalled to <body> so `fixed inset-0` covers the true viewport rather than
+  // the page-transition transform wrapper this component is nested under.
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-900/40 p-4 pt-[12vh] backdrop-blur-sm"
       onMouseDown={onClose}
@@ -209,16 +206,17 @@ export function CommandPalette({ open, onClose }: Props) {
         onKeyDown={onKeyDown}
         className="animate-fade-in w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
       >
-        {/* Input */}
-        <div className="flex items-center gap-3 border-b border-slate-100 px-4">
-          <Search size={20} className="shrink-0 text-slate-400" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder={t('dashboard', 'cmdk_placeholder')}
-            className="h-14 w-full bg-transparent text-lg text-slate-900 placeholder:text-slate-400 focus:outline-none"
-          />
+        {/* Heading — this panel is fully click-driven (category → sub-option),
+            so there is no text-search input. */}
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-slate-800 sm:text-lg">
+              {t('dashboard', 'cmdk_search_by_category')}
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {t('dashboard', 'cmdk_category_hint')}
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -229,8 +227,8 @@ export function CommandPalette({ open, onClose }: Props) {
           </button>
         </div>
 
-        {/* Category tabs (single-select) */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
+        {/* Category tabs (single-select) — single horizontal scrollable row */}
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto scrollbar-none border-b border-slate-100 px-4 py-3">
           {CATEGORIES.map(cat => (
             <button
               key={cat.key}
@@ -238,7 +236,7 @@ export function CommandPalette({ open, onClose }: Props) {
               aria-pressed={selectedCategory === cat.key}
               onClick={() => selectCategory(cat.key)}
               className={cn(
-                'inline-flex min-h-[40px] items-center justify-center rounded-full px-4 text-sm font-semibold transition-colors duration-150',
+                'inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors duration-150',
                 selectedCategory === cat.key
                   ? 'bg-primary-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200 active:bg-slate-200',
@@ -387,6 +385,7 @@ export function CommandPalette({ open, onClose }: Props) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

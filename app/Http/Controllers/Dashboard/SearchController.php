@@ -6,6 +6,7 @@ use App\Contracts\MatchingScorerInterface;
 use App\Http\Controllers\Controller;
 use App\Models\Biodata;
 use App\Models\ConnectionRequest;
+use App\Models\ProfileView;
 use App\Models\Registration;
 use App\Services\PhotoPrivacyService;
 use Illuminate\Http\JsonResponse;
@@ -181,6 +182,15 @@ class SearchController extends Controller
                 ->all()
         );
 
+        // Which of the listed profiles the current user has already opened before.
+        // Single query over the page ids (uses idx_pview_viewer_profile) — no N+1.
+        $viewedIds = array_flip(
+            ProfileView::where('viewer_id', $user->registration_id)
+                ->whereIn('profile_id', $pageIds)
+                ->pluck('profile_id')
+                ->all()
+        );
+
         // ── "New" badge (default listing only) ────────────────────────────
         // A profile shows the badge when it registered within the recent window
         // AND this user hasn't already been shown it. Opposite-mode browse
@@ -223,7 +233,7 @@ class SearchController extends Controller
         }
 
         // Transform Biodata records into ProfileCard-shaped objects
-        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds));
+        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds, $viewedIds));
 
         return Inertia::render('Dashboard/Search', [
             'results'        => $results,
@@ -458,9 +468,10 @@ class SearchController extends Controller
      * @param  array<string,bool>  $sentInterestIds
      * @param  array<string,bool>  $shortlistedIds
      * @param  array<string,bool>  $newIds
+     * @param  array<string,bool>  $viewedIds
      * @return array<string,mixed>
      */
-    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = []): array
+    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = []): array
     {
         $reg    = $biodata->registration;
         $photos = $biodata->photos ?? [];
@@ -500,6 +511,7 @@ class SearchController extends Controller
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
             'is_new'                => isset($newIds[$biodata->registration_id]),
+            'is_viewed_by_me'       => isset($viewedIds[$biodata->registration_id]),
         ];
     }
 }

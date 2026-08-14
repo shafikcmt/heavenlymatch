@@ -7,7 +7,10 @@ import { useTranslation } from '@/lib/i18n'
 
 const FULL_NAV = [
   { key: 'home',    label: 'nav_home',    href: '/dashboard',        icon: Home,   exact: true },
-  { key: 'search',  label: 'nav_search',  href: '/search',           icon: Search, exact: false },
+  // Exact match: the Search tab owns only `/search`. Sibling routes that share the
+  // prefix — `/search/opposite` (Islamic/General Profiles) and `/search/quick` —
+  // must NOT light it up, so a loose startsWith is wrong here.
+  { key: 'search',  label: 'nav_search',  href: '/search',           icon: Search, exact: true },
   { key: 'mailbox', label: 'nav_mailbox', href: '/inbox',            icon: Mail,   exact: false },
   { key: 'upgrade', label: 'nav_upgrade', href: '/upgrade',          icon: Crown,  exact: false },
   { key: 'profile', label: 'nav_profile', href: '/dashboard/profile',icon: User,   exact: false },
@@ -54,13 +57,17 @@ export function MobileBottomNav() {
         const active = isActive(href, exact)
         const isMailbox = key === 'mailbox'
         const isProfile = key === 'profile'
+        // The bottom-nav Search tab also focuses the "Search by ID" keyword input
+        // on arrival (via ?focus=id). This is independent of the top-header search
+        // icon, which opens the ⌘K command palette instead.
+        const linkHref = key === 'search' ? '/search?focus=id' : href
         // Nudge dot on the Profile tab while onboarding is incomplete.
         const profileIncomplete =
           isProfile && !!auth.user && (!auth.user.biodata_complete || !auth.user.is_email_verified)
         return (
           <Link
             key={key}
-            href={href}
+            href={linkHref}
             aria-label={t('common', label) || label}
             className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors active:bg-slate-50"
           >

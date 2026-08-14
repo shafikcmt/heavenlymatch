@@ -1,8 +1,9 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { router, useForm } from '@inertiajs/react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
-import { Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
-import { useState } from 'react'
+import { Search as SearchIcon, SlidersHorizontal, ChevronUp, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
@@ -56,9 +57,37 @@ function FilterSelect({ name, label, value, onChange, options }: {
  */
 export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange }: Props) {
   const { t } = useTranslation()
-  const [showFilters, setShowFilters] = useState(
-    Object.values(filters).some(v => v != null && v !== '' && v !== 'newest'),
+
+  // Two independent, mutually-exclusive collapsible sections:
+  //  • showSearchById      — the "Search by ID" + sort row (bottom-nav Search tab)
+  //  • showAdvancedFilters — the advanced filter fields (Filter FAB / desktop toggle)
+  // Opening one always closes the other, so mobile never stacks two panels.
+  const hasFilterValues = Object.entries(filters)
+    .some(([k, v]) => k !== 'sort' && k !== 'keyword' && v != null && v !== '')
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(hasFilterValues)
+  const [showSearchById, setShowSearchById] = useState(
+    !hasFilterValues && !!filters.keyword && filters.keyword !== '',
   )
+
+  const openAdvancedFilters = () => { setShowAdvancedFilters(true); setShowSearchById(false) }
+
+  // The bottom-nav Search tab navigates here with ?focus=id to open ONLY the
+  // Search-by-ID row and focus its input. The param is stripped afterwards so it
+  // fires once and never leaks into the FAB / advanced-filters flow.
+  const keywordRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('focus') !== 'id') return
+
+    setShowSearchById(true)
+    setShowAdvancedFilters(false)
+    requestAnimationFrame(() => keywordRef.current?.focus())
+
+    params.delete('focus')
+    const qs = params.toString()
+    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''))
+  }, [])
 
   const { data, setData, get, processing } = useForm<ProfileFilters>({
     age_min: filters.age_min ?? '',
@@ -79,12 +108,49 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
     sort: filters.sort ?? 'newest',
   })
 
-  const search = (e: React.FormEvent) => {
-    e.preventDefault()
+  // Advanced-filters bottom sheet: keep it mounted through the 300ms close
+  // animation (so it can slide back down), and lock body scroll + honour Escape
+  // while it's open.
+  const [sheetMounted, setSheetMounted] = useState(showAdvancedFilters)
+  const [sheetIn, setSheetIn] = useState(showAdvancedFilters)
+  useEffect(() => {
+    if (showAdvancedFilters) {
+      setSheetMounted(true)
+      const id = requestAnimationFrame(() => setSheetIn(true))
+      return () => cancelAnimationFrame(id)
+    }
+    setSheetIn(false)
+    const id = window.setTimeout(() => setSheetMounted(false), 300)
+    return () => clearTimeout(id)
+  }, [showAdvancedFilters])
+
+  useEffect(() => {
+    if (!sheetMounted) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowAdvancedFilters(false)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [sheetMounted])
+
+  // Callable both as the form's onSubmit (search-by-id row) and from the sheet's
+  // Apply button. The sheet is portalled to <body>, so its button lives outside
+  // the <form> in the DOM and submits via this handler rather than native submit.
+  const search = (e?: React.FormEvent) => {
+    e?.preventDefault()
     get(route(routeName), {
       preserveState: true,
       preserveScroll: true,
       onStart: () => onLoadingChange?.(true),
+      onSuccess: () => {
+        // Success → dismiss the panel(s) so the user lands back on the results.
+        // Errors skip this (onError), keeping the sheet open to show messages.
+        setShowAdvancedFilters(false)
+        setShowSearchById(false)
+      },
       onFinish: () => onLoadingChange?.(false),
     })
   }
@@ -106,45 +172,59 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
 
   return (
     <form onSubmit={search}>
-      {/* Search bar + controls. On mobile (< lg) this is revealed by the filter
-          FAB via the shared `showFilters` state, giving one bottom entry point for
-          search + sort + filters; on desktop (lg+) it is always visible. */}
+      {/* Search-by-ID + sort row — collapsed by default on mobile (opened only by
+          the bottom-nav Search tab), always open on desktop (sm:grid-rows-[1fr]).
+          Same grid-rows slide-down animation used by the advanced panel. */}
       <div
         className={cn(
-          'gap-2 mb-2 flex-wrap sm:flex-nowrap lg:flex',
-          showFilters ? 'flex' : 'hidden',
+          'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none sm:grid-rows-[1fr]',
+          showSearchById ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
         )}
       >
-        <div className="relative flex-1 min-w-0">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
-          <input
-            type="text"
-            value={data.keyword ?? ''}
-            onChange={e => setData('keyword', e.target.value)}
-            placeholder={t('dashboard', 'search_placeholder')}
-            className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-          />
-        </div>
+        <div className="overflow-hidden sm:overflow-visible">
+          <div className="flex gap-2 mb-2 flex-wrap sm:flex-nowrap pt-1 sm:pt-0">
+            <div className="relative flex-1 min-w-0">
+              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
+              <input
+                ref={keywordRef}
+                type="text"
+                value={data.keyword ?? ''}
+                onChange={e => setData('keyword', e.target.value)}
+                placeholder={t('dashboard', 'search_placeholder')}
+                className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              />
+            </div>
 
-        {showSort && (
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-medium text-slate-500 hidden sm:block">{t('dashboard', 'sort_label')}</span>
-            <select
-              value={data.sort ?? 'newest'}
-              onChange={e => setData('sort', e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none"
+            {showSort && (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-medium text-slate-500 hidden sm:block">{t('dashboard', 'sort_label')}</span>
+                <select
+                  value={data.sort ?? 'newest'}
+                  onChange={e => setData('sort', e.target.value)}
+                  className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none"
+                >
+                  {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
+            )}
+
+            {/* Desktop-only submit; on mobile the redundant round search button
+                is dropped (Enter in the keyword field still submits). */}
+            <Button type="submit" isLoading={processing} className="shrink-0 hidden sm:inline-flex">
+              {t('common', 'search_action')}
+            </Button>
+
+            {/* Mobile-only collapse control for this row. */}
+            <button
+              type="button"
+              onClick={() => setShowSearchById(false)}
+              aria-label={t('common', 'close')}
+              className="sm:hidden shrink-0 flex items-center justify-center rounded-xl border border-slate-300 px-3 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
             >
-              {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
+              <ChevronUp size={16} />
+            </button>
           </div>
-        )}
-
-        {/* Desktop-only submit; on mobile the redundant round search button
-            is dropped (Enter in the keyword field still submits, and the
-            header/bottom-nav search entry points cover discovery). */}
-        <Button type="submit" isLoading={processing} className="shrink-0 hidden sm:inline-flex">
-          {t('common', 'search_action')}
-        </Button>
+        </div>
       </div>
 
       {/* Filter toggle (desktop) — own row below the search bar, right-aligned.
@@ -153,7 +233,7 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
         <Button
           type="button"
           variant="outline"
-          onClick={() => setShowFilters(v => !v)}
+          onClick={() => (showAdvancedFilters ? setShowAdvancedFilters(false) : openAdvancedFilters())}
           className="gap-2 shrink-0"
         >
           <SlidersHorizontal size={16} />
@@ -162,34 +242,76 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
         </Button>
       </div>
 
-      {/* Filter FAB (mobile only) — icon-only, fixed bottom-right, stays put on
-          scroll. Sits above the MobileBottomNav (h-16) and below it in z-order.
-          Reuses the same toggle handler as the desktop button. */}
-      <button
-        type="button"
-        onClick={() => setShowFilters(v => !v)}
-        aria-label={t('common', 'filter')}
-        className="sm:hidden fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary-600 text-white shadow-lg transition-transform active:scale-95"
-      >
-        <SlidersHorizontal size={22} />
-        {hasActiveFilters && (
-          <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
-        )}
-      </button>
+      {/* Filter FAB (mobile only) — icon + "Filter" label pill. Opens ONLY the
+          advanced-filters panel (and closes the Search-by-ID row). Shown while the
+          panel is CLOSED; once open, the panel's own close control takes over so
+          the FAB can never overlap the panel's Apply button. */}
+      {!showAdvancedFilters && (
+        <button
+          type="button"
+          onClick={openAdvancedFilters}
+          className="sm:hidden fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-primary-600 py-3 pl-4 pr-5 text-white shadow-lg transition-transform active:scale-95"
+        >
+          <SlidersHorizontal size={20} className="shrink-0" />
+          <span className="text-sm font-semibold">{t('common', 'filter')}</span>
+          {hasActiveFilters && (
+            <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
+          )}
+        </button>
+      )}
 
-      {/* Advanced filters panel */}
-      {showFilters && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 mb-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-slate-700">{t('common', 'filter')}</h2>
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600 font-medium">
-                <X size={12} />{t('dashboard', 'clear_filters')}
-              </button>
+      {/* Advanced filters — bottom sheet (mobile) / centred modal (desktop). Capped
+          height with a scrollable field area + sticky footer, so Apply is always
+          reachable without scrolling past every field. Stays mounted through the
+          300ms close animation so it can slide back down.
+          Portalled to <body> so its `fixed inset-0` is relative to the true
+          viewport, not the page-transition transform wrapper it's nested in. */}
+      {sheetMounted && createPortal(
+        <div
+          className={cn(
+            'fixed inset-0 z-[60] flex items-end justify-center bg-black/50 transition-opacity duration-300 motion-reduce:transition-none sm:items-center',
+            sheetIn ? 'opacity-100' : 'opacity-0',
+          )}
+          onClick={() => setShowAdvancedFilters(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('common', 'filter')}
+        >
+          <div
+            className={cn(
+              'flex max-h-[85vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none sm:max-w-lg sm:rounded-2xl',
+              sheetIn ? 'translate-y-0' : 'translate-y-full sm:translate-y-4',
             )}
-          </div>
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Drag-handle affordance (visual only, not draggable) */}
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
+              <span className="h-1.5 w-10 rounded-full bg-slate-300" />
+            </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {/* Header — non-scrolling */}
+            <div className="flex items-center justify-between px-5 pt-2 pb-3 sm:pt-4">
+              <h2 className="text-base font-semibold text-slate-900">{t('common', 'filter')}</h2>
+              <div className="flex items-center gap-3">
+                {hasActiveFilters && (
+                  <button type="button" onClick={clearFilters} className="flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-600">
+                    <X size={12} />{t('dashboard', 'clear_filters')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowAdvancedFilters(false)}
+                  aria-label={t('common', 'close')}
+                  className="rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+
+            {/* Fields — scrollable middle section */}
+            <div className="flex-1 overflow-y-auto px-5 pb-2">
+              <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">{t('dashboard', 'filter_age_range')}</label>
               <div className="flex gap-1.5">
@@ -301,17 +423,17 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
                 { value: 'Saudi Arabia', label: 'Saudi Arabia' },
               ]}
             />
-          </div>
+              </div>
+            </div>
 
-          <div className="flex justify-end mt-4 gap-3">
-            {hasActiveFilters && (
-              <button type="button" onClick={clearFilters} className="text-sm text-slate-500 hover:text-slate-700">
-                {t('dashboard', 'filter_clear_all')}
-              </button>
-            )}
-            <Button type="submit" size="sm" isLoading={processing}>{t('common', 'search_action')}</Button>
+            {/* Sticky footer — Apply stays visible; safe-bottom clears the iOS
+                home indicator / bottom nav. */}
+            <div className="border-t border-slate-100 px-5 py-3 shadow-[0_-2px_8px_-4px_rgba(0,0,0,0.1)] safe-bottom">
+              <Button type="button" onClick={() => search()} isLoading={processing} className="w-full">{t('common', 'apply')}</Button>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </form>
   )

@@ -13,6 +13,8 @@ import {
   GraduationCap,
   Flame,
   BadgeCheck,
+  Eye,
+  EyeOff,
   X,
 } from 'lucide-react'
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
@@ -20,6 +22,7 @@ import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { useState } from 'react'
 import { ProfileBadge } from '@/components/profile/ProfileBadge'
+import { AvatarFallback } from '@/components/profile/AvatarFallback'
 
 interface Props {
   profile: ProfileCardType
@@ -87,9 +90,13 @@ export function MobileProfileCard({
   isNew = false,
   className,
 }: Props) {
-  const { completion } = usePage<PageProps>().props
+  const { completion, auth } = usePage<PageProps>().props
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
+
+  // Per-viewer "seen" indicator: only for logged-in users, and only when the
+  // endpoint provided the flag (guests / endpoints without it render nothing).
+  const showSeenIcon = !!auth?.user && typeof profile.is_viewed_by_me === 'boolean'
 
   const [shortlisted, setShortlisted]     = useState(isShortlisted)
   const [interested, setInterested]       = useState(interestSent)
@@ -178,39 +185,38 @@ export function MobileProfileCard({
         transition={{ duration: 0.28, ease: 'easeOut' }}
         className={cn(
           // Full-bleed row: no side border/rounding/margin — a hairline bottom
-          // divider separates cards instead of a gap.
-          'relative border-b border-slate-100 bg-white px-4 py-3',
+          // divider separates cards instead of a gap. Horizontal padding lives on
+          // the children (photo sits flush-left, text/footer are padded).
+          'relative border-b border-slate-100 bg-white py-3',
           // Left accent bar signals boosted / featured without extra text.
           profile.is_boosted && 'border-l-2 border-l-orange-400',
           !profile.is_boosted && profile.is_featured && 'border-l-2 border-l-violet-500',
           className,
         )}
       >
-        {/* Top: photo + info block */}
-        <div className="flex gap-3">
-        {/* Photo — fixed portrait box. Any uploaded aspect ratio is cropped to
-            fill via object-cover so it can never stretch or overflow. */}
-        <Link href={profileUrl} className="relative shrink-0">
-          <div className="h-[120px] w-[100px] overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
-            {profile.has_photo && profile.photo_url ? (
+        {/* Top: photo (flush-left) + info block. `items-stretch` makes the photo
+            column match the info column's height exactly, whatever the line count. */}
+        <div className="flex items-stretch gap-3 pr-4">
+        {/* Photo — fixed width, height stretches to the info block (min-h floor keeps
+            it from getting too thin). Any aspect ratio is cropped via object-cover. */}
+        <Link href={profileUrl} className="relative w-[100px] min-h-[96px] shrink-0 self-stretch">
+          <div className="absolute inset-0 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
+            {/* Initials placeholder sits underneath — shown when there is no photo
+                or the photo fails to load (the img hides itself onError). */}
+            <AvatarFallback
+              name={profile.name}
+              seed={profile.registration_id}
+              className="absolute inset-0"
+              letterClassName="text-4xl"
+            />
+            {profile.has_photo && profile.photo_url && (
               <img
                 src={profile.photo_url}
                 alt={profile.name}
-                className={cn('h-full w-full object-cover', profile.blurred && 'blur-md')}
+                className={cn('absolute inset-0 h-full w-full object-cover', profile.blurred && 'blur-md')}
                 draggable={false}
-                onError={e => { (e.target as HTMLImageElement).src = `/images/avatar-${profile.gender}.svg` }}
+                onError={e => { (e.target as HTMLImageElement).style.display = 'none' }}
               />
-            ) : (
-              <div
-                className={cn(
-                  'flex h-full w-full items-center justify-center',
-                  profile.gender === 'female'
-                    ? 'bg-gradient-to-br from-rose-50 to-pink-100'
-                    : 'bg-gradient-to-br from-blue-50 to-sky-100',
-                )}
-              >
-                <img src={`/images/avatar-${profile.gender}.svg`} alt="" className="h-12 w-12 opacity-40" />
-              </div>
             )}
           </div>
 
@@ -223,7 +229,7 @@ export function MobileProfileCard({
 
           {/* Serial number */}
           {serialNumber !== null && (
-            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-slate-800/85 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white shadow">
+            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-primary-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white shadow">
               #{String(serialNumber).padStart(2, '0')}
             </span>
           )}
@@ -240,9 +246,8 @@ export function MobileProfileCard({
           )}
         </Link>
 
-        {/* Info column — vertically centred so the text block balances against
-            the photo height. */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
+        {/* Info column */}
+        <div className="flex min-w-0 flex-1 flex-col">
           {/* Text block links to the profile */}
           <Link href={profileUrl} className="block min-w-0">
             {/* Line 1 — name (registration id) */}
@@ -297,16 +302,30 @@ export function MobileProfileCard({
             )}
           </Link>
           </div>
+
+        {/* Seen indicator (right-side gap) — read-only, not clickable. Open eye =
+            already viewed by me; closed eye = not viewed yet. */}
+        {showSeenIcon && (
+          <span
+            className="mt-0.5 shrink-0 self-start"
+            title={t('dashboard', profile.is_viewed_by_me ? 'viewed_by_me' : 'not_viewed_by_me')}
+            aria-label={t('dashboard', profile.is_viewed_by_me ? 'viewed_by_me' : 'not_viewed_by_me')}
+          >
+            {profile.is_viewed_by_me
+              ? <Eye size={16} className="text-primary-500" aria-hidden="true" />
+              : <EyeOff size={16} className="text-slate-400" aria-hidden="true" />}
+          </span>
+        )}
         </div>
 
         {/* Action row — full-width footer: 3 equal icon+label columns. No button
             chrome; only the icon carries the accent colour, label stays neutral. */}
-        <div className="mt-3 grid grid-cols-3 border-t border-slate-100 pt-2.5">
+        <div className="mt-3 grid grid-cols-3 border-t border-slate-100 px-4 pt-2.5">
           <button
             onClick={toggleShortlist}
             disabled={shortlistBusy}
             aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-            className="flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100"
+            className="flex min-h-9 items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 disabled:opacity-60 motion-reduce:active:scale-100"
           >
             <Star size={15} className={cn('shrink-0 text-primary-600', shortlisted && 'fill-primary-600')} />
             <span className="truncate">
@@ -317,7 +336,7 @@ export function MobileProfileCard({
           <Link
             href={profileUrl}
             aria-label={t('dashboard', 'chat_now')}
-            className="flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 motion-reduce:active:scale-100"
+            className="flex min-h-9 items-center justify-center gap-1.5 px-1 text-[11px] font-medium text-slate-700 transition-transform active:scale-95 motion-reduce:active:scale-100"
           >
             <MessageSquare size={15} className="shrink-0 text-primary-600" />
             <span className="truncate">{t('dashboard', 'chat_now')}</span>
@@ -328,7 +347,7 @@ export function MobileProfileCard({
             disabled={interested || interestBusy}
             aria-label={t('dashboard', 'interest_btn')}
             className={cn(
-              'flex items-center justify-center gap-1.5 px-1 text-[11px] font-medium transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
+              'flex min-h-9 items-center justify-center gap-1.5 px-1 text-[11px] font-medium transition-transform active:scale-95 disabled:opacity-70 motion-reduce:active:scale-100',
               interested ? 'text-emerald-700' : 'text-slate-700',
             )}
           >
