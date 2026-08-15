@@ -135,6 +135,8 @@ return [
     'shortlist_added'     => 'Added to shortlist',
     'shortlist_removed'   => 'Removed from shortlist',
     'online_now'          => 'Online',
+    'viewed_by_me'        => "You've viewed this profile",
+    'not_viewed_by_me'    => "You haven't viewed this profile yet",
     'halal_badge'         => 'Halal',
     'connected_label'     => 'Connected',
     'interest_sent_label' => 'Interest Sent',
@@ -369,6 +371,9 @@ return [
     'cmdk_match_medium'   => 'Good match',
     'cmdk_match_low'      => 'Low match',
     'cmdk_view_all'       => 'View all results',
+    // Header search-panel heading (click-driven, no text input)
+    'cmdk_search_by_category' => 'Search by Category',
+    'cmdk_category_hint'      => 'Tap a category to narrow your search',
     // Header search-panel category tabs + match count
     'cmdk_cat_religious'  => 'Religious',
     'cmdk_cat_education'  => 'Education',

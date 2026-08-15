@@ -1,13 +1,14 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { useState } from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
-import { Heart, MessageCircle, ArrowRight, EyeOff, Lock, MapPin, X, BarChart3 } from 'lucide-react'
+import { Heart, MessageCircle, ArrowRight, Eye, EyeOff, Lock, MapPin, X, BarChart3 } from 'lucide-react'
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { use3DTilt } from '@/hooks/use3DTilt'
 import { CompatibilityRing, compatibilityColor } from './CompatibilityRing'
 import { ProfileBadge } from './ProfileBadge'
+import { AvatarFallback } from './AvatarFallback'
 
 interface Props {
   profile: ProfileCardType
@@ -35,9 +36,13 @@ export function ProfileCard3D({
   compact = false,
   className,
 }: Props) {
-  const { completion } = usePage<PageProps>().props
+  const { completion, auth } = usePage<PageProps>().props
   const { t } = useTranslation()
   const tiltRef = use3DTilt<HTMLDivElement>({ max: 8 })
+
+  // Per-viewer "seen" indicator: logged-in users only, and only when the list
+  // endpoint supplied the flag (otherwise nothing is rendered).
+  const showSeenIcon = !!auth?.user && typeof profile.is_viewed_by_me === 'boolean'
 
   const [shortlisted, setShortlisted] = useState(isShortlisted)
   const [interested, setInterested] = useState(interestSent)
@@ -199,16 +204,14 @@ export function ProfileCard3D({
                 />
               </Link>
             ) : (
-              <div
-                className={cn(
-                  'flex h-full w-full items-center justify-center',
-                  profile.gender === 'female'
-                    ? 'bg-gradient-to-br from-rose-50 to-pink-100'
-                    : 'bg-gradient-to-br from-blue-50 to-sky-100',
-                )}
-              >
-                <img src={`/images/avatar-${profile.gender}.svg`} alt={profile.name} className={cn('opacity-40', compact ? 'h-14 w-14' : 'h-20 w-20')} />
-              </div>
+              <Link href={profileUrl} className="block h-full w-full">
+                <AvatarFallback
+                  name={profile.name}
+                  seed={profile.registration_id}
+                  className="h-full w-full"
+                  letterClassName={compact ? 'text-5xl' : 'text-7xl'}
+                />
+              </Link>
             )}
 
             {/* Bottom gradient for legibility */}
@@ -313,6 +316,17 @@ export function ProfileCard3D({
                   <MapPin size={12} className="shrink-0 text-slate-300" />
                   <span className="truncate">{location}</span>
                 </>
+              )}
+              {showSeenIcon && (
+                <span
+                  className="ml-auto shrink-0"
+                  title={t('dashboard', profile.is_viewed_by_me ? 'viewed_by_me' : 'not_viewed_by_me')}
+                  aria-label={t('dashboard', profile.is_viewed_by_me ? 'viewed_by_me' : 'not_viewed_by_me')}
+                >
+                  {profile.is_viewed_by_me
+                    ? <Eye size={15} className="text-primary-500" aria-hidden="true" />
+                    : <EyeOff size={15} className="text-slate-400" aria-hidden="true" />}
+                </span>
               )}
             </p>
 

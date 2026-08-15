@@ -114,6 +114,8 @@ return new class extends Migration
             $table->string('mother_profession', 100)->nullable();
             $table->unsignedTinyInteger('brothers')->default(0);
             $table->unsignedTinyInteger('sisters')->default(0);
+            $table->json('brothers_details')->nullable();            // per-sibling details
+            $table->json('sisters_details')->nullable();
             $table->enum('family_type', ['joint', 'nuclear', 'flexible'])->nullable();
             $table->enum('family_financial_status', ['lower', 'lower_middle', 'middle', 'upper_middle', 'upper'])->nullable();
             $table->enum('home_ownership', ['own_house', 'rented', 'family_house', 'other'])->nullable(); // NEW
@@ -147,6 +149,9 @@ return new class extends Migration
             $table->string('post_marriage_plan', 100)->nullable();    // NEW: stay_bd/go_abroad/flexible
             $table->boolean('polygamy_open')->default(false);          // NEW: for males
             $table->unsignedTinyInteger('children_count')->nullable(); // 0 for never married
+            $table->boolean('has_children')->nullable();
+            $table->string('children_live_with', 100)->nullable();
+            $table->text('children_notes')->nullable();
 
             // ── Partner Preferences (structured for matching engine) ───────
             $table->unsignedTinyInteger('partner_age_min')->nullable();

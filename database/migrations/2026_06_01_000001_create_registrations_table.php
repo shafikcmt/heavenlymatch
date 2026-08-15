@@ -20,6 +20,9 @@ return new class extends Migration
             $table->id();
             $table->string('registration_id', 20)->unique();      // HM000001
             $table->string('google_id', 100)->nullable()->unique(); // OAuth link — null = email/password account
+            $table->string('provider_name', 32)->nullable(); // social provider (google / facebook)
+            $table->string('provider_id', 191)->nullable(); // social provider's user ID
+            $table->text('avatar_url')->nullable(); // avatar URL from provider
             $table->string('name', 100);
             $table->enum('gender', ['male', 'female'])->nullable();   // nullable so OAuth can register before wizard
             $table->enum('profile_created_for', ['self', 'son', 'daughter', 'brother', 'sister', 'relative'])->default('self');
@@ -101,6 +104,7 @@ return new class extends Migration
             $table->index(['membership_status', 'membership_expires_at'], 'idx_reg_membership');
             $table->index(['role', 'is_admin'], 'idx_reg_role');
             $table->index(['gender', 'account_status'], 'idx_reg_gender_status');
+            $table->index(['provider_name', 'provider_id'], 'idx_social_provider');
         });
     }
 

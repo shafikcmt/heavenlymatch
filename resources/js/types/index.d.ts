@@ -102,6 +102,9 @@ export interface ProfileCard {
   is_shortlisted?: boolean
   /** Registered within the recent window and not yet seen by this user. */
   is_new?: boolean
+  /** Whether the current logged-in user has opened this profile before.
+      Absent (undefined) on endpoints that don't provide per-viewer seen state. */
+  is_viewed_by_me?: boolean
 }
 
 export interface PaginatedResponse<T> {

@@ -36,9 +36,11 @@ class ProfileViewController extends Controller
         $viewerId = $viewer?->registration_id;
 
         if ($viewerId && $viewerId !== $registrationId) {
-            ProfileView::firstOrCreate(
+            // One "viewed" record per (viewer, profile); repeat visits just bump
+            // viewed_at instead of inserting duplicate rows. Guests never reach here.
+            ProfileView::updateOrCreate(
                 ['profile_id' => $registrationId, 'viewer_id' => $viewerId],
-                ['created_at' => now()]
+                ['viewed_at' => now()]
             );
         }
 
