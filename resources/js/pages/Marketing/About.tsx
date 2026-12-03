@@ -29,7 +29,7 @@ export default function About() {
           <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight mb-2">
             {t('marketing', 'about_hero_title')}
           </h1>
-          <h1 className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-primary-600 to-violet-600 bg-clip-text text-transparent mb-6">
+          <h1 className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent mb-6">
             {t('marketing', 'about_hero_title2')}
           </h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">

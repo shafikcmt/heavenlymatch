@@ -37,7 +37,7 @@ export default function Login({ canResetPassword, status }: Props) {
     <div className="space-y-7 px-2">
       {/* Brand mark */}
       <div className="flex items-center gap-3">
-        <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary-600 to-violet-600 flex items-center justify-center">
+        <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 flex items-center justify-center">
           <Crown size={22} className="text-white" />
         </div>
         <span className="font-bold text-slate-900 text-xl tracking-tight">HeavenlyMatch</span>

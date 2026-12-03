@@ -19,14 +19,14 @@ export default function MarketingLayout({ children }: Props) {
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 h-16 w-full flex items-center justify-between gap-3">
           <Link href={route('home')} className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 flex-shrink-0 rounded-xl bg-gradient-to-br from-primary-600 to-violet-600 flex items-center justify-center">
+            <div className="h-8 w-8 flex-shrink-0 rounded-xl bg-primary-600 flex items-center justify-center">
               <Crown size={16} className="text-white" />
             </div>
             <span className="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate">HeavenlyMatch</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-            <LanguageSwitcher className="hidden sm:flex" />
+            <LanguageSwitcher />
             <GetAppButton />
             <Link
               href={route('login')}
@@ -36,7 +36,7 @@ export default function MarketingLayout({ children }: Props) {
             </Link>
             <Link
               href={route('register')}
-              className="text-sm font-semibold bg-primary-600 text-white px-3.5 sm:px-4 py-2 rounded-xl hover:bg-primary-700 active:scale-[0.98] transition-all shadow-sm shadow-primary-200 whitespace-nowrap"
+              className="text-[13px] sm:text-sm font-semibold bg-primary-600 text-white px-3 sm:px-4 py-2 rounded-xl hover:bg-primary-700 active:scale-[0.98] transition-all shadow-sm shadow-primary-200 whitespace-nowrap"
             >
               {t('marketing', 'nav_join_free')}
             </Link>

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { optionLabel } from '@/lib/optionLabels'
 import { useTranslation } from '@/lib/i18n'
 import { levelLabelKey } from '@/lib/education'
 import type { PageProps } from '@/types'
@@ -339,7 +340,7 @@ export default function ProfileShow({
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   // Translate a stored enum code (never_married, 5_times, small_business…) for display:
   // biodata/common language key first, else a readable fallback — never a raw code.
   const ev = (v?: string | null): string | null => {
@@ -348,6 +349,8 @@ export default function ProfileShow({
       const r = t(ns, v)
       if (r !== v && !r.startsWith(`${ns}.`)) return r
     }
+    const loc = optionLabel(v, locale)
+    if (loc !== v) return loc
     const pretty = v.replace(/_/g, ' ')
     return pretty.charAt(0).toUpperCase() + pretty.slice(1)
   }

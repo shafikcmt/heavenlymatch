@@ -14,24 +14,24 @@ export default function GuestLayout({ children, title, panel }: Props) {
   const { t } = useTranslation()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50/60 via-white to-amber-50/60 flex flex-col">
       {/* Header */}
-      <header className="flex h-16 items-center px-6 border-b border-white/60 bg-white/70 backdrop-blur-sm">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-primary-600 to-violet-600 flex items-center justify-center">
+      <header className="flex h-16 items-center gap-2 px-4 sm:px-6 border-b border-white/60 bg-white/70 backdrop-blur-sm">
+        <Link href="/" className="flex min-w-0 items-center gap-2">
+          <div className="h-8 w-8 rounded-xl bg-primary-600 flex items-center justify-center">
             <Crown size={16} className="text-white" />
           </div>
-          <span className="font-bold text-slate-900 tracking-tight text-lg">HeavenlyMatch</span>
+          <span className="truncate font-bold text-slate-900 tracking-tight text-base sm:text-lg">HeavenlyMatch</span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-3">
-          <LanguageSwitcher className="hidden sm:flex" />
-          <Link href={route('login')} className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageSwitcher />
+          <Link href={route('login')} className="whitespace-nowrap text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
             {t('marketing', 'nav_sign_in')}
           </Link>
           <Link
             href={route('register')}
-            className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 transition-colors shadow-sm"
+            className="hidden whitespace-nowrap rounded-xl bg-primary-600 px-4 py-2 text-sm sm:inline-flex font-semibold text-white hover:bg-primary-700 transition-colors shadow-sm"
           >
             {t('marketing', 'nav_join_free')}
           </Link>
