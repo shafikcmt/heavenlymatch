@@ -11,7 +11,6 @@ import MarketingLayout from '@/layouts/MarketingLayout'
 import { useTranslation } from '@/lib/i18n'
 import { SeoHead } from '@/components/SeoHead'
 import HeroSection from '@/components/marketing/HeroSection'
-import SuccessStoriesSection from '@/components/marketing/SuccessStoriesSection'
 import { MOTHER_TONGUE_OPTIONS } from '@/lib/profileOptions'
 import type { PageProps } from '@/types'
 
@@ -269,85 +268,6 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
         </div>
       </div>
 
-      {/* ── Quick Registration CTA ────────────────────────────────────────────── */}
-      <section className="bg-gradient-to-r from-primary-700 via-primary-600 to-violet-600 py-10 px-4">
-        <div className="w-full max-w-6xl mx-auto">
-          {/* Heading */}
-          <div className="text-center text-white mb-6">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-2">
-              {t('marketing', 'quick_reg_section_title')}
-            </h2>
-            <p className="text-primary-100 text-sm">{t('marketing', 'quick_reg_subtitle')}</p>
-          </div>
-
-          {/* Full-width form card — matches hero card width */}
-          <div className="bg-white rounded-2xl p-5 shadow-2xl">
-            <form onSubmit={handleQuickReg}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {/* Profile for */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    {t('marketing', 'quick_reg_for_label')}
-                  </label>
-                  <select
-                    value={quickReg.profile_for}
-                    onChange={e => setQuickReg(s => ({ ...s, profile_for: e.target.value }))}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-200 transition-colors"
-                  >
-                    <option value="self">{t('marketing', 'quick_reg_for_self')}</option>
-                    <option value="son">{t('marketing', 'quick_reg_for_son')}</option>
-                    <option value="daughter">{t('marketing', 'quick_reg_for_daughter')}</option>
-                    <option value="brother">{t('marketing', 'quick_reg_for_brother')}</option>
-                    <option value="sister">{t('marketing', 'quick_reg_for_sister')}</option>
-                    <option value="relative">{t('marketing', 'quick_reg_for_relative')}</option>
-                  </select>
-                </div>
-
-                {/* Name */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    {t('marketing', 'quick_reg_name')}
-                  </label>
-                  <input
-                    type="text"
-                    value={quickReg.name}
-                    onChange={e => setQuickReg(s => ({ ...s, name: e.target.value }))}
-                    placeholder="Your full name"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-200 transition-colors"
-                  />
-                </div>
-
-                {/* Mobile */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    {t('marketing', 'quick_reg_mobile')}
-                  </label>
-                  <input
-                    type="tel"
-                    value={quickReg.mobile}
-                    onChange={e => setQuickReg(s => ({ ...s, mobile: e.target.value }))}
-                    placeholder="+880 1XXX-XXXXXX"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-200 transition-colors"
-                  />
-                </div>
-
-                {/* Register button aligned to input height */}
-                <div className="flex items-end">
-                  <button
-                    type="submit"
-                    className="w-full h-[42px] rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 active:scale-[0.98] transition-all shadow-md"
-                  >
-                    {t('marketing', 'quick_reg_btn')}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <p className="text-center text-primary-200 text-xs mt-3">{t('marketing', 'quick_reg_note')}</p>
-        </div>
-      </section>
-
       {/* ── Featured Profile Slider ───────────────────────────────────────────── */}
       <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
@@ -442,9 +362,6 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
         </div>
       </section>
 
-      {/* ── Success Stories (masonry) ──────────────────────────────────────────── */}
-      <SuccessStoriesSection featuredImageUrl={successImageUrl} />
-
       {/* ── How It Works ─────────────────────────────────────────────────────── */}
       <section className="py-12 sm:py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
@@ -492,149 +409,8 @@ export default function Home({ successImageUrl, featuredProfiles = [], totalAppr
         </div>
       </section>
 
-      {/* ── Testimonials ─────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 px-4 bg-white">
-        <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">{t('marketing', 'testimonials_title')}</h2>
-          <p className="text-slate-500 text-sm mb-10">{t('marketing', 'testimonials_subtitle')}</p>
-
-          <div className="relative bg-white rounded-3xl border border-slate-200 shadow-sm p-8 sm:p-10">
-            <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-900 text-xs font-bold px-3 py-1 rounded-full">
-              {t('marketing', 'member_story_label')}
-            </span>
-
-            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center mx-auto mb-5 shadow-md">
-              <span className="text-white font-bold text-base">{current.initials}</span>
-            </div>
-
-            <blockquote className="text-slate-700 text-base leading-relaxed italic mb-5">
-              &ldquo;{t('marketing', current.textKey)}&rdquo;
-            </blockquote>
-
-            <div className="flex items-center justify-center gap-1.5 text-sm text-slate-500">
-              <MapPin size={13} />
-              {t('marketing', current.locationKey)}
-            </div>
-
-            <div className="flex justify-center gap-1 mt-3">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={14} className="text-amber-400 fill-amber-400" />
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-4 mt-8">
-            <button
-              onClick={prevTestimonial}
-              aria-label="Previous"
-              className="h-10 w-10 rounded-full border border-slate-200 bg-white shadow-sm flex items-center justify-center hover:bg-slate-50 transition-colors"
-            >
-              <ChevronLeft size={18} className="text-slate-600" />
-            </button>
-
-            <div className="flex gap-2">
-              {TESTIMONIAL_KEYS.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setTestimonialIdx(i)}
-                  aria-label={`Go to testimonial ${i + 1}`}
-                  className={`h-2 rounded-full transition-all ${i === testimonialIdx ? 'w-6 bg-primary-600' : 'w-2 bg-slate-300'}`}
-                />
-              ))}
-            </div>
-
-            <button
-              onClick={nextTestimonial}
-              aria-label="Next"
-              className="h-10 w-10 rounded-full border border-slate-200 bg-white shadow-sm flex items-center justify-center hover:bg-slate-50 transition-colors"
-            >
-              <ChevronRight size={18} className="text-slate-600" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Comparison ───────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 px-4 bg-slate-50">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">{t('marketing', 'comparison_title')}</h2>
-
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div className="rounded-xl bg-red-50 border border-red-100 p-3 text-center">
-              <p className="text-xs font-semibold text-red-700">{t('marketing', 'comparison_you_expect')}</p>
-            </div>
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-center">
-              <p className="text-xs font-semibold text-emerald-700">{t('marketing', 'comparison_we_offer')}</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {COMPARISON_ROWS.map(({ leftKey, rightKey }) => (
-              <div key={leftKey} className="grid grid-cols-2 gap-4">
-                <div className="flex items-start gap-2.5 rounded-xl border border-red-100 bg-red-50/60 p-3.5">
-                  <X size={14} className="text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-red-800">{t('marketing', leftKey)}</p>
-                </div>
-                <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5">
-                  <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" strokeWidth={3} />
-                  <p className="text-xs text-emerald-900 font-medium">{t('marketing', rightKey)}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Two Modes ────────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-2">
-            {t('marketing', 'home_modes_title')}
-          </h2>
-          <p className="text-slate-500 text-center text-sm mb-10 max-w-xl mx-auto">
-            {t('marketing', 'home_modes_subtitle')}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="rounded-3xl border-2 border-blue-200 bg-blue-50 p-7">
-              <div className="h-12 w-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
-                <Globe size={24} />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">{t('marketing', 'home_mode_general_title')}</h3>
-              <p className="text-slate-600 text-sm mb-5">{t('marketing', 'home_mode_general_desc')}</p>
-              <ul className="space-y-2">
-                {GENERAL_FEATURES.map(key => (
-                  <li key={key} className="flex items-start gap-2 text-sm text-slate-700">
-                    <CheckCircle size={15} className="text-blue-500 flex-shrink-0 mt-0.5" />
-                    {t('marketing', key)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border-2 border-emerald-400 bg-emerald-50 p-7 relative">
-              <div className="absolute -top-3 right-6 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                {t('marketing', 'home_mode_islamic_badge')}
-              </div>
-              <div className="h-12 w-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
-                <Moon size={24} />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">{t('marketing', 'home_mode_islamic_title')}</h3>
-              <p className="text-slate-600 text-sm mb-5">{t('marketing', 'home_mode_islamic_desc')}</p>
-              <ul className="space-y-2">
-                {ISLAMIC_FEATURES.map(key => (
-                  <li key={key} className="flex items-start gap-2 text-sm text-slate-700">
-                    <CheckCircle size={15} className="text-emerald-500 flex-shrink-0 mt-0.5" />
-                    {t('marketing', key)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ── Final CTA ────────────────────────────────────────────────────────── */}
-      <section className="py-12 sm:py-16 px-4 bg-gradient-to-r from-primary-600 to-violet-600 text-white">
+      <section className="py-12 sm:py-16 px-4 bg-gradient-to-r from-primary-700 to-primary-600 text-white">
         <div className="max-w-2xl mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl font-bold mb-4">{t('marketing', 'home_final_title')}</h2>
           <p className="text-primary-100 mb-8 text-base">{t('marketing', 'home_final_subtitle')}</p>

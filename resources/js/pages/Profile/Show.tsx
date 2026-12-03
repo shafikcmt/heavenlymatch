@@ -250,14 +250,15 @@ const PARA = ({ label, value }: { label: string; value?: string | null }) =>
 
 // ── Mobile circle tab step ────────────────────────────────────────────────────
 const MOBILE_TABS = [
-  { key: 'basics',    label: 'Basics',   icon: User },
-  { key: 'religious', label: 'Religious', icon: BookOpen },
-  { key: 'contact',   label: 'Contact',  icon: Phone },
-  { key: 'family',    label: 'Family',   icon: Users },
-  { key: 'partner',   label: 'Partner',  icon: Heart },
+  { key: 'basics',    label: 'tab_basics',   icon: User },
+  { key: 'religious', label: 'tab_religious', icon: BookOpen },
+  { key: 'contact',   label: 'tab_contact',  icon: Phone },
+  { key: 'family',    label: 'tab_family',   icon: Users },
+  { key: 'partner',   label: 'tab_partner',  icon: Heart },
 ]
 
 function MobileSectionTabs({ active, onChange }: { active: string; onChange: (k: string) => void }) {
+  const { t } = useTranslation()
   return (
     <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-4 bg-white border-b border-slate-100">
       {MOBILE_TABS.map((tab, i) => {
@@ -289,7 +290,7 @@ function MobileSectionTabs({ active, onChange }: { active: string; onChange: (k:
                   isActive ? 'text-rose-500' : 'text-slate-400',
                 )}
               >
-                {tab.label}
+                {t('dashboard', tab.label)}
               </span>
             </button>
             {i < MOBILE_TABS.length - 1 && (
@@ -339,6 +340,17 @@ export default function ProfileShow({
 }: Props) {
   const { completion } = usePage<PageProps>().props
   const { t } = useTranslation()
+  // Translate a stored enum code (never_married, 5_times, small_business…) for display:
+  // biodata/common language key first, else a readable fallback — never a raw code.
+  const ev = (v?: string | null): string | null => {
+    if (!v) return null
+    for (const ns of ['biodata', 'common'] as const) {
+      const r = t(ns, v)
+      if (r !== v && !r.startsWith(`${ns}.`)) return r
+    }
+    const pretty = v.replace(/_/g, ' ')
+    return pretty.charAt(0).toUpperCase() + pretty.slice(1)
+  }
 
   // Format an admin-defined custom field value for display (Phase E3).
   const fmtCustomValue = (cf: CustomFieldValue): string => {
@@ -467,7 +479,6 @@ export default function ProfileShow({
     })
   }
 
-  const genderLabel = profile.gender === 'female' ? 'Her' : 'Him'
 
   // ── Islamic-mode presentation flags ──
   const isIslamicProfile = profile.platform_mode === 'islamic'
@@ -666,24 +677,24 @@ export default function ProfileShow({
             </button>
 
             <button
-              aria-label="Call"
+              aria-label={t('dashboard', 'action_call')}
               className="flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors active:bg-slate-50"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
                 <Phone size={20} className="text-rose-600 fill-rose-600" strokeWidth={0} />
               </div>
-              <span className="text-[11px] font-medium text-slate-600">Call</span>
+              <span className="text-[11px] font-medium text-slate-600">{t('dashboard', 'action_call')}</span>
             </button>
 
             <button
               onClick={() => setReportOpen(true)}
-              aria-label="More options"
+              aria-label={t('dashboard', 'action_more')}
               className="flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors active:bg-slate-50"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
                 <MoreHorizontal size={20} className="text-rose-600" />
               </div>
-              <span className="text-[11px] font-medium text-slate-600">More</span>
+              <span className="text-[11px] font-medium text-slate-600">{t('dashboard', 'action_more')}</span>
             </button>
           </div>
         )}
@@ -711,11 +722,11 @@ export default function ProfileShow({
               <section id="basics" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
                   <MobileRow label={t('common', 'gender')} value={profile.gender ? t('common', profile.gender) : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_marital')} value={biodata.marital_status?.replace(/_/g, ' ')} />
-                  <MobileRow label={t('dashboard', 'profile_label_age')} value={age ? `${age} years` : null} />
+                  <MobileRow label={t('dashboard', 'profile_label_marital')} value={ev(biodata.marital_status)} />
+                  <MobileRow label={t('dashboard', 'profile_label_age')} value={age ? `${age} ${t('common', 'yrs')}` : null} />
                   <MobileRow label={t('dashboard', 'profile_label_height')} value={biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null} />
                   <MobileRow label={t('dashboard', 'profile_label_weight')} value={biodata.weight_kg ? `${biodata.weight_kg} kg` : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_complexion')} value={biodata.complexion} />
+                  <MobileRow label={t('dashboard', 'profile_label_complexion')} value={ev(biodata.complexion)} />
                   <MobileRow label={t('dashboard', 'profile_label_blood')} value={biodata.blood_group} />
                   <MobileRow label={t('biodata', 'physical_status')} value={biodata.health_status ? t('biodata', `health_${biodata.health_status}`) : null} />
                   {(biodata.health_status === 'minor_condition' || biodata.health_status === 'disability') && (
@@ -730,17 +741,17 @@ export default function ProfileShow({
               {/* RELIGIOUS */}
               <section id="religious" className="scroll-mt-[112px]">
                 <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  <MobileRow label={t('dashboard', 'profile_label_religion')} value={biodata.religion} />
-                  <MobileRow label={t('dashboard', 'profile_label_sect')} value={biodata.sect} />
-                  <MobileRow label={t('biodata', 'fiqh')} value={biodata.fiqh} />
-                  <MobileRow label={t('dashboard', 'profile_label_prayers')} value={biodata.prayers_info?.replace(/_times/, ' times daily')} />
+                  <MobileRow label={t('dashboard', 'profile_label_religion')} value={ev(biodata.religion)} />
+                  <MobileRow label={t('dashboard', 'profile_label_sect')} value={ev(biodata.sect)} />
+                  <MobileRow label={t('biodata', 'fiqh')} value={ev(biodata.fiqh)} />
+                  <MobileRow label={t('dashboard', 'profile_label_prayers')} value={ev(biodata.prayers_info)} />
                   {prayerChips && (
                     <div className="px-4 py-3 border-b border-slate-50">
                       <PrayerChips active={prayerChips} size="sm" />
                     </div>
                   )}
-                  <MobileRow label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
-                  <MobileRow label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
+                  <MobileRow label={t('biodata', 'quran_recitation')} value={ev(biodata.quran_recitation)} />
+                  <MobileRow label={t('biodata', 'clothing_style')} value={ev(biodata.clothing_style)} />
                   <MobileRow label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
                   <MobileRow label={t('dashboard', 'profile_label_wali')} value={biodata.wali_approval ? t('common', 'yes') : null} />
                   {biodata.sunni_scale != null && (
@@ -748,19 +759,19 @@ export default function ProfileShow({
                   )}
                   {profile.gender === 'male' ? (
                     <>
-                      <MobileRow label={t('biodata', 'beard_info')} value={biodata.beard_info} />
+                      <MobileRow label={t('biodata', 'beard_info')} value={ev(biodata.beard_info)} />
                       <MobileRow label={t('biodata', 'beard_since')} value={biodata.beard_since} />
                       {biodata.pants_above_ankle && <MobileRow label={t('biodata', 'pants_above_ankle')} value={t('common', 'yes')} />}
                     </>
                   ) : (
                     <>
-                      <MobileRow label={t('biodata', 'hijab_info')} value={biodata.hijab_info} />
+                      <MobileRow label={t('biodata', 'hijab_info')} value={ev(biodata.hijab_info)} />
                       <MobileRow label={t('biodata', 'niqab_since')} value={biodata.niqab_since} />
                     </>
                   )}
                   <MobileRow label={t('biodata', 'prayer_start_age')} value={biodata.prayer_start_age} />
                   <MobileRow label={t('biodata', 'weekly_missed_prayers')} value={biodata.weekly_missed_prayers} />
-                  <MobileRow label={t('biodata', 'mahram_practice')} value={biodata.mahram_practice} />
+                  <MobileRow label={t('biodata', 'mahram_practice')} value={ev(biodata.mahram_practice)} />
                   <MobileRow label={t('biodata', 'islamic_books_read')} value={biodata.islamic_books_read} />
                   <MobileRow label={t('biodata', 'deen_work_details')} value={biodata.deen_work_details} />
                   <MobileRow label={t('biodata', 'social_media_usage')} value={biodata.social_media_usage} />
@@ -785,8 +796,8 @@ export default function ProfileShow({
                   <MobileRow label={t('biodata', 'education_system')} value={eduSystemLabel} />
                   <MobileRow label={t('dashboard', 'profile_label_qual')} value={eduLevelLabel(biodata.highest_qualification)} />
                   <MobileRow label={t('dashboard', 'profile_label_occupation')} value={biodata.occupation} />
-                  <MobileRow label={t('biodata', 'occupation_category')} value={biodata.occupation_category?.replace(/_/g, ' ')} />
-                  <MobileRow label={t('biodata', 'workplace_type')} value={biodata.workplace_type} />
+                  <MobileRow label={t('biodata', 'occupation_category')} value={ev(biodata.occupation_category)} />
+                  <MobileRow label={t('biodata', 'workplace_type')} value={ev(biodata.workplace_type)} />
                   <MobileRow label={t('dashboard', 'profile_label_income')} value={biodata.monthly_income != null ? `৳${biodata.monthly_income.toLocaleString()}` : null} />
                   <MobileRow label={t('biodata', 'profession_halal_status')} value={biodata.profession_halal_status ? t('biodata', `halal_status_${biodata.profession_halal_status === 'halal_alternative' ? 'alternative' : biodata.profession_halal_status}`) : null} />
                   {eduRecords.length > 0 && (
@@ -842,20 +853,20 @@ export default function ProfileShow({
                   {!isIslamicProfile && <MobileRow label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
                   <MobileRow label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
                   <MobileRow label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />
-                  <MobileRow label={t('dashboard', 'profile_label_family_type')} value={biodata.family_type} />
+                  <MobileRow label={t('dashboard', 'profile_label_family_type')} value={ev(biodata.family_type)} />
                   <MobileRow label={t('dashboard', 'profile_label_brothers')} value={biodata.brothers ?? null} />
                   <MobileRow label={t('dashboard', 'profile_label_sisters')} value={biodata.sisters ?? null} />
-                  <MobileRow label={t('biodata', 'family_financial_status')} value={biodata.family_financial_status} />
-                  <MobileRow label={t('biodata', 'family_religious_condition')} value={biodata.family_religious_condition} />
+                  <MobileRow label={t('biodata', 'family_financial_status')} value={ev(biodata.family_financial_status)} />
+                  <MobileRow label={t('biodata', 'family_religious_condition')} value={ev(biodata.family_religious_condition)} />
                   {biodata.family_assets_details && (
                     <div className="px-4 py-3 border-b border-slate-50">
                       <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'family_assets_details')}</p>
                       <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.family_assets_details}</p>
                     </div>
                   )}
-                  <MobileRow label={t('dashboard', 'profile_label_health')} value={biodata.health_status?.replace(/_/g, ' ')} />
-                  <MobileRow label={t('biodata', 'diet')} value={biodata.diet?.replace(/_/g, ' ')} />
-                  <MobileRow label={t('biodata', 'smoking')} value={biodata.smoking} />
+                  <MobileRow label={t('dashboard', 'profile_label_health')} value={ev(biodata.health_status)} />
+                  <MobileRow label={t('biodata', 'diet')} value={ev(biodata.diet)} />
+                  <MobileRow label={t('biodata', 'smoking')} value={ev(biodata.smoking)} />
                   {biodata.hobbies && (
                     <div className="px-4 py-3 border-b border-slate-50">
                       <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'hobbies')}</p>
@@ -871,8 +882,8 @@ export default function ProfileShow({
                         <p className="text-[11px] font-semibold text-rose-500 uppercase tracking-wider">{t('biodata', 'step_labels.7')}</p>
                       </div>
                       <MobileRow label={t('biodata', 'guardian_agree')} value={biodata.guardian_agree ? t('common', 'yes') : null} />
-                      <MobileRow label={t('biodata', 'residence_after_marriage')} value={biodata.residence_after_marriage} />
-                      <MobileRow label={t('biodata', 'marriage_timeline')} value={biodata.marriage_timeline} />
+                      <MobileRow label={t('biodata', 'residence_after_marriage')} value={ev(biodata.residence_after_marriage)} />
+                      <MobileRow label={t('biodata', 'marriage_timeline')} value={ev(biodata.marriage_timeline)} />
                       {profile.gender === 'male' && (
                         <>
                           <MobileRow label={t('biodata', 'wife_in_veil')} value={biodata.wife_in_veil ? t('common', 'yes') : null} />
@@ -987,24 +998,24 @@ export default function ProfileShow({
         {!isOwnProfile && !isConnected && (
           <div className="sticky bottom-16 z-30 flex items-center bg-white border-t border-slate-200 px-4 py-3 gap-3 shadow-lg">
             <span className="text-base font-bold text-slate-800 flex-1">
-              Like {genderLabel}?
+              {t('dashboard', 'like_prompt')}
             </span>
             <button
               onClick={() => window.history.back()}
               className="flex items-center gap-1.5 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
-              <X size={15} /> Skip
+              <X size={15} /> {t('dashboard', 'btn_skip')}
             </button>
             {sent ? (
               <button disabled className="flex items-center gap-1.5 rounded-full bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-500">
-                <CheckCircle2 size={15} /> Sent
+                <CheckCircle2 size={15} /> {t('dashboard', 'btn_sent')}
               </button>
             ) : (
               <button
                 onClick={sendInterest}
                 className="flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 transition-colors active:scale-95"
               >
-                <CheckCircle2 size={15} /> Yes
+                <CheckCircle2 size={15} /> {t('dashboard', 'interest_btn')}
               </button>
             )}
           </div>
@@ -1216,11 +1227,11 @@ export default function ProfileShow({
               <>
                 <SECTION title={t('dashboard', 'profile_section_general')}>
                   <ROW label={t('common', 'gender')} value={profile.gender ? t('common', profile.gender) : null} />
-                  <ROW label={t('dashboard', 'profile_label_marital')} value={biodata.marital_status?.replace(/_/g, ' ')} />
-                  <ROW label={t('dashboard', 'profile_label_age')} value={age ? `${age} years` : null} />
+                  <ROW label={t('dashboard', 'profile_label_marital')} value={ev(biodata.marital_status)} />
+                  <ROW label={t('dashboard', 'profile_label_age')} value={age ? `${age} ${t('common', 'yrs')}` : null} />
                   <ROW label={t('dashboard', 'profile_label_height')} value={biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null} />
                   <ROW label={t('dashboard', 'profile_label_weight')} value={biodata.weight_kg ? `${biodata.weight_kg} kg` : null} />
-                  <ROW label={t('dashboard', 'profile_label_complexion')} value={biodata.complexion} />
+                  <ROW label={t('dashboard', 'profile_label_complexion')} value={ev(biodata.complexion)} />
                   <ROW label={t('dashboard', 'profile_label_blood')} value={biodata.blood_group} />
                   <ROW label={t('biodata', 'physical_status')} value={biodata.health_status ? t('biodata', `health_${biodata.health_status}`) : null} />
                   {(biodata.health_status === 'minor_condition' || biodata.health_status === 'disability') && (
@@ -1238,35 +1249,35 @@ export default function ProfileShow({
                 )}
 
                 <SECTION title={t('dashboard', 'profile_section_religion')}>
-                  <ROW label={t('dashboard', 'profile_label_religion')} value={biodata.religion} />
-                  <ROW label={t('dashboard', 'profile_label_sect')} value={biodata.sect} />
-                  <ROW label={t('biodata', 'fiqh')} value={biodata.fiqh} />
-                  <ROW label={t('dashboard', 'profile_label_prayers')} value={biodata.prayers_info?.replace(/_times/, ' times daily')} />
+                  <ROW label={t('dashboard', 'profile_label_religion')} value={ev(biodata.religion)} />
+                  <ROW label={t('dashboard', 'profile_label_sect')} value={ev(biodata.sect)} />
+                  <ROW label={t('biodata', 'fiqh')} value={ev(biodata.fiqh)} />
+                  <ROW label={t('dashboard', 'profile_label_prayers')} value={ev(biodata.prayers_info)} />
                   {prayerChips && (
                     <div className="py-2 border-b border-slate-50">
                       <PrayerChips active={prayerChips} />
                     </div>
                   )}
-                  <ROW label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
-                  <ROW label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
+                  <ROW label={t('biodata', 'quran_recitation')} value={ev(biodata.quran_recitation)} />
+                  <ROW label={t('biodata', 'clothing_style')} value={ev(biodata.clothing_style)} />
                   <ROW label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
                   <ROW label={t('dashboard', 'profile_label_wali')} value={biodata.wali_approval ? t('common', 'yes') : null} />
                   {biodata.sunni_scale != null && <ROW label={t('biodata', 'sunni_scale')} value={`${biodata.sunni_scale} / 10`} />}
                   {profile.gender === 'male' ? (
                     <>
-                      <ROW label={t('biodata', 'beard_info')} value={biodata.beard_info} />
+                      <ROW label={t('biodata', 'beard_info')} value={ev(biodata.beard_info)} />
                       <ROW label={t('biodata', 'beard_since')} value={biodata.beard_since} />
                       {biodata.pants_above_ankle && <ROW label={t('biodata', 'pants_above_ankle')} value={t('common', 'yes')} />}
                     </>
                   ) : (
                     <>
-                      <ROW label={t('biodata', 'hijab_info')} value={biodata.hijab_info} />
+                      <ROW label={t('biodata', 'hijab_info')} value={ev(biodata.hijab_info)} />
                       <ROW label={t('biodata', 'niqab_since')} value={biodata.niqab_since} />
                     </>
                   )}
                   <ROW label={t('biodata', 'prayer_start_age')} value={biodata.prayer_start_age} />
                   <ROW label={t('biodata', 'weekly_missed_prayers')} value={biodata.weekly_missed_prayers} />
-                  <ROW label={t('biodata', 'mahram_practice')} value={biodata.mahram_practice} />
+                  <ROW label={t('biodata', 'mahram_practice')} value={ev(biodata.mahram_practice)} />
                   <ROW label={t('biodata', 'islamic_books_read')} value={biodata.islamic_books_read} />
                   <ROW label={t('biodata', 'deen_work_details')} value={biodata.deen_work_details} />
                   <ROW label={t('biodata', 'social_media_usage')} value={biodata.social_media_usage} />
@@ -1287,8 +1298,8 @@ export default function ProfileShow({
                     </div>
                   )}
                   <ROW label={t('dashboard', 'profile_label_occupation')} value={biodata.occupation} />
-                  <ROW label={t('biodata', 'occupation_category')} value={biodata.occupation_category?.replace(/_/g, ' ')} />
-                  <ROW label={t('biodata', 'workplace_type')} value={biodata.workplace_type} />
+                  <ROW label={t('biodata', 'occupation_category')} value={ev(biodata.occupation_category)} />
+                  <ROW label={t('biodata', 'workplace_type')} value={ev(biodata.workplace_type)} />
                   {biodata.monthly_income != null && (
                     <ROW
                       label={t('dashboard', 'profile_label_income')}
@@ -1305,21 +1316,21 @@ export default function ProfileShow({
                   <ROW label={t('biodata', 'father_profession')} value={biodata.father_profession} />
                   {!isIslamicProfile && <ROW label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
                   <ROW label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
-                  <ROW label={t('dashboard', 'profile_label_family_type')} value={biodata.family_type} />
+                  <ROW label={t('dashboard', 'profile_label_family_type')} value={ev(biodata.family_type)} />
                   <ROW label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />
                   <ROW label={t('dashboard', 'profile_label_brothers')} value={biodata.brothers ?? null} />
                   <ROW label={t('dashboard', 'profile_label_sisters')} value={biodata.sisters ?? null} />
-                  <ROW label={t('biodata', 'family_financial_status')} value={biodata.family_financial_status} />
-                  <ROW label={t('biodata', 'family_religious_condition')} value={biodata.family_religious_condition} />
+                  <ROW label={t('biodata', 'family_financial_status')} value={ev(biodata.family_financial_status)} />
+                  <ROW label={t('biodata', 'family_religious_condition')} value={ev(biodata.family_religious_condition)} />
                   <PARA label={t('biodata', 'family_assets_details')} value={biodata.family_assets_details} />
                   <PARA label={t('dashboard', 'profile_section_family')} value={biodata.family_details} />
                 </SECTION>
 
                 {(biodata.health_status || biodata.diet || biodata.smoking || biodata.hobbies) && (
                   <SECTION title={t('dashboard', 'profile_section_lifestyle')}>
-                    <ROW label={t('dashboard', 'profile_label_health')} value={biodata.health_status?.replace(/_/g, ' ')} />
-                    <ROW label={t('biodata', 'diet')} value={biodata.diet?.replace(/_/g, ' ')} />
-                    <ROW label={t('biodata', 'smoking')} value={biodata.smoking} />
+                    <ROW label={t('dashboard', 'profile_label_health')} value={ev(biodata.health_status)} />
+                    <ROW label={t('biodata', 'diet')} value={ev(biodata.diet)} />
+                    <ROW label={t('biodata', 'smoking')} value={ev(biodata.smoking)} />
                     {biodata.watch_entertainment && <ROW label={t('biodata', 'watch_entertainment')} value={biodata.watch_entertainment} />}
                   </SECTION>
                 )}
@@ -1330,9 +1341,9 @@ export default function ProfileShow({
                   <SECTION title={t('biodata', 'step_labels.7')}>
                     <PARA label={t('biodata', 'why_getting_married')} value={biodata.why_getting_married} />
                     <PARA label={t('biodata', 'marriage_thoughts')} value={biodata.marriage_thoughts} />
-                    <ROW label={t('biodata', 'marriage_timeline')} value={biodata.marriage_timeline} />
+                    <ROW label={t('biodata', 'marriage_timeline')} value={ev(biodata.marriage_timeline)} />
                     <ROW label={t('biodata', 'guardian_agree')} value={biodata.guardian_agree ? t('common', 'yes') : null} />
-                    <ROW label={t('biodata', 'residence_after_marriage')} value={biodata.residence_after_marriage} />
+                    <ROW label={t('biodata', 'residence_after_marriage')} value={ev(biodata.residence_after_marriage)} />
                     <ROW label={t('biodata', 'post_marriage_plan')} value={biodata.post_marriage_plan} />
 
                     {profile.gender === 'male' && (
@@ -1516,11 +1527,11 @@ export default function ProfileShow({
 
 // ── Mobile detail row helper ──────────────────────────────────────────────────
 function MobileRow({ label, value }: { label: string; value?: string | number | null }) {
-  if (value == null) return null
+  if (value == null || value === '') return null
   return (
     <div className="flex items-start gap-2 px-4 py-3 border-b border-slate-50 last:border-0">
-      <span className="text-xs text-slate-400 w-28 shrink-0 pt-0.5">{label}</span>
-      <span className="text-sm text-slate-800 font-medium flex-1">: {value}</span>
+      <span className="w-28 shrink-0 pt-0.5 text-xs text-slate-500">{label}</span>
+      <span className="flex-1 text-sm font-medium text-slate-900">{value}</span>
     </div>
   )
 }

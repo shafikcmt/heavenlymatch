@@ -162,8 +162,8 @@ return [
 
     // ── Trust side panel (Register & Login) ───────────────────────────────────
     'trust_title'            => 'Find Your Halal Match',
-    'trust_subtitle'         => 'Join 50,000+ Muslim families on Bangladesh\'s most trusted matrimony platform.',
-    'trust_f1'               => '50,000+ Verified Profiles',
+    'trust_subtitle'         => 'Find a life partner with dignity, privacy and family involvement.',
+    'trust_f1'               => 'Admin-reviewed profiles',
     'trust_f2'               => 'Guardian / Wali Support',
     'trust_f3'               => 'Photo Privacy Controls',
     'trust_f4'               => 'SSL Encrypted & Secure',

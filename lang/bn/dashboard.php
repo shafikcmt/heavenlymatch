@@ -131,7 +131,7 @@ return [
     'photo_access_requester'      => ':name অ্যাক্সেস চেয়েছেন',
     'photo_access_no_requests'    => 'কোনো ছবির অ্যাক্সেস অনুরোধ নেই।',
     'save_profile'        => 'সংরক্ষণ',
-    'interest_btn'        => 'আগ্রহ',
+    'interest_btn'        => 'আগ্রহ জানান',
     'shortlist_added'     => 'শর্টলিস্টে যোগ করা হয়েছে',
     'shortlist_removed'   => 'শর্টলিস্ট থেকে সরানো হয়েছে',
     'online_now'          => 'অনলাইন',
@@ -419,5 +419,15 @@ return [
     'bento_activity_all'       => 'সব দেখুন',
     'bento_activity_empty'     => 'কোনো সাম্প্রতিক কার্যকলাপ নেই।',
 
+    'tab_basics' => 'মৌলিক',
+    'tab_religious' => 'ধর্মীয়',
+    'tab_contact' => 'যোগাযোগ',
+    'tab_family' => 'পরিবার',
+    'tab_partner' => 'পাত্র/পাত্রী',
+    'action_call' => 'কল',
+    'action_more' => 'আরও',
+    'like_prompt' => 'পছন্দ হয়েছে?',
+    'btn_skip' => 'বাদ দিন',
+    'btn_sent' => 'পাঠানো হয়েছে',
 ];
 

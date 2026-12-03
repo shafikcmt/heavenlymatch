@@ -65,23 +65,6 @@ export default function Login({ canResetPassword, status }: Props) {
         ))}
       </ul>
 
-      {/* Stats */}
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-50 to-blue-50 border border-emerald-100 p-5">
-        <div className="grid grid-cols-2 gap-5">
-          {[
-            { value: '50,000+', label: 'Members' },
-            { value: '2,000+',  label: 'Marriages' },
-            { value: '99.9%',   label: 'Uptime' },
-            { value: '4.8/5',   label: 'Rating' },
-          ].map(s => (
-            <div key={s.label}>
-              <p className="text-xl font-bold text-primary-700">{s.value}</p>
-              <p className="text-xs text-slate-500 mt-0.5">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Privacy notice */}
       <div className="flex items-center gap-2 text-xs text-slate-400">
         <Shield size={13} />

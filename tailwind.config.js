@@ -1,5 +1,7 @@
+import colors from 'tailwindcss/colors'
+
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   darkMode: 'class',
   content: [
     './resources/views/**/*.blade.php',
@@ -8,10 +10,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Body — Inter (loaded in app.blade.php)
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        // Display — Playfair Display, for premium serif headings ("Ethereal Modern")
-        display: ['"Playfair Display"', 'ui-serif', 'Georgia', 'Cambria', 'serif'],
+        // Body — Inter (latin) + Hind Siliguri (Bangla), both self-hosted via @fontsource
+        sans: ['Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Display — same family as body. Playfair has no Bangla glyphs, so a serif
+        // heading made Bangla/English pages look mismatched. One calm sans everywhere.
+        display: ['Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       // ── Fluid display type ── clamp() so headings scale with the viewport.
       fontSize: {
@@ -20,20 +23,36 @@ export default {
         'display-lg': ['clamp(2.75rem, 1.0rem + 6vw, 4.5rem)',   { lineHeight: '1.05', letterSpacing: '-0.025em' }],
       },
       colors: {
+        // Warm neutrals instead of cold blue-grey slate — softer on the eyes.
+        slate: colors.stone,
         // ── HeavenlyMatch "Ethereal Modern" brand palette ──
-        // Primary — rose (warmth, romance, cultural elegance). primary-600 = #e11d48.
+        // Primary — "Heavenly Green": calm, trustworthy, easy on the eyes (also the
+        // colour families of Bangladesh + Islamic-friendly matrimony). primary-600 is the brand.
         primary: {
-          50:  '#fff1f2',
-          100: '#ffe4e6',
-          200: '#fecdd3',
-          300: '#fda4af',
-          400: '#fb7185',
-          500: '#f43f5e',
-          600: '#e11d48',   // main brand rose
-          700: '#be123c',
-          800: '#9f1239',
-          900: '#881337',
-          950: '#4c0519',
+          50:  '#effaf5',
+          100: '#d7f3e6',
+          200: '#b1e6d0',
+          300: '#7fd3b4',
+          400: '#4bb994',
+          500: '#279c78',
+          600: '#1a7f62',   // main brand green (white text = 5:1 contrast)
+          700: '#176651',
+          800: '#155142',
+          900: '#134237',
+          950: '#08261f',
+        },
+        // Love — soft rose reserved for the heart: interest, shortlist, likes.
+        love: {
+          50:  '#fff1f3',
+          100: '#ffe3e8',
+          200: '#ffc9d4',
+          300: '#ff9db1',
+          400: '#fb6a89',
+          500: '#ef3f68',
+          600: '#d92a56',
+          700: '#b61e46',
+          800: '#951c40',
+          900: '#7d1b3a',
         },
         // Secondary — slate (trust, depth, premium feel). secondary-900 = #0f172a.
         secondary: {
@@ -192,3 +211,8 @@ export default {
     require('@tailwindcss/typography'),
   ],
 }
+
+// Older screens used emerald-* for green; fold it into the single brand green.
+config.theme.extend.colors.emerald = config.theme.extend.colors.primary
+
+export default config

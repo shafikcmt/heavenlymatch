@@ -12,13 +12,6 @@ const VALUES = [
   { icon: MapPin, titleKey: 'about_value_bd_title',      descKey: 'about_value_bd_desc' },
 ] as const
 
-const STATS = [
-  { value: '3,200+', key: 'about_trust_stat1' },
-  { value: '50,000+', key: 'about_trust_stat2' },
-  { value: '15+',  key: 'about_trust_stat3' },
-  { value: '94%',  key: 'about_trust_stat4' },
-] as const
-
 export default function About() {
   const { t } = useTranslation()
 
@@ -51,21 +44,6 @@ export default function About() {
           <h2 className="text-2xl font-bold text-slate-900 mb-6">{t('marketing', 'about_mission_title')}</h2>
           <p className="text-slate-600 leading-relaxed mb-5">{t('marketing', 'about_mission_p1')}</p>
           <p className="text-slate-600 leading-relaxed">{t('marketing', 'about_mission_p2')}</p>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="py-16 px-4 bg-slate-50">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 text-center mb-10">{t('marketing', 'about_trust_title')}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-            {STATS.map(({ value, key }) => (
-              <div key={key} className="bg-white rounded-2xl border border-slate-200 p-6 text-center shadow-sm">
-                <p className="text-3xl font-extrabold text-primary-600 mb-1">{value}</p>
-                <p className="text-sm text-slate-500">{t('marketing', key)}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

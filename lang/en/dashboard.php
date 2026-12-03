@@ -131,7 +131,7 @@ return [
     'photo_access_requester'      => ':name requested access',
     'photo_access_no_requests'    => 'No pending photo access requests.',
     'save_profile'        => 'Save',
-    'interest_btn'        => 'Interest',
+    'interest_btn'        => 'Send Interest',
     'shortlist_added'     => 'Added to shortlist',
     'shortlist_removed'   => 'Removed from shortlist',
     'online_now'          => 'Online',
@@ -419,5 +419,15 @@ return [
     'bento_activity_all'       => 'See all',
     'bento_activity_empty'     => 'No recent activity.',
 
+    'tab_basics' => 'Basics',
+    'tab_religious' => 'Religious',
+    'tab_contact' => 'Contact',
+    'tab_family' => 'Family',
+    'tab_partner' => 'Partner',
+    'action_call' => 'Call',
+    'action_more' => 'More',
+    'like_prompt' => 'Interested?',
+    'btn_skip' => 'Skip',
+    'btn_sent' => 'Sent',
 ];
 
