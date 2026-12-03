@@ -1,7 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Head, Link } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
-import { ProfileCard3D } from '@/components/profile/ProfileCard3D'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
 import { Button } from '@/components/ui/Button'
@@ -106,14 +105,13 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
               </div>
             </div>
 
-            {/* ── Desktop: grid (equal-height cards) ── */}
-            <div className="hidden items-stretch gap-4 lg:grid lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
+            {/* ── Desktop: same compact card as mobile/app, in a grid ── */}
+            <div className="hidden items-stretch gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
               {matches.map(profile => (
-                <ProfileCard3D
+                <MobileProfileCard
                   key={profile.registration_id}
                   profile={profile}
-                  compact
-                  className="h-full"
+                  className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
                   isShortlisted={profile.is_shortlisted ?? false}
                 />
