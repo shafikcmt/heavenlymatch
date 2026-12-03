@@ -112,6 +112,9 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'guardian_knows_biodata' => 'অভিভাবককে বায়োডাটা সম্পর্কে জানানোর নিশ্চিতকরণ',
+        'info_truthful_confirmed' => 'তথ্য সঠিক হওয়ার ঘোষণা',
+        'accept_liability_terms' => 'শর্তাবলি ও দায়বদ্ধতার সম্মতি',
         'name'                => 'পূর্ণ নাম',
         'email'               => 'ইমেইল ঠিকানা',
         'password'            => 'পাসওয়ার্ড',

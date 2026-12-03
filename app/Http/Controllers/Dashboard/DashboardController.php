@@ -285,7 +285,7 @@ class DashboardController extends Controller
             'registration_id'       => $reg->registration_id,
             'name'                  => $reg->name,
             'gender'                => $reg->gender,
-            'age'                   => $bio->birth_date ? now()->diffInYears($bio->birth_date) : null,
+            'age'                   => $bio->birth_date ? (int) $bio->birth_date->diffInYears(now()) : null,
             'marital_status'        => $bio->marital_status,
             'religion'              => $bio->religion,
             'sect'                  => $bio->sect,

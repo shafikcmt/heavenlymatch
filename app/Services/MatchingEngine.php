@@ -109,7 +109,7 @@ class MatchingEngine implements MatchingScorerInterface
             return 50; // neutral if missing
         }
 
-        $candidateAge = now()->diffInYears($candidate->birth_date);
+        $candidateAge = (int) $candidate->birth_date->diffInYears(now());
         $minAge = $seeker->partner_age_min ?? 18;
         $maxAge = $seeker->partner_age_max ?? 55;
 
@@ -338,7 +338,7 @@ class MatchingEngine implements MatchingScorerInterface
             return 40;
         }
 
-        $daysSinceActive = now()->diffInDays($candidate->last_active_at);
+        $daysSinceActive = $candidate->last_active_at->diffInDays(now());
 
         return match (true) {
             $daysSinceActive <= 1  => 100,

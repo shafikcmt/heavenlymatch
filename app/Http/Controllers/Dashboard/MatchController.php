@@ -92,7 +92,7 @@ class MatchController extends Controller
                 'registration_id'       => $candidate->registration_id,
                 'name'                  => $reg?->name ?? '',
                 'gender'                => $reg?->gender ?? 'male',
-                'age'                   => $candidate->birth_date ? (int) now()->diffInYears($candidate->birth_date) : null,
+                'age'                   => $candidate->birth_date ? (int) $candidate->birth_date->diffInYears(now()) : null,
                 'marital_status'        => $candidate->marital_status,
                 'religion'              => $candidate->religion ?? 'Islam',
                 'sect'                  => $candidate->sect,
@@ -142,7 +142,7 @@ class MatchController extends Controller
         return $scored->filter(function (array $item) use ($filters): bool {
             $bio = $item['biodata'];
 
-            $age = $bio->birth_date ? (int) now()->diffInYears($bio->birth_date) : null;
+            $age = $bio->birth_date ? (int) $bio->birth_date->diffInYears(now()) : null;
             if (!empty($filters['age_min']) && ($age === null || $age < (int) $filters['age_min'])) return false;
             if (!empty($filters['age_max']) && ($age === null || $age > (int) $filters['age_max'])) return false;
 
