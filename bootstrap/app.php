@@ -24,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
 
+        // Behind Cloudflare Tunnel / nginx: trust forwarded proto/host so URLs are https.
+        $middleware->trustProxies(at: '*');
+
         // Named middleware aliases
         $middleware->alias([
             'verified.user' => \App\Http\Middleware\EnsureUserIsVerified::class,
