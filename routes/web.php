@@ -219,6 +219,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users/import',          [\App\Http\Controllers\Admin\AdminUserController::class, 'importForm'])->name('users.import');
     Route::post('/users/import/preview', [\App\Http\Controllers\Admin\AdminUserController::class, 'importPreview'])->name('users.import.preview');
     Route::post('/users/import',         [\App\Http\Controllers\Admin\AdminUserController::class, 'import'])->name('users.import.store');
+    Route::post('/users/demo',           [\App\Http\Controllers\Admin\AdminUserController::class, 'seedDemo'])->name('users.demo');
     Route::post('/users/bulk-action',    [\App\Http\Controllers\Admin\AdminUserController::class, 'bulkAction'])->name('users.bulk-action');
 
     Route::get('/users/{id}',            [\App\Http\Controllers\Admin\AdminUserController::class, 'show'])->name('users.show');

@@ -159,6 +159,17 @@ class AdminUserController extends Controller
             ->with('success', __('admin.user_updated'));
     }
 
+    /** Create the sample (demo) members; each click is idempotent. Delete them from the list below. */
+    public function seedDemo(): RedirectResponse
+    {
+        $password = Str::password(12, symbols: false);
+
+        $seeder = (new \Database\Seeders\DummyMatrimonySeeder())->setPassword($password);
+        $seeder->setContainer(app())->run();
+
+        return back()->with('success', "Demo profiles created. Demo login password: {$password}  (emails: *@heavenlymatch.test)");
+    }
+
     // ── Soft delete / restore / permanent delete ────────────────────────────────
 
     public function destroy(string $id): RedirectResponse

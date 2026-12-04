@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class SeedDemoData extends Command
 {
-    protected $signature = 'demo:seed {--password= : Password for demo accounts (random if omitted)} {--purge : Delete demo members instead}';
+    protected $signature = 'demo:seed {--password= : Password for demo accounts (random if omitted)} {--purge : Delete demo members instead} {--once : Deploy mode: run only the first time, password from ADMIN_PASSWORD env}';
 
     protected $description = 'Seed demo members and an admin account (random password), or purge the demo members.';
 
@@ -33,7 +33,19 @@ class SeedDemoData extends Command
             return self::SUCCESS;
         }
 
-        $password = $this->option('password') ?: Str::password(14, symbols: false);
+        if ($this->option('once')) {
+            if (\App\Models\SystemSetting::bool('demo.seeded', false)) {
+                $this->line('Demo data already bootstrapped; skipping.');
+                return self::SUCCESS;
+            }
+            $password = (string) getenv('ADMIN_PASSWORD');
+            if (strlen($password) < 10) {
+                $this->warn('ADMIN_PASSWORD secret missing or shorter than 10 chars; skipping demo bootstrap.');
+                return self::SUCCESS;
+            }
+        } else {
+            $password = $this->option('password') ?: Str::password(14, symbols: false);
+        }
 
         $this->callSilent('db:seed', ['--class' => BiodataFieldSeeder::class, '--force' => true]);
 
@@ -42,6 +54,12 @@ class SeedDemoData extends Command
 
         $demo = new DummyMatrimonySeeder();
         $demo->setPassword($password)->setCommand($this)->setContainer(app())->run();
+
+        if ($this->option('once')) {
+            \App\Models\SystemSetting::setValue('demo.seeded', '1', 'boolean');
+            $this->info('Demo bootstrap done.');
+            return self::SUCCESS;
+        }
 
         $this->newLine();
         $this->info('Login with this password (shown once):');

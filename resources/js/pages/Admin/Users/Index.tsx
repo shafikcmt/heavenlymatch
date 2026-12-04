@@ -7,7 +7,7 @@ import { useTranslation } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import {
   Search, Plus, Upload, Download, MoreVertical, Eye, Pencil,
-  Pause, Play, KeyRound, Trash2, RotateCcw, Trash,
+  Pause, Play, KeyRound, Sparkles, Trash2, RotateCcw, Trash,
 } from 'lucide-react'
 import ConfirmDialog from '@/components/admin/ConfirmDialog'
 import ResetPasswordModal from '@/components/admin/ResetPasswordModal'
@@ -123,6 +123,13 @@ export default function UsersIndex({ users, filters, plans, authRegistrationId, 
             <a href={route('admin.users.export', filters as Record<string, string>)}>
               <Button variant="outline" size="sm"><Download size={15} /> {t('admin', 'export_csv')}</Button>
             </a>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => router.post(route('admin.users.demo'), {}, { preserveScroll: true })}
+            >
+              <Sparkles size={15} /> {t('admin', 'create_demo')}
+            </Button>
             <Link href={route('admin.users.import')}>
               <Button variant="outline" size="sm"><Upload size={15} /> {t('admin', 'bulk_import')}</Button>
             </Link>

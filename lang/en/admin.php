@@ -72,6 +72,7 @@ return [
 
     // ── User management (CRUD / bulk / import / export) ───────────────────────
     'add_user'             => 'Add User',
+    'create_demo'          => 'Create demo profiles',
     'bulk_import'          => 'Bulk Import',
     'export_csv'          => 'Export CSV',
     'create_user_title'    => 'Add New User',
