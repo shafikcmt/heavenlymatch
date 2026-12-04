@@ -169,9 +169,8 @@ class SettingsController extends Controller
 
         Auth::logout();
 
-        // account_status is an ENUM (active/inactive/suspended/banned) — 'deleted' is not a
-        // valid value and made MySQL reject the update (500). Mark inactive, then soft-delete.
-        $user->forceFill(['account_status' => 'inactive', 'deactivated_at' => now()])->save();
+        // Mark inactive + release email/phone/social ids so the person can sign up again.
+        $user->anonymizeForDeletion();
         $user->delete();
 
         $request->session()->invalidate();
