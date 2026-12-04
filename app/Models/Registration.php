@@ -316,11 +316,14 @@ class Registration extends Authenticatable implements MustVerifyEmail
                 return;
             }
 
-            // Use MAX(id)+1 instead of latest()->first() to reduce (but not eliminate)
-            // the race window. A true fix requires a DB-level sequence or unique retry loop,
-            // but for this platform's registration volume MAX is acceptable.
-            $next = (static::max('id') ?? 0) + 1;
-            $model->registration_id = 'HM' . str_pad((string) $next, 6, '0', STR_PAD_LEFT);
+            // MAX(id)+1 — must include soft-deleted rows (withTrashed), otherwise the ID of a
+            // deleted highest-numbered account is handed out again and collides with the
+            // unique registration_id (500 on signup). Loop guards any remaining clash.
+            $next = (static::withTrashed()->max('id') ?? 0) + 1;
+            do {
+                $candidate = 'HM' . str_pad((string) $next++, 6, '0', STR_PAD_LEFT);
+            } while (static::withTrashed()->where('registration_id', $candidate)->exists());
+            $model->registration_id = $candidate;
         });
     }
 }
