@@ -383,11 +383,6 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                 active={trust.isPremium}
               />
             </div>
-
-            {/* Account & preferences — relocated from the top-bar avatar menu so
-                these controls stay reachable on mobile (where the top-bar menu
-                is hidden and this page is the Profile tab). */}
-            <AccountMenu />
           </aside>
 
           {/* ── Main content ─────────────────────────────────────────── */}
@@ -589,94 +584,6 @@ function TrustBadgeRow({
     <div className={cn('flex items-center gap-2 text-xs', active ? 'text-emerald-700' : 'text-slate-300')}>
       <span className="shrink-0">{icon}</span>
       <span className={active ? 'font-medium' : ''}>{label}</span>
-    </div>
-  )
-}
-
-// ── Account & preferences ─────────────────────────────────────────────────────
-// Everything that used to live in the top-bar avatar dropdown: membership,
-// Settings, Language, Islamic Mode and Logout. Reuses the existing card shell
-// and the icon + label + control/chevron row pattern from UserMenu.
-
-function AccountMenu() {
-  const { t } = useTranslation()
-  const { islamic } = useIslamicMode()
-  const user = usePage<PageProps>().props.auth.user
-  if (!user) return null
-
-  const isPremium = user.membership_status === 'active'
-  const isExpired = user.membership_status === 'expired'
-
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-      <p className="px-4 pt-3 pb-1 text-xs font-semibold text-slate-600 uppercase tracking-wide">
-        {t('common', 'account_menu')}
-      </p>
-
-      {/* Membership: premium status, or an upgrade/renew CTA for everyone else */}
-      {isPremium ? (
-        <div className="flex items-center gap-3 px-4 py-2.5">
-          <span className="h-8 w-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-            <Star size={16} className="text-amber-600 fill-amber-500" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-slate-800 truncate">{t('common', 'menu_plan_premium')}</p>
-            {user.membership_expires && (
-              <p className="text-[11px] text-slate-400">
-                {t('common', 'menu_expires_on', { date: formatDate(user.membership_expires) })}
-              </p>
-            )}
-          </div>
-        </div>
-      ) : (
-        <Link
-          href={route('upgrade.plans')}
-          className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-slate-50"
-        >
-          <span className="h-8 w-8 rounded-lg bg-amber-100 flex items-center justify-center shrink-0">
-            <Crown size={16} className="text-amber-600" />
-          </span>
-          <span className="flex-1 text-sm font-medium text-slate-800">
-            {isExpired ? t('common', 'menu_renews') : t('common', 'menu_upgrade')}
-          </span>
-          <ChevronRight size={16} className="shrink-0 text-slate-300" />
-        </Link>
-      )}
-
-      {/* Settings */}
-      <Link
-        href={route('settings.index')}
-        className="flex items-center gap-3 px-4 py-2.5 border-t border-slate-100 transition-colors hover:bg-slate-50"
-      >
-        <Settings size={16} className="shrink-0 text-slate-400" />
-        <span className="flex-1 text-sm text-slate-700">{t('common', 'settings')}</span>
-        <ChevronRight size={16} className="shrink-0 text-slate-300" />
-      </Link>
-
-      {/* Language switcher — reused as-is, just relocated */}
-      <div className="flex items-center gap-3 px-4 py-2.5 border-t border-slate-100">
-        <Globe size={16} className="shrink-0 text-slate-400" />
-        <span className="flex-1 text-sm text-slate-700">{t('common', 'language')}</span>
-        <LanguageSwitcher />
-      </div>
-
-      {/* Islamic Mode toggle — reused as-is, just relocated */}
-      <div className="flex items-center gap-3 px-4 py-2.5 border-t border-slate-100">
-        <Star size={16} className={cn('shrink-0', islamic ? 'text-emerald-600' : 'text-slate-400')} />
-        <span className="flex-1 text-sm text-slate-700">{t('islamic', 'mode_label')}</span>
-        <IslamicModeToggle showLabel={false} />
-      </div>
-
-      {/* Logout — identical route/method to the old menu */}
-      <Link
-        href={route('logout')}
-        method="post"
-        as="button"
-        className="flex w-full items-center gap-3 px-4 py-2.5 border-t border-slate-100 text-red-600 transition-colors hover:bg-red-50"
-      >
-        <LogOut size={16} className="shrink-0" />
-        <span className="flex-1 text-left text-sm font-medium">{t('common', 'logout')}</span>
-      </Link>
     </div>
   )
 }

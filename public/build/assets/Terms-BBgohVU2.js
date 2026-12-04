@@ -1,0 +1,1 @@
+import{k as e,H as t}from"./app-Bk6zI5eq.js";function r(){return e.jsxs(e.Fragment,{children:[e.jsx(t,{title:"Terms"}),e.jsx("div",{className:"p-8 text-center text-slate-500",children:"Terms — Coming soon"})]})}export{r as default};
