@@ -152,13 +152,6 @@ export function SearchableSelect({
 
   return (
     <div className="flex flex-col gap-1.5" ref={containerRef}>
-      {label && (
-        <label className="text-sm font-medium text-slate-700">
-          {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
-        </label>
-      )}
-
       <div className="relative">
         <button
           ref={triggerRef}
@@ -166,7 +159,10 @@ export function SearchableSelect({
           onClick={() => (open ? setOpen(false) : handleOpen())}
           disabled={disabled}
           className={cn(
-            'w-full flex items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm text-left shadow-sm transition-colors',
+            'w-full flex items-center gap-2 rounded-xl border bg-white px-4 text-sm text-left shadow-sm transition-colors',
+            // With a label the field matches <Input>'s floating-label height, so
+            // selects and inputs line up when they share a row.
+            label ? 'min-h-[3.25rem] py-1.5' : 'py-2.5',
             open
               ? 'border-primary-500 ring-1 ring-primary-500'
               : 'border-slate-300 hover:border-slate-400',
@@ -175,8 +171,16 @@ export function SearchableSelect({
             !disabled && 'cursor-pointer',
           )}
         >
-          <span className={cn('flex-1 truncate', !displayLabel && 'text-slate-400')}>
-            {displayLabel || placeholder || tr('biodata', 'wz_ph_select')}
+          <span className="flex min-w-0 flex-1 flex-col justify-center">
+            {label && (
+              <span className={cn('truncate text-xs leading-tight', open ? 'text-primary-600' : 'text-slate-500')}>
+                {label}
+                {required && <span className="ml-0.5 text-red-500">*</span>}
+              </span>
+            )}
+            <span className={cn('truncate', !displayLabel && 'text-slate-400', label && 'mt-0.5')}>
+              {displayLabel || placeholder || tr('biodata', 'wz_ph_select')}
+            </span>
           </span>
           {value && !disabled && (
             <X
