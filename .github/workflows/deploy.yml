@@ -37,6 +37,9 @@ jobs:
             "php artisan migrate --force && php artisan storage:link || true; php artisan config:cache && php artisan route:cache && php artisan view:cache"
           docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml restart scheduler
 
+      - name: Schema check (reports missing DB columns)
+        run: docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml exec -T app php artisan schema:check || true
+
       - name: Bootstrap admin + demo profiles (first deploy only)
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
