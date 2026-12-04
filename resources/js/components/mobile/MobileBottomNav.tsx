@@ -24,7 +24,7 @@ const ONBOARD_NAV = [
   { key: 'settings', label: 'nav_settings', href: '/settings',         icon: Settings, exact: false },
 ]
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const { unread_notifications, access, auth } = usePage<PageProps>().props
   const { t } = useTranslation()
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
@@ -64,10 +64,14 @@ export function MobileBottomNav() {
         // Nudge dot on the Profile tab while onboarding is incomplete.
         const profileIncomplete =
           isProfile && !!auth.user && (!auth.user.biodata_complete || !auth.user.is_email_verified)
+        const Wrapper = (isProfile && onOpenMenu ? 'button' : Link) as any
+        const wrapperProps = isProfile && onOpenMenu
+          ? { type: 'button', onClick: onOpenMenu }
+          : { href: linkHref }
         return (
-          <Link
+          <Wrapper
             key={key}
-            href={linkHref}
+            {...wrapperProps}
             aria-label={t('common', label) || label}
             className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors active:bg-slate-50"
           >
@@ -101,7 +105,7 @@ export function MobileBottomNav() {
             >
               {t('common', label) || key.charAt(0).toUpperCase() + key.slice(1)}
             </span>
-          </Link>
+          </Wrapper>
         )
       })}
     </nav>

@@ -311,6 +311,28 @@ export default function ProfileShow({
   }
 
   const heroRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
+
+  // The app header hides on scroll-down and returns on scroll-up; keep the
+  // section tabs stuck right beneath it (or at the very top when it is hidden).
+  const [hdrVisible, setHdrVisible] = useState(true)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y > last && y > 80) setHdrVisible(false)
+      else if (y < last) setHdrVisible(true)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Keep the highlighted tab visible inside the horizontally-scrolling row.
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>('[aria-current="true"]')
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [activeSection])
 
   // Scrollspy — highlight the section currently under the sticky tab row. All
   // five sections render at once now, so this only drives the active icon.
@@ -325,7 +347,7 @@ export default function ProfileShow({
         if (inView[0]) setActiveSection(inView[0].target.id)
       },
       // Active band sits just below the sticky tab row (~110px) down to 30% vh.
-      { rootMargin: '-130px 0px -65% 0px', threshold: 0 },
+      { rootMargin: '-120px 0px -60% 0px', threshold: 0 },
     )
     keys.forEach(k => {
       const el = document.getElementById(k)
@@ -352,8 +374,20 @@ export default function ProfileShow({
   const age = biodata?.birth_date ? calcAge(biodata.birth_date) : null
   const displayPhotos = photos.length > 0 ? photos : []
   const activePhoto = displayPhotos[photoIdx] ?? null
-  const prevPhoto = () => setPhotoIdx(i => Math.max(0, i - 1))
-  const nextPhoto = () => setPhotoIdx(i => Math.min(displayPhotos.length - 1, i + 1))
+  const sliderRef = useRef<HTMLDivElement>(null)
+  const goToPhoto = (i: number) => {
+    const el = sliderRef.current
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' })
+    setPhotoIdx(i)
+  }
+  const onSliderScroll = () => {
+    const el = sliderRef.current
+    if (!el || el.clientWidth === 0) return
+    const i = Math.round(el.scrollLeft / el.clientWidth)
+    if (i !== photoIdx) setPhotoIdx(i)
+  }
+  const prevPhoto = () => goToPhoto(Math.max(0, photoIdx - 1))
+  const nextPhoto = () => goToPhoto(Math.min(displayPhotos.length - 1, photoIdx + 1))
 
   const sendInterest = () => {
     if (sent) return
@@ -730,16 +764,27 @@ export default function ProfileShow({
             <div className="overflow-hidden bg-white shadow-card ring-1 ring-slate-100 lg:rounded-2xl">
               {/* Photo */}
               <div ref={heroRef} className="relative aspect-[4/5] max-h-[78vh] w-full bg-slate-100 sm:aspect-[4/3] lg:aspect-[4/5] lg:max-h-none">
-                <BlurredPhoto
-                  src={activePhoto?.url}
-                  alt={profile.name}
-                  gender={profile.gender}
-                  blurred={!!activePhoto?.blurred}
-                  accessStatus={accessStatus}
-                  onRequestAccess={requestPhotoAccessFn}
-                  rounded="rounded-none"
-                  className="absolute inset-0 h-full w-full"
-                />
+                {/* Swipeable photo slider (snap scroll) — one slide per photo */}
+                <div
+                  ref={sliderRef}
+                  onScroll={onSliderScroll}
+                  className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto scroll-smooth scrollbar-none"
+                >
+                  {(displayPhotos.length > 0 ? displayPhotos : [null]).map((ph, i) => (
+                    <div key={i} className="relative h-full w-full shrink-0 snap-center">
+                      <BlurredPhoto
+                        src={ph?.url}
+                        alt={profile.name}
+                        gender={profile.gender}
+                        blurred={!!ph?.blurred}
+                        accessStatus={accessStatus}
+                        onRequestAccess={requestPhotoAccessFn}
+                        rounded="rounded-none"
+                        className="absolute inset-0 h-full w-full"
+                      />
+                    </div>
+                  ))}
+                </div>
 
                 <button
                   onClick={() => window.history.back()}
@@ -752,18 +797,21 @@ export default function ProfileShow({
                 {displayPhotos.length > 1 && (
                   <>
                     {photoIdx > 0 && (
-                      <button onClick={prevPhoto} aria-label={t('common', 'previous')} className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                      <button onClick={prevPhoto} aria-label={t('common', 'previous')} className="absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm sm:flex">
                         <ChevronLeft size={18} />
                       </button>
                     )}
                     {photoIdx < displayPhotos.length - 1 && (
-                      <button onClick={nextPhoto} aria-label={t('common', 'next')} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                      <button onClick={nextPhoto} aria-label={t('common', 'next')} className="absolute right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm sm:flex">
                         <ChevronRight size={18} />
                       </button>
                     )}
+                    <span className="absolute right-3 bottom-3 rounded-full bg-black/45 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                      {photoIdx + 1} / {displayPhotos.length}
+                    </span>
                     <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
                       {displayPhotos.map((_, i) => (
-                        <button key={i} onClick={() => setPhotoIdx(i)} aria-label={`${i + 1}`} className={cn('h-1.5 rounded-full transition-all', i === photoIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/60')} />
+                        <button key={i} onClick={() => goToPhoto(i)} aria-label={`${i + 1}`} className={cn('h-1.5 rounded-full transition-all', i === photoIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/60')} />
                       ))}
                     </div>
                   </>
@@ -828,11 +876,12 @@ export default function ProfileShow({
             )}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
-            <article className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-100">
+            <article className="overflow-clip rounded-2xl bg-white shadow-card ring-1 ring-slate-100">
               {sections.length > 2 && (
                 <nav
                   aria-label={t('dashboard', 'profile_sections_nav')}
-                  className="sticky top-0 z-20 overflow-x-auto border-b border-slate-100 bg-white/95 px-3 py-2 backdrop-blur scrollbar-none"
+                  ref={navRef}
+                  className={cn('sticky z-20 overflow-x-auto border-b border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur transition-[top] duration-300 scrollbar-none', hdrVisible ? 'top-16' : 'top-0')}
                 >
                   <ul className="flex gap-1.5">
                     {sections.map(s => (
