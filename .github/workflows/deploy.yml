@@ -40,6 +40,8 @@ jobs:
           $C config:cache
           $C route:cache
           $C view:cache
+          # Make sure nginx is on the freshly created app container.
+          docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml restart web
           docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml restart scheduler
 
       - name: Schema check (reports missing DB columns)
