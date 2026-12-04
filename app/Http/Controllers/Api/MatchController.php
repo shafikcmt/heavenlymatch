@@ -94,7 +94,8 @@ class MatchController extends Controller
             ->whereHas('registration', fn ($q) =>
                 $q->where('account_status', 'active')->whereNull('deactivated_at')
             )
-            ->where('registration_id', '!=', $user->registration_id);
+            ->where('registration_id', '!=', $user->registration_id)
+            ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor($user->registration_id));
 
         // ── Basic Filters (all users) ────────────────────────────────────
         if (! empty($validated['age_min']) || ! empty($validated['age_max'])) {

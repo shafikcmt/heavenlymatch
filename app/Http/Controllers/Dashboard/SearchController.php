@@ -82,7 +82,8 @@ class SearchController extends Controller
             ->where('status', 'approved')
             ->where('is_completed', true)
             ->where('registration_id', '!=', $user->registration_id)
-            ->whereHas('registration', fn($q) => $q->where('account_status', 'active'));
+            ->whereHas('registration', fn($q) => $q->where('account_status', 'active'))
+            ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor($user->registration_id));
 
         if ($genderFilter) {
             $query->whereHas('registration', fn($q) => $q->where('gender', $genderFilter));
@@ -351,7 +352,8 @@ class SearchController extends Controller
             ->where('status', 'approved')
             ->where('is_completed', true)
             ->where('registration_id', '!=', $user->registration_id)
-            ->whereHas('registration', fn ($r) => $r->where('account_status', 'active'));
+            ->whereHas('registration', fn ($r) => $r->where('account_status', 'active'))
+            ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor($user->registration_id));
 
         if ($genderFilter) {
             $query->whereHas('registration', fn ($r) => $r->where('gender', $genderFilter));

@@ -150,6 +150,11 @@ class InboxController extends Controller
             'body' => ['required', 'string', 'max:2000'],
         ]);
 
+        $otherId = $conversation->user_a_id === $myId ? $conversation->user_b_id : $conversation->user_a_id;
+        if (\App\Models\ProfileBlock::blockedBetween($myId, (string) $otherId)) {
+            return response()->json(['message' => __('settings.blocked_cannot_message')], 403);
+        }
+
         $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id'       => $myId,

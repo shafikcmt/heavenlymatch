@@ -26,7 +26,8 @@ class ProfileViewController extends Controller
     {
         $profile = Registration::with('biodata')
             ->where('registration_id', $registrationId)
-            ->where('account_status', 'active')
+            ->where(fn ($q) => $q->where('account_status', 'active')
+                ->orWhere('registration_id', Auth::user()?->registration_id ?? '-'))
             ->firstOrFail();
 
         $biodata  = $profile->biodata;
@@ -34,6 +35,12 @@ class ProfileViewController extends Controller
         /** @var Registration|null $viewer */
         $viewer   = Auth::user();
         $viewerId = $viewer?->registration_id;
+
+        // Blocked in either direction → profile is unavailable.
+        if ($viewerId && $viewerId !== $registrationId
+            && \App\Models\ProfileBlock::blockedBetween($viewerId, $registrationId)) {
+            abort(404);
+        }
 
         if ($viewerId && $viewerId !== $registrationId) {
             // One "viewed" record per (viewer, profile); repeat visits just bump

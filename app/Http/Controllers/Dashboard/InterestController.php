@@ -102,6 +102,9 @@ class InterestController extends Controller
             ->where('account_status', 'active')
             ->whereHas('biodata', fn($q) => $q->where('status', 'approved'))
             ->exists();
+        if ($receiverOk && \App\Models\ProfileBlock::blockedBetween($user->registration_id, $validated['receiver_id'])) {
+            $receiverOk = false;
+        }
         if (!$receiverOk) {
             return back()->with('error', __('common.error'));
         }

@@ -191,7 +191,12 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/upgrade/success',       [\App\Http\Controllers\Payment\PaymentController::class, 'success'])->name('upgrade.success');
 
         // Settings
-        Route::get('/settings',             [SettingsController::class, 'index'])->name('settings.index');
+        Route::get('/settings/{section?}',  [SettingsController::class, 'index'])->name('settings.index')
+            ->whereIn('section', SettingsController::SECTIONS);
+        Route::post('/settings/block',      [SettingsController::class, 'block'])->name('settings.block');
+        Route::post('/settings/ignore',     [SettingsController::class, 'ignore'])->name('settings.ignore');
+        Route::delete('/settings/mark/{targetId}', [SettingsController::class, 'unmark'])->name('settings.unmark');
+        Route::post('/settings/visibility', [SettingsController::class, 'visibility'])->name('settings.visibility');
         Route::put('/settings/profile',     [SettingsController::class, 'updateProfile'])->name('settings.profile');
         Route::put('/settings/password',    [SettingsController::class, 'updatePassword'])->name('settings.password');
         Route::delete('/settings/account',  [SettingsController::class, 'deleteAccount'])->name('settings.delete');
