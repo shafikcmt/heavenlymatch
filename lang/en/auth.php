@@ -174,4 +174,7 @@ return [
     'login_trust_subtitle'   => 'Your halal journey continues. May Allah bless your search.',
     'login_privacy_notice'   => 'Your data is encrypted and never shared',
 
+    'step_n_of' => 'Step :n of :total',
+    'terms_agree_pre' => 'I agree to the',
+    'terms_agree_and' => 'and',
 ];

@@ -317,20 +317,6 @@ export default function Register() {
           — {t('auth', 'trust_quote_author')}
         </p>
       </div>
-
-      {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { value: '50K+', label: 'Members' },
-          { value: '2K+',  label: 'Marriages' },
-          { value: '4.8★', label: 'Rated' },
-        ].map(s => (
-          <div key={s.label} className="rounded-xl bg-white border border-slate-100 py-3 text-center shadow-sm">
-            <p className="text-lg font-bold text-primary-700">{s.value}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{s.label}</p>
-          </div>
-        ))}
-      </div>
     </div>
   )
 
@@ -338,33 +324,23 @@ export default function Register() {
     <GuestLayout panel={panel}>
       <Head title="Register" />
 
-      {/* Step indicator */}
-      <div className="flex items-center justify-center gap-2 mb-8">
-        {STEPS.map((s, i) => (
-          <div key={s.number} className="flex items-center gap-2">
-            <div
-              className={cn(
-                'h-8 w-8 rounded-full flex items-center justify-center text-sm font-bold transition-all',
-                step > s.number
-                  ? 'bg-emerald-500 text-white'
-                  : step === s.number
-                    ? 'bg-primary-600 text-white'
-                    : 'bg-slate-200 text-slate-400',
-              )}
-            >
-              {step > s.number ? <CheckCircle size={16} /> : s.number}
-            </div>
-            <span className={cn('text-xs font-medium hidden sm:block', step === s.number ? 'text-slate-900' : 'text-slate-400')}>
-              {s.label}
-            </span>
-            {i < STEPS.length - 1 && (
-              <div className={cn('w-8 h-0.5', step > s.number ? 'bg-emerald-400' : 'bg-slate-200')} />
-            )}
-          </div>
-        ))}
+      {/* Step indicator: label + segmented bar */}
+      <div className="mb-5">
+        <div className="mb-2 flex items-baseline justify-between">
+          <p className="text-sm font-semibold text-slate-900">{STEPS[step - 1]?.label}</p>
+          <p className="text-xs text-slate-500">{t('auth', 'step_n_of', { n: step, total: STEPS.length })}</p>
+        </div>
+        <div className="flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step}>
+          {STEPS.map(s => (
+            <span
+              key={s.number}
+              className={cn('h-1.5 flex-1 rounded-full transition-colors', step >= s.number ? 'bg-primary-600' : 'bg-slate-200')}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-card">
+      <div className="rounded-2xl bg-white p-5 shadow-card ring-1 ring-slate-100 sm:p-8">
         <form onSubmit={submit} className="space-y-5">
 
           {/* ── Step 1: Account ── */}
@@ -558,18 +534,23 @@ export default function Register() {
 
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">{t('auth', 'profile_for')}</p>
-                <select
-                  value={data.profile_created_for}
-                  onChange={e => setData('profile_created_for', e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-                >
-                  <option value="self">{t('auth', 'for_self')}</option>
-                  <option value="son">{t('auth', 'for_son')}</option>
-                  <option value="daughter">{t('auth', 'for_daughter')}</option>
-                  <option value="brother">{t('auth', 'for_brother')}</option>
-                  <option value="sister">{t('auth', 'for_sister')}</option>
-                  <option value="relative">{t('auth', 'for_relative')}</option>
-                </select>
+                <div className="flex flex-wrap gap-2">
+                  {(['self', 'son', 'daughter', 'brother', 'sister', 'relative'] as const).map(v => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setData('profile_created_for', v)}
+                      className={cn(
+                        'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
+                        data.profile_created_for === v
+                          ? 'border-primary-600 bg-primary-50 text-primary-700'
+                          : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                      )}
+                    >
+                      {t('auth', `for_${v}`)}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* ── Mobile number (+ OTP when verification is enabled) ── */}
@@ -688,15 +669,15 @@ export default function Register() {
             <>
               <p className="text-sm font-medium text-slate-700 mb-1">{t('auth', 'choose_experience')}</p>
 
-              <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-3.5">
                 {([
                   {
                     mode: 'general' as const,
                     icon: '🌐',
                     label: t('auth', 'mode_general_title'),
                     description: t('auth', 'mode_general_desc'),
-                    color: 'border-blue-200 hover:border-blue-400',
-                    selected: 'border-blue-600 bg-blue-50',
+                    color: 'border-slate-200 hover:border-slate-300',
+                    selected: 'border-primary-600 bg-primary-50',
                     badge: null as string | null,
                   },
                   {
@@ -704,8 +685,8 @@ export default function Register() {
                     icon: '☪️',
                     label: t('auth', 'mode_islamic_title'),
                     description: t('auth', 'mode_islamic_desc'),
-                    color: 'border-emerald-200 hover:border-emerald-400',
-                    selected: 'border-emerald-600 bg-emerald-50',
+                    color: 'border-slate-200 hover:border-slate-300',
+                    selected: 'border-primary-600 bg-primary-50',
                     badge: t('auth', 'mode_islamic_badge') as string | null,
                   },
                 ]).map(m => (
@@ -738,11 +719,11 @@ export default function Register() {
                   className="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                 />
                 <span className="text-sm text-slate-600">
-                  I agree to the{' '}
+                  {t('auth', 'terms_agree_pre')}{' '}
                   <Link href="/terms" className="text-primary-600 hover:underline" target="_blank">
                     {t('auth', 'terms_link')}
                   </Link>{' '}
-                  and{' '}
+                  {t('auth', 'terms_agree_and')}{' '}
                   <Link href="/privacy" className="text-primary-600 hover:underline" target="_blank">
                     {t('auth', 'privacy_link')}
                   </Link>
@@ -750,12 +731,12 @@ export default function Register() {
               </label>
 
               <div className="flex gap-3">
-                <Button type="button" variant="outline" className="flex-1" onClick={back}>
+                <Button type="button" variant="outline" className="px-5" onClick={back}>
                   ← {t('auth', 'btn_back')}
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1"
+                  className="flex-1 whitespace-nowrap px-4"
                   size="lg"
                   isLoading={processing}
                   disabled={!data.terms_accepted}

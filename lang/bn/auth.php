@@ -165,4 +165,7 @@ return [
     'login_trust_subtitle'   => 'আপনার হালাল যাত্রা এখানেই চলতে থাকে। আল্লাহ আপনার সন্ধান কবুল করুন।',
     'login_privacy_notice'   => 'আপনার তথ্য এনক্রিপ্টেড এবং কখনো শেয়ার করা হয় না',
 
+    'step_n_of' => 'ধাপ :n / :total',
+    'terms_agree_pre' => 'আমি সম্মত আছি:',
+    'terms_agree_and' => 'এবং',
 ];
