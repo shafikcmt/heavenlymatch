@@ -142,6 +142,11 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
 
         {/* Nav */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 pb-20 lg:pb-4">
+<<<<<<< HEAD
+          {/* Primary links already live in the top tabs + bottom bar on phones → desktop only */}
+          <div className="hidden space-y-1 lg:block">
+=======
+>>>>>>> origin/master
           {navItems.map(({ label, href, icon: Icon }) => {
             const active = isActive(href)
             return (
@@ -163,10 +168,18 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
               </Link>
             )
           })}
+<<<<<<< HEAD
+          </div>
+
+          {/* Account categories — mobile drawer only */}
+          <div className="lg:hidden">
+            <p className="mb-1 mt-1 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t('common', 'my_profile')}</p>
+=======
 
           {/* Account categories — mobile drawer only */}
           <div className="lg:hidden">
             <p className="mb-1 mt-4 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t('common', 'my_profile')}</p>
+>>>>>>> origin/master
             {accountItems.map(({ label, href, icon: Icon }) => {
               const active = currentPath === href
               const danger = href.endsWith('/delete')
