@@ -1,13 +1,15 @@
 /// <reference path="../types/ziggy.d.ts" />
-import { Link, usePage } from '@inertiajs/react'
+import { Link, router, usePage } from '@inertiajs/react'
 import {
   Home, Search, Heart, MessageCircle, Star, Sparkles, Crown,
   FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X, Users,
+  User, UserCog, Shield, Ban, XCircle, Lock, EyeOff, Trash2, LogOut,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { PageProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 interface Props {
   /** Desktop-only: collapse the rail to icons. Ignored by the mobile drawer. */
@@ -69,6 +71,20 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         biodataItem,
       ]
 
+  // Mobile-only account menu (same categories as Settings, one tap each).
+  const user = auth.user
+  const avatarSrc = user?.photo_url ?? `/images/avatar-${user?.gender === 'female' ? 'female' : 'male'}.svg`
+  const accountItems: SidebarItem[] = [
+    { label: t('common', 'my_profile'),       href: '/dashboard/profile',     icon: User },
+    { label: t('settings', 'menu_account'),   href: '/settings/account',      icon: UserCog },
+    { label: t('settings', 'menu_privacy'),   href: '/settings/privacy',      icon: Shield },
+    { label: t('settings', 'menu_blocked'),   href: '/settings/blocked',      icon: Ban },
+    { label: t('settings', 'menu_ignored'),   href: '/settings/ignored',      icon: XCircle },
+    { label: t('settings', 'menu_password'),  href: '/settings/password',     icon: Lock },
+    { label: t('settings', 'menu_visibility'),href: '/settings/visibility',   icon: EyeOff },
+    { label: t('settings', 'menu_delete'),    href: '/settings/delete',       icon: Trash2 },
+  ]
+
   const isActive = (href: string) => {
     // Keep the generic Search item from also lighting up on /search/opposite,
     // which has its own dedicated nav entry.
@@ -113,8 +129,19 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
           </button>
         </div>
 
+        {/* Mobile: who am I (tap → my profile) */}
+        {user && (
+          <Link href="/dashboard/profile" onClick={onCloseMobile} className="flex items-center gap-3 border-b border-slate-100 bg-primary-50/50 px-4 py-3 lg:hidden">
+            <img src={avatarSrc} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-slate-900">{user.name}</span>
+              <span className="block truncate font-mono text-xs text-slate-500">{user.registration_id}</span>
+            </span>
+          </Link>
+        )}
+
         {/* Nav */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4 pb-20 lg:pb-4">
           {navItems.map(({ label, href, icon: Icon }) => {
             const active = isActive(href)
             return (
@@ -136,6 +163,41 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
               </Link>
             )
           })}
+
+          {/* Account categories — mobile drawer only */}
+          <div className="lg:hidden">
+            <p className="mb-1 mt-4 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{t('common', 'my_profile')}</p>
+            {accountItems.map(({ label, href, icon: Icon }) => {
+              const active = currentPath === href
+              const danger = href.endsWith('/delete')
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onCloseMobile}
+                  className={cn(
+                    'flex items-center gap-3 rounded-xl border-l-2 px-3 py-2.5 text-sm font-medium transition-colors',
+                    active ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-transparent hover:bg-slate-100',
+                    danger ? 'text-red-600' : 'text-slate-600 hover:text-slate-900',
+                  )}
+                >
+                  <Icon size={18} className={cn('shrink-0', danger ? 'text-red-400' : active ? 'text-primary-700' : 'text-slate-400')} />
+                  <span>{label}</span>
+                </Link>
+              )
+            })}
+            <div className="mt-2 flex items-center justify-between px-3 py-1.5">
+              <LanguageSwitcher />
+            </div>
+            <button
+              type="button"
+              onClick={() => { onCloseMobile(); router.post('/logout') }}
+              className="flex w-full items-center gap-3 rounded-xl border-l-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+            >
+              <LogOut size={18} className="shrink-0 text-slate-400" />
+              <span>{t('settings', 'menu_logout')}</span>
+            </button>
+          </div>
         </nav>
 
         {/* Footer: completion nudge + collapse toggle */}

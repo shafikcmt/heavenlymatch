@@ -121,7 +121,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      <MobileBottomNav />
+      <MobileBottomNav onOpenMenu={() => setSidebarOpen(true)} />
 
       {/* Command palette (⌘K) — only for approved users with full access */}
       {fullAccess && <CommandPalette open={cmdkOpen} onClose={closeCmdk} />}
