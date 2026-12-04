@@ -177,4 +177,5 @@ return [
     'step_n_of' => 'Step :n of :total',
     'terms_agree_pre' => 'I agree to the',
     'terms_agree_and' => 'and',
+    'profile_gender_other' => 'The person is a',
 ];

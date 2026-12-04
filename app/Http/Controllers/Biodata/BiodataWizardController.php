@@ -78,6 +78,9 @@ class BiodataWizardController extends Controller
                 'name'   => $user->name,
                 'gender' => $user->gender,
                 'mode'   => $user->platform_mode,
+                // Gender may be corrected until the biodata is approved (it drives
+                // which questions are asked and who the profile is matched with).
+                'can_change_gender' => ($biodata->status ?? null) !== 'approved',
             ],
             // Admin-defined custom fields (Phase E3) — appended to their section's step.
             'customFields' => $this->fields->customWizardFields(),
@@ -89,6 +92,56 @@ class BiodataWizardController extends Controller
             ]),
             ...$photoData,
         ]);
+    }
+
+    /** Columns that only make sense for one gender; cleared when the gender is corrected. */
+    private const MALE_ONLY_COLUMNS = [
+        'beard_info', 'beard_since', 'pants_above_ankle',
+        'wife_in_veil', 'wife_study_allowed', 'wife_job_allowed',
+        'expect_gift_from_bride', 'gift_expectation_details',
+    ];
+    private const FEMALE_ONLY_COLUMNS = [
+        'hijab_info', 'niqab_since', 'purdah_details',
+        'wants_to_work', 'continue_study', 'continue_job', 'preferred_living',
+    ];
+
+    /** Correct a wrongly chosen gender (e.g. registered for a son/daughter) before approval. */
+    public function changeGender(Request $request): RedirectResponse
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        $data = $request->validate(['gender' => 'required|in:male,female']);
+
+        $biodata = $user->biodata;
+        if (($biodata->status ?? null) === 'approved') {
+            return back()->with('error', __('biodata.gender_locked'));
+        }
+
+        if ($data['gender'] !== $user->gender) {
+            $user->forceFill([
+                'gender'      => $data['gender'],
+                'looking_for' => $data['gender'] === 'male' ? 'bride' : 'groom',
+            ])->save();
+
+            if ($biodata) {
+                // Drop answers that belong to the other gender's questions.
+                $clear = $data['gender'] === 'male' ? self::FEMALE_ONLY_COLUMNS : self::MALE_ONLY_COLUMNS;
+                $reset = [];
+                foreach ($clear as $col) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('biodatas', $col)) {
+                        $reset[$col] = null;
+                    }
+                }
+                if (in_array($biodata->marital_substatus, ['widow', 'widower'], true)) {
+                    $reset['marital_substatus'] = null;
+                }
+                if ($reset) {
+                    $biodata->forceFill($reset)->save();
+                }
+            }
+        }
+
+        return back()->with('success', __('biodata.gender_changed'));
     }
 
     public function save(Request $request, int $step): RedirectResponse

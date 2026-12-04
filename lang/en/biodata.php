@@ -726,4 +726,11 @@ return [
     'lvl_post_graduation' => 'Post-graduate',
     'lvl_below_ssc' => 'Below SSC',
     'lvl_hafez' => 'Hafez',
+    'gender_locked' => 'Gender cannot be changed after the biodata is approved. Contact support if needed.',
+    'gender_changed' => 'Gender updated. You will now see the right questions.',
+    'gender_card_title' => 'Whose biodata is this?',
+    'gender_groom' => 'Groom (male)',
+    'gender_bride' => 'Bride (female)',
+    'gender_card_hint' => 'If this is wrong, change it — the questions will follow.',
+    'gender_change_confirm' => 'Changing gender clears answers that belong to the other gender (e.g. beard / hijab). Continue?',
 ];

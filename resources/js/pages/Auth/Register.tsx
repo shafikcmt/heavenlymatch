@@ -70,7 +70,10 @@ export default function Register() {
     const prefillMobile = params.get('mobile_number')
     const validFor = ['self', 'son', 'daughter', 'brother', 'sister', 'relative']
     if (prefillName) setData('name', prefillName)
-    if (prefillFor && validFor.includes(prefillFor)) setData('profile_created_for', prefillFor)
+    if (prefillFor && validFor.includes(prefillFor)) {
+      const g = ({ son: 'male', brother: 'male', daughter: 'female', sister: 'female' } as Record<string, 'male' | 'female'>)[prefillFor]
+      setData(d => ({ ...d, profile_created_for: prefillFor, gender: g ?? d.gender }))
+    }
     if (prefillMobile) setData('mobile_number', prefillMobile)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -264,6 +267,17 @@ export default function Register() {
     }
     if (step < 3) { next(); return }
     post(route('register'))
+  }
+
+  // Who the biodata is for decides the gender when it is unambiguous
+  // (son/brother → male, daughter/sister → female), so it can't be picked wrongly.
+  const GENDER_FOR: Record<string, 'male' | 'female' | undefined> = {
+    son: 'male', brother: 'male', daughter: 'female', sister: 'female',
+  }
+  const genderLocked = !!GENDER_FOR[data.profile_created_for]
+  const chooseProfileFor = (v: string) => {
+    const g = GENDER_FOR[v]
+    setData(d => ({ ...d, profile_created_for: v, gender: g ?? d.gender }))
   }
 
   const STEPS = [
@@ -509,37 +523,13 @@ export default function Register() {
           {step === 2 && (
             <>
               <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">
-                  {t('auth', 'i_am_a')} <span className="text-red-500">*</span>
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  {(['male', 'female'] as const).map(g => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setData('gender', g)}
-                      className={cn(
-                        'rounded-xl border-2 py-4 text-sm font-semibold transition-all',
-                        data.gender === g
-                          ? 'border-primary-600 bg-primary-50 text-primary-700'
-                          : 'border-slate-200 text-slate-600 hover:border-slate-300',
-                      )}
-                    >
-                      {g === 'male' ? t('auth', 'groom') : t('auth', 'bride')}
-                    </button>
-                  ))}
-                </div>
-                {errors.gender && <p className="mt-1 text-xs text-red-600">{errors.gender}</p>}
-              </div>
-
-              <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">{t('auth', 'profile_for')}</p>
                 <div className="flex flex-wrap gap-2">
                   {(['self', 'son', 'daughter', 'brother', 'sister', 'relative'] as const).map(v => (
                     <button
                       key={v}
                       type="button"
-                      onClick={() => setData('profile_created_for', v)}
+                      onClick={() => chooseProfileFor(v)}
                       className={cn(
                         'rounded-full border px-4 py-2 text-sm font-medium transition-colors',
                         data.profile_created_for === v
@@ -552,6 +542,31 @@ export default function Register() {
                   ))}
                 </div>
               </div>
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">
+                  {data.profile_created_for === 'self' ? t('auth', 'i_am_a') : t('auth', 'profile_gender_other')} <span className="text-red-500">*</span>
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {(['male', 'female'] as const).map(g => (
+                    <button
+                      key={g}
+                      type="button"
+                      disabled={genderLocked && !(data.gender === g)}
+                      onClick={() => setData('gender', g)}
+                      className={cn(
+                        'rounded-xl border-2 py-4 text-sm font-semibold transition-all disabled:opacity-40',
+                        data.gender === g
+                          ? 'border-primary-600 bg-primary-50 text-primary-700'
+                          : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                      )}
+                    >
+                      {g === 'male' ? t('auth', 'groom') : t('auth', 'bride')}
+                    </button>
+                  ))}
+                </div>
+                {errors.gender && <p className="mt-1 text-xs text-red-600">{errors.gender}</p>}
+              </div>
+
 
               {/* ── Mobile number (+ OTP when verification is enabled) ── */}
               {requirePhoneVerification ? (
