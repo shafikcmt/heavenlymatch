@@ -1,7 +1,7 @@
 /// <reference path="../types/ziggy.d.ts" />
 import { Link, usePage } from '@inertiajs/react'
 import { useEffect, useRef, useState } from 'react'
-import { Search, Bell, Menu, X, Crown } from 'lucide-react'
+import { Search, Bell, Crown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import type { PageProps } from '@/types'
@@ -64,34 +64,11 @@ export default function SmartHeader({ onOpenSidebar, onOpenSearch, sidebarOpen, 
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/20 bg-white/80 px-4 backdrop-blur-xl transition-[transform,box-shadow] duration-300 motion-reduce:transition-none lg:px-6',
+        'sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-white/20 bg-white/80 pl-3 pr-4 backdrop-blur-xl transition-[transform,box-shadow] duration-300 motion-reduce:transition-none lg:px-6',
         scrolled && 'shadow-md',
         isHidden && '-translate-y-full',
       )}
     >
-      {/* Hamburger (mobile) opens the sidebar drawer — morphs ☰ ↔ ✕ */}
-      <button
-        onClick={onOpenSidebar}
-        aria-label={t('common', 'menu')}
-        aria-expanded={sidebarOpen}
-        className="relative h-[22px] w-[22px] text-slate-600 hover:text-slate-900 lg:hidden"
-      >
-        <Menu
-          size={22}
-          className={cn(
-            'absolute inset-0 transition-all duration-200 motion-reduce:transition-none',
-            sidebarOpen ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100',
-          )}
-        />
-        <X
-          size={22}
-          className={cn(
-            'absolute inset-0 transition-all duration-200 motion-reduce:transition-none',
-            sidebarOpen ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0',
-          )}
-        />
-      </button>
-
       {/* Logo — mobile only (desktop logo lives in the sidebar) */}
       <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
         <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600">
