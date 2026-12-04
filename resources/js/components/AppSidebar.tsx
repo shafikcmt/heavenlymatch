@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils'
 import type { PageProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
+import { Crown as CrownIcon, Star as StarIcon } from 'lucide-react'
 
 interface Props {
   /** Desktop-only: collapse the rail to icons. Ignored by the mobile drawer. */
@@ -189,8 +191,25 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
                 </Link>
               )
             })}
-            <div className="mt-2 flex items-center justify-between px-3 py-1.5">
-              <LanguageSwitcher />
+            <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+              {user?.membership_status === 'active' ? (
+                <div className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-amber-700">
+                  <StarIcon size={18} className="fill-amber-400 text-amber-500" />
+                  {t('common', 'menu_plan_premium')}
+                </div>
+              ) : (
+                <Link href="/upgrade" onClick={onCloseMobile} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-amber-700 hover:bg-amber-50">
+                  <CrownIcon size={18} className="text-amber-500" />
+                  {user?.membership_status === 'expired' ? t('common', 'menu_renews') : t('common', 'menu_upgrade')}
+                </Link>
+              )}
+              <div className="flex items-center justify-between gap-3 px-3 py-1.5">
+                <span className="text-sm text-slate-600">{t('islamic', 'mode_label')}</span>
+                <IslamicModeToggle showLabel={false} />
+              </div>
+              <div className="flex items-center justify-between px-3 py-1.5">
+                <LanguageSwitcher />
+              </div>
             </div>
             <button
               type="button"

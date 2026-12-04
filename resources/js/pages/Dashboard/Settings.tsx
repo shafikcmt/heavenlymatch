@@ -7,7 +7,7 @@ import { RadioCard } from '@/components/ui/RadioCard'
 import { useTranslation } from '@/lib/i18n'
 import {
   CheckCircle, AlertCircle, Shield, Lock, Trash2, UserCog, EyeOff, Ban, XCircle,
-  LogOut, ChevronRight, ArrowLeft, UserCheck,
+  LogOut, ChevronRight, UserCheck,
 } from 'lucide-react'
 import type { PageProps } from '@/types'
 
@@ -70,11 +70,6 @@ export default function Settings({ user, section, blocked, ignored }: Props) {
       <div className="max-w-5xl mx-auto px-4 py-6 md:py-8">
 
         <div className="mb-5 flex items-center gap-3">
-          {section && (
-            <Link href={route('settings.index')} className="md:hidden -ml-1 p-1.5 rounded-lg text-slate-600 hover:bg-slate-100" aria-label={t('settings', 'menu_back')}>
-              <ArrowLeft size={20} />
-            </Link>
-          )}
           <div>
             <h1 className="text-2xl font-bold text-slate-900">{t('settings', 'title')}</h1>
             <p className="text-sm text-slate-500 mt-0.5 hidden sm:block">{t('settings', 'page_subtitle')}</p>
@@ -84,7 +79,7 @@ export default function Settings({ user, section, blocked, ignored }: Props) {
         <div className="md:grid md:grid-cols-[17rem_1fr] md:gap-6 items-start">
 
           {/* ── Menu ── */}
-          <nav className={`${section ? 'hidden md:block' : ''} rounded-2xl border border-slate-200 bg-white overflow-hidden mb-6 md:mb-0 md:sticky md:top-20`}>
+          <nav className={`hidden md:block rounded-2xl border border-slate-200 bg-white overflow-hidden mb-6 md:mb-0 md:sticky md:top-20`}>
             {menu.map(m => {
               const on = active === m.key
               return (
@@ -115,7 +110,7 @@ export default function Settings({ user, section, blocked, ignored }: Props) {
           </nav>
 
           {/* ── Content ── */}
-          <div className={`${section ? '' : 'hidden md:block'} space-y-6 min-w-0`}>
+          <div className="space-y-6 min-w-0">
 
         {user.is_deactivated && (
           <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
