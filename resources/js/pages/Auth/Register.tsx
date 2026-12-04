@@ -266,7 +266,14 @@ export default function Register() {
       return
     }
     if (step < 3) { next(); return }
-    post(route('register'))
+    post(route('register'), {
+      // Errors on fields from earlier steps would otherwise be invisible on step 3.
+      onError: errs => {
+        const keys = Object.keys(errs)
+        if (keys.some(k => ['name', 'email', 'password', 'password_confirmation'].includes(k))) setStep(1)
+        else if (keys.length > 0 && !keys.every(k => ['terms', 'platform_mode'].includes(k))) setStep(2)
+      },
+    })
   }
 
   // Who the biodata is for decides the gender when it is unambiguous

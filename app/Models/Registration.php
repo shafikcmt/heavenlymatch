@@ -226,6 +226,23 @@ class Registration extends Authenticatable implements MustVerifyEmail
         ])->save();
     }
 
+    /**
+     * Account deletion: soft-delete the row but release every unique identifier so the
+     * same email / phone / social account can register again, and drop personal contact data.
+     */
+    public function anonymizeForDeletion(): void
+    {
+        $this->forceFill([
+            'account_status'           => 'inactive',
+            'deactivated_at'           => now(),
+            'email'                    => 'deleted+' . $this->id . '.' . substr(md5((string) microtime(true)), 0, 8) . '@deleted.invalid',
+            'mobile_number'            => null,
+            'google_id'                => null,
+            'provider_id'              => null,
+            'email_verification_token' => null,
+        ])->save();
+    }
+
     public function setRole(string $role): void
     {
         $this->forceFill(['role' => $role])->save();
