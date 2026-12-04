@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
 
     'home_title'   => 'HeavenlyMatch — Halal Matrimony for Bangladeshi Muslims',
-    'home_desc'    => 'Find your halal life partner with dignity and privacy. Join 50,000+ Muslim families on Bangladesh\'s most trusted matrimony platform.',
+    'home_desc'    => 'Find your halal life partner with dignity and privacy. Admin-reviewed profiles, photo privacy and family involvement.',
 
     'how_it_works_title' => 'How It Works — HeavenlyMatch',
     'how_it_works_desc'  => 'Discover how HeavenlyMatch keeps your matrimony journey halal, private, and family-friendly in four simple steps.',

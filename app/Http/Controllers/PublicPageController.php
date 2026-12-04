@@ -46,7 +46,7 @@ class PublicPageController extends Controller
                     'id'          => $bio->registration_id,
                     'first_name'  => explode(' ', $bio->registration->name ?? '')[0] ?? '—',
                     'gender'      => $bio->registration->gender ?? 'male',
-                    'age'         => $bio->birth_date ? (int) now()->diffInYears($bio->birth_date) : null,
+                    'age'         => $bio->birth_date ? (int) $bio->birth_date->diffInYears(now()) : null,
                     'district'    => $bio->district,
                     'occupation'  => $bio->occupation,
                     'avatar_num'  => abs(crc32((string) $bio->registration_id)) % 4 + 1,

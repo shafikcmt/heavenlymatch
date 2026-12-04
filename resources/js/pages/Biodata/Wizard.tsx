@@ -13,6 +13,7 @@ import { Stepper } from '@/components/biodata/Stepper'
 import { WizardSection } from '@/components/biodata/WizardSection'
 import { ChoiceChips, ChoiceCards, IslamicHighlightCard } from '@/components/biodata/IslamicFieldCard'
 import { cn } from '@/lib/utils'
+import { localizeOptions } from '@/lib/optionLabels'
 import { useTranslation } from '@/lib/i18n'
 import {
   CheckCircle, Save, Plus, Trash2, Camera, Upload, X, Star,
@@ -357,7 +358,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
         value.trim().length > 0 ? (
           // Has content → offer to improve the user's own text.
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-slate-400">{t('common', 'ai_rewrite_hint')}</p>
+            <span />
             <WritingAssistant
               variant="rewrite"
               field={assist.field}
@@ -369,8 +370,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
             />
           </div>
         ) : (
-          // Empty → gentle nudge toward the suggestion button beside the label.
-          <p className="mt-1 text-xs text-slate-400">{t('common', 'ai_help_hint')}</p>
+          null
         )
       )}
     </div>
@@ -409,6 +409,7 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
   onChange: (r: EducationRecord) => void
   onRemove: () => void
 }) {
+  const { t, locale } = useTranslation()
   const upd = (k: keyof EducationRecord, v: string | boolean) => onChange({ ...record, [k]: v })
   // Display the localised label for a known level value, else the raw stored text.
   const headerLevel = levelOptions.find(o => o.value === record.level)?.label || record.level
@@ -433,7 +434,7 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
           allowFreeText={allowFreeLevel}
           error={invalid ? invalidMsg : undefined}
           emptyText={allowFreeLevel ? undefined : 'No levels available'}
-          placeholder="— Select —" />
+          placeholder={t('biodata', 'wz_ph_select')} />
         <Input label="Subject / Group / Dept" value={record.subject ?? ''}
           onChange={e => upd('subject', e.target.value)} placeholder="e.g. Science, CSE, Arabic" />
       </div>
@@ -456,13 +457,13 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
 
       <div className="grid grid-cols-2 gap-3">
         <SearchableSelect label="Result Type" value={record.result_type ?? ''}
-          onChange={v => upd('result_type', v)} options={RESULT_TYPE_OPTS} placeholder="GPA / Division" />
+          onChange={v => upd('result_type', v)} options={localizeOptions(RESULT_TYPE_OPTS, locale)} placeholder={t('biodata', 'wz_ph_gpa')} />
         <Input label="Result" value={record.result_value ?? ''}
           onChange={e => upd('result_value', e.target.value)} placeholder="e.g. 5.00, First Division" />
       </div>
 
       <Input label="Note (optional)" value={record.note ?? ''}
-        onChange={e => upd('note', e.target.value)} placeholder="Any additional info..." />
+        onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_more_info')} />
     </div>
   )
 }
@@ -487,6 +488,7 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
   onChange: (s: SiblingDetail) => void
   onRemove: () => void
 }) {
+  const { t, locale } = useTranslation()
   const upd = (k: keyof SiblingDetail, v: string) => onChange({ ...sibling, [k]: v })
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-sm">
@@ -502,9 +504,9 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <SearchableSelect label="Position" value={sibling.position ?? ''}
-          onChange={v => upd('position', v)} options={POSITION_OPTS} placeholder="Elder / Younger" />
+          onChange={v => upd('position', v)} options={localizeOptions(POSITION_OPTS, locale)} placeholder={t('biodata', 'wz_ph_elder_younger')} />
         <SearchableSelect label="Marital Status" value={sibling.marital_status ?? ''}
-          onChange={v => upd('marital_status', v)} options={SIBLING_MARITAL_OPTS} placeholder="Select..." />
+          onChange={v => upd('marital_status', v)} options={localizeOptions(SIBLING_MARITAL_OPTS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
         <Input label="Education" value={sibling.education ?? ''}
           onChange={e => upd('education', e.target.value)} placeholder="e.g. Graduation" />
       </div>
@@ -517,7 +519,7 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
       </div>
 
       <Input label="Note (optional)" value={sibling.note ?? ''}
-        onChange={e => upd('note', e.target.value)} placeholder="Any short note..." />
+        onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} />
     </div>
   )
 }
@@ -1122,7 +1124,7 @@ function BiodataReview({ data, user, onEdit }: {
 
 export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
   const totalSteps = Object.keys(steps).length
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const completenessScore = biodata.completeness_score ?? 0
   // Already-submitted biodata → the final button reads "Update" instead of "Submit".
   const alreadyCompleted = !!biodata.is_completed
@@ -1868,11 +1870,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       label={fcLabel('religion', t('biodata', 'religion'))}
                       value={data.religion ?? ''}
                       onChange={v => setData('religion', v as never)}
-                      options={RELIGION_OPTIONS}
+                      options={localizeOptions(RELIGION_OPTIONS, locale)}
                       error={errors.religion}
                       allowFreeText
                       required={fcRequired('religion')}
-                      placeholder="Select religion..."
+                      placeholder={t('biodata', 'wz_ph_religion')}
                     />
                   )}
                   {isIslam && fcVisible('sect') && (
@@ -1880,7 +1882,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       label={fcLabel('sect', t('biodata', 'sect'))}
                       value={data.sect ?? ''}
                       onChange={v => setData('sect', v as never)}
-                      options={SECT_OPTIONS}
+                      options={localizeOptions(SECT_OPTIONS, locale)}
                       error={errors.sect}
                       allowFreeText
                       required={fcRequired('sect')}
@@ -1892,7 +1894,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 {isIslam && (
                   <>
                     <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
-                      <SectionLabel>Practice & Observance</SectionLabel>
+                      <SectionLabel>{t('biodata', 'wz_sec_practice')}</SectionLabel>
                       {fcVisible('is_practicing') && (
                         <WizardToggle
                           value={!!data.is_practicing}
@@ -1923,7 +1925,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </div>
 
                     <div className="space-y-4">
-                      <SectionLabel>Appearance & Dress</SectionLabel>
+                      <SectionLabel>{t('biodata', 'wz_sec_appearance')}</SectionLabel>
                       {user.gender === 'female' ? (
                         <>
                           <ChoiceCards
@@ -1958,7 +1960,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                             label={fcLabel('beard_info', t('biodata', 'beard_info'))}
                             value={data.beard_info ?? ''}
                             onChange={v => setData('beard_info', v as never)}
-                            options={BEARD_OPTIONS}
+                            options={localizeOptions(BEARD_OPTIONS, locale)}
                             error={errors.beard_info}
                             required={fcRequired('beard_info')}
                           />
@@ -1966,7 +1968,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                             label={t('biodata', 'clothing_style') || 'Clothing Style'}
                             value={data.clothing_style ?? ''}
                             onChange={v => setData('clothing_style', v as never)}
-                            options={CLOTHING_OPTIONS}
+                            options={localizeOptions(CLOTHING_OPTIONS, locale)}
                             error={errors.clothing_style}
                             allowFreeText
                           />
@@ -1991,9 +1993,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </div>
 
                     {/* Deeper deen practice detail (all optional) */}
-                    <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
-                      <SectionLabel>{t('biodata', 'deen_detail_section')}</SectionLabel>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <details
+                      className="group rounded-xl border border-slate-100 bg-slate-50 p-4"
+                      open={[data.prayer_start_age, data.weekly_missed_prayers, data.mahram_practice, data.islamic_books_read, data.deen_work_details, data.social_media_usage].some(v => !!v)}
+                    >
+                      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-700">
+                        {t('biodata', 'deen_detail_section')}
+                        <span className="text-xs font-normal text-primary-700 group-open:hidden">{t('common', 'optional')} · {t('common', 'show')}</span>
+                      </summary>
+                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input
                           label={`${t('biodata', 'prayer_start_age')} (${t('common', 'optional')})`}
                           value={data.prayer_start_age ?? ''}
@@ -2037,7 +2045,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         error={errors.social_media_usage}
                         placeholder={t('biodata', 'social_media_usage_ph')}
                       />
-                    </div>
+                    </details>
 
                     <WizardToggle
                       value={!!data.is_islamically_educated}
@@ -2245,7 +2253,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       label={fcLabel('occupation', t('biodata', 'occupation'))}
                       value={data.occupation ?? ''}
                       onChange={v => setData('occupation', v as never)}
-                      options={OCCUPATION_OPTIONS}
+                      options={localizeOptions(OCCUPATION_OPTIONS, locale)}
                       error={errors.occupation}
                       allowFreeText
                       required={fcRequired('occupation')}
@@ -2286,7 +2294,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={v => setData('income_type', v as never)}
                     options={incomeTypeOpts}
                     error={errors.income_type}
-                    placeholder="— Select —"
+                    placeholder={t('biodata', 'wz_ph_select')}
                   />
                 </div>
 
@@ -2307,7 +2315,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       options={halalStatusOpts}
                       error={errors.profession_halal_status}
                       helperText={t('biodata', 'profession_halal_help')}
-                      placeholder="— Select —"
+                      placeholder={t('biodata', 'wz_ph_select')}
                       required={fcRequired('profession_halal_status')}
                     />
                   )}
@@ -2339,21 +2347,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 6: Family ── */}
             {step === 6 && (
               <>
-                <SectionLabel>Father's Information</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_father')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label={t('biodata', 'father_name')}
                     value={data.father_name ?? ''}
                     onChange={e => setData('father_name', e.target.value as never)}
                     error={errors.father_name}
-                    placeholder="Abdul Karim"
+                    placeholder={t('biodata', 'wz_ph_father_name')}
                   />
                   {fcVisible('father_profession') && (
                     <SearchableSelect
                       label={fcLabel('father_profession', t('biodata', 'father_profession'))}
                       value={data.father_profession ?? ''}
                       onChange={v => setData('father_profession', v as never)}
-                      options={PROFESSION_OPTIONS}
+                      options={localizeOptions(PROFESSION_OPTIONS, locale)}
                       error={errors.father_profession}
                       allowFreeText
                       required={fcRequired('father_profession')}
@@ -2367,21 +2375,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   onChange={v => setData('father_alive', v as never)}
                 />
 
-                <SectionLabel>Mother's Information</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_mother')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label={t('biodata', 'mother_name')}
                     value={data.mother_name ?? ''}
                     onChange={e => setData('mother_name', e.target.value as never)}
                     error={errors.mother_name}
-                    placeholder="Fatema Begum"
+                    placeholder={t('biodata', 'wz_ph_mother_name')}
                   />
                   {fcVisible('mother_profession') && (
                     <SearchableSelect
                       label={fcLabel('mother_profession', t('biodata', 'mother_profession'))}
                       value={data.mother_profession ?? ''}
                       onChange={v => setData('mother_profession', v as never)}
-                      options={PROFESSION_OPTIONS}
+                      options={localizeOptions(PROFESSION_OPTIONS, locale)}
                       error={errors.mother_profession}
                       allowFreeText
                       required={fcRequired('mother_profession')}
@@ -2396,7 +2404,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 />
 
                 {/* Siblings */}
-                <SectionLabel>Siblings</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_siblings')}</SectionLabel>
                 <div className="grid grid-cols-2 gap-4">
                   {fcVisible('brothers') && (
                     <SearchableSelect
@@ -2468,7 +2476,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   </div>
                 )}
 
-                <SectionLabel>Family Background</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_family_bg')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {fcVisible('family_type') && (
                     <SearchableSelect
@@ -2514,7 +2522,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     value={(data.family_details as string) ?? ''}
                     onChange={v => setData('family_details', v as never)}
                     error={errors.family_details}
-                    placeholder="Brief description of your family background..."
+                    placeholder={t('biodata', 'wz_ph_family_bg')}
                     rows={3}
                     assist={{ field: 'family_details', mode: user.mode, gender: user.gender }}
                   />
@@ -2545,7 +2553,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     value={(data.hobbies as string) ?? ''}
                     onChange={v => setData('hobbies', v as never)}
                     error={errors.hobbies}
-                    placeholder="Reading, cooking, traveling, gardening..."
+                    placeholder={t('biodata', 'wz_ph_hobbies')}
                     rows={3}
                     assist={{ field: 'hobbies', mode: user.mode, gender: user.gender }}
                   />
@@ -2667,28 +2675,28 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       label={fcLabel('residence_after_marriage', t('biodata', 'residence_after_marriage'))}
                       value={data.residence_after_marriage ?? ''}
                       onChange={v => setData('residence_after_marriage', v as never)}
-                      options={RESIDENCE_OPTIONS}
+                      options={localizeOptions(RESIDENCE_OPTIONS, locale)}
                       error={errors.residence_after_marriage}
                       allowFreeText
                       required={fcRequired('residence_after_marriage')}
-                      placeholder="Dhaka / Abroad / Flexible"
+                      placeholder={t('biodata', 'wz_ph_location_pref')}
                     />
                   )}
                   <SearchableSelect
                     label={t('biodata', 'post_marriage_plan')}
                     value={data.post_marriage_plan ?? ''}
                     onChange={v => setData('post_marriage_plan', v as never)}
-                    options={POST_MARRIAGE_OPTIONS}
+                    options={localizeOptions(POST_MARRIAGE_OPTIONS, locale)}
                     error={errors.post_marriage_plan}
                     allowFreeText
-                    placeholder="Stay in BD / Move abroad"
+                    placeholder={t('biodata', 'wz_ph_stay_abroad')}
                   />
                 </div>
 
                 {/* Children — only for previously married */}
                 {isPreviouslyMarried && (
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-4">
-                    <SectionLabel>Children from Previous Marriage</SectionLabel>
+                    <SectionLabel>{t('biodata', 'wz_sec_prev_children')}</SectionLabel>
                     <WizardToggle
                       value={!!data.has_children}
                       label="Yes, I have children from a previous marriage"
@@ -2718,7 +2726,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                           value={(data.children_notes as string) ?? ''}
                           onChange={v => setData('children_notes', v as never)}
                           error={errors.children_notes}
-                          placeholder="Brief info about your children..."
+                          placeholder={t('biodata', 'wz_ph_children')}
                           rows={2}
                         />
                       </>
@@ -2880,10 +2888,10 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       required={fcRequired('guardian_relationship')}
                       value={data.guardian_relationship ?? ''}
                       onChange={v => setData('guardian_relationship', v as never)}
-                      options={GUARDIAN_REL_OPTIONS}
+                      options={localizeOptions(GUARDIAN_REL_OPTIONS, locale)}
                       error={errors.guardian_relationship}
                       allowFreeText
-                      placeholder="Father / Brother / Uncle"
+                      placeholder={t('biodata', 'wz_ph_guardian_rel')}
                     />
                   )}
                 </div>
@@ -2971,7 +2979,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 8: Partner Preferences ── */}
             {step === 8 && (
               <>
-                <SectionLabel>Age & Height Range</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_age_height')}</SectionLabel>
                 <div className="grid grid-cols-2 gap-4">
                   <SearchableSelect
                     label={t('biodata', 'partner_age_min')}
@@ -2979,7 +2987,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={v => setData('partner_age_min', (v ? parseInt(v, 10) : '') as never)}
                     options={ageOpts}
                     error={errors.partner_age_min}
-                    placeholder="Min age"
+                    placeholder={t('biodata', 'wz_ph_min_age')}
                     required
                   />
                   <SearchableSelect
@@ -2988,7 +2996,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={v => setData('partner_age_max', (v ? parseInt(v, 10) : '') as never)}
                     options={ageOpts}
                     error={errors.partner_age_max}
-                    placeholder="Max age"
+                    placeholder={t('biodata', 'wz_ph_max_age')}
                     required
                   />
                 </div>
@@ -2999,18 +3007,18 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     value={data.partner_height_cm_min ?? ''}
                     onChange={v => setData('partner_height_cm_min', v as never)}
                     error={errors.partner_height_cm_min}
-                    placeholder="Min height"
+                    placeholder={t('biodata', 'wz_ph_min_height')}
                   />
                   <HeightSelect
                     label={t('biodata', 'partner_height_cm_max')}
                     value={data.partner_height_cm_max ?? ''}
                     onChange={v => setData('partner_height_cm_max', v as never)}
                     error={errors.partner_height_cm_max}
-                    placeholder="Max height"
+                    placeholder={t('biodata', 'wz_ph_max_height')}
                   />
                 </div>
 
-                <SectionLabel>Income Range</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_income_range')}</SectionLabel>
                 <div className="grid grid-cols-2 gap-4">
                   <Input
                     label={t('biodata', 'partner_income_min')}
@@ -3030,7 +3038,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   />
                 </div>
 
-                <SectionLabel>Partner Profile</SectionLabel>
+                <SectionLabel>{t('biodata', 'wz_sec_partner_profile')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('partner_marital_status') && (
                     <SearchableSelect
@@ -3172,7 +3180,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     value={(data.partner_expectations as string) ?? ''}
                     onChange={v => setData('partner_expectations', v as never)}
                     error={errors.partner_expectations}
-                    placeholder="Describe the qualities you're looking for in a life partner..."
+                    placeholder={t('biodata', 'wz_ph_partner_desc')}
                     rows={5}
                     maxLength={1000}
                     assist={{ field: 'partner_expectations', mode: user.mode, gender: user.gender }}

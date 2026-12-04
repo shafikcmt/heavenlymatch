@@ -180,6 +180,9 @@ return [
     */
 
     'attributes' => [
+        'guardian_knows_biodata' => 'guardian awareness confirmation',
+        'info_truthful_confirmed' => 'information accuracy declaration',
+        'accept_liability_terms' => 'terms and liability agreement',
         // Auth
         'name'                => 'Full Name',
         'email'               => 'Email Address',

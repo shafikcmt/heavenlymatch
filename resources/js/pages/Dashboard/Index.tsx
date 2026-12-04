@@ -98,7 +98,7 @@ function OnboardingDashboard({ access, completion, rejectionReason, userName }: 
   rejectionReason: string | null
   userName: string
 }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const pct = access.completion_percentage
   const firstName = userName.split(' ')[0] || userName
 
@@ -110,7 +110,7 @@ function OnboardingDashboard({ access, completion, rejectionReason, userName }: 
           {t('dashboard', 'dash_greeting', { name: firstName })} 👋
         </h1>
         <p className="text-sm text-slate-500 mt-0.5">
-          {new Date().toLocaleDateString('en-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          {new Date().toLocaleDateString(locale === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </div>
 
@@ -118,8 +118,9 @@ function OnboardingDashboard({ access, completion, rejectionReason, userName }: 
       {access.state === 'rejected' && <RejectedCard t={t} reason={rejectionReason} />}
       {access.state === 'hidden'   && <HiddenCard t={t} />}
 
-      {/* Completion card — always shown except for hidden state */}
-      {access.state !== 'hidden' && (
+      {/* Completion card — only while there is still something to complete.
+          Once submitted (pending) the status card above says it all. */}
+      {(access.state === 'incomplete' || access.state === 'rejected') && (
         <CompletionCard t={t} access={access} completion={completion} pct={pct} />
       )}
 

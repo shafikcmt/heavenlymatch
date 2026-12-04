@@ -67,7 +67,7 @@ class PublicProfileController extends Controller
             ->through(fn (Biodata $bio) => [
                 'id'                    => $bio->registration_id,
                 'gender'                => $bio->registration?->gender ?? 'male',
-                'age'                   => $bio->birth_date ? (int) now()->diffInYears($bio->birth_date) : null,
+                'age'                   => $bio->birth_date ? (int) $bio->birth_date->diffInYears(now()) : null,
                 'height_cm'             => $bio->height_cm,
                 'marital_status'        => $bio->marital_status,
                 'district'              => $bio->district,
@@ -107,7 +107,7 @@ class PublicProfileController extends Controller
             'profile' => [
                 'id'                    => $bio->registration_id,
                 'gender'                => $bio->registration?->gender ?? 'male',
-                'age'                   => $bio->birth_date ? (int) now()->diffInYears($bio->birth_date) : null,
+                'age'                   => $bio->birth_date ? (int) $bio->birth_date->diffInYears(now()) : null,
                 'height_cm'             => $bio->height_cm,
                 'weight_kg'             => $bio->weight_kg,
                 'complexion'            => $bio->complexion,

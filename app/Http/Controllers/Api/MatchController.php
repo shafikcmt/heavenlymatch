@@ -221,7 +221,7 @@ class MatchController extends Controller
     private function formatMatch(Biodata $b, ?int $score, ?array $breakdown): array
     {
         $reg = $b->registration;
-        $age = $b->birth_date ? now()->diffInYears($b->birth_date) : null;
+        $age = $b->birth_date ? (int) $b->birth_date->diffInYears(now()) : null;
 
         return [
             'registration_id'       => $b->registration_id,

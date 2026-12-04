@@ -163,6 +163,18 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::post('/notifications/{id}/read',[NotificationController::class, 'markRead'])->name('notifications.read');
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
+        // NOTE: must be declared BEFORE /profile/{registrationId}, otherwise
+        // "photos" is swallowed as a registration id and the page 404s.
+        // Photo management (own photos)
+        Route::prefix('profile/photos')->name('profile.photos.')->group(function () {
+            Route::get('/',                          [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'index'])->name('index');
+            Route::post('/',                         [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'store'])->name('store');
+            Route::put('/visibility',                [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'updateVisibility'])->name('visibility');
+            Route::delete('/{index}',                [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'destroy'])->name('destroy')->whereNumber('index');
+            Route::put('/{index}/primary',           [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'setPrimary'])->name('primary')->whereNumber('index');
+            Route::post('/requests/{requestId}/respond', [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'respondRequest'])->name('requests.respond')->whereNumber('requestId');
+        });
+
         // Profile pages
         Route::get('/dashboard/profile',        [ProfileViewController::class, 'myProfile'])->name('dashboard.profile');
         Route::get('/profile/{registrationId}', [ProfileViewController::class, 'show'])->name('profile.show');
@@ -176,16 +188,6 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/upgrade/status',        [\App\Http\Controllers\Payment\PaymentController::class, 'status'])->name('upgrade.status');
         Route::get('/upgrade/callback',      [\App\Http\Controllers\Payment\PaymentController::class, 'callback'])->name('upgrade.callback');
         Route::get('/upgrade/success',       [\App\Http\Controllers\Payment\PaymentController::class, 'success'])->name('upgrade.success');
-
-        // Photo management (own photos)
-        Route::prefix('profile/photos')->name('profile.photos.')->group(function () {
-            Route::get('/',                          [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'index'])->name('index');
-            Route::post('/',                         [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'store'])->name('store');
-            Route::put('/visibility',                [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'updateVisibility'])->name('visibility');
-            Route::delete('/{index}',                [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'destroy'])->name('destroy')->whereNumber('index');
-            Route::put('/{index}/primary',           [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'setPrimary'])->name('primary')->whereNumber('index');
-            Route::post('/requests/{requestId}/respond', [\App\Http\Controllers\Biodata\PhotoUploadController::class, 'respondRequest'])->name('requests.respond')->whereNumber('requestId');
-        });
 
         // Settings
         Route::get('/settings',             [SettingsController::class, 'index'])->name('settings.index');

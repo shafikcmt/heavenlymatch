@@ -208,4 +208,8 @@ return [
     'offline_desc'     => "Check your connection — we'll reconnect automatically.",
     'reconnecting'     => 'Reconnecting…',
 
+    'type_to_search' => 'Type to search...',
+    'no_options' => 'No options found',
+    'show' => 'Show',
+    'islamic' => 'Islamic',
 ];

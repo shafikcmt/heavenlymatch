@@ -92,6 +92,17 @@ class ProfileCompletionService
         $missing   = [];
 
         foreach (self::SECTION_REQUIRED as $section => $fields) {
+            // Members living in Bangladesh pick division/district (there is no
+            // free-text "city" for them in the wizard) — only expats need a city.
+            // Requiring it for everyone made the final submit bounce every
+            // Bangladeshi member back to step 2 forever.
+            if ($section === 'location') {
+                $country = strtolower(trim((string) $biodata->residing_country));
+                if ($country === '' || $country === 'bangladesh') {
+                    $fields = array_values(array_diff($fields, ['residing_city']));
+                }
+            }
+
             $allFilled = collect($fields)->every(fn ($f) => self::filled($biodata->$f));
             $allFilled ? $completed[] = $section : $missing[] = $section;
         }

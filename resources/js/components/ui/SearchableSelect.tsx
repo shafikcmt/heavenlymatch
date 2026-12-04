@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/lib/i18n'
 
 interface Option {
   value: string
@@ -35,7 +36,7 @@ export function SearchableSelect({
   value,
   onChange,
   options,
-  placeholder = '— Select —',
+  placeholder,
   error,
   disabled = false,
   allowFreeText = false,
@@ -43,6 +44,7 @@ export function SearchableSelect({
   helperText,
   emptyText,
 }: Props) {
+  const { t: tr } = useTranslation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlighted, setHighlighted] = useState(0)
@@ -174,7 +176,7 @@ export function SearchableSelect({
           )}
         >
           <span className={cn('flex-1 truncate', !displayLabel && 'text-slate-400')}>
-            {displayLabel || placeholder}
+            {displayLabel || placeholder || tr('biodata', 'wz_ph_select')}
           </span>
           {value && !disabled && (
             <X
@@ -209,7 +211,7 @@ export function SearchableSelect({
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Type to search..."
+                placeholder={tr('common', 'type_to_search')}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
               />
             </div>
@@ -235,8 +237,8 @@ export function SearchableSelect({
               ) : (
                 <li className="px-4 py-3 text-sm text-slate-400 text-center">
                   {allowFreeText && query.trim()
-                    ? <span>Press Enter to use "<strong>{query}</strong>"</span>
-                    : (emptyText ?? 'No options found')}
+                    ? <span>↵ <strong>{query}</strong></span>
+                    : (emptyText ?? tr('common', 'no_options'))}
                 </li>
               )}
             </ul>
