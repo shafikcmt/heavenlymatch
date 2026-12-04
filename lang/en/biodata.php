@@ -722,4 +722,8 @@ return [
     'wz_ph_min_height' => 'Min height',
     'wz_ph_max_height' => 'Max height',
     'wz_ph_partner_desc' => "Describe the qualities you're looking for in a life partner...",
+    'lvl_graduation' => 'Graduate',
+    'lvl_post_graduation' => 'Post-graduate',
+    'lvl_below_ssc' => 'Below SSC',
+    'lvl_hafez' => 'Hafez',
 ];

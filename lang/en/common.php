@@ -211,4 +211,5 @@ return [
     'type_to_search' => 'Type to search...',
     'no_options' => 'No options found',
     'show' => 'Show',
+    'islamic' => 'Islamic',
 ];

@@ -3,13 +3,16 @@ import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
-import { calcAge, cmToFeetInches, scoreColor } from '@/lib/utils'
+import { calcAge, cmToFeetInches } from '@/lib/utils'
 import {
-  Heart, Send, Flag, Edit,
+  Heart, Flag, Edit,
   ChevronLeft, ChevronRight, X, Shield,
   CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
-  MessageCircle, Phone, MoreHorizontal, User, BookOpen, Users, Camera,
+  MessageCircle, User, BookOpen, Users,
+  GraduationCap, Briefcase, MapPin, HeartHandshake, Coffee, Plus,
+  type LucideIcon,
 } from 'lucide-react'
+import { DetailSection, GlanceChip, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { optionLabel } from '@/lib/optionLabels'
@@ -222,118 +225,6 @@ interface CustomFieldValue {
   input_type: string
 }
 
-// ── Desktop section card + row ────────────────────────────────────────────────
-const SECTION = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-    <div className="px-5 py-3 bg-slate-50/70 border-b border-slate-100">
-      <h3 className="text-sm font-semibold text-slate-800 tracking-tight">{title}</h3>
-    </div>
-    <div className="px-5 py-4">{children}</div>
-  </div>
-)
-
-const ROW = ({ label, value }: { label: string; value?: string | number | null }) =>
-  value != null && value !== '' ? (
-    <div className="flex items-baseline gap-3 py-2 border-b border-slate-50 last:border-0">
-      <span className="text-[11px] text-slate-400 font-medium w-32 flex-shrink-0 uppercase tracking-wide">{label}</span>
-      <span className="text-sm text-slate-800 font-medium flex-1">{value}</span>
-    </div>
-  ) : null
-
-// Long-text block (multi-line, preserves line breaks).
-const PARA = ({ label, value }: { label: string; value?: string | null }) =>
-  value ? (
-    <div className="py-2 border-b border-slate-50 last:border-0">
-      <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wide mb-1">{label}</p>
-      <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{value}</p>
-    </div>
-  ) : null
-
-// ── Mobile circle tab step ────────────────────────────────────────────────────
-const MOBILE_TABS = [
-  { key: 'basics',    label: 'tab_basics',   icon: User },
-  { key: 'religious', label: 'tab_religious', icon: BookOpen },
-  { key: 'contact',   label: 'tab_contact',  icon: Phone },
-  { key: 'family',    label: 'tab_family',   icon: Users },
-  { key: 'partner',   label: 'tab_partner',  icon: Heart },
-]
-
-function MobileSectionTabs({ active, onChange }: { active: string; onChange: (k: string) => void }) {
-  const { t } = useTranslation()
-  return (
-    <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-4 bg-white border-b border-slate-100">
-      {MOBILE_TABS.map((tab, i) => {
-        const Icon = tab.icon
-        const isActive = tab.key === active
-        return (
-          <div key={tab.key} className="flex items-center">
-            <button
-              onClick={() => onChange(tab.key)}
-              className="flex flex-col items-center gap-1"
-            >
-              <div
-                className={cn(
-                  'h-12 w-12 rounded-full border-2 flex items-center justify-center transition-colors',
-                  isActive
-                    ? 'border-rose-500 bg-rose-50'
-                    : 'border-slate-200 bg-white',
-                )}
-              >
-                <Icon
-                  size={20}
-                  className={isActive ? 'text-rose-500' : 'text-slate-400'}
-                  strokeWidth={1.5}
-                />
-              </div>
-              <span
-                className={cn(
-                  'text-[10px] font-medium',
-                  isActive ? 'text-rose-500' : 'text-slate-400',
-                )}
-              >
-                {t('dashboard', tab.label)}
-              </span>
-            </button>
-            {i < MOBILE_TABS.length - 1 && (
-              <div className="h-px w-4 bg-slate-200 mx-0.5 mb-4" />
-            )}
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-// ── Match score circle ────────────────────────────────────────────────────────
-function MatchScoreCircle({ score }: { score: number }) {
-  const r = 28
-  const circ = 2 * Math.PI * r
-  const offset = circ - (score / 100) * circ
-  const color = score >= 80 ? '#059669' : score >= 60 ? '#0aad75' : score >= 40 ? '#f59e0b' : '#ef4444'
-
-  return (
-    <div className="relative h-16 w-16">
-      <svg viewBox="0 0 64 64" className="-rotate-90 h-full w-full">
-        {/* Track uses soft brand green (primary-100) for consistency */}
-        <circle cx="32" cy="32" r={r} fill="none" stroke="#d1f7e6" strokeWidth="4" />
-        <circle
-          cx="32" cy="32" r={r} fill="none"
-          stroke={color}
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-sm font-bold text-slate-800 leading-none">{score}%</span>
-        <span className="text-[8px] text-slate-500 leading-none mt-0.5">Match</span>
-        <span className="text-[8px] text-slate-500 leading-none">score</span>
-      </div>
-    </div>
-  )
-}
-
 export default function ProfileShow({
   profile, biodata, photos,
   interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile,
@@ -373,7 +264,10 @@ export default function ProfileShow({
   const eduLevelLabel = (value?: string | null): string | null => {
     if (!value) return null
     const key = levelLabelKey(eduSystem, value)
-    return key ? t('biodata', key) : value.replace(/_/g, ' ')
+    if (key) return t('biodata', key)
+    // Legacy 4-value enum codes (graduation, post_graduation …) and unknown systems.
+    const legacy = t('biodata', `lvl_${value}`)
+    return legacy !== `lvl_${value}` ? legacy : (ev(value) ?? value)
   }
   const eduRecords: EduRecordView[] = Array.isArray(biodata?.education_details) ? biodata.education_details : []
 
@@ -408,25 +302,14 @@ export default function ProfileShow({
   const [photoIdx, setPhotoIdx]                 = useState(0)
   const [accessStatus, setAccessStatus]         = useState(photoAccessStatus)
   const [activeSection, setActiveSection]       = useState('basics')
-  const [stickyVisible, setStickyVisible]       = useState(false)
 
   const heroRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (heroRef.current) {
-        setStickyVisible(heroRef.current.getBoundingClientRect().bottom < 0)
-      }
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   // Scrollspy — highlight the section currently under the sticky tab row. All
   // five sections render at once now, so this only drives the active icon.
   useEffect(() => {
     if (!biodata) return
-    const keys = ['basics', 'religious', 'contact', 'family', 'partner']
+    const keys = ['basics', 'religion', 'education', 'family', 'lifestyle', 'marriage', 'partner']
     const observer = new IntersectionObserver(
       entries => {
         const inView = entries
@@ -435,7 +318,7 @@ export default function ProfileShow({
         if (inView[0]) setActiveSection(inView[0].target.id)
       },
       // Active band sits just below the sticky tab row (~110px) down to 30% vh.
-      { rootMargin: '-110px 0px -70% 0px', threshold: 0 },
+      { rootMargin: '-130px 0px -65% 0px', threshold: 0 },
     )
     keys.forEach(k => {
       const el = document.getElementById(k)
@@ -489,19 +372,312 @@ export default function ProfileShow({
   const prayerChips = prayersToChips(biodata?.prayers_info)
   const requestPhotoAccessFn = !isOwnProfile && isIslamicProfile ? requestPhotoAccess : undefined
 
+  // ── Content model: one list of sections feeds every screen size ──────────────
+  const yes = (b?: boolean | null) => (b ? t('common', 'yes') : null)
+  const yrs = t('common', 'yrs')
+  const heightRange = (lo?: number, hi?: number) =>
+    lo != null || hi != null
+      ? [lo ? cmToFeetInches(lo) : null, hi ? cmToFeetInches(hi) : null].filter(Boolean).join(' – ')
+      : null
+  const ageRange =
+    biodata && (biodata.partner_age_min != null || biodata.partner_age_max != null)
+      ? `${[biodata.partner_age_min, biodata.partner_age_max].filter(v => v != null).join(' – ')} ${yrs}`
+      : null
+  const incomeText =
+    biodata?.monthly_income != null
+      ? `৳${biodata.monthly_income.toLocaleString()}${biodata.income_type && biodata.income_type !== 'private' ? ` / ${t('biodata', `income_type_${biodata.income_type}`)}` : ''}`
+      : null
+  const male = profile.gender === 'male'
+
+  const sections: Array<{ id: string; icon: LucideIcon; title: string; items: DetailItem[]; extra?: React.ReactNode }> = biodata
+    ? [
+        {
+          id: 'basics', icon: User, title: t('dashboard', 'profile_section_general'),
+          items: [
+            { label: t('dashboard', 'profile_label_marital'), value: ev(biodata.marital_status) },
+            { label: t('dashboard', 'profile_label_age'), value: age ? `${age} ${yrs}` : null },
+            { label: t('dashboard', 'profile_label_height'), value: biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null },
+            { label: t('dashboard', 'profile_label_weight'), value: biodata.weight_kg ? `${biodata.weight_kg} kg` : null },
+            { label: t('dashboard', 'profile_label_complexion'), value: ev(biodata.complexion) },
+            { label: t('dashboard', 'profile_label_blood'), value: biodata.blood_group },
+            { label: t('biodata', 'physical_status'), value: biodata.health_status ? ev(biodata.health_status) : null },
+            { label: t('biodata', 'health_issue_details'), value: ['minor_condition', 'disability'].includes(biodata.health_status ?? '') ? biodata.health_details : null, wide: true },
+            { label: t('biodata', 'nationality'), value: ev(biodata.nationality) },
+            { label: t('biodata', 'is_nrb'), value: yes(biodata.is_nrb) },
+            { label: t('biodata', 'present_address'), value: presentAddr || null, wide: true },
+            { label: t('biodata', 'permanent_address'), value: permanentAddr || null, wide: true },
+          ],
+        },
+        {
+          id: 'religion', icon: BookOpen, title: t('dashboard', 'profile_section_religion'),
+          items: [
+            { label: t('dashboard', 'profile_label_religion'), value: ev(biodata.religion) },
+            { label: t('dashboard', 'profile_label_sect'), value: ev(biodata.sect) },
+            { label: t('biodata', 'fiqh'), value: ev(biodata.fiqh) },
+            { label: t('dashboard', 'profile_label_prayers'), value: ev(biodata.prayers_info) },
+            ...(prayerChips ? [{ label: '', wide: true, node: <PrayerChips active={prayerChips} size="sm" /> }] : []),
+            { label: t('biodata', 'quran_recitation'), value: ev(biodata.quran_recitation) },
+            { label: t('biodata', 'clothing_style'), value: ev(biodata.clothing_style) },
+            { label: t('dashboard', 'profile_label_islam_edu'), value: yes(biodata.is_islamically_educated) },
+            { label: t('dashboard', 'profile_label_wali'), value: yes(biodata.wali_approval) },
+            { label: t('biodata', 'sunni_scale'), value: biodata.sunni_scale != null ? `${biodata.sunni_scale} / 10` : null },
+            ...(male
+              ? [
+                  { label: t('biodata', 'beard_info'), value: ev(biodata.beard_info) },
+                  { label: t('biodata', 'beard_since'), value: biodata.beard_since },
+                  { label: t('biodata', 'pants_above_ankle'), value: yes(biodata.pants_above_ankle) },
+                ]
+              : [
+                  { label: t('biodata', 'hijab_info'), value: ev(biodata.hijab_info) },
+                  { label: t('biodata', 'niqab_since'), value: biodata.niqab_since },
+                ]),
+            { label: t('biodata', 'prayer_start_age'), value: biodata.prayer_start_age },
+            { label: t('biodata', 'weekly_missed_prayers'), value: biodata.weekly_missed_prayers },
+            { label: t('biodata', 'mahram_practice'), value: ev(biodata.mahram_practice) },
+            { label: t('biodata', 'islamic_books_read'), value: biodata.islamic_books_read, wide: true },
+            { label: t('biodata', 'deen_work_details'), value: biodata.deen_work_details, wide: true },
+            { label: t('biodata', 'social_media_usage'), value: biodata.social_media_usage, wide: true },
+            { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
+            { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
+          ],
+        },
+        {
+          id: 'education', icon: GraduationCap, title: t('dashboard', 'profile_section_education'),
+          items: [
+            { label: t('biodata', 'education_system'), value: eduSystemLabel },
+            { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
+            ...(eduRecords.length > 0
+              ? [{
+                  label: t('biodata', 'education_records'), wide: true,
+                  node: (
+                    <ul className="space-y-1.5">
+                      {eduRecords.map((r, i) => (
+                        <li key={i} className="text-[15px] font-normal text-slate-800">{eduRecordLine(r)}</li>
+                      ))}
+                    </ul>
+                  ),
+                }]
+              : []),
+            { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
+            { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
+            { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
+            { label: t('dashboard', 'profile_label_income'), value: incomeText },
+            { label: t('biodata', 'profession_halal_status'), value: biodata.profession_halal_status ? t('biodata', `halal_status_${biodata.profession_halal_status === 'halal_alternative' ? 'alternative' : biodata.profession_halal_status}`) : null },
+            { label: t('biodata', 'profession_details'), value: biodata.profession_details, prose: true },
+            { label: t('biodata', 'future_career_plan'), value: biodata.future_career_plan, prose: true },
+          ],
+        },
+        {
+          id: 'family', icon: Users, title: t('dashboard', 'profile_section_family'),
+          items: [
+            // Parent names live in the Islamic GuardianFields card; non-Islamic profiles list them here.
+            { label: t('biodata', 'father_name'), value: !isIslamicProfile ? biodata.father_name : null },
+            { label: t('biodata', 'father_profession'), value: ev(biodata.father_profession) },
+            { label: t('biodata', 'mother_name'), value: !isIslamicProfile ? biodata.mother_name : null },
+            { label: t('biodata', 'mother_profession'), value: ev(biodata.mother_profession) },
+            { label: t('dashboard', 'profile_label_family_type'), value: ev(biodata.family_type) },
+            { label: t('biodata', 'uncle_profession'), value: ev(biodata.uncle_profession) },
+            { label: t('dashboard', 'profile_label_brothers'), value: biodata.brothers ?? null },
+            { label: t('dashboard', 'profile_label_sisters'), value: biodata.sisters ?? null },
+            { label: t('biodata', 'family_financial_status'), value: ev(biodata.family_financial_status) },
+            { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
+            { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
+            { label: t('dashboard', 'profile_section_family'), value: biodata.family_details, prose: true },
+          ],
+        },
+        {
+          id: 'lifestyle', icon: Coffee, title: t('dashboard', 'profile_section_lifestyle'),
+          items: [
+            { label: t('biodata', 'diet'), value: ev(biodata.diet) },
+            { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
+            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
+            { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
+          ],
+        },
+        {
+          id: 'marriage', icon: HeartHandshake, title: t('dashboard', 'profile_section_marriage'),
+          items: [
+            { label: t('biodata', 'why_getting_married'), value: biodata.why_getting_married, prose: true },
+            { label: t('biodata', 'marriage_thoughts'), value: biodata.marriage_thoughts, prose: true },
+            { label: t('biodata', 'marriage_timeline'), value: ev(biodata.marriage_timeline) },
+            { label: t('biodata', 'guardian_agree'), value: yes(biodata.guardian_agree) },
+            { label: t('biodata', 'residence_after_marriage'), value: ev(biodata.residence_after_marriage) },
+            { label: t('biodata', 'post_marriage_plan'), value: ev(biodata.post_marriage_plan) },
+            ...(male
+              ? [
+                  { label: t('biodata', 'wife_in_veil'), value: yes(biodata.wife_in_veil) },
+                  { label: t('biodata', 'wife_study_allowed'), value: yes(biodata.wife_study_allowed) },
+                  { label: t('biodata', 'wife_job_allowed'), value: yes(biodata.wife_job_allowed) },
+                  { label: t('biodata', 'polygamy_open'), value: yes(biodata.polygamy_open) },
+                  { label: t('biodata', 'expect_gift_from_bride'), value: biodata.expect_gift_from_bride },
+                  { label: t('biodata', 'gift_expectation_details'), value: biodata.gift_expectation_details, prose: true },
+                ]
+              : [
+                  { label: t('biodata', 'wants_to_work'), value: yes(biodata.wants_to_work) },
+                  { label: t('biodata', 'continue_study'), value: yes(biodata.continue_study) },
+                  { label: t('biodata', 'continue_job'), value: yes(biodata.continue_job) },
+                  { label: t('biodata', 'preferred_living'), value: ev(biodata.preferred_living) },
+                ]),
+            ...(biodata.has_children
+              ? [
+                  { label: t('biodata', 'children_count'), value: biodata.children_count ?? null },
+                  { label: t('biodata', 'children_live_with'), value: ev(biodata.children_live_with) },
+                  { label: '', value: biodata.children_notes, prose: true },
+                ]
+              : []),
+            ...(biodata.marital_status === 'divorced'
+              ? [
+                  { label: t('biodata', 'previous_marriage_date'), value: biodata.previous_marriage_date?.slice(0, 10) },
+                  { label: t('biodata', 'divorce_date'), value: biodata.divorce_date?.slice(0, 10) },
+                  { label: t('biodata', 'divorce_reason'), value: biodata.divorce_reason, prose: true },
+                ]
+              : []),
+            ...(biodata.marital_status === 'widowed'
+              ? [
+                  { label: t('biodata', 'spouse_death_date'), value: biodata.spouse_death_date?.slice(0, 10) },
+                  { label: t('biodata', 'spouse_death_reason'), value: biodata.spouse_death_reason, prose: true },
+                  { label: t('biodata', 'child_acceptance_expectation'), value: biodata.child_acceptance_expectation, prose: true },
+                ]
+              : []),
+            ...(biodata.marital_status === 'married'
+              ? [
+                  { label: t('biodata', 'reason_for_second_marriage'), value: biodata.reason_for_second_marriage, prose: true },
+                  { label: t('biodata', 'current_wife_count'), value: biodata.current_wife_count ?? null },
+                  { label: t('biodata', 'second_marriage_living'), value: ev(biodata.second_marriage_living) },
+                  { label: t('biodata', 'current_family_consent'), value: yes(biodata.current_family_consent) },
+                  { label: t('biodata', 'first_wife_knows'), value: yes(biodata.first_wife_knows) },
+                ]
+              : []),
+          ],
+        },
+        {
+          id: 'partner', icon: Heart, title: t('dashboard', 'profile_section_partner'),
+          items: [
+            { label: t('dashboard', 'profile_label_age_range'), value: ageRange },
+            { label: t('biodata', 'partner_height_range'), value: heightRange(biodata.partner_height_cm_min, biodata.partner_height_cm_max) },
+            { label: t('biodata', 'partner_complexion'), value: ev(biodata.partner_complexion) },
+            { label: t('biodata', 'partner_marital_status'), value: ev(biodata.partner_marital_status) },
+            { label: t('biodata', 'partner_education'), value: ev(biodata.partner_education) },
+            { label: t('biodata', 'partner_economic_status'), value: ev(biodata.partner_economic_status) },
+            { label: t('biodata', 'partner_deen_practice'), value: ev(biodata.partner_deen_practice) },
+            { label: t('biodata', 'partner_family_type'), value: ev(biodata.partner_family_type) },
+            { label: t('biodata', 'partner_division'), value: ev(biodata.partner_division) },
+            { label: t('biodata', 'partner_district'), value: ev(biodata.partner_district) },
+            { label: t('biodata', 'partner_districts'), value: Array.isArray(biodata.partner_districts) ? biodata.partner_districts.join(', ') : null, wide: true },
+            { label: t('biodata', 'partner_special_qualities'), value: biodata.partner_special_qualities, prose: true },
+            { label: t('biodata', 'partner_deal_breakers'), value: biodata.partner_deal_breakers, prose: true },
+            { label: t('biodata', 'partner_expectations'), value: biodata.partner_expectations, prose: true },
+          ],
+        },
+      ].filter(s => anyContent(s.items))
+    : []
+
+  // Quick-scan facts under the name (only what exists).
+  const locationLine = [biodata?.district || biodata?.current_district, biodata?.residing_country].filter(Boolean).join(', ')
+  const glance: Array<{ icon: LucideIcon; text: string }> = [
+    biodata?.marital_status ? { icon: Heart, text: ev(biodata.marital_status) ?? '' } : null,
+    biodata?.occupation ? { icon: Briefcase, text: ev(biodata.occupation) ?? '' } : null,
+    biodata?.highest_qualification ? { icon: GraduationCap, text: eduLevelLabel(biodata.highest_qualification) ?? '' } : null,
+    locationLine ? { icon: MapPin, text: locationLine } : null,
+  ].filter((x): x is { icon: LucideIcon; text: string } => !!x && !!x.text)
+  const factsLine = [age ? `${age} ${yrs}` : null, biodata?.height_cm ? cmToFeetInches(biodata.height_cm) : null].filter(Boolean).join(' · ')
+
+  const trustChips: Array<{ icon: LucideIcon; text: string; tone: string }> = [
+    profileTrust.isIdentityVerified ? { icon: ShieldCheck, text: t('dashboard', 'trust_id_verified'), tone: 'bg-primary-50 text-primary-800 ring-primary-200' } : null,
+    profileTrust.isEmailVerified ? { icon: Mail, text: t('dashboard', 'trust_email_verified'), tone: 'bg-primary-50 text-primary-800 ring-primary-200' } : null,
+    profileTrust.biodataApproved ? { icon: CheckCircle2, text: t('dashboard', 'trust_profile_approved'), tone: 'bg-primary-50 text-primary-800 ring-primary-200' } : null,
+    profileTrust.isPremium ? { icon: Star, text: t('dashboard', 'trust_premium'), tone: 'bg-gold-50 text-gold-700 ring-gold-300' } : null,
+  ].filter((x): x is { icon: LucideIcon; text: string; tone: string } => !!x)
+
+  // The same action set is drawn twice: a sticky bar on phones, a stack in the sidebar.
+  const renderActions = (layout: 'bar' | 'stack') => {
+    const bar = layout === 'bar'
+    if (isOwnProfile) {
+      return (
+        <Link href={route('biodata.wizard')} className="block">
+          <Button className="w-full gap-2"><Edit size={16} />{t('dashboard', 'edit_biodata')}</Button>
+        </Link>
+      )
+    }
+    const primaryCls = 'flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition active:scale-[0.98]'
+    let primary: React.ReactNode
+    if (isConnected) {
+      primary = conversationId ? (
+        <Link href={route('inbox.show', { conversationId })} className={cn(primaryCls, 'bg-primary-600 text-white hover:bg-primary-700')}>
+          <MessageCircle size={17} />{t('interests', 'message')}
+        </Link>
+      ) : (
+        <span className={cn(primaryCls, 'bg-primary-50 text-primary-700')}><CheckCircle2 size={17} />{t('dashboard', 'connected_label')}</span>
+      )
+    } else if (sent) {
+      primary = <span className={cn(primaryCls, 'bg-primary-50 text-primary-700')}><CheckCircle2 size={17} />{t('dashboard', 'interest_sent_label')}</span>
+    } else if (interestReceived) {
+      primary = (
+        <Link href={route('interests.received')} className={cn(primaryCls, 'bg-primary-600 text-white hover:bg-primary-700')}>
+          <CheckCircle2 size={17} />{t('dashboard', 'accept_interest')}
+        </Link>
+      )
+    } else {
+      primary = (
+        <button onClick={sendInterest} className={cn(primaryCls, 'bg-love-600 text-white hover:bg-love-700')}>
+          <Heart size={17} />{t('dashboard', 'interest_btn')}
+        </button>
+      )
+    }
+    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 active:scale-95'
+    return (
+      <div className={cn('flex items-center gap-2', !bar && 'flex-wrap')}>
+        {primary}
+        <button
+          onClick={toggleShortlist}
+          aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
+          title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
+          className={iconBtn}
+        >
+          <Star size={19} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
+        </button>
+        {!isAlreadyReported && (
+          <button
+            onClick={() => setReportOpen(true)}
+            aria-label={t('dashboard', 'report_profile')}
+            title={t('dashboard', 'report_profile')}
+            className={iconBtn}
+          >
+            <Flag size={18} />
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const safety = (
+    <details className="group rounded-xl bg-slate-100/70 px-3.5 py-3 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-slate-700">
+        <Shield size={15} className="text-primary-600" aria-hidden="true" />
+        {t('dashboard', 'safety_notice_title')}
+      </summary>
+      <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-slate-600">
+        <li>{t('dashboard', 'safety_tip_financial')}</li>
+        <li>{t('dashboard', 'safety_tip_respectful')}</li>
+        <li>{t('dashboard', 'safety_tip_guardian')}</li>
+        <li>{t('dashboard', 'safety_tip_report')}</li>
+      </ul>
+    </details>
+  )
+
   return (
     <AppLayout>
-      <Head title={`${profile.name} — Profile`} />
+      <Head title={`${profile.name} — ${t('common', 'profile')}`} />
 
       {/* Completion guard modal */}
       {showGuard && completion && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setShowGuard(false)}>
           <div className="w-full max-w-sm rounded-t-3xl bg-white p-6 shadow-xl sm:rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-3">
+            <div className="mb-3 flex items-center justify-between">
               <h3 className="font-bold text-slate-900">{t('dashboard', 'interest_block_title')}</h3>
               <button onClick={() => setShowGuard(false)} className="text-slate-400"><X size={18} /></button>
             </div>
-            <p className="text-sm text-slate-600 mb-5">{t('dashboard', 'interest_block_body')}</p>
+            <p className="mb-5 text-sm text-slate-600">{t('dashboard', 'interest_block_body')}</p>
             <div className="flex gap-3">
               <Button variant="outline" size="sm" className="flex-1" onClick={() => setShowGuard(false)}>
                 {t('dashboard', 'interest_block_dismiss')}
@@ -514,536 +690,21 @@ export default function ProfileShow({
         </div>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════════════════
-          MOBILE LAYOUT
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <div className="lg:hidden -mx-4 -mt-4">
-
-        {/* ── Sticky compact header (appears after hero scrolls off) ── */}
-        {stickyVisible && (
-          <div className="fixed top-[112px] left-0 right-0 z-40 flex items-center gap-3.5 bg-gradient-to-r from-primary-800 to-primary-700 px-3 py-3 shadow-lg ring-1 ring-black/5">
-            <button
-              onClick={() => window.history.back()}
-              aria-label="Back"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-white active:bg-white/20"
-            >
-              <ChevronLeft size={22} />
-            </button>
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/20 shadow-sm ring-2 ring-white/30">
-              {activePhoto && !activePhoto.blurred ? (
-                <img src={activePhoto.url} alt={profile.name} className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <User size={20} className="text-white/90" />
-                </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-semibold leading-tight tracking-tight text-white">{profile.name}</p>
-              <p className="mt-0.5 truncate font-mono text-[11px] text-white/70">{profile.registration_id}</p>
-            </div>
-          </div>
-        )}
-
-        {/* ── Hero photo ── */}
-        <div ref={heroRef} className="relative w-full bg-slate-200" style={{ height: '62vw', maxHeight: 340 }}>
-          <BlurredPhoto
-            src={activePhoto?.url}
-            alt={profile.name}
-            gender={profile.gender}
-            blurred={!!activePhoto?.blurred}
-            accessStatus={accessStatus}
-            onRequestAccess={requestPhotoAccessFn}
-            rounded="rounded-none"
-            className="absolute inset-0 h-full w-full"
-          />
-
-          {/* Back button overlay */}
-          <button
-            onClick={() => window.history.back()}
-            aria-label="Back"
-            className="absolute top-4 left-4 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm hover:bg-black/50 transition-colors"
-          >
-            <ChevronLeft size={20} />
-          </button>
-
-          {/* Photo navigation */}
-          {displayPhotos.length > 1 && (
-            <>
-              {photoIdx > 0 && (
-                <button
-                  onClick={prevPhoto}
-                  aria-label="Previous photo"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-              )}
-              {photoIdx < displayPhotos.length - 1 && (
-                <button
-                  onClick={nextPhoto}
-                  aria-label="Next photo"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              )}
-            </>
-          )}
-
-          {/* Islamic badge */}
-          {profile.platform_mode === 'islamic' && (
-            <div className="absolute top-4 right-4">
-              <Badge variant="islamic">Islamic</Badge>
-            </div>
-          )}
-        </div>
-
-        {/* ── Profile info below hero ── */}
-        <div className="bg-white px-4 pt-3 pb-4">
-          {/* ID + photo count row */}
-          <div className="flex items-center justify-between mb-1">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-mono text-slate-500">{profile.registration_id}</span>
-              {displayPhotos.length > 0 && (
-                <span className="flex items-center gap-1 text-xs text-slate-400">
-                  <Camera size={12} />
-                  {displayPhotos.length}
-                </span>
-              )}
-            </div>
-            {profileTrust.isPremium && (
-              <span className="text-[11px] font-bold text-teal-600 uppercase tracking-wide">Platinum ⚡</span>
-            )}
-          </div>
-
-          {/* Name + match score */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex-1 min-w-0">
-              <h1 className="text-xl font-bold text-slate-900 leading-tight">{profile.name}</h1>
-              <p className="text-sm text-slate-500 mt-0.5">
-                {[
-                  age ? `${age} ${t('common', 'yrs')}` : null,
-                  biodata?.height_cm ? cmToFeetInches(biodata.height_cm) : null,
-                  biodata?.district,
-                  biodata?.residing_country,
-                ].filter(Boolean).join(', ')}
-              </p>
-              {/* Chat Now link */}
-              {!isOwnProfile && isConnected && conversationId && (
-                <Link
-                  href={route('inbox.show', { conversationId })}
-                  className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600"
-                >
-                  <MessageCircle size={15} className="fill-rose-600" strokeWidth={0} />
-                  Chat Now
-                </Link>
-              )}
-            </div>
-            {/* Match score circle — show if available from biodata completeness */}
-            {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
-              <MatchScoreCircle score={biodata.completeness_score} />
-            )}
-          </div>
-        </div>
-
-        {/* ── Wali approval (Islamic-mode profiles) ── */}
-        {showWali && (
-          <div className="bg-white px-4 pb-3">
-            <WaliApprovalCard
-              waliName={biodata?.guardian_name}
-              relationship={biodata?.guardian_relationship}
-              phone={biodata?.guardian_mobile}
-              verified={biodata?.wali_approval}
-            />
-          </div>
-        )}
-
-        {/* ── Quick action row ── */}
-        {!isOwnProfile && (
-          <div className="flex bg-white border-t border-b border-slate-100">
-            <button
-              onClick={toggleShortlist}
-              aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-              className="flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors active:bg-slate-50"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
-                <Star
-                  size={20}
-                  className={shortlisted ? 'fill-amber-500 text-amber-500' : 'text-rose-600 fill-rose-600'}
-                  strokeWidth={0}
-                />
-              </div>
-              <span className="text-[11px] font-medium text-slate-600">
-                {t('dashboard', 'shortlist_add') || 'Shortlist'}
-              </span>
-            </button>
-
-            <button
-              aria-label={t('dashboard', 'action_call')}
-              className="flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors active:bg-slate-50"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
-                <Phone size={20} className="text-rose-600 fill-rose-600" strokeWidth={0} />
-              </div>
-              <span className="text-[11px] font-medium text-slate-600">{t('dashboard', 'action_call')}</span>
-            </button>
-
-            <button
-              onClick={() => setReportOpen(true)}
-              aria-label={t('dashboard', 'action_more')}
-              className="flex flex-1 flex-col items-center justify-center gap-1 py-3 transition-colors active:bg-slate-50"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100">
-                <MoreHorizontal size={20} className="text-rose-600" />
-              </div>
-              <span className="text-[11px] font-medium text-slate-600">{t('dashboard', 'action_more')}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Own profile edit button */}
-        {isOwnProfile && (
-          <div className="px-4 py-3 bg-white border-b border-slate-100">
-            <Link href={route('biodata.wizard')}>
-              <Button className="w-full gap-2">
-                <Edit size={16} />
-                {t('dashboard', 'edit_biodata')}
-              </Button>
-            </Link>
-          </div>
-        )}
-
-        {/* ── Section tabs (sticky; scrollspy-driven active state) ── */}
-        <MobileSectionTabs active={activeSection} onChange={scrollToSection} />
-
-        {/* ── Section content ── */}
-        <div className="bg-slate-50 px-4 py-4 space-y-4">
-          {biodata ? (
-            <>
-              {/* BASICS */}
-              <section id="basics" className="scroll-mt-[112px]">
-                <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  <MobileRow label={t('common', 'gender')} value={profile.gender ? t('common', profile.gender) : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_marital')} value={ev(biodata.marital_status)} />
-                  <MobileRow label={t('dashboard', 'profile_label_age')} value={age ? `${age} ${t('common', 'yrs')}` : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_height')} value={biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_weight')} value={biodata.weight_kg ? `${biodata.weight_kg} kg` : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_complexion')} value={ev(biodata.complexion)} />
-                  <MobileRow label={t('dashboard', 'profile_label_blood')} value={biodata.blood_group} />
-                  <MobileRow label={t('biodata', 'physical_status')} value={biodata.health_status ? t('biodata', `health_${biodata.health_status}`) : null} />
-                  {(biodata.health_status === 'minor_condition' || biodata.health_status === 'disability') && (
-                    <MobileRow label={t('biodata', 'health_issue_details')} value={biodata.health_details} />
-                  )}
-                  <MobileRow label={t('biodata', 'nationality')} value={biodata.nationality} />
-                  <MobileRow label={t('biodata', 'present_address')} value={presentAddr || null} />
-                  <MobileRow label={t('biodata', 'permanent_address')} value={permanentAddr || null} />
-                </div>
-              </section>
-
-              {/* RELIGIOUS */}
-              <section id="religious" className="scroll-mt-[112px]">
-                <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  <MobileRow label={t('dashboard', 'profile_label_religion')} value={ev(biodata.religion)} />
-                  <MobileRow label={t('dashboard', 'profile_label_sect')} value={ev(biodata.sect)} />
-                  <MobileRow label={t('biodata', 'fiqh')} value={ev(biodata.fiqh)} />
-                  <MobileRow label={t('dashboard', 'profile_label_prayers')} value={ev(biodata.prayers_info)} />
-                  {prayerChips && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <PrayerChips active={prayerChips} size="sm" />
-                    </div>
-                  )}
-                  <MobileRow label={t('biodata', 'quran_recitation')} value={ev(biodata.quran_recitation)} />
-                  <MobileRow label={t('biodata', 'clothing_style')} value={ev(biodata.clothing_style)} />
-                  <MobileRow label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
-                  <MobileRow label={t('dashboard', 'profile_label_wali')} value={biodata.wali_approval ? t('common', 'yes') : null} />
-                  {biodata.sunni_scale != null && (
-                    <MobileRow label={t('biodata', 'sunni_scale')} value={`${biodata.sunni_scale} / 10`} />
-                  )}
-                  {profile.gender === 'male' ? (
-                    <>
-                      <MobileRow label={t('biodata', 'beard_info')} value={ev(biodata.beard_info)} />
-                      <MobileRow label={t('biodata', 'beard_since')} value={biodata.beard_since} />
-                      {biodata.pants_above_ankle && <MobileRow label={t('biodata', 'pants_above_ankle')} value={t('common', 'yes')} />}
-                    </>
-                  ) : (
-                    <>
-                      <MobileRow label={t('biodata', 'hijab_info')} value={ev(biodata.hijab_info)} />
-                      <MobileRow label={t('biodata', 'niqab_since')} value={biodata.niqab_since} />
-                    </>
-                  )}
-                  <MobileRow label={t('biodata', 'prayer_start_age')} value={biodata.prayer_start_age} />
-                  <MobileRow label={t('biodata', 'weekly_missed_prayers')} value={biodata.weekly_missed_prayers} />
-                  <MobileRow label={t('biodata', 'mahram_practice')} value={ev(biodata.mahram_practice)} />
-                  <MobileRow label={t('biodata', 'islamic_books_read')} value={biodata.islamic_books_read} />
-                  <MobileRow label={t('biodata', 'deen_work_details')} value={biodata.deen_work_details} />
-                  <MobileRow label={t('biodata', 'social_media_usage')} value={biodata.social_media_usage} />
-                  {biodata.purdah_details && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'purdah_details')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.purdah_details}</p>
-                    </div>
-                  )}
-                  {biodata.beliefs_on_mazar && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'beliefs_on_mazar')}</p>
-                      <p className="text-sm text-slate-800">{biodata.beliefs_on_mazar}</p>
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              {/* CONTACT / EDUCATION */}
-              <section id="contact" className="scroll-mt-[112px]">
-                <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  <MobileRow label={t('biodata', 'education_system')} value={eduSystemLabel} />
-                  <MobileRow label={t('dashboard', 'profile_label_qual')} value={eduLevelLabel(biodata.highest_qualification)} />
-                  <MobileRow label={t('dashboard', 'profile_label_occupation')} value={biodata.occupation} />
-                  <MobileRow label={t('biodata', 'occupation_category')} value={ev(biodata.occupation_category)} />
-                  <MobileRow label={t('biodata', 'workplace_type')} value={ev(biodata.workplace_type)} />
-                  <MobileRow label={t('dashboard', 'profile_label_income')} value={biodata.monthly_income != null ? `৳${biodata.monthly_income.toLocaleString()}` : null} />
-                  <MobileRow label={t('biodata', 'profession_halal_status')} value={biodata.profession_halal_status ? t('biodata', `halal_status_${biodata.profession_halal_status === 'halal_alternative' ? 'alternative' : biodata.profession_halal_status}`) : null} />
-                  {eduRecords.length > 0 && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1.5">{t('biodata', 'education_records')}</p>
-                      <ul className="space-y-1">
-                        {eduRecords.map((r, i) => (
-                          <li key={i} className="text-sm text-slate-800">{eduRecordLine(r)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {biodata.profession_details && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'profession_details')}</p>
-                      <p className="text-sm text-slate-800">{biodata.profession_details}</p>
-                    </div>
-                  )}
-                  {biodata.future_career_plan && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'future_career_plan')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.future_career_plan}</p>
-                    </div>
-                  )}
-                  {/* Safety notice */}
-                  <div className="mx-4 my-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Shield size={13} className="text-amber-600 shrink-0" />
-                      <p className="text-xs font-semibold text-amber-800">{t('dashboard', 'safety_notice_title')}</p>
-                    </div>
-                    <ul className="space-y-0.5 text-xs text-amber-700 list-disc list-inside">
-                      <li>{t('dashboard', 'safety_tip_financial')}</li>
-                      <li>{t('dashboard', 'safety_tip_respectful')}</li>
-                    </ul>
-                  </div>
-                </div>
-              </section>
-
-              {/* FAMILY */}
-              <section id="family" className="scroll-mt-[112px] space-y-4">
-                {isIslamicProfile && (
-                  <GuardianFields
-                    fatherName={biodata.father_name}
-                    motherName={biodata.mother_name}
-                    wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
-                  />
-                )}
-
-                <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  {/* Parent names live in the Islamic GuardianFields card above; keep professions here. */}
-                  {!isIslamicProfile && <MobileRow label={t('biodata', 'father_name')} value={biodata.father_name} />}
-                  <MobileRow label={t('biodata', 'father_profession')} value={biodata.father_profession} />
-                  {!isIslamicProfile && <MobileRow label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
-                  <MobileRow label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
-                  <MobileRow label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />
-                  <MobileRow label={t('dashboard', 'profile_label_family_type')} value={ev(biodata.family_type)} />
-                  <MobileRow label={t('dashboard', 'profile_label_brothers')} value={biodata.brothers ?? null} />
-                  <MobileRow label={t('dashboard', 'profile_label_sisters')} value={biodata.sisters ?? null} />
-                  <MobileRow label={t('biodata', 'family_financial_status')} value={ev(biodata.family_financial_status)} />
-                  <MobileRow label={t('biodata', 'family_religious_condition')} value={ev(biodata.family_religious_condition)} />
-                  {biodata.family_assets_details && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'family_assets_details')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.family_assets_details}</p>
-                    </div>
-                  )}
-                  <MobileRow label={t('dashboard', 'profile_label_health')} value={ev(biodata.health_status)} />
-                  <MobileRow label={t('biodata', 'diet')} value={ev(biodata.diet)} />
-                  <MobileRow label={t('biodata', 'smoking')} value={ev(biodata.smoking)} />
-                  {biodata.hobbies && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'hobbies')}</p>
-                      <p className="text-sm text-slate-800">{biodata.hobbies}</p>
-                    </div>
-                  )}
-
-                  {/* Marriage info (no dedicated mobile tab — shown here) */}
-                  {(biodata.why_getting_married || biodata.residence_after_marriage || biodata.has_children
-                    || biodata.divorce_date || biodata.spouse_death_date || biodata.reason_for_second_marriage) && (
-                    <>
-                      <div className="px-4 pt-3 pb-1">
-                        <p className="text-[11px] font-semibold text-rose-500 uppercase tracking-wider">{t('biodata', 'step_labels.7')}</p>
-                      </div>
-                      <MobileRow label={t('biodata', 'guardian_agree')} value={biodata.guardian_agree ? t('common', 'yes') : null} />
-                      <MobileRow label={t('biodata', 'residence_after_marriage')} value={ev(biodata.residence_after_marriage)} />
-                      <MobileRow label={t('biodata', 'marriage_timeline')} value={ev(biodata.marriage_timeline)} />
-                      {profile.gender === 'male' && (
-                        <>
-                          <MobileRow label={t('biodata', 'wife_in_veil')} value={biodata.wife_in_veil ? t('common', 'yes') : null} />
-                          <MobileRow label={t('biodata', 'wife_job_allowed')} value={biodata.wife_job_allowed ? t('common', 'yes') : null} />
-                          <MobileRow label={t('biodata', 'polygamy_open')} value={biodata.polygamy_open ? t('common', 'yes') : null} />
-                        </>
-                      )}
-                      {profile.gender === 'female' && (
-                        <>
-                          <MobileRow label={t('biodata', 'wants_to_work')} value={biodata.wants_to_work ? t('common', 'yes') : null} />
-                          <MobileRow label={t('biodata', 'continue_job')} value={biodata.continue_job ? t('common', 'yes') : null} />
-                          <MobileRow label={t('biodata', 'preferred_living')} value={biodata.preferred_living} />
-                        </>
-                      )}
-                      {biodata.has_children && (
-                        <>
-                          <MobileRow label={t('biodata', 'children_count')} value={biodata.children_count ?? null} />
-                          <MobileRow label={t('biodata', 'children_live_with')} value={biodata.children_live_with} />
-                        </>
-                      )}
-                      {biodata.marital_status === 'divorced' && (
-                        <MobileRow label={t('biodata', 'divorce_date')} value={biodata.divorce_date?.slice(0, 10)} />
-                      )}
-                      {biodata.marital_status === 'widowed' && (
-                        <MobileRow label={t('biodata', 'spouse_death_date')} value={biodata.spouse_death_date?.slice(0, 10)} />
-                      )}
-                      {biodata.marital_status === 'married' && (
-                        <MobileRow label={t('biodata', 'current_wife_count')} value={biodata.current_wife_count ?? null} />
-                      )}
-                    </>
-                  )}
-                </div>
-              </section>
-
-              {/* PARTNER */}
-              <section id="partner" className="scroll-mt-[112px]">
-                <div className="space-y-0 bg-white rounded-2xl overflow-hidden shadow-sm">
-                  {(biodata.partner_age_min != null || biodata.partner_age_max != null) && (
-                    <MobileRow
-                      label={t('dashboard', 'profile_label_age_range')}
-                      value={`${biodata.partner_age_min ?? '?'}–${biodata.partner_age_max ?? '?'} yrs`}
-                    />
-                  )}
-                  {(biodata.partner_height_cm_min != null || biodata.partner_height_cm_max != null) && (
-                    <MobileRow
-                      label={t('biodata', 'partner_height_range')}
-                      value={`${biodata.partner_height_cm_min ?? '?'}–${biodata.partner_height_cm_max ?? '?'} cm`}
-                    />
-                  )}
-                  <MobileRow label={t('biodata', 'partner_complexion')} value={biodata.partner_complexion} />
-                  <MobileRow label={t('biodata', 'partner_marital_status')} value={biodata.partner_marital_status} />
-                  <MobileRow label={t('biodata', 'partner_education')} value={biodata.partner_education} />
-                  <MobileRow label={t('biodata', 'partner_economic_status')} value={biodata.partner_economic_status} />
-                  <MobileRow label={t('biodata', 'partner_deen_practice')} value={biodata.partner_deen_practice} />
-                  <MobileRow label={t('biodata', 'partner_family_type')} value={biodata.partner_family_type} />
-                  <MobileRow label={t('biodata', 'partner_division')} value={biodata.partner_division} />
-                  <MobileRow label={t('biodata', 'partner_district')} value={biodata.partner_district} />
-                  {Array.isArray(biodata.partner_districts) && biodata.partner_districts.length > 0 && (
-                    <MobileRow label={t('biodata', 'partner_districts')} value={biodata.partner_districts.join(', ')} />
-                  )}
-                  {biodata.partner_special_qualities && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'partner_special_qualities')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.partner_special_qualities}</p>
-                    </div>
-                  )}
-                  {biodata.partner_deal_breakers && (
-                    <div className="px-4 py-3 border-b border-slate-50">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'partner_deal_breakers')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{biodata.partner_deal_breakers}</p>
-                    </div>
-                  )}
-                  {biodata.partner_expectations && (
-                    <div className="px-4 py-3">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">{t('biodata', 'partner_expectations')}</p>
-                      <p className="text-sm text-slate-800 leading-relaxed">{biodata.partner_expectations}</p>
-                    </div>
-                  )}
-                </div>
-              </section>
-            </>
-          ) : (
-            <div className="rounded-2xl bg-white p-6 text-center">
-              <p className="text-sm text-slate-400">{t('dashboard', 'no_biodata_yet')}</p>
-            </div>
-          )}
-
-          {/* Admin-defined custom fields (Phase E3) — shown across mobile tabs */}
-          {customFields.length > 0 && (
-            <div className="bg-white rounded-2xl overflow-hidden shadow-sm">
-              <div className="px-4 py-2.5 bg-slate-50/70 border-b border-slate-100">
-                <h3 className="text-sm font-semibold text-slate-800">{t('biodata', 'additional_info')}</h3>
-              </div>
-              {customFields.map(cf => (
-                <MobileRow key={cf.key} label={cf.label} value={fmtCustomValue(cf)} />
-              ))}
-            </div>
-          )}
-
-          {/* Report link */}
-          {!isOwnProfile && !isAlreadyReported && (
-            <button
-              onClick={() => setReportOpen(true)}
-              className="w-full text-xs text-slate-400 hover:text-red-500 flex items-center justify-center gap-1 transition-colors py-2"
-            >
-              <Flag size={12} /> {t('dashboard', 'report_profile')}
-            </button>
-          )}
-        </div>
-
-        {/* ── Like/Skip bottom bar (non-own profile, not connected) ── */}
-        {!isOwnProfile && !isConnected && (
-          <div className="sticky bottom-16 z-30 flex items-center bg-white border-t border-slate-200 px-4 py-3 gap-3 shadow-lg">
-            <span className="text-base font-bold text-slate-800 flex-1">
-              {t('dashboard', 'like_prompt')}
-            </span>
-            <button
-              onClick={() => window.history.back()}
-              className="flex items-center gap-1.5 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <X size={15} /> {t('dashboard', 'btn_skip')}
-            </button>
-            {sent ? (
-              <button disabled className="flex items-center gap-1.5 rounded-full bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-500">
-                <CheckCircle2 size={15} /> {t('dashboard', 'btn_sent')}
-              </button>
-            ) : (
-              <button
-                onClick={sendInterest}
-                className="flex items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 transition-colors active:scale-95"
-              >
-                <CheckCircle2 size={15} /> {t('dashboard', 'interest_btn')}
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          DESKTOP LAYOUT (unchanged, grid sidebar)
-      ═══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:block max-w-4xl mx-auto px-4 py-6">
+      <div className="mx-auto max-w-5xl pb-20 lg:pb-0">
         <button
           onClick={() => window.history.back()}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors mb-6"
+          className="mb-3 hidden items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-800 lg:inline-flex"
         >
           <ChevronLeft size={16} />
           {t('common', 'back')}
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* ── Desktop sidebar ── */}
-          <div className="space-y-4">
-            {/* Photo card */}
-            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-              <div className="h-56 bg-slate-100 relative flex items-center justify-center">
+        <div className="lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-6">
+          {/* ═════════ Sidebar: photo + identity + actions ═════════ */}
+          <aside className="-mx-4 -mt-4 lg:sticky lg:top-20 lg:mx-0 lg:mt-0">
+            <div className="overflow-hidden bg-white shadow-card ring-1 ring-slate-100 lg:rounded-2xl">
+              {/* Photo */}
+              <div ref={heroRef} className="relative aspect-[4/3] w-full bg-slate-100 sm:aspect-[16/9] lg:aspect-[4/5]">
                 <BlurredPhoto
                   src={activePhoto?.url}
                   alt={profile.name}
@@ -1055,166 +716,128 @@ export default function ProfileShow({
                   className="absolute inset-0 h-full w-full"
                 />
 
+                <button
+                  onClick={() => window.history.back()}
+                  aria-label={t('common', 'back')}
+                  className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 lg:hidden"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+
                 {displayPhotos.length > 1 && (
                   <>
                     {photoIdx > 0 && (
-                      <button onClick={prevPhoto} aria-label="Previous photo" className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 rounded-full p-1 shadow hover:bg-white">
-                        <ChevronLeft size={16} />
+                      <button onClick={prevPhoto} aria-label={t('common', 'previous')} className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                        <ChevronLeft size={18} />
                       </button>
                     )}
                     {photoIdx < displayPhotos.length - 1 && (
-                      <button onClick={nextPhoto} aria-label="Next photo" className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 rounded-full p-1 shadow hover:bg-white">
-                        <ChevronRight size={16} />
+                      <button onClick={nextPhoto} aria-label={t('common', 'next')} className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+                        <ChevronRight size={18} />
                       </button>
                     )}
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
                       {displayPhotos.map((_, i) => (
-                        <button key={i} onClick={() => setPhotoIdx(i)} aria-label={`Photo ${i + 1}`} className={cn('h-1.5 rounded-full transition-all', i === photoIdx ? 'w-4 bg-white' : 'w-1.5 bg-white/50')} />
+                        <button key={i} onClick={() => setPhotoIdx(i)} aria-label={`${i + 1}`} className={cn('h-1.5 rounded-full transition-all', i === photoIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/60')} />
                       ))}
                     </div>
                   </>
                 )}
 
-                {profile.platform_mode === 'islamic' && (
-                  <div className="absolute top-3 right-3"><Badge variant="islamic">Islamic</Badge></div>
+                {isIslamicProfile && (
+                  <div className="absolute right-3 top-3"><Badge variant="islamic">{t('common', 'islamic')}</Badge></div>
                 )}
               </div>
 
-              <div className="p-4">
-                <div className="text-center mb-3">
-                  <h1 className="text-lg font-bold text-slate-900 leading-tight">{profile.name}</h1>
-                  {biodata?.profile_headline && (
-                    <p className="text-xs text-slate-500 mt-1 italic leading-snug">&ldquo;{biodata.profile_headline}&rdquo;</p>
-                  )}
-                  <p className="text-xs text-slate-400 mt-1.5">
-                    {[age ? `${age} ${t('common', 'yrs')}` : null, biodata?.district, biodata?.residing_country].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-1 mb-3">
-                  {profileTrust.isEmailVerified && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] px-2 py-0.5 border border-emerald-200 font-medium">
-                      <Mail size={9} /> {t('dashboard', 'trust_email_verified')}
-                    </span>
-                  )}
-                  {profileTrust.isIdentityVerified && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] px-2 py-0.5 border border-blue-200 font-medium">
-                      <ShieldCheck size={9} /> {t('dashboard', 'trust_id_verified')}
-                    </span>
-                  )}
-                  {profileTrust.biodataApproved && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] px-2 py-0.5 border border-violet-200 font-medium">
-                      <CheckCircle2 size={9} /> {t('dashboard', 'trust_profile_approved')}
-                    </span>
-                  )}
-                  {profileTrust.isPremium && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-gold-50 text-gold-700 text-[10px] px-2 py-0.5 border border-gold-300 font-medium">
-                      <Star size={9} className="fill-gold-500 text-gold-600" /> {t('dashboard', 'trust_premium')}
-                    </span>
+              {/* Identity */}
+              <div className="space-y-3 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
+                    <p className="mt-1 font-mono text-xs text-slate-400">{profile.registration_id}</p>
+                    {factsLine && <p className="mt-1.5 text-[15px] text-slate-600">{factsLine}</p>}
+                  </div>
+                  {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
+                    <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_short')} />
                   )}
                 </div>
 
-                {biodata?.completeness_score != null && (
-                  <div className="px-1">
-                    <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div className={cn('h-full rounded-full transition-all', scoreColor(biodata.completeness_score).replace('text-', 'bg-'))} style={{ width: `${biodata.completeness_score}%` }} />
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1 text-center">
-                      {t('dashboard', 'profile_completion_pct', { percent: biodata.completeness_score })}
-                    </p>
+                {biodata?.profile_headline && (
+                  <p className="text-sm italic leading-snug text-slate-500">&ldquo;{biodata.profile_headline}&rdquo;</p>
+                )}
+
+                {trustChips.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {trustChips.map(c => (
+                      <span key={c.text} className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ring-1', c.tone)}>
+                        <c.icon size={12} aria-hidden="true" /> {c.text}
+                      </span>
+                    ))}
                   </div>
                 )}
+
+                {/* Desktop actions (phones get the sticky bar below) */}
+                <div className="hidden lg:block">{renderActions('stack')}</div>
               </div>
             </div>
 
-            {/* Desktop actions */}
-            {isOwnProfile ? (
-              <Link href={route('biodata.wizard')}>
-                <Button className="w-full gap-2"><Edit size={16} />{t('dashboard', 'edit_biodata')}</Button>
-              </Link>
-            ) : (
-              <div className="space-y-2">
-                {isConnected ? (
-                  <>
-                    <Button className="w-full" variant="outline" disabled>✓ {t('dashboard', 'connected_label')}</Button>
-                    {conversationId && (
-                      <Link href={route('inbox.show', { conversationId })}>
-                        <Button className="w-full gap-2"><MessageCircle size={16} />{t('interests', 'message')}</Button>
-                      </Link>
-                    )}
-                  </>
-                ) : sent ? (
-                  <Button className="w-full" variant="outline" disabled>{t('dashboard', 'interest_sent_label')}</Button>
-                ) : interestReceived ? (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
-                    <p className="text-sm text-emerald-700 font-medium mb-2">{t('dashboard', 'this_person_sent_interest')}</p>
-                    <Link href={route('interests.received')}>
-                      <Button size="sm" className="w-full">{t('dashboard', 'accept_interest')}</Button>
-                    </Link>
-                  </div>
-                ) : (
-                  <Button className="w-full gap-2" onClick={sendInterest}>
-                    <Send size={16} />{t('dashboard', 'interest_send')}
-                  </Button>
-                )}
+            {showWali && (
+              <WaliApprovalCard
+                waliName={biodata?.guardian_name}
+                relationship={biodata?.guardian_relationship}
+                phone={biodata?.guardian_mobile}
+                verified={biodata?.wali_approval}
+                className="mx-4 mt-3 lg:mx-0 lg:mt-4"
+              />
+            )}
 
-                <Button
-                  variant="outline"
-                  className={cn('w-full gap-2', shortlisted && 'text-red-500 border-red-200 bg-red-50')}
-                  onClick={toggleShortlist}
-                >
-                  <Heart size={16} className={shortlisted ? 'fill-red-500 text-red-500' : ''} />
-                  {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-                </Button>
+            {!isOwnProfile && <div className="mx-4 mt-3 hidden lg:mx-0 lg:mt-4 lg:block">{safety}</div>}
+          </aside>
 
-                {isAlreadyReported ? (
-                  <p className="text-xs text-center text-slate-400 mt-1 flex items-center justify-center gap-1">
-                    <Flag size={12} className="text-red-400" />{t('dashboard', 'report_already_done')}
-                  </p>
-                ) : (
-                  <button
-                    onClick={() => setReportOpen(true)}
-                    className="w-full text-xs text-slate-400 hover:text-red-500 flex items-center justify-center gap-1 mt-1 transition-colors"
-                  >
-                    <Flag size={12} /> {t('dashboard', 'report_profile')}
-                  </button>
-                )}
-
-                {showWali && (
-                  <WaliApprovalCard
-                    waliName={biodata?.guardian_name}
-                    relationship={biodata?.guardian_relationship}
-                    phone={biodata?.guardian_mobile}
-                    verified={biodata?.wali_approval}
-                    className="mt-3"
-                  />
-                )}
-
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <Shield size={13} className="text-amber-600 shrink-0" />
-                    <p className="text-xs font-semibold text-amber-800">{t('dashboard', 'safety_notice_title')}</p>
-                  </div>
-                  <ul className="space-y-1 text-xs text-amber-700 list-disc list-inside">
-                    <li>{t('dashboard', 'safety_tip_financial')}</li>
-                    <li>{t('dashboard', 'safety_tip_respectful')}</li>
-                    <li>{t('dashboard', 'safety_tip_guardian')}</li>
-                    <li>{t('dashboard', 'safety_tip_report')}</li>
-                  </ul>
-                </div>
+          {/* ═════════ Main: at a glance + sections ═════════ */}
+          <main className="mt-4 space-y-4 px-0 lg:mt-0">
+            {glance.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {glance.map(g => <GlanceChip key={g.text} icon={g.icon}>{g.text}</GlanceChip>)}
               </div>
             )}
-          </div>
 
-          {/* ── Desktop main content ── */}
-          <div className="lg:col-span-2 space-y-4">
             {biodata?.about_me && (
-              <SECTION title={t('dashboard', 'profile_section_about')}>
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{biodata.about_me}</p>
-              </SECTION>
+              <section className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 sm:p-5">
+                <h2 className="mb-2 text-base font-semibold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
+                <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700">{biodata.about_me}</p>
+              </section>
             )}
 
-            {biodata && isIslamicProfile && (
+            {/* Section jump chips — horizontally scrollable, sticky under the header */}
+            {sections.length > 2 && (
+              <nav
+                aria-label={t('dashboard', 'profile_sections_nav')}
+                className="sticky top-0 z-20 -mx-4 overflow-x-auto bg-slate-50 px-4 py-2 scrollbar-none lg:mx-0 lg:overflow-visible lg:px-0"
+              >
+                <ul className="flex gap-2 lg:flex-wrap">
+                  {sections.map(s => (
+                    <li key={s.id} className="shrink-0">
+                      <button
+                        onClick={() => scrollToSection(s.id)}
+                        aria-current={activeSection === s.id ? 'true' : undefined}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                          activeSection === s.id
+                            ? 'bg-primary-600 text-white'
+                            : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100',
+                        )}
+                      >
+                        <s.icon size={14} aria-hidden="true" />
+                        {s.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            {isIslamicProfile && biodata && (
               <GuardianFields
                 fatherName={biodata.father_name}
                 motherName={biodata.mother_name}
@@ -1223,229 +846,33 @@ export default function ProfileShow({
             )}
 
             {!biodata ? (
-              <SECTION title={t('dashboard', 'profile_section_general')}>
-                <p className="text-sm text-slate-400">{t('dashboard', 'no_biodata_yet')}</p>
-              </SECTION>
+              <div className="rounded-2xl bg-white p-6 text-center shadow-card ring-1 ring-slate-100">
+                <p className="text-sm text-slate-500">{t('dashboard', 'no_biodata_yet')}</p>
+              </div>
             ) : (
-              <>
-                <SECTION title={t('dashboard', 'profile_section_general')}>
-                  <ROW label={t('common', 'gender')} value={profile.gender ? t('common', profile.gender) : null} />
-                  <ROW label={t('dashboard', 'profile_label_marital')} value={ev(biodata.marital_status)} />
-                  <ROW label={t('dashboard', 'profile_label_age')} value={age ? `${age} ${t('common', 'yrs')}` : null} />
-                  <ROW label={t('dashboard', 'profile_label_height')} value={biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null} />
-                  <ROW label={t('dashboard', 'profile_label_weight')} value={biodata.weight_kg ? `${biodata.weight_kg} kg` : null} />
-                  <ROW label={t('dashboard', 'profile_label_complexion')} value={ev(biodata.complexion)} />
-                  <ROW label={t('dashboard', 'profile_label_blood')} value={biodata.blood_group} />
-                  <ROW label={t('biodata', 'physical_status')} value={biodata.health_status ? t('biodata', `health_${biodata.health_status}`) : null} />
-                  {(biodata.health_status === 'minor_condition' || biodata.health_status === 'disability') && (
-                    <ROW label={t('biodata', 'health_issue_details')} value={biodata.health_details} />
-                  )}
-                </SECTION>
-
-                {(presentAddr || permanentAddr || biodata.nationality) && (
-                  <SECTION title={t('dashboard', 'profile_section_location')}>
-                    <ROW label={t('biodata', 'nationality')} value={biodata.nationality} />
-                    <ROW label={t('biodata', 'present_address')} value={presentAddr || null} />
-                    <ROW label={t('biodata', 'permanent_address')} value={permanentAddr || null} />
-                    {biodata.is_nrb && <ROW label={t('biodata', 'is_nrb')} value={t('common', 'yes')} />}
-                  </SECTION>
-                )}
-
-                <SECTION title={t('dashboard', 'profile_section_religion')}>
-                  <ROW label={t('dashboard', 'profile_label_religion')} value={ev(biodata.religion)} />
-                  <ROW label={t('dashboard', 'profile_label_sect')} value={ev(biodata.sect)} />
-                  <ROW label={t('biodata', 'fiqh')} value={ev(biodata.fiqh)} />
-                  <ROW label={t('dashboard', 'profile_label_prayers')} value={ev(biodata.prayers_info)} />
-                  {prayerChips && (
-                    <div className="py-2 border-b border-slate-50">
-                      <PrayerChips active={prayerChips} />
-                    </div>
-                  )}
-                  <ROW label={t('biodata', 'quran_recitation')} value={ev(biodata.quran_recitation)} />
-                  <ROW label={t('biodata', 'clothing_style')} value={ev(biodata.clothing_style)} />
-                  <ROW label={t('dashboard', 'profile_label_islam_edu')} value={biodata.is_islamically_educated ? t('common', 'yes') : null} />
-                  <ROW label={t('dashboard', 'profile_label_wali')} value={biodata.wali_approval ? t('common', 'yes') : null} />
-                  {biodata.sunni_scale != null && <ROW label={t('biodata', 'sunni_scale')} value={`${biodata.sunni_scale} / 10`} />}
-                  {profile.gender === 'male' ? (
-                    <>
-                      <ROW label={t('biodata', 'beard_info')} value={ev(biodata.beard_info)} />
-                      <ROW label={t('biodata', 'beard_since')} value={biodata.beard_since} />
-                      {biodata.pants_above_ankle && <ROW label={t('biodata', 'pants_above_ankle')} value={t('common', 'yes')} />}
-                    </>
-                  ) : (
-                    <>
-                      <ROW label={t('biodata', 'hijab_info')} value={ev(biodata.hijab_info)} />
-                      <ROW label={t('biodata', 'niqab_since')} value={biodata.niqab_since} />
-                    </>
-                  )}
-                  <ROW label={t('biodata', 'prayer_start_age')} value={biodata.prayer_start_age} />
-                  <ROW label={t('biodata', 'weekly_missed_prayers')} value={biodata.weekly_missed_prayers} />
-                  <ROW label={t('biodata', 'mahram_practice')} value={ev(biodata.mahram_practice)} />
-                  <ROW label={t('biodata', 'islamic_books_read')} value={biodata.islamic_books_read} />
-                  <ROW label={t('biodata', 'deen_work_details')} value={biodata.deen_work_details} />
-                  <ROW label={t('biodata', 'social_media_usage')} value={biodata.social_media_usage} />
-                  <PARA label={t('biodata', 'purdah_details')} value={biodata.purdah_details} />
-                </SECTION>
-
-                <SECTION title={t('dashboard', 'profile_section_education')}>
-                  <ROW label={t('biodata', 'education_system')} value={eduSystemLabel} />
-                  <ROW label={t('dashboard', 'profile_label_qual')} value={eduLevelLabel(biodata.highest_qualification)} />
-                  {eduRecords.length > 0 && (
-                    <div className="py-2">
-                      <p className="text-xs text-slate-400 uppercase tracking-wide mb-1.5">{t('biodata', 'education_records')}</p>
-                      <ul className="space-y-1">
-                        {eduRecords.map((r, i) => (
-                          <li key={i} className="text-sm text-slate-800">{eduRecordLine(r)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  <ROW label={t('dashboard', 'profile_label_occupation')} value={biodata.occupation} />
-                  <ROW label={t('biodata', 'occupation_category')} value={ev(biodata.occupation_category)} />
-                  <ROW label={t('biodata', 'workplace_type')} value={ev(biodata.workplace_type)} />
-                  {biodata.monthly_income != null && (
-                    <ROW
-                      label={t('dashboard', 'profile_label_income')}
-                      value={`৳${biodata.monthly_income.toLocaleString()}${biodata.income_type && biodata.income_type !== 'private' ? ` / ${t('biodata', `income_type_${biodata.income_type}`)}` : ''}`}
-                    />
-                  )}
-                  <ROW label={t('biodata', 'profession_halal_status')} value={biodata.profession_halal_status ? t('biodata', `halal_status_${biodata.profession_halal_status === 'halal_alternative' ? 'alternative' : biodata.profession_halal_status}`) : null} />
-                  <PARA label={t('biodata', 'future_career_plan')} value={biodata.future_career_plan} />
-                </SECTION>
-
-                <SECTION title={t('dashboard', 'profile_section_family')}>
-                  {/* Parent names live in the Islamic GuardianFields card above; keep professions here. */}
-                  {!isIslamicProfile && <ROW label={t('biodata', 'father_name')} value={biodata.father_name} />}
-                  <ROW label={t('biodata', 'father_profession')} value={biodata.father_profession} />
-                  {!isIslamicProfile && <ROW label={t('biodata', 'mother_name')} value={biodata.mother_name} />}
-                  <ROW label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
-                  <ROW label={t('dashboard', 'profile_label_family_type')} value={ev(biodata.family_type)} />
-                  <ROW label={t('biodata', 'uncle_profession')} value={biodata.uncle_profession} />
-                  <ROW label={t('dashboard', 'profile_label_brothers')} value={biodata.brothers ?? null} />
-                  <ROW label={t('dashboard', 'profile_label_sisters')} value={biodata.sisters ?? null} />
-                  <ROW label={t('biodata', 'family_financial_status')} value={ev(biodata.family_financial_status)} />
-                  <ROW label={t('biodata', 'family_religious_condition')} value={ev(biodata.family_religious_condition)} />
-                  <PARA label={t('biodata', 'family_assets_details')} value={biodata.family_assets_details} />
-                  <PARA label={t('dashboard', 'profile_section_family')} value={biodata.family_details} />
-                </SECTION>
-
-                {(biodata.health_status || biodata.diet || biodata.smoking || biodata.hobbies) && (
-                  <SECTION title={t('dashboard', 'profile_section_lifestyle')}>
-                    <ROW label={t('dashboard', 'profile_label_health')} value={ev(biodata.health_status)} />
-                    <ROW label={t('biodata', 'diet')} value={ev(biodata.diet)} />
-                    <ROW label={t('biodata', 'smoking')} value={ev(biodata.smoking)} />
-                    {biodata.watch_entertainment && <ROW label={t('biodata', 'watch_entertainment')} value={biodata.watch_entertainment} />}
-                  </SECTION>
-                )}
-
-                {(biodata.why_getting_married || biodata.marriage_thoughts || biodata.residence_after_marriage
-                  || biodata.guardian_agree != null || biodata.has_children
-                  || biodata.divorce_date || biodata.spouse_death_date || biodata.reason_for_second_marriage) && (
-                  <SECTION title={t('biodata', 'step_labels.7')}>
-                    <PARA label={t('biodata', 'why_getting_married')} value={biodata.why_getting_married} />
-                    <PARA label={t('biodata', 'marriage_thoughts')} value={biodata.marriage_thoughts} />
-                    <ROW label={t('biodata', 'marriage_timeline')} value={ev(biodata.marriage_timeline)} />
-                    <ROW label={t('biodata', 'guardian_agree')} value={biodata.guardian_agree ? t('common', 'yes') : null} />
-                    <ROW label={t('biodata', 'residence_after_marriage')} value={ev(biodata.residence_after_marriage)} />
-                    <ROW label={t('biodata', 'post_marriage_plan')} value={biodata.post_marriage_plan} />
-
-                    {profile.gender === 'male' && (
-                      <>
-                        <ROW label={t('biodata', 'wife_in_veil')} value={biodata.wife_in_veil ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'wife_study_allowed')} value={biodata.wife_study_allowed ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'wife_job_allowed')} value={biodata.wife_job_allowed ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'polygamy_open')} value={biodata.polygamy_open ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'expect_gift_from_bride')} value={biodata.expect_gift_from_bride} />
-                        <PARA label={t('biodata', 'gift_expectation_details')} value={biodata.gift_expectation_details} />
-                      </>
-                    )}
-
-                    {profile.gender === 'female' && (
-                      <>
-                        <ROW label={t('biodata', 'wants_to_work')} value={biodata.wants_to_work ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'continue_study')} value={biodata.continue_study ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'continue_job')} value={biodata.continue_job ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'preferred_living')} value={biodata.preferred_living} />
-                      </>
-                    )}
-
-                    {biodata.has_children && (
-                      <>
-                        <ROW label={t('biodata', 'children_count')} value={biodata.children_count ?? null} />
-                        <ROW label={t('biodata', 'children_live_with')} value={biodata.children_live_with} />
-                        <PARA label="" value={biodata.children_notes} />
-                      </>
-                    )}
-
-                    {/* Marital-status conditionals */}
-                    {biodata.marital_status === 'divorced' && (
-                      <>
-                        <ROW label={t('biodata', 'previous_marriage_date')} value={biodata.previous_marriage_date?.slice(0, 10)} />
-                        <ROW label={t('biodata', 'divorce_date')} value={biodata.divorce_date?.slice(0, 10)} />
-                        <PARA label={t('biodata', 'divorce_reason')} value={biodata.divorce_reason} />
-                      </>
-                    )}
-                    {biodata.marital_status === 'widowed' && (
-                      <>
-                        <ROW label={t('biodata', 'spouse_death_date')} value={biodata.spouse_death_date?.slice(0, 10)} />
-                        <PARA label={t('biodata', 'spouse_death_reason')} value={biodata.spouse_death_reason} />
-                        <PARA label={t('biodata', 'child_acceptance_expectation')} value={biodata.child_acceptance_expectation} />
-                      </>
-                    )}
-                    {biodata.marital_status === 'married' && (
-                      <>
-                        <PARA label={t('biodata', 'reason_for_second_marriage')} value={biodata.reason_for_second_marriage} />
-                        <ROW label={t('biodata', 'current_wife_count')} value={biodata.current_wife_count ?? null} />
-                        <ROW label={t('biodata', 'second_marriage_living')} value={biodata.second_marriage_living} />
-                        <ROW label={t('biodata', 'current_family_consent')} value={biodata.current_family_consent ? t('common', 'yes') : null} />
-                        <ROW label={t('biodata', 'first_wife_knows')} value={biodata.first_wife_knows ? t('common', 'yes') : null} />
-                      </>
-                    )}
-                  </SECTION>
-                )}
-
-                {(biodata.partner_expectations || biodata.partner_age_min != null || biodata.partner_age_max != null
-                  || biodata.partner_special_qualities || biodata.partner_deal_breakers) && (
-                  <SECTION title={t('dashboard', 'profile_section_partner')}>
-                    {(biodata.partner_age_min != null || biodata.partner_age_max != null) && (
-                      <ROW label={t('dashboard', 'profile_label_age_range')} value={`${biodata.partner_age_min ?? '?'}–${biodata.partner_age_max ?? '?'} yrs`} />
-                    )}
-                    {(biodata.partner_height_cm_min != null || biodata.partner_height_cm_max != null) && (
-                      <ROW
-                        label={t('biodata', 'partner_height_range')}
-                        value={`${biodata.partner_height_cm_min ? cmToFeetInches(biodata.partner_height_cm_min) : '?'} – ${biodata.partner_height_cm_max ? cmToFeetInches(biodata.partner_height_cm_max) : '?'}`}
-                      />
-                    )}
-                    <ROW label={t('biodata', 'partner_complexion')} value={biodata.partner_complexion} />
-                    <ROW label={t('biodata', 'partner_marital_status')} value={biodata.partner_marital_status} />
-                    <ROW label={t('biodata', 'partner_education')} value={biodata.partner_education} />
-                    <ROW label={t('biodata', 'partner_economic_status')} value={biodata.partner_economic_status} />
-                    <ROW label={t('biodata', 'partner_deen_practice')} value={biodata.partner_deen_practice} />
-                    <ROW label={t('biodata', 'partner_family_type')} value={biodata.partner_family_type} />
-                    <ROW label={t('biodata', 'partner_division')} value={biodata.partner_division} />
-                    <ROW label={t('biodata', 'partner_district')} value={biodata.partner_district} />
-                    {Array.isArray(biodata.partner_districts) && biodata.partner_districts.length > 0 && (
-                      <ROW label={t('biodata', 'partner_districts')} value={biodata.partner_districts.join(', ')} />
-                    )}
-                    <PARA label={t('biodata', 'partner_special_qualities')} value={biodata.partner_special_qualities} />
-                    <PARA label={t('biodata', 'partner_deal_breakers')} value={biodata.partner_deal_breakers} />
-                    <PARA label={t('biodata', 'partner_expectations')} value={biodata.partner_expectations} />
-                  </SECTION>
-                )}
-              </>
+              sections.map(s => <DetailSection key={s.id} id={s.id} icon={s.icon} title={s.title} items={s.items} />)
             )}
 
-            {/* Admin-defined custom fields (Phase E3) */}
+            {/* Admin-defined custom fields */}
             {customFields.length > 0 && (
-              <SECTION title={t('biodata', 'additional_info')}>
-                {customFields.map(cf => (
-                  <ROW key={cf.key} label={cf.label} value={fmtCustomValue(cf)} />
-                ))}
-              </SECTION>
+              <DetailSection
+                icon={Plus}
+                title={t('biodata', 'additional_info')}
+                items={customFields.map(cf => ({ label: cf.label, value: fmtCustomValue(cf) }))}
+              />
             )}
-          </div>
+
+            {!isOwnProfile && <div className="lg:hidden">{safety}</div>}
+          </main>
         </div>
       </div>
+
+      {/* Phone action bar — sits above the bottom navigation */}
+      {!isOwnProfile && (
+        <div className="fixed inset-x-0 bottom-16 z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden">
+          {renderActions('bar')}
+        </div>
+      )}
 
       {/* ── Report modal ── */}
       {reportOpen && (
@@ -1525,16 +952,5 @@ export default function ProfileShow({
         </div>
       )}
     </AppLayout>
-  )
-}
-
-// ── Mobile detail row helper ──────────────────────────────────────────────────
-function MobileRow({ label, value }: { label: string; value?: string | number | null }) {
-  if (value == null || value === '') return null
-  return (
-    <div className="flex items-start gap-2 px-4 py-3 border-b border-slate-50 last:border-0">
-      <span className="w-28 shrink-0 pt-0.5 text-xs text-slate-500">{label}</span>
-      <span className="flex-1 text-sm font-medium text-slate-900">{value}</span>
-    </div>
   )
 }

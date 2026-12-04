@@ -429,5 +429,7 @@ return [
     'like_prompt' => 'Interested?',
     'btn_skip' => 'Skip',
     'btn_sent' => 'Sent',
+    'profile_complete_short' => 'Complete',
+    'profile_sections_nav' => 'Profile sections',
 ];
 

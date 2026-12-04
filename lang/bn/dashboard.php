@@ -429,5 +429,7 @@ return [
     'like_prompt' => 'পছন্দ হয়েছে?',
     'btn_skip' => 'বাদ দিন',
     'btn_sent' => 'পাঠানো হয়েছে',
+    'profile_complete_short' => 'সম্পূর্ণ',
+    'profile_sections_nav' => 'প্রোফাইলের অংশ',
 ];
 

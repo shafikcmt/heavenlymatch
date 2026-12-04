@@ -710,4 +710,8 @@ return [
     'wz_ph_min_height' => 'সর্বনিম্ন উচ্চতা',
     'wz_ph_max_height' => 'সর্বোচ্চ উচ্চতা',
     'wz_ph_partner_desc' => 'জীবনসঙ্গীর যেসব গুণ খুঁজছেন তা লিখুন...',
+    'lvl_graduation' => 'স্নাতক',
+    'lvl_post_graduation' => 'স্নাতকোত্তর',
+    'lvl_below_ssc' => 'এসএসসির নিচে',
+    'lvl_hafez' => 'হাফেজ',
 ];

@@ -1,0 +1,110 @@
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+
+/** One labelled value. `wide` rows (addresses, notes) span the full width. */
+export interface DetailItem {
+  label: string
+  value?: string | number | null
+  wide?: boolean
+  /** Long free text — rendered as a paragraph that keeps line breaks. */
+  prose?: boolean
+  /** Custom content instead of plain text (chips, lists). */
+  node?: ReactNode
+}
+
+const hasValue = (i: DetailItem) =>
+  i.node != null || (i.value != null && String(i.value).trim() !== '')
+
+/** True when at least one item would render — lets callers hide empty sections. */
+export const anyContent = (items: DetailItem[]) => items.some(hasValue)
+
+/**
+ * A profile section: icon + title header, then a two-column grid of
+ * "small label above bold value" facts (one column on phones). Renders
+ * nothing when there is nothing to show.
+ */
+export function DetailSection({
+  id,
+  icon: Icon,
+  title,
+  items,
+  children,
+  className,
+}: {
+  id?: string
+  icon: LucideIcon
+  title: string
+  items: DetailItem[]
+  children?: ReactNode
+  className?: string
+}) {
+  const visible = items.filter(hasValue)
+  if (visible.length === 0 && !children) return null
+
+  return (
+    <section
+      id={id}
+      className={cn('scroll-mt-32 rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 sm:p-5', className)}
+    >
+      <header className="mb-4 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+          <Icon size={17} aria-hidden="true" />
+        </span>
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+      </header>
+
+      {children}
+
+      {visible.length > 0 && (
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+          {visible.map((item, i) => (
+            <div key={`${item.label}-${i}`} className={cn('min-w-0', (item.wide || item.prose) && 'sm:col-span-2')}>
+              {item.label && <dt className="text-xs text-slate-500">{item.label}</dt>}
+              <dd
+                className={cn(
+                  'mt-0.5 break-words text-[15px] text-slate-900',
+                  item.prose ? 'whitespace-pre-wrap font-normal leading-relaxed text-slate-700' : 'font-medium',
+                )}
+              >
+                {item.node ?? item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  )
+}
+
+/** Small rounded fact chip used in the "at a glance" strip under the name. */
+export function GlanceChip({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-700">
+      <Icon size={14} className="shrink-0 text-slate-400" aria-hidden="true" />
+      <span className="truncate">{children}</span>
+    </span>
+  )
+}
+
+/** Circular percentage ring (profile completeness). */
+export function ScoreRing({ value, label }: { value: number; label: string }) {
+  const r = 22
+  const c = 2 * Math.PI * r
+  const pct = Math.max(0, Math.min(100, value))
+  return (
+    <div className="flex shrink-0 flex-col items-center" aria-label={`${label}: ${pct}%`}>
+      <div className="relative h-14 w-14">
+        <svg viewBox="0 0 56 56" className="h-full w-full -rotate-90">
+          <circle cx="28" cy="28" r={r} fill="none" stroke="#d7f3e6" strokeWidth="5" />
+          <circle
+            cx="28" cy="28" r={r} fill="none" stroke="#1a7f62" strokeWidth="5" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-800">{pct}%</span>
+      </div>
+      <span className="mt-1 text-[11px] text-slate-500">{label}</span>
+    </div>
+  )
+}
