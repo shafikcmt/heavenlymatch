@@ -718,4 +718,10 @@ return [
     'mail_save' => 'Save email settings',
     'mail_test_to' => 'Send test email to (blank = your address)',
     'mail_test_btn' => 'Send test email',
+    'settings_nav_general' => 'General',
+    'settings_nav_verification' => 'OTP & Verification',
+    'settings_nav_email' => 'Email (SMTP)',
+    'settings_nav_approval' => 'Approval',
+    'settings_nav_payment' => 'Payment',
+    'settings_nav_branding' => 'Branding',
 ];

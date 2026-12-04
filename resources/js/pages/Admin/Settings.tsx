@@ -5,6 +5,7 @@ import { useForm } from '@inertiajs/react'
 import AdminLayout from '@/layouts/AdminLayout'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
 import { Upload, Trash2, CreditCard, ArrowRight } from 'lucide-react'
 import { Link } from '@inertiajs/react'
 import MailSettingsCard, { type MailSettings } from '@/components/admin/MailSettingsCard'
@@ -15,10 +16,13 @@ interface Props {
   gatewayCount: number
   mediaUrls: Record<string, string | null>
   appIcon: { url: string; is_custom: boolean }
+  section: string
 }
 
-export default function Settings({ settings, mail, gatewayCount, mediaUrls, appIcon }: Props) {
+export default function Settings({ settings, mail, gatewayCount, mediaUrls, appIcon, section }: Props) {
   const { t } = useTranslation()
+  const show = (k: string) => section === k
+  const NAV = ['general', 'verification', 'email', 'approval', 'payment', 'branding']
 
   const [uploadBusy, setUploadBusy] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
@@ -106,16 +110,33 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
       <div className="max-w-xl space-y-6">
         <h1 className="text-xl font-bold text-slate-900">{t('admin', 'settings_title')}</h1>
 
+        <nav className="-mx-1 flex flex-wrap gap-1.5" aria-label={t('admin', 'settings_title')}>
+          {NAV.map(k => (
+            <Link
+              key={k}
+              href={route('admin.settings.index', { section: k })}
+              className={cn(
+                'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+                section === k ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+              )}
+            >
+              {t('admin', `settings_nav_${k}`)}
+            </Link>
+          ))}
+        </nav>
+
         {recentlySuccessful && (
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
             {t('admin', 'settings_saved')}
           </div>
         )}
 
-        <MailSettingsCard mail={mail} />
+        {show('email') && <MailSettingsCard mail={mail} />}
 
+        {section !== 'branding' && (
         <form onSubmit={submit} className="space-y-6">
           {/* General settings */}
+          {show('general') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-4">
               {t('admin', 'settings_group_general')}
@@ -170,8 +191,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </FormField>
             </div>
           </section>
+          )}
 
           {/* Biodata Approval Control */}
+          {show('approval') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-1">
               {t('admin', 'settings_group_biodata_approval')}
@@ -203,8 +226,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </label>
             </FormField>
           </section>
+          )}
 
           {/* User Verification Control */}
+          {show('verification') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-1">
               {t('admin', 'settings_group_verification')}
@@ -264,8 +289,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </FormField>
             </div>
           </section>
+          )}
 
           {/* Email notification settings */}
+          {show('email') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-4">
               {t('admin', 'settings_group_notification')}
@@ -296,8 +323,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </FormField>
             </div>
           </section>
+          )}
 
           {/* Membership Payment Control — master switch */}
+          {show('payment') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-1">
               {t('admin', 'settings_group_payment_control')}
@@ -324,8 +353,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               <p className="mt-2 text-xs text-slate-400">{t('admin', 'enable_membership_payment_hint')}</p>
             </FormField>
           </section>
+          )}
 
           {/* Payment gateways — managed on a dedicated page */}
+          {show('payment') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-1">
               {t('admin', 'settings_group_payment')}
@@ -350,8 +381,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </Link>
             </div>
           </section>
+          )}
 
           {/* Social login settings */}
+          {show('general') && (
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-sm font-semibold text-slate-900 mb-1">
               {t('admin', 'settings_group_social')}
@@ -401,13 +434,16 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </FormField>
             </div>
           </section>
+          )}
 
           <Button type="submit" isLoading={processing} className="w-full">
             {t('common', 'save') || 'Save Settings'}
           </Button>
         </form>
+        )}
 
         {/* Homepage images — separate from PUT form */}
+        {show('branding') && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 mt-6">
           <h2 className="text-sm font-semibold text-slate-900 mb-4">
             {t('admin', 'settings_group_homepage')}
@@ -462,8 +498,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
             ))}
           </div>
         </section>
+        )}
 
         {/* App icon (PWA) — regenerates /icons/*.png on upload, no code deploy */}
+        {show('branding') && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 mt-6">
           <h2 className="text-sm font-semibold text-slate-900 mb-1">
             {t('admin', 'settings_group_app_icon')}
@@ -501,6 +539,7 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
             {t('admin', 'settings_app_icon_cache_note')}
           </p>
         </section>
+        )}
       </div>
     </AdminLayout>
   )

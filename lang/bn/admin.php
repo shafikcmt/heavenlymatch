@@ -717,4 +717,10 @@ return [
     'mail_save' => 'ইমেইল সেটিং সেভ করুন',
     'mail_test_to' => 'টেস্ট ইমেইল পাঠান (খালি রাখলে আপনার ঠিকানায়)',
     'mail_test_btn' => 'টেস্ট ইমেইল পাঠান',
+    'settings_nav_general' => 'সাধারণ',
+    'settings_nav_verification' => 'OTP ও ভেরিফিকেশন',
+    'settings_nav_email' => 'ইমেইল (SMTP)',
+    'settings_nav_approval' => 'অনুমোদন',
+    'settings_nav_payment' => 'পেমেন্ট',
+    'settings_nav_branding' => 'ব্র্যান্ডিং',
 ];

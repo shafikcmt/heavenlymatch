@@ -250,7 +250,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reports',                [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/{id}/resolve',  [\App\Http\Controllers\Admin\AdminReportController::class, 'resolve'])->name('reports.resolve');
     Route::post('/reports/{id}/dismiss',  [\App\Http\Controllers\Admin\AdminReportController::class, 'dismiss'])->name('reports.dismiss');
-    Route::get('/settings',                     [\App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])->name('settings.index');
+    Route::get('/settings/{section?}',          [\App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])->name('settings.index')->whereIn('section', \App\Http\Controllers\Admin\AdminSettingsController::SECTIONS);
     Route::put('/settings',                     [\App\Http\Controllers\Admin\AdminSettingsController::class, 'update'])->name('settings.update');
     Route::put('/settings/mail',                [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'update'])->name('settings.mail.update');
     Route::post('/settings/mail/test',          [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'test'])->name('settings.mail.test');
