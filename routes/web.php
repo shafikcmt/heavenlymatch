@@ -125,6 +125,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/wizard/{step?}', [BiodataWizardController::class, 'show'])
             ->where('step', '[1-9]|10')
             ->name('wizard');
+        Route::post('/gender', [BiodataWizardController::class, 'changeGender'])->name('gender');
         Route::post('/wizard/{step}', [BiodataWizardController::class, 'save'])
             ->where('step', '[1-9]|10')
             ->name('save');

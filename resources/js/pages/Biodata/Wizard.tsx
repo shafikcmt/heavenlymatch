@@ -248,7 +248,7 @@ interface Props {
   step: number
   steps: Record<number, string>
   biodata: BiodataData & { completeness_score?: number; is_completed?: boolean; status?: string }
-  user: { name: string; gender: string; mode: string }
+  user: { name: string; gender: string; mode: string; can_change_gender?: boolean }
   customFields?: CustomFieldDef[]
   fieldControl?: Record<string, FieldControl>
   photos?: PhotoItem[]
@@ -845,7 +845,7 @@ function ReviewBody({ children }: { children: React.ReactNode }) {
 
 function BiodataReview({ data, user, onEdit }: {
   data: BiodataData
-  user: { name: string; gender: string; mode: string }
+  user: { name: string; gender: string; mode: string; can_change_gender?: boolean }
   onEdit: (step: number) => void
 }) {
   const { t } = useTranslation()
@@ -1687,6 +1687,34 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
               <>
                 <div className="rounded-xl bg-primary-50 border border-primary-100 px-4 py-3 text-sm text-primary-700">
                   {t('biodata', 'basic_info_subtitle')}
+                </div>
+
+                {/* Whose biodata is this? Drives which questions appear (beard vs hijab, etc.). */}
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-900">{t('biodata', 'gender_card_title')}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{t('biodata', 'gender_card_hint')}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {(['male', 'female'] as const).map(g => (
+                      <button
+                        key={g}
+                        type="button"
+                        disabled={!user.can_change_gender && user.gender !== g}
+                        onClick={() => {
+                          if (g === user.gender) return
+                          if (!confirm(t('biodata', 'gender_change_confirm'))) return
+                          router.post(route('biodata.gender'), { gender: g }, { preserveScroll: true })
+                        }}
+                        className={cn(
+                          'rounded-xl border-2 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50',
+                          user.gender === g
+                            ? 'border-primary-600 bg-primary-50 text-primary-700'
+                            : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                        )}
+                      >
+                        {g === 'male' ? '👨 ' + t('biodata', 'gender_groom') : '👩 ' + t('biodata', 'gender_bride')}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {fcVisible('marital_status') && (

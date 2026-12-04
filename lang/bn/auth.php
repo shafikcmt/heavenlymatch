@@ -168,4 +168,5 @@ return [
     'step_n_of' => 'ধাপ :n / :total',
     'terms_agree_pre' => 'আমি সম্মত আছি:',
     'terms_agree_and' => 'এবং',
+    'profile_gender_other' => 'যার বায়োডাটা, তিনি',
 ];

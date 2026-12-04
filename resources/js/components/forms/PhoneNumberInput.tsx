@@ -96,44 +96,46 @@ export default function PhoneNumberInput({ label, value, onChange, error, requir
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-slate-700">
-        {label}
-        {required && <span className="ml-0.5 text-red-500">*</span>}
-        {optional && <span className="ml-1 font-normal text-slate-400">({t('common', 'optional')})</span>}
-      </label>
-
-      <div className="flex gap-2">
-        <select
-          aria-label="Country code"
-          value={dial}
-          onChange={e => { setDial(e.target.value); emit(e.target.value, local) }}
-          className="shrink-0 rounded-xl border border-slate-300 bg-white px-2 py-2.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-        >
-          {COUNTRIES.map(c => (
-            <option key={c.code} value={c.dial}>{c.flag} {c.dial}</option>
-          ))}
-        </select>
-        <input
-          type="tel"
-          inputMode="numeric"
-          value={local}
-          onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ''); setLocal(v); emit(dial, v) }}
-          onBlur={() => setTouched(true)}
-          placeholder={placeholder}
-          aria-invalid={!!inlineError}
-          className={cn(
-            'flex-1 min-w-0 rounded-xl border bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 transition-colors',
-            'focus:outline-none focus:ring-1',
-            inlineError
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-500'
-              : 'border-slate-300 focus:border-primary-500 focus:ring-primary-500',
-          )}
-        />
+      {/* One bordered box, label inside — same look and height as <Input>. */}
+      <div
+        className={cn(
+          'flex min-h-[3.25rem] flex-col justify-center rounded-xl border bg-white px-4 py-1.5 shadow-sm transition-colors',
+          'focus-within:ring-2',
+          inlineError
+            ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-500/20'
+            : 'border-slate-200 focus-within:border-primary-500 focus-within:ring-primary-500/20',
+        )}
+      >
+        <span className="truncate text-xs leading-tight text-slate-500">
+          {label}
+          {required && <span className="ml-0.5 text-primary-500">*</span>}
+          {optional && <span className="ml-1">({t('common', 'optional')})</span>}
+        </span>
+        <div className="mt-0.5 flex items-center gap-2">
+          <select
+            aria-label="Country code"
+            value={dial}
+            onChange={e => { setDial(e.target.value); emit(e.target.value, local) }}
+            className="shrink-0 cursor-pointer rounded-md border-0 bg-slate-100 py-0.5 pl-1.5 pr-5 text-sm text-slate-900 focus:outline-none focus:ring-0"
+          >
+            {COUNTRIES.map(c => (
+              <option key={c.code} value={c.dial}>{c.flag} {c.dial}</option>
+            ))}
+          </select>
+          <input
+            type="tel"
+            inputMode="numeric"
+            value={local}
+            onChange={e => { const v = e.target.value.replace(/[^0-9]/g, ''); setLocal(v); emit(dial, v) }}
+            onBlur={() => setTouched(true)}
+            placeholder={placeholder}
+            aria-invalid={!!inlineError}
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+          />
+        </div>
       </div>
 
-      {inlineError
-        ? <p className="text-xs text-red-600">{inlineError}</p>
-        : <p className="text-xs text-slate-400">{t('biodata', 'phone_code_hint')}</p>}
+      {inlineError && <p className="text-xs text-primary-600">{inlineError}</p>}
       <span className="sr-only">{country.name}</span>
     </div>
   )
