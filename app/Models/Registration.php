@@ -13,6 +13,25 @@ class Registration extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable, HasApiTokens, SoftDeletes;
 
+    /**
+     * Send a notification, but never let a delivery failure (e.g. SMTP not
+     * configured / provider down) break the action that triggered it — approving
+     * a biodata or sending an interest must succeed even if the e-mail can't go out.
+     * The failure is logged so it stays visible.
+     */
+    public function notify($instance): void
+    {
+        try {
+            app(\Illuminate\Contracts\Notifications\Dispatcher::class)->send($this, $instance);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Notification delivery failed', [
+                'notification' => $instance::class,
+                'to'           => $this->registration_id ?? $this->getKey(),
+                'error'        => mb_substr($e->getMessage(), 0, 300),
+            ]);
+        }
+    }
+
     protected $fillable = [
         // ── Core identity ─────────────────────────────────────────────────────
         'registration_id',
