@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n'
 import { Upload, Trash2, CreditCard, ArrowRight } from 'lucide-react'
 import { Link } from '@inertiajs/react'
+import MailSettingsCard, { type MailSettings } from '@/components/admin/MailSettingsCard'
 
 interface Props {
   settings: Record<string, string>
+  mail: MailSettings
   gatewayCount: number
   mediaUrls: Record<string, string | null>
   appIcon: { url: string; is_custom: boolean }
 }
 
-export default function Settings({ settings, gatewayCount, mediaUrls, appIcon }: Props) {
+export default function Settings({ settings, mail, gatewayCount, mediaUrls, appIcon }: Props) {
   const { t } = useTranslation()
 
   const [uploadBusy, setUploadBusy] = useState<string | null>(null)
@@ -109,6 +111,8 @@ export default function Settings({ settings, gatewayCount, mediaUrls, appIcon }:
             {t('admin', 'settings_saved')}
           </div>
         )}
+
+        <MailSettingsCard mail={mail} />
 
         <form onSubmit={submit} className="space-y-6">
           {/* General settings */}

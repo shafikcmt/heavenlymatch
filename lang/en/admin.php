@@ -704,4 +704,18 @@ return [
     'bf_field_updated'   => 'Field updated.',
     'bf_field_deleted'   => 'Field deleted.',
 
+    'mail_saved' => 'Email settings saved.',
+    'mail_test_sent' => 'Test email sent to :to.',
+    'mail_test_failed' => 'Could not send email:',
+    'mail_title' => 'Email (SMTP) settings',
+    'mail_hint' => 'Used for OTP and notification emails. For Gmail use smtp.gmail.com, port 587, TLS and an App Password.',
+    'mail_host' => 'SMTP host',
+    'mail_port' => 'Port',
+    'mail_user' => 'Username / email',
+    'mail_pass' => 'Password / App Password',
+    'mail_pass_keep' => 'Saved — type a new one to change it',
+    'mail_enc' => 'Encryption',
+    'mail_save' => 'Save email settings',
+    'mail_test_to' => 'Send test email to (blank = your address)',
+    'mail_test_btn' => 'Send test email',
 ];

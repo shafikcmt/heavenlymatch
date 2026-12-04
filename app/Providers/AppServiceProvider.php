@@ -18,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // Admin-panel SMTP settings (if saved) override the .env mail config.
+        \App\Support\MailConfig::apply();
     }
 }

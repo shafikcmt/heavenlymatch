@@ -70,6 +70,13 @@ class AdminSettingsController extends Controller
 
         return Inertia::render('Admin/Settings', [
             'settings'     => $settings,
+            'mail'         => [
+                'host'         => (string) SystemSetting::get('mail.host', ''),
+                'port'         => (string) SystemSetting::get('mail.port', '587'),
+                'username'     => (string) SystemSetting::get('mail.username', ''),
+                'encryption'   => (string) SystemSetting::get('mail.encryption', 'tls'),
+                'has_password' => (string) SystemSetting::get('mail.password', '') !== '',
+            ],
             'gatewayCount' => $gatewayCount,
             'mediaUrls'    => $mediaUrls,
             'appIcon'      => [
