@@ -44,8 +44,12 @@ class AdminSettingsController extends Controller
         'system.enable_membership_payment',
     ];
 
-    public function index(): Response
+    public const SECTIONS = ['general', 'verification', 'email', 'approval', 'payment', 'branding'];
+
+    public function index(?string $section = null): Response
     {
+        $section = in_array($section, self::SECTIONS, true) ? $section : 'general';
+
         $settings = [];
         foreach (self::EDITABLE_KEYS as $key) {
             // Safety-first controls default to enabled ('1') so the safe workflow stays on.
@@ -69,6 +73,7 @@ class AdminSettingsController extends Controller
         $iconVersion   = $iconUpdatedAt ? strtotime($iconUpdatedAt) : @filemtime(public_path('icons/icon-512.png'));
 
         return Inertia::render('Admin/Settings', [
+            'section'      => $section,
             'settings'     => $settings,
             'mail'         => [
                 'host'         => (string) SystemSetting::get('mail.host', ''),
