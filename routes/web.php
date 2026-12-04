@@ -252,6 +252,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/reports/{id}/dismiss',  [\App\Http\Controllers\Admin\AdminReportController::class, 'dismiss'])->name('reports.dismiss');
     Route::get('/settings',                     [\App\Http\Controllers\Admin\AdminSettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings',                     [\App\Http\Controllers\Admin\AdminSettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/mail',                [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'update'])->name('settings.mail.update');
+    Route::post('/settings/mail/test',          [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'test'])->name('settings.mail.test');
     Route::post('/settings/media/{key}',        [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadMedia'])->name('settings.media.upload');
     Route::delete('/settings/media/{key}',      [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeMedia'])->name('settings.media.remove');
     Route::post('/settings/app-icon',           [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadAppIcon'])->name('settings.app-icon.upload');

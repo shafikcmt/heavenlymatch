@@ -703,4 +703,18 @@ return [
     'bf_field_updated'   => 'ফিল্ড আপডেট হয়েছে।',
     'bf_field_deleted'   => 'ফিল্ড মুছে ফেলা হয়েছে।',
 
+    'mail_saved' => 'ইমেইল সেটিং সংরক্ষিত হয়েছে।',
+    'mail_test_sent' => ':to ঠিকানায় টেস্ট ইমেইল পাঠানো হয়েছে।',
+    'mail_test_failed' => 'ইমেইল পাঠানো যায়নি:',
+    'mail_title' => 'ইমেইল (SMTP) সেটিং',
+    'mail_hint' => 'OTP ও নোটিফিকেশন ইমেইল পাঠানোর জন্য। Gmail হলে smtp.gmail.com, পোর্ট 587, TLS এবং App Password দিন।',
+    'mail_host' => 'SMTP হোস্ট',
+    'mail_port' => 'পোর্ট',
+    'mail_user' => 'ইউজারনেম / ইমেইল',
+    'mail_pass' => 'পাসওয়ার্ড / App Password',
+    'mail_pass_keep' => 'সংরক্ষিত আছে, বদলাতে চাইলে নতুন লিখুন',
+    'mail_enc' => 'এনক্রিপশন',
+    'mail_save' => 'ইমেইল সেটিং সেভ করুন',
+    'mail_test_to' => 'টেস্ট ইমেইল পাঠান (খালি রাখলে আপনার ঠিকানায়)',
+    'mail_test_btn' => 'টেস্ট ইমেইল পাঠান',
 ];
