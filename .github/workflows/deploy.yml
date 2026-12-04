@@ -2,7 +2,7 @@ name: Deploy (VPS)
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 concurrency: { group: deploy-heavenlymatch, cancel-in-progress: false }
