@@ -9,6 +9,14 @@ use Illuminate\Support\Str;
 
 class AdminUserSeeder extends Seeder
 {
+    private string $password = 'admin123';
+
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+        return $this;
+    }
+
     public function run(): void
     {
         // SECURITY NOTE: Change password immediately after first deploy.
@@ -35,7 +43,7 @@ class AdminUserSeeder extends Seeder
             'is_mobile_verified'     => true,
             'email_verification_code'  => null,
             'email_verification_token' => null,
-            'password'               => Hash::make('admin123'),
+            'password'               => Hash::make($this->password),
             'terms_accepted_at'      => now(),
             'last_login_at'          => null,
         ]);
@@ -54,6 +62,6 @@ class AdminUserSeeder extends Seeder
 
         $admin->save();
 
-        $this->command?->info('Admin seeded: admin@heavenlymatch.test / admin123 — CHANGE THIS PASSWORD!');
+        $this->command?->info('Admin seeded: admin@heavenlymatch.test');
     }
 }

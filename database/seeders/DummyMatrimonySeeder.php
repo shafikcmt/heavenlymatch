@@ -15,6 +15,12 @@ class DummyMatrimonySeeder extends Seeder
 {
     private string $password = 'password123';
 
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+        return $this;
+    }
+
     public function run(): void
     {
         if (! Schema::hasTable('registrations') || ! Schema::hasTable('biodatas')) {

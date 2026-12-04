@@ -37,5 +37,12 @@ jobs:
             "php artisan migrate --force && php artisan storage:link || true; php artisan config:cache && php artisan route:cache && php artisan view:cache"
           docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml restart scheduler
 
+      - name: Bootstrap admin + demo profiles (first deploy only)
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml exec -T -e ADMIN_PASSWORD="$ADMIN_PASSWORD" app \
+            php artisan demo:seed --once
+
       - name: Prune old images
         run: docker image prune -f
