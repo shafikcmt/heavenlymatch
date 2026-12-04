@@ -69,6 +69,7 @@ class MatchingEngine implements MatchingScorerInterface
             ->where('status', 'approved')
             ->where('is_completed', true)
             ->where('registration_id', '!=', $seekerBio->registration_id)
+            ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor((string) $seekerBio->registration_id))
             ->whereHas('registration', fn ($q) =>
                 $q->where('account_status', 'active')
                   ->whereNull('deactivated_at')

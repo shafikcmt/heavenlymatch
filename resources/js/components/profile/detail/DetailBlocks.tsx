@@ -45,22 +45,21 @@ export function DetailSection({
   return (
     <section
       id={id}
-      className={cn('scroll-mt-32 rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 sm:p-5', className)}
+      className={cn('scroll-mt-28 border-t border-slate-100 px-4 py-6 first:border-t-0 sm:px-7 sm:py-7', className)}
     >
-      <header className="mb-4 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-          <Icon size={17} aria-hidden="true" />
-        </span>
-        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+      {/* Heading stays visible as a full-width band — content below is never clipped */}
+      <header className="-mx-4 mb-5 flex items-center gap-2.5 border-l-4 border-primary-600 bg-primary-50/60 px-4 py-2.5 sm:-mx-7 sm:px-7">
+        <Icon size={18} className="text-primary-700" aria-hidden="true" />
+        <h2 className="text-[17px] font-bold text-primary-900">{title}</h2>
       </header>
 
       {children}
 
       {visible.length > 0 && (
-        <dl className="grid grid-cols-1 gap-x-8 gap-y-3.5 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
           {visible.map((item, i) => (
-            <div key={`${item.label}-${i}`} className={cn('min-w-0', (item.wide || item.prose) && 'sm:col-span-2')}>
-              {item.label && <dt className="text-xs text-slate-500">{item.label}</dt>}
+            <div key={`${item.label}-${i}`} className={cn('min-w-0 border-b border-dashed border-slate-200 py-3', (item.wide || item.prose) && 'sm:col-span-2')}>
+              {item.label && <dt className="text-xs font-medium text-slate-500">{item.label}</dt>}
               <dd
                 className={cn(
                   'mt-0.5 break-words text-[15px] text-slate-900',

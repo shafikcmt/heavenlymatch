@@ -10,6 +10,7 @@ import {
   CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
   MessageCircle, User, BookOpen, Users,
   GraduationCap, Briefcase, MapPin, HeartHandshake, Coffee, Plus,
+  MoreVertical, Ban, EyeOff,
   type LucideIcon,
 } from 'lucide-react'
 import { DetailSection, GlanceChip, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
@@ -302,6 +303,12 @@ export default function ProfileShow({
   const [photoIdx, setPhotoIdx]                 = useState(0)
   const [accessStatus, setAccessStatus]         = useState(photoAccessStatus)
   const [activeSection, setActiveSection]       = useState('basics')
+  const [moreOpen, setMoreOpen]                 = useState(false)
+
+  const markProfile = (kind: 'block' | 'ignore') => {
+    if (!confirm(t('settings', kind === 'block' ? 'block_confirm' : 'ignore_confirm'))) return
+    router.post(route(kind === 'block' ? 'settings.block' : 'settings.ignore'), { target_id: profile.registration_id })
+  }
 
   const heroRef = useRef<HTMLDivElement>(null)
 
@@ -646,6 +653,24 @@ export default function ProfileShow({
             <Flag size={18} />
           </button>
         )}
+        <div className="relative">
+          <button onClick={() => setMoreOpen(o => !o)} aria-label="More" aria-expanded={moreOpen} className={iconBtn}>
+            <MoreVertical size={19} />
+          </button>
+          {moreOpen && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
+              <div className={cn('absolute right-0 z-50 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg', bar ? 'bottom-full mb-2' : 'top-full mt-2')}>
+                <button onClick={() => { setMoreOpen(false); markProfile('ignore') }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50">
+                  <EyeOff size={16} />{t('settings', 'action_ignore')}
+                </button>
+                <button onClick={() => { setMoreOpen(false); markProfile('block') }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">
+                  <Ban size={16} />{t('settings', 'action_block')}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     )
   }
@@ -704,7 +729,7 @@ export default function ProfileShow({
           <aside className="-mx-4 -mt-4 lg:sticky lg:top-20 lg:mx-0 lg:mt-0">
             <div className="overflow-hidden bg-white shadow-card ring-1 ring-slate-100 lg:rounded-2xl">
               {/* Photo */}
-              <div ref={heroRef} className="relative aspect-[4/3] w-full bg-slate-100 sm:aspect-[16/9] lg:aspect-[4/5]">
+              <div ref={heroRef} className="relative aspect-[4/5] max-h-[78vh] w-full bg-slate-100 sm:aspect-[4/3] lg:aspect-[4/5] lg:max-h-none">
                 <BlurredPhoto
                   src={activePhoto?.url}
                   alt={profile.name}
@@ -802,65 +827,64 @@ export default function ProfileShow({
               </div>
             )}
 
-            {biodata?.about_me && (
-              <section className="rounded-2xl bg-white p-4 shadow-card ring-1 ring-slate-100 sm:p-5">
-                <h2 className="mb-2 text-base font-semibold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
-                <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700">{biodata.about_me}</p>
-              </section>
-            )}
+            {/* One continuous page: sticky section tabs + every section stacked under its heading */}
+            <article className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-slate-100">
+              {sections.length > 2 && (
+                <nav
+                  aria-label={t('dashboard', 'profile_sections_nav')}
+                  className="sticky top-0 z-20 overflow-x-auto border-b border-slate-100 bg-white/95 px-3 py-2 backdrop-blur scrollbar-none"
+                >
+                  <ul className="flex gap-1.5">
+                    {sections.map(s => (
+                      <li key={s.id} className="shrink-0">
+                        <button
+                          onClick={() => scrollToSection(s.id)}
+                          aria-current={activeSection === s.id ? 'true' : undefined}
+                          className={cn(
+                            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                            activeSection === s.id ? 'bg-primary-600 text-white' : 'text-slate-600 hover:bg-slate-100',
+                          )}
+                        >
+                          <s.icon size={14} aria-hidden="true" />
+                          {s.title}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
 
-            {/* Section jump chips — horizontally scrollable, sticky under the header */}
-            {sections.length > 2 && (
-              <nav
-                aria-label={t('dashboard', 'profile_sections_nav')}
-                className="sticky top-0 z-20 -mx-4 overflow-x-auto bg-slate-50 px-4 py-2 scrollbar-none lg:mx-0 lg:overflow-visible lg:px-0"
-              >
-                <ul className="flex gap-2 lg:flex-wrap">
-                  {sections.map(s => (
-                    <li key={s.id} className="shrink-0">
-                      <button
-                        onClick={() => scrollToSection(s.id)}
-                        aria-current={activeSection === s.id ? 'true' : undefined}
-                        className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
-                          activeSection === s.id
-                            ? 'bg-primary-600 text-white'
-                            : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100',
-                        )}
-                      >
-                        <s.icon size={14} aria-hidden="true" />
-                        {s.title}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
+              {biodata?.about_me && (
+                <section className="px-4 py-6 sm:px-7">
+                  <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
+                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700">{biodata.about_me}</p>
+                </section>
+              )}
 
-            {isIslamicProfile && biodata && (
-              <GuardianFields
-                fatherName={biodata.father_name}
-                motherName={biodata.mother_name}
-                wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
-              />
-            )}
+              {isIslamicProfile && biodata && (
+                <div className="border-t border-slate-100 px-4 py-4 sm:px-7">
+                  <GuardianFields
+                    fatherName={biodata.father_name}
+                    motherName={biodata.mother_name}
+                    wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
+                  />
+                </div>
+              )}
 
-            {!biodata ? (
-              <div className="rounded-2xl bg-white p-6 text-center shadow-card ring-1 ring-slate-100">
-                <p className="text-sm text-slate-500">{t('dashboard', 'no_biodata_yet')}</p>
-              </div>
-            ) : (
-              sections.map(s => <DetailSection key={s.id} id={s.id} icon={s.icon} title={s.title} items={s.items} />)
-            )}
+              {!biodata ? (
+                <p className="p-6 text-center text-sm text-slate-500">{t('dashboard', 'no_biodata_yet')}</p>
+              ) : (
+                sections.map(s => <DetailSection key={s.id} id={s.id} icon={s.icon} title={s.title} items={s.items} />)
+              )}
 
-            {/* Admin-defined custom fields */}
-            {customFields.length > 0 && (
-              <DetailSection
-                icon={Plus}
-                title={t('biodata', 'additional_info')}
-                items={customFields.map(cf => ({ label: cf.label, value: fmtCustomValue(cf) }))}
-              />
-            )}
+              {customFields.length > 0 && (
+                <DetailSection
+                  icon={Plus}
+                  title={t('biodata', 'additional_info')}
+                  items={customFields.map(cf => ({ label: cf.label, value: fmtCustomValue(cf) }))}
+                />
+              )}
+            </article>
 
             {!isOwnProfile && <div className="lg:hidden">{safety}</div>}
           </main>
