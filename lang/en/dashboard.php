@@ -497,4 +497,11 @@ return [
     'contact_now' => 'Contact Now',
     'biodata_title' => 'Biodata',
     'share_label' => 'Share',
+    'contact_hist_mine' => 'Contacts I viewed',
+    'contact_hist_viewers' => 'Members who viewed my contact',
+    'contact_hist_mine_sub' => 'profiles whose contact details you opened',
+    'contact_hist_viewers_sub' => 'members who opened your contact details',
+    'contact_hist_empty' => 'Nothing here yet',
+    'contact_hist_mine_empty_desc' => 'Profiles whose contact you view will be listed here.',
+    'contact_hist_viewers_empty_desc' => 'When someone views your contact details, you will see them here.',
 ];

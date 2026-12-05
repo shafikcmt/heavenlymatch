@@ -234,4 +234,6 @@ return [
     'error_503_title' => 'Back soon',
     'error_503_desc' => 'We are doing a quick update. Please try again in a few minutes.',
     'sign_in' => 'Sign in',
+    'tab_contacts_mine' => 'Contacts I Viewed',
+    'tab_contacts_viewers' => 'Viewed My Contact',
 ];

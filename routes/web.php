@@ -164,6 +164,8 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
 
         // Favorites (heart) + message composer with gift emoji
         Route::get('/favorites',   [\App\Http\Controllers\Dashboard\FavoriteController::class, 'index'])->name('favorites.index');
+        Route::get('/contacts/mine',    [\App\Http\Controllers\Dashboard\ContactHistoryController::class, 'mine'])->name('contacts.mine');
+        Route::get('/contacts/viewers', [\App\Http\Controllers\Dashboard\ContactHistoryController::class, 'viewers'])->name('contacts.viewers');
         Route::post('/favorites',  [\App\Http\Controllers\Dashboard\FavoriteController::class, 'toggle'])->name('favorites.toggle');
         Route::get('/compose/gifts',          [\App\Http\Controllers\Dashboard\ComposeController::class, 'gifts'])->name('compose.gifts');
         Route::post('/compose/gifts/{gift}/purchase', [\App\Http\Controllers\Dashboard\ComposeController::class, 'purchase'])->name('compose.purchase')->whereNumber('gift');
