@@ -10,7 +10,7 @@ const FULL_NAV = [
   // Exact match: the Search tab owns only `/search`. Sibling routes that share the
   // prefix — `/search/opposite` (Islamic/General Profiles) and `/search/quick` —
   // must NOT light it up, so a loose startsWith is wrong here.
-  { key: 'search',  label: 'nav_search',  href: '/search',           icon: Search, exact: true },
+  { key: 'search',  label: 'nav_search',  href: '/search/find',      icon: Search, exact: true },
   { key: 'mailbox', label: 'nav_mailbox', href: '/inbox',            icon: Mail,   exact: false },
   { key: 'upgrade', label: 'nav_upgrade', href: '/upgrade',          icon: Crown,  exact: false },
   { key: 'profile', label: 'nav_profile', href: '/dashboard/profile',icon: User,   exact: false },
@@ -32,7 +32,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const navItems = fullAccess ? FULL_NAV : ONBOARD_NAV
 
   const isActive = (href: string, exact: boolean) =>
-    exact ? currentPath === href : currentPath.startsWith(href)
+    exact ? (currentPath === href || (href === '/search/find' && currentPath === '/search')) : currentPath.startsWith(href)
 
   // Index of the active tab drives the sliding underline indicator.
   const activeIndex = navItems.findIndex(n => isActive(n.href, n.exact))
@@ -60,7 +60,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
         // The bottom-nav Search tab also focuses the "Search by ID" keyword input
         // on arrival (via ?focus=id). This is independent of the top-header search
         // icon, which opens the ⌘K command palette instead.
-        const linkHref = key === 'search' ? '/search?focus=id' : href
+        const linkHref = href
         // Nudge dot on the Profile tab while onboarding is incomplete.
         const profileIncomplete =
           isProfile && !!auth.user && (!auth.user.biodata_complete || !auth.user.is_email_verified)

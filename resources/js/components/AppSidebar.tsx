@@ -53,7 +53,7 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
     ? [
         { label: t('common', 'dashboard'), href: '/dashboard',          icon: Home },
         { label: t('common', 'matches'),   href: '/matches',            icon: Sparkles },
-        { label: t('common', 'search'),    href: '/search',             icon: Search },
+        { label: t('common', 'search'),    href: '/search/find',        icon: Search },
         { label: t('common', 'interests'), href: '/interests/received', icon: Heart },
         { label: t('common', 'inbox'),     href: '/inbox',              icon: MessageCircle },
         { label: t('common', 'shortlist'), href: '/shortlist',          icon: Star },
@@ -82,8 +82,8 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
   const isActive = (href: string) => {
     // Keep the generic Search item from also lighting up on /search/opposite,
     // which has its own dedicated nav entry.
-    if (href === '/search') {
-      return currentPath === '/search' || (currentPath.startsWith('/search/') && !/^\/search\/(general|islamic|opposite)/.test(currentPath))
+    if (href === '/search/find') {
+      return currentPath === '/search/find' || currentPath === '/search' || (currentPath.startsWith('/search/') && !/^\/search\/(general|islamic|opposite)/.test(currentPath))
     }
     return currentPath === href || currentPath.startsWith(href + '/')
   }

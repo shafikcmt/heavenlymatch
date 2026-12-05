@@ -36,6 +36,12 @@ class SearchController extends Controller
         return $this->renderListing($request);
     }
 
+    /** The Search tab: a focused page with just "Search by ID" and "Keyword search". */
+    public function find(): Response
+    {
+        return Inertia::render('Dashboard/SearchFind');
+    }
+
     /** Category tabs: every member can browse either category explicitly. */
     public function general(Request $request): Response
     {
@@ -81,7 +87,7 @@ class SearchController extends Controller
             'marital_status', 'education', 'occupation_category',
             'religion', 'sect', 'is_practicing',
             'complexion', 'family_type', 'platform_mode',
-            'income_min', 'income_max', 'keyword', 'sort',
+            'income_min', 'income_max', 'keyword', 'id', 'sort',
             'mother_tongue',
         ]);
 
@@ -158,12 +164,25 @@ class SearchController extends Controller
             $query->where('monthly_income', '<=', $filters['income_max']);
         }
 
+        // Search by profile ID (registration_id, e.g. "HM000014"); partial LIKE so
+        // "14" or "HM0000" both resolve to "HM000014".
+        if (!empty($filters['id'])) {
+            $idLike = '%' . addcslashes(trim($filters['id']), '%_\\') . '%';
+            $query->where('biodatas.registration_id', 'like', $idLike);
+        }
+
+        // Keyword search: name, occupation, education or place (any word part).
         if (!empty($filters['keyword'])) {
-            // Search by profile ID (registration_id, e.g. "HM000014") or by name.
-            // Partial LIKE so "14" or "HM0000" resolve to "HM000014".
             $kw = '%' . addcslashes(trim($filters['keyword']), '%_\\') . '%';
             $query->where(function ($w) use ($kw) {
                 $w->where('biodatas.registration_id', 'like', $kw)
+                  ->orWhere('biodatas.occupation', 'like', $kw)
+                  ->orWhere('biodatas.highest_qualification', 'like', $kw)
+                  ->orWhere('biodatas.district', 'like', $kw)
+                  ->orWhere('biodatas.current_district', 'like', $kw)
+                  ->orWhere('biodatas.division', 'like', $kw)
+                  ->orWhere('biodatas.residing_city', 'like', $kw)
+                  ->orWhere('biodatas.residing_country', 'like', $kw)
                   ->orWhereHas('registration', fn ($r) => $r->where('name', 'like', $kw));
             });
         }

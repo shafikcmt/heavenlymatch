@@ -1,5 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import { Head, router } from '@inertiajs/react'
+import { Head, Link, router } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { MobileProfileCard } from '@/components/mobile/MobileProfileCard'
 import { EmptyState } from '@/components/mobile/EmptyState'
@@ -33,7 +33,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
 
   // Derived from the server-applied filters — drives the empty-state CTA.
   const hasActiveFilters = Object.entries(filters)
-    .filter(([k]) => k !== 'sort' && k !== 'keyword')
+    .filter(([k]) => k !== 'sort' && k !== 'keyword' && k !== 'id')
     .some(([, v]) => v != null && v !== '')
 
   return (
@@ -45,6 +45,19 @@ export default function Search({ results, filters, membershipTier, platformMode,
         <h1 className="hidden lg:block text-2xl font-bold text-slate-900 mb-6">{pageTitle}</h1>
 
         <ProfileFilterBar filters={filters} routeName={listRoute} onLoadingChange={setLoading} />
+
+        {/* Came from the Search tab → show what was searched, with a way back */}
+        {(filters.id || filters.keyword) && (
+          <div className="mb-3 flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-800">
+              <SearchIcon size={13} />
+              {filters.id ? `${t('dashboard', 'find_id_label')}: ${filters.id}` : filters.keyword}
+            </span>
+            <Link href={route('search.find')} className="text-sm font-semibold text-primary-700 underline">
+              {t('dashboard', 'find_new_search')}
+            </Link>
+          </div>
+        )}
 
         {/* Results count */}
         <p className="text-xs text-slate-500 mb-3">
