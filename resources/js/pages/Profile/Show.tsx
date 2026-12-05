@@ -707,7 +707,7 @@ export default function ProfileShow({
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-              <div className={cn('absolute right-0 z-50 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg', bar ? 'bottom-full mb-2' : 'top-full mt-2')}>
+              <div className={cn('absolute right-0 z-50 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg', 'top-full mt-2')}>
                 <button onClick={() => { setMoreOpen(false); markProfile('ignore') }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50">
                   <EyeOff size={16} />{t('settings', 'action_ignore')}
                 </button>
@@ -723,9 +723,11 @@ export default function ProfileShow({
   }
 
   const safety = (
-    <details className="group rounded-xl bg-slate-100/70 px-3.5 py-3 text-sm">
-      <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-slate-700">
-        <Shield size={15} className="text-primary-600" aria-hidden="true" />
+    <details className="group overflow-clip rounded-xl border border-[#cdbfe6] bg-white px-4 py-3.5 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-3 font-bold text-[#5b2d8e]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe9f8]">
+          <Shield size={17} className="text-[#5b2d8e]" aria-hidden="true" />
+        </span>
         {t('dashboard', 'safety_notice_title')}
       </summary>
       <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-slate-600">
@@ -840,8 +842,7 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <p className="mt-1 font-mono text-sm font-semibold tracking-wide text-primary-700">{profile.registration_id}</p>
-                    {factsLine && <p className="mt-1.5 text-[15px] text-slate-600">{factsLine}</p>}
+                    <p className="mt-2 inline-flex items-center rounded-md bg-[#efe9f8] px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-[#5b2d8e] ring-1 ring-[#cdbfe6]">{profile.registration_id}</p>
                   </div>
                 </div>
 
@@ -873,6 +874,11 @@ export default function ProfileShow({
 
           {/* ═════════ Main: at a glance + sections ═════════ */}
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
+            {/* Phone actions — inline, right above the biodata category tabs */}
+            {!isOwnProfile && (
+              <div className="rounded-xl border border-[#cdbfe6] bg-white p-2.5 lg:hidden">{renderActions('bar')}</div>
+            )}
+
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
             {sections.length > 2 && (
               <nav
@@ -947,13 +953,6 @@ export default function ProfileShow({
           </main>
         </div>
       </div>
-
-      {/* Phone action bar — sits above the bottom navigation */}
-      {!isOwnProfile && (
-        <div className="fixed inset-x-0 bottom-16 z-30 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] backdrop-blur lg:hidden">
-          {renderActions('bar')}
-        </div>
-      )}
 
       {/* ── Report modal ── */}
       {reportOpen && (
