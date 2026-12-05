@@ -75,9 +75,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { key: 'matches',   label: t('common', 'matches'),       href: '/matches' },
     { key: 'shortlist', label: t('common', 'shortlist'),     href: '/shortlist' },
     { key: 'favorites', label: t('common', 'tab_favorites'), href: '/favorites' },
+  ]
+  // Opened from the menu: the Contact History pages show only their own two tabs.
+  const contactTabs: MobileTab[] = [
     { key: 'contactsMine',    label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine' },
     { key: 'contactsViewers', label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers' },
   ]
+  const inContactHistory = currentPath.startsWith('/contacts')
 
   // Matching features unlock only once the biodata is approved.
   const fullAccess = access ? access.can_access_matches : true
@@ -106,7 +110,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Scrollable match tabs — only on match-list pages (mobile) */}
         {showTabs && (
           <div className="lg:hidden">
-            <MobileTabs tabs={matchTabs} activeKey={activeTab} />
+            <MobileTabs tabs={inContactHistory ? contactTabs : matchTabs} activeKey={activeTab} />
           </div>
         )}
 

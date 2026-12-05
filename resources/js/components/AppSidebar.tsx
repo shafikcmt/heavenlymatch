@@ -3,7 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react'
 import {
   Home, Search, Heart, HeartHandshake, MessageCircle, Star, Sparkles, Crown,
   FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X, Users,
-  User, UserCog, Shield, Ban, XCircle, Lock, EyeOff, Trash2, LogOut,
+  User, UserCog, Phone, PhoneIncoming, Shield, Ban, XCircle, Lock, EyeOff, Trash2, LogOut,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -60,6 +60,8 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'tab_favorites'), href: '/favorites',          icon: Heart },
         { label: t('common', 'general_profiles'), href: '/search/general', icon: Users },
         { label: t('common', 'islamic_profiles'), href: '/search/islamic', icon: Users },
+        { label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine',    icon: Phone },
+        { label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers', icon: PhoneIncoming },
       ]
     : [
         { label: t('common', 'dashboard'), href: '/dashboard', icon: Home },
@@ -71,6 +73,8 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
   const avatarSrc = user?.photo_url ?? `/images/avatar-${user?.gender === 'female' ? 'female' : 'male'}.svg`
   const accountItems: SidebarItem[] = [
     { label: t('common', 'my_profile'),       href: '/dashboard/profile',     icon: User },
+    { label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine',    icon: Phone },
+    { label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers', icon: PhoneIncoming },
     { label: t('settings', 'menu_account'),   href: '/settings/account',      icon: UserCog },
     { label: t('settings', 'menu_privacy'),   href: '/settings/privacy',      icon: Shield },
     { label: t('settings', 'menu_blocked'),   href: '/settings/blocked',      icon: Ban },
