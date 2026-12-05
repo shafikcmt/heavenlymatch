@@ -24,12 +24,14 @@ function getActiveTab(path: string): string {
   if (path.startsWith('/favorites'))           return 'favorites'
   if (path.startsWith('/interests/received'))  return 'mutual'
   if (path.startsWith('/profile/who-viewed'))  return 'viewed'
+  if (path.startsWith('/contacts/mine'))       return 'contactsMine'
+  if (path.startsWith('/contacts/viewers'))    return 'contactsViewers'
   if (path.startsWith('/dashboard'))           return 'dashboard'
   return 'dashboard'
 }
 
 // Pages that show the match tabs row
-const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/favorites', '/interests/received', '/profile/who-viewed']
+const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/favorites', '/interests/received', '/profile/who-viewed', '/contacts']
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { auth, access } = usePage<PageProps>().props
@@ -73,7 +75,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { key: 'matches',   label: t('common', 'matches'),       href: '/matches' },
     { key: 'shortlist', label: t('common', 'shortlist'),     href: '/shortlist' },
     { key: 'favorites', label: t('common', 'tab_favorites'), href: '/favorites' },
-    { key: 'viewed',    label: t('common', 'tab_viewed_me'), href: '/profile/who-viewed' },
+    { key: 'contactsMine',    label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine' },
+    { key: 'contactsViewers', label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers' },
   ]
 
   // Matching features unlock only once the biodata is approved.

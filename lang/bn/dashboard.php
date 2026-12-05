@@ -497,4 +497,11 @@ return [
     'contact_now' => 'যোগাযোগ করুন',
     'biodata_title' => 'বায়োডাটা',
     'share_label' => 'শেয়ার',
+    'contact_hist_mine' => 'আমি যাদের যোগাযোগ দেখেছি',
+    'contact_hist_viewers' => 'যারা আমার যোগাযোগ দেখেছে',
+    'contact_hist_mine_sub' => 'প্রোফাইলের যোগাযোগের তথ্য আপনি দেখেছেন',
+    'contact_hist_viewers_sub' => 'সদস্য আপনার যোগাযোগের তথ্য দেখেছেন',
+    'contact_hist_empty' => 'এখনো কিছু নেই',
+    'contact_hist_mine_empty_desc' => 'যাদের যোগাযোগ আপনি দেখবেন তাদের এখানে দেখা যাবে।',
+    'contact_hist_viewers_empty_desc' => 'কেউ আপনার যোগাযোগ দেখলে এখানে দেখতে পাবেন।',
 ];
