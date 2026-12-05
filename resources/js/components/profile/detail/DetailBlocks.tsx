@@ -47,10 +47,12 @@ export function DetailSection({
       id={id}
       className={cn('scroll-mt-28 px-4 py-5 sm:px-7 sm:py-6', className)}
     >
-      {/* Plain biodata-style heading: body colours, thin rule underneath */}
-      <header className="mb-3 flex items-center gap-2 border-b border-slate-300 pb-2">
-        <Icon size={17} className="text-slate-500" aria-hidden="true" />
-        <h2 className="text-[17px] font-bold text-slate-900">{title}</h2>
+      {/* Biodata heading: tinted icon badge + deep-violet title, thin rule below */}
+      <header className="mb-3 flex items-center gap-3 border-b border-[#e4dcf0] pb-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe9f8]">
+          <Icon size={17} className="text-[#5b2d8e]" aria-hidden="true" />
+        </span>
+        <h2 className="text-[17px] font-bold text-[#5b2d8e]">{title}</h2>
       </header>
 
       {children}
@@ -72,10 +74,10 @@ export function DetailSection({
               >
                 {/* Biodata style: "Question : Answer", answer left-aligned after the colon. */}
                 {item.label && (
-                  <dt className={cn('text-[13px] font-semibold text-blue-900', !long && 'w-[40%] max-w-[190px] shrink-0')}>
+                  <dt className={cn('text-[13px] font-semibold text-[#5b2d8e]', !long && 'w-[40%] max-w-[190px] shrink-0')}>
                     {item.label}
-                    {!long && <span className="float-right pr-0.5 font-semibold text-blue-900">:</span>}
-                    {long && <span className="ml-1 font-semibold text-blue-900">:</span>}
+                    {!long && <span className="float-right pr-0.5 font-semibold text-[#5b2d8e]">:</span>}
+                    {long && <span className="ml-1 font-semibold text-[#5b2d8e]">:</span>}
                   </dt>
                 )}
                 <dd
