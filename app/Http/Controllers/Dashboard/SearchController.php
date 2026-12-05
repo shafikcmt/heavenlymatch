@@ -167,8 +167,16 @@ class SearchController extends Controller
         // Search by profile ID (registration_id, e.g. "HM000014"); partial LIKE so
         // "14" or "HM0000" both resolve to "HM000014".
         if (!empty($filters['id'])) {
-            $idLike = '%' . addcslashes(trim($filters['id']), '%_\\') . '%';
-            $query->where('biodatas.registration_id', 'like', $idLike);
+            $rawId  = strtoupper(trim($filters['id']));
+            $digits = preg_replace('/\D/', '', $rawId);
+            $query->where(function ($w) use ($rawId, $digits) {
+                $w->where('biodatas.registration_id', 'like', '%' . addcslashes($rawId, '%_\\') . '%');
+                if ($digits !== '') {
+                    // "HM14" or "14" should find HM000014 (IDs are zero-padded to 6 digits).
+                    $w->orWhere('biodatas.registration_id', 'HM' . str_pad($digits, 6, '0', STR_PAD_LEFT))
+                      ->orWhere('biodatas.registration_id', 'like', '%' . $digits . '%');
+                }
+            });
         }
 
         // Keyword search: name, occupation, education or place (any word part).
