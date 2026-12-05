@@ -916,7 +916,7 @@ export default function ProfileShow({
             <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
               {/* Biodata title row — heading centred, share icon on the same centre line */}
               <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#faf8fd] px-12 py-3">
-                <h2 className="text-center text-[17px] font-extrabold tracking-wide text-[#5b2d8e]">{t('dashboard', 'biodata_title')}</h2>
+                <h2 className="rounded-lg border-2 border-[#5b2d8e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#5b2d8e]">{t('dashboard', 'biodata_title')}</h2>
                 <button
                   type="button"
                   onClick={shareProfile}
