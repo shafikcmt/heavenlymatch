@@ -140,26 +140,17 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
 
   return (
     <form onSubmit={search}>
-      {/* Category-wise search — one tappable pill that opens the filter sheet
-          (age, location, education, profession …). */}
-      <div className="mb-3 flex items-center gap-2">
+      {/* Category-wise search — opens the same "Search by Category" palette
+          (Religious / Education / Profession / Location + top matches). */}
+      <div className="mb-3">
         <button
           type="button"
-          onClick={openAdvancedFilters}
+          onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
           aria-label={t('dashboard', 'search_by_category')}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-slate-300 bg-white py-3 pl-4 pr-3 text-left text-[15px] text-slate-500 shadow-sm active:bg-slate-50"
+          className="flex w-full items-center gap-2 rounded-full border border-slate-300 bg-white py-3 pl-4 pr-3 text-left text-[15px] text-slate-500 shadow-sm active:bg-slate-50"
         >
           <SearchIcon className="shrink-0 text-slate-400" size={18} />
           <span className="truncate">{t('dashboard', 'search_by_category')}</span>
-          {hasActiveFilters && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-primary-500" />}
-        </button>
-        <button
-          type="button"
-          onClick={openAdvancedFilters}
-          aria-label={t('common', 'filter')}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm transition active:scale-95 hover:bg-primary-700"
-        >
-          <SlidersHorizontal size={20} />
         </button>
       </div>
 
