@@ -2,7 +2,7 @@
 import { router, useForm } from '@inertiajs/react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
-import { Search as SearchIcon, SlidersHorizontal, ChevronUp, X } from 'lucide-react'
+import { Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -23,8 +23,6 @@ interface Props {
   filters: ProfileFilters
   /** Ziggy route name the form submits/clears to (e.g. 'search.index', 'matches.index'). */
   routeName: string
-  /** Show the sort dropdown. Off for compatibility-ranked pages like Matches. */
-  showSort?: boolean
   /** Notifies the parent while a filter request is in flight (drives its skeleton). */
   onLoadingChange?: (loading: boolean) => void
 }
@@ -55,21 +53,14 @@ function FilterSelect({ name, label, value, onChange, options }: {
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadingChange }: Props) {
+export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props) {
   const { t } = useTranslation()
 
-  // Two independent, mutually-exclusive collapsible sections:
-  //  • showSearchById      — the "Search by ID" + sort row (bottom-nav Search tab)
-  //  • showAdvancedFilters — the advanced filter fields (Filter FAB / desktop toggle)
-  // Opening one always closes the other, so mobile never stacks two panels.
   const hasFilterValues = Object.entries(filters)
     .some(([k, v]) => k !== 'sort' && k !== 'keyword' && v != null && v !== '')
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(hasFilterValues)
-  const [showSearchById, setShowSearchById] = useState(
-    !hasFilterValues && !!filters.keyword && filters.keyword !== '',
-  )
 
-  const openAdvancedFilters = () => { setShowAdvancedFilters(true); setShowSearchById(false) }
+  const openAdvancedFilters = () => setShowAdvancedFilters(true)
 
   // The bottom-nav Search tab navigates here with ?focus=id to open ONLY the
   // Search-by-ID row and focus its input. The param is stripped afterwards so it
@@ -80,7 +71,6 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
     const params = new URLSearchParams(window.location.search)
     if (params.get('focus') !== 'id') return
 
-    setShowSearchById(true)
     setShowAdvancedFilters(false)
     requestAnimationFrame(() => keywordRef.current?.focus())
 
@@ -149,7 +139,6 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
         // Success → dismiss the panel(s) so the user lands back on the results.
         // Errors skip this (onError), keeping the sheet open to show messages.
         setShowAdvancedFilters(false)
-        setShowSearchById(false)
       },
       onFinish: () => onLoadingChange?.(false),
     })
@@ -163,68 +152,46 @@ export function ProfileFilterBar({ filters, routeName, showSort = true, onLoadin
     .filter(([k]) => k !== 'sort' && k !== 'keyword')
     .some(([, v]) => v != null && v !== '')
 
-  const sortOptions = [
-    { value: 'newest',      label: t('dashboard', 'sort_newest') },
-    { value: 'last_active', label: t('dashboard', 'sort_last_active') },
-    { value: 'featured',    label: t('dashboard', 'sort_featured') },
-    { value: 'score',       label: t('dashboard', 'sort_score') },
-  ]
-
   return (
     <form onSubmit={search}>
-      {/* Search-by-ID + sort row — collapsed by default on mobile (opened only by
-          the bottom-nav Search tab), always open on desktop (sm:grid-rows-[1fr]).
-          Same grid-rows slide-down animation used by the advanced panel. */}
-      <div
-        className={cn(
-          'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none sm:grid-rows-[1fr]',
-          showSearchById ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-        )}
-      >
-        <div className="overflow-hidden sm:overflow-visible">
-          <div className="flex gap-2 mb-2 flex-wrap sm:flex-nowrap pt-1 sm:pt-0">
-            <div className="relative flex-1 min-w-0">
-              <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
-              <input
-                ref={keywordRef}
-                type="text"
-                value={data.keyword ?? ''}
-                onChange={e => setData('keyword', e.target.value)}
-                placeholder={t('dashboard', 'search_placeholder')}
-                className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-4 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-              />
-            </div>
-
-            {showSort && (
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs font-medium text-slate-500 hidden sm:block">{t('dashboard', 'sort_label')}</span>
-                <select
-                  value={data.sort ?? 'newest'}
-                  onChange={e => setData('sort', e.target.value)}
-                  className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-primary-500 focus:outline-none"
-                >
-                  {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              </div>
-            )}
-
-            {/* Desktop-only submit; on mobile the redundant round search button
-                is dropped (Enter in the keyword field still submits). */}
-            <Button type="submit" isLoading={processing} className="shrink-0 hidden sm:inline-flex">
-              {t('common', 'search_action')}
-            </Button>
-
-            {/* Mobile-only collapse control for this row. */}
+      {/* Search row — always visible: one pill-shaped field (ID or name) with a
+          clear ✕ and a round search-icon button. No sort dropdown. */}
+      <div className="mb-3 flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <input
+            ref={keywordRef}
+            type="search"
+            enterKeyHint="search"
+            value={data.keyword ?? ''}
+            onChange={e => setData('keyword', e.target.value)}
+            placeholder={t('dashboard', 'search_placeholder')}
+            aria-label={t('dashboard', 'search_placeholder')}
+            className="w-full appearance-none rounded-full border border-slate-300 bg-white py-3 pl-10 pr-10 text-[15px] text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {(data.keyword ?? '') !== '' && (
             <button
               type="button"
-              onClick={() => setShowSearchById(false)}
+              onClick={() => {
+                setData('keyword', '')
+                keywordRef.current?.focus()
+                if (filters.keyword) router.get(route(routeName), { ...data, keyword: '' }, { preserveState: true, preserveScroll: true })
+              }}
               aria-label={t('common', 'close')}
-              className="sm:hidden shrink-0 flex items-center justify-center rounded-xl border border-slate-300 px-3 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300"
             >
-              <ChevronUp size={16} />
+              <X size={13} />
             </button>
-          </div>
+          )}
         </div>
+        <button
+          type="submit"
+          disabled={processing}
+          aria-label={t('common', 'search_action')}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm transition active:scale-95 hover:bg-primary-700 disabled:opacity-60"
+        >
+          <SearchIcon size={20} />
+        </button>
       </div>
 
       {/* Filter toggle (desktop) — own row below the search bar, right-aligned.

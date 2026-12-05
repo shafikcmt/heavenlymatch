@@ -59,7 +59,7 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
 
         {/* Filter bar — compatibility ranking is fixed, so the sort control is hidden. */}
         {hasBiodata && (
-          <ProfileFilterBar filters={filters} routeName="matches.index" showSort={false} />
+          <ProfileFilterBar filters={filters} routeName="matches.index" />
         )}
 
         {matches.length === 0 ? (

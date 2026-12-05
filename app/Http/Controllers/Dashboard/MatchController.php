@@ -159,7 +159,13 @@ class MatchController extends Controller
             if (!empty($filters['income_min']) && (int) $bio->monthly_income < (int) $filters['income_min']) return false;
             if (!empty($filters['income_max']) && (int) $bio->monthly_income > (int) $filters['income_max']) return false;
 
-            if (!empty($filters['keyword']) && stripos((string) $bio->registration_id, (string) $filters['keyword']) === false) return false;
+            if (!empty($filters['keyword'])) {
+                $kw = (string) $filters['keyword'];
+                if (stripos((string) $bio->registration_id, $kw) === false
+                    && stripos((string) ($bio->registration?->name ?? ''), $kw) === false) {
+                    return false;
+                }
+            }
 
             return true;
         });
