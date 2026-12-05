@@ -494,4 +494,5 @@ return [
     'contact_limit_reached' => 'Your plan contact limit is finished. Upgrade to view more.',
     'share_profile' => 'Share profile',
     'share_copied' => 'Profile link copied',
+    'contact_now' => 'Contact Now',
 ];

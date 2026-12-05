@@ -51,7 +51,7 @@ export default function ContactButton({
   return (
     <>
       <button type="button" onClick={open} disabled={busy} className={className}>
-        {children ?? <><Phone size={17} />{t('dashboard', 'contact_details')}</>}
+        {children ?? <><Phone size={17} />{t('dashboard', 'contact_now')}</>}
       </button>
 
       {data && createPortal(
