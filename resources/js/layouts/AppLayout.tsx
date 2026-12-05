@@ -76,7 +76,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   // Matching features unlock only once the biodata is approved.
   const fullAccess = access ? access.can_access_matches : true
-  const showTabs = fullAccess && TAB_PATHS.some(p => currentPath.startsWith(p))
+  const showTabs = fullAccess && currentPath !== '/search/find' && TAB_PATHS.some(p => currentPath.startsWith(p))
 
   return (
     <div className="min-h-screen bg-slate-50">

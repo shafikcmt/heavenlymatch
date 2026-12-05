@@ -2,8 +2,8 @@
 import { router, useForm } from '@inertiajs/react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
-import { Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
@@ -15,7 +15,7 @@ export interface ProfileFilters {
   marital_status?: string; occupation_category?: string; education?: string
   religion?: string; sect?: string
   income_min?: string; income_max?: string
-  keyword?: string; sort?: string
+  keyword?: string; id?: string; sort?: string
 }
 
 interface Props {
@@ -57,27 +57,10 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
   const { t } = useTranslation()
 
   const hasFilterValues = Object.entries(filters)
-    .some(([k, v]) => k !== 'sort' && k !== 'keyword' && v != null && v !== '')
+    .some(([k, v]) => k !== 'sort' && k !== 'keyword' && k !== 'id' && v != null && v !== '')
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(hasFilterValues)
 
   const openAdvancedFilters = () => setShowAdvancedFilters(true)
-
-  // The bottom-nav Search tab navigates here with ?focus=id to open ONLY the
-  // Search-by-ID row and focus its input. The param is stripped afterwards so it
-  // fires once and never leaks into the FAB / advanced-filters flow.
-  const keywordRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('focus') !== 'id') return
-
-    setShowAdvancedFilters(false)
-    requestAnimationFrame(() => keywordRef.current?.focus())
-
-    params.delete('focus')
-    const qs = params.toString()
-    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''))
-  }, [])
 
   const { data, setData, get, processing } = useForm<ProfileFilters>({
     age_min: filters.age_min ?? '',
@@ -95,6 +78,7 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
     income_min: filters.income_min ?? '',
     income_max: filters.income_max ?? '',
     keyword: filters.keyword ?? '',
+    id: filters.id ?? '',
     sort: filters.sort ?? 'newest',
   })
 
@@ -149,51 +133,11 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
   }
 
   const hasActiveFilters = Object.entries(data)
-    .filter(([k]) => k !== 'sort' && k !== 'keyword')
+    .filter(([k]) => k !== 'sort' && k !== 'keyword' && k !== 'id')
     .some(([, v]) => v != null && v !== '')
 
   return (
     <form onSubmit={search}>
-      {/* Search row — always visible: one pill-shaped field (ID or name) with a
-          clear ✕ and a round search-icon button. No sort dropdown. */}
-      <div className="mb-3 flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input
-            ref={keywordRef}
-            type="search"
-            enterKeyHint="search"
-            value={data.keyword ?? ''}
-            onChange={e => setData('keyword', e.target.value)}
-            placeholder={t('dashboard', 'search_placeholder')}
-            aria-label={t('dashboard', 'search_placeholder')}
-            className="w-full appearance-none rounded-full border border-slate-300 bg-white py-3 pl-10 pr-10 text-[15px] text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {(data.keyword ?? '') !== '' && (
-            <button
-              type="button"
-              onClick={() => {
-                setData('keyword', '')
-                keywordRef.current?.focus()
-                if (filters.keyword) router.get(route(routeName), { ...data, keyword: '' }, { preserveState: true, preserveScroll: true })
-              }}
-              aria-label={t('common', 'close')}
-              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-200 text-slate-500 hover:bg-slate-300"
-            >
-              <X size={13} />
-            </button>
-          )}
-        </div>
-        <button
-          type="submit"
-          disabled={processing}
-          aria-label={t('common', 'search_action')}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm transition active:scale-95 hover:bg-primary-700 disabled:opacity-60"
-        >
-          <SearchIcon size={20} />
-        </button>
-      </div>
-
       {/* Filter toggle (desktop) — own row below the search bar, right-aligned.
           On mobile it becomes a fixed floating action button (see below). */}
       <div className="mb-3 hidden sm:flex justify-end">
