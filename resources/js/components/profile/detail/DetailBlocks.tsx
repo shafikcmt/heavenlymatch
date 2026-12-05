@@ -57,19 +57,35 @@ export function DetailSection({
 
       {visible.length > 0 && (
         <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-          {visible.map((item, i) => (
-            <div key={`${item.label}-${i}`} className={cn('min-w-0 border-b border-dashed border-slate-200 py-3', (item.wide || item.prose) && 'sm:col-span-2')}>
-              {item.label && <dt className="text-xs font-medium text-slate-500">{item.label}</dt>}
-              <dd
+          {visible.map((item, i) => {
+            // Short answers sit beside their question; long/free-text answers go
+            // underneath it, full width.
+            const text = item.node == null ? String(item.value ?? '') : ''
+            const long = !!item.prose || !!item.wide || (item.node == null && (text.length > 36 || text.includes('\n')))
+            return (
+              <div
+                key={`${item.label}-${i}`}
                 className={cn(
-                  'mt-0.5 break-words text-[15px] text-slate-900',
-                  item.prose ? 'whitespace-pre-wrap font-normal leading-relaxed text-slate-700' : 'font-medium',
+                  'min-w-0 border-b border-dashed border-slate-200 py-3',
+                  long ? 'sm:col-span-2' : 'flex items-baseline justify-between gap-4',
                 )}
               >
-                {item.node ?? item.value}
-              </dd>
-            </div>
-          ))}
+                {item.label && (
+                  <dt className={cn('text-[13px] font-medium text-slate-500', !long && 'shrink-0')}>{item.label}</dt>
+                )}
+                <dd
+                  className={cn(
+                    'break-words text-[15px] text-slate-900',
+                    long
+                      ? 'mt-1 whitespace-pre-wrap font-normal leading-relaxed text-slate-700'
+                      : 'min-w-0 text-right font-semibold',
+                  )}
+                >
+                  {item.node ?? item.value}
+                </dd>
+              </div>
+            )
+          })}
         </dl>
       )}
     </section>
