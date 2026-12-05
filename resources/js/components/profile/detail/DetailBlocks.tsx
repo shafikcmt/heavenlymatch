@@ -72,10 +72,10 @@ export function DetailSection({
               >
                 {/* Biodata style: "Question : Answer", answer left-aligned after the colon. */}
                 {item.label && (
-                  <dt className={cn('text-[13px] font-medium text-slate-500', !long && 'w-[40%] max-w-[190px] shrink-0')}>
+                  <dt className={cn('text-[13px] font-semibold text-blue-900', !long && 'w-[40%] max-w-[190px] shrink-0')}>
                     {item.label}
-                    {!long && <span className="float-right pr-0.5 font-semibold text-slate-400">:</span>}
-                    {long && <span className="ml-1 font-semibold text-slate-400">:</span>}
+                    {!long && <span className="float-right pr-0.5 font-semibold text-blue-900">:</span>}
+                    {long && <span className="ml-1 font-semibold text-blue-900">:</span>}
                   </dt>
                 )}
                 <dd
