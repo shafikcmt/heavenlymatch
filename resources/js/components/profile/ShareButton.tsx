@@ -14,7 +14,7 @@ export function useShare() {
   }
 }
 
-export default function ShareButton({ url, title, className, size = 16 }: { url: string; title: string; className?: string; size?: number }) {
+export default function ShareButton({ url, title, className, size = 16, label }: { url: string; title: string; className?: string; size?: number; label?: string }) {
   const { t } = useTranslation()
   const share = useShare()
   return (
@@ -25,7 +25,7 @@ export default function ShareButton({ url, title, className, size = 16 }: { url:
       title={t('dashboard', 'share_profile')}
       className={className ?? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'}
     >
-      <Share2 size={size} />
+      <Share2 size={size} />{label && <span className="text-xs font-semibold">{label}</span>}
     </button>
   )
 }
