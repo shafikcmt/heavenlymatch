@@ -931,15 +931,17 @@ export default function ProfileShow({
                   items={customFields.map(cf => ({ label: cf.label, value: fmtCustomValue(cf) }))}
                 />
               )}
+            </article>
 
-              {trustChips.length > 0 && (
+            {trustChips.length > 0 && (
+              <div className="overflow-clip rounded-xl border border-primary-700/50 bg-white">
                 <DetailSection
                   icon={ShieldCheck}
                   title={t('dashboard', 'trust_section')}
                   items={trustChips.map(c => ({ label: c.text, value: '✓ ' + t('dashboard', 'trust_yes') }))}
                 />
-              )}
-            </article>
+              </div>
+            )}
 
             {!isOwnProfile && <div className="lg:hidden">{safety}</div>}
           </main>
