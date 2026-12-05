@@ -445,4 +445,5 @@ return [
     'find_reset' => 'মুছুন',
     'find_new_search' => 'নতুন অনুসন্ধান',
     'find_id_label' => 'আইডি',
+    'search_by_category' => 'ক্যাটাগরি অনুযায়ী খুঁজুন',
 ];

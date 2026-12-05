@@ -445,4 +445,5 @@ return [
     'find_reset' => 'Reset',
     'find_new_search' => 'New search',
     'find_id_label' => 'ID',
+    'search_by_category' => 'Search by category',
 ];

@@ -101,16 +101,10 @@ export default function SmartHeader({ onOpenSidebar, onOpenSearch, sidebarOpen, 
             <kbd className="ml-2 shrink-0 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">⌘K</kbd>
           </button>
         )}
-        {fullAccess && (
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label={t('dashboard', 'cmdk_placeholder')}
-            className="rounded-full p-2 text-slate-500 hover:bg-slate-100 xl:hidden"
-          >
-            <Search size={20} />
-          </button>
-        )}
+        {/* Mobile/tablet: language switcher takes the place of the search icon. */}
+        <div className="lg:hidden">
+          <LanguageSwitcher />
+        </div>
 
         {showBell && (
           <Link
