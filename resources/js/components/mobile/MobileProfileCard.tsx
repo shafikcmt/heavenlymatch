@@ -223,7 +223,7 @@ export function MobileProfileCard({
               {profile.is_premium && <Star size={14} className="shrink-0 fill-accent-400 text-accent-500" aria-hidden="true" />}
               {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
             </div>
-            <p className="font-mono text-[11px] leading-none text-slate-400">{profile.registration_id}</p>
+            <p className="mt-0.5 font-mono text-xs font-semibold leading-none tracking-wide text-primary-700">{profile.registration_id}</p>
 
             <p className="mt-0.5 text-sm leading-snug text-slate-700">{facts.join(' · ')}</p>
 

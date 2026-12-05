@@ -827,7 +827,7 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <p className="mt-1 font-mono text-xs text-slate-400">{profile.registration_id}</p>
+                    <p className="mt-1 font-mono text-sm font-semibold tracking-wide text-primary-700">{profile.registration_id}</p>
                     {factsLine && <p className="mt-1.5 text-[15px] text-slate-600">{factsLine}</p>}
                   </div>
                   {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
