@@ -900,7 +900,7 @@ export default function ProfileShow({
               </nav>
             )}
 
-            <article className="overflow-clip rounded-xl border border-primary-700/50 bg-white">
+            <article className="overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
               {biodata?.about_me && (
                 <section className="px-4 py-6 sm:px-7">
                   <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
@@ -934,7 +934,7 @@ export default function ProfileShow({
             </article>
 
             {trustChips.length > 0 && (
-              <div className="overflow-clip rounded-xl border border-primary-700/50 bg-white">
+              <div className="overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
                 <DetailSection
                   icon={ShieldCheck}
                   title={t('dashboard', 'trust_section')}
