@@ -17,8 +17,8 @@ const LS_COLLAPSED = 'hm_sidebar_collapsed'
 // Determine which tab key is active from the current path
 function getActiveTab(path: string): string {
   if (path.startsWith('/matches'))             return 'matches'
-  if (path.startsWith('/search/opposite'))     return 'opposite'
-  if (path.startsWith('/search'))              return 'search'
+  if (path.startsWith('/search/islamic'))      return 'islamic'
+  if (path.startsWith('/search'))              return 'general'
   if (path.startsWith('/shortlist'))           return 'shortlist'
   if (path.startsWith('/interests/received'))  return 'mutual'
   if (path.startsWith('/profile/who-viewed'))  return 'viewed'
@@ -28,7 +28,6 @@ function getActiveTab(path: string): string {
 
 const MATCH_TABS: MobileTab[] = [
   { key: 'dashboard', label: 'Dashboard',       href: '/dashboard' },
-  { key: 'search',    label: 'Just Joined',     href: '/search?sort=newest' },
   { key: 'matches',   label: 'Matches',         href: '/matches' },
   { key: 'shortlist', label: 'Shortlisted',     href: '/shortlist' },
   { key: 'mutual',    label: 'Mutual',          href: '/interests/received' },
@@ -67,19 +66,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : ''
   const activeTab = getActiveTab(currentPath)
 
-  // Opposite-mode browse tab: General users get "Islamic Profiles", Islamic users
-  // get "General Profiles". Inserted right after the "Just Joined" tab below.
-  const oppositeTab: MobileTab = {
-    key: 'opposite',
-    label: auth.user?.platform_mode === 'islamic'
-      ? t('common', 'general_profiles')
-      : t('common', 'islamic_profiles'),
-    href: '/search/opposite',
-  }
-  // Insert the opposite-mode tab immediately after "Just Joined" (the `search`
-  // tab), keeping every other tab in its existing order.
+  // Category tabs (General / Islamic) sit right after Dashboard; the "New" badge on
+  // cards replaces the old standalone "Just Joined" tab.
+  const categoryTabs: MobileTab[] = [
+    { key: 'general', label: t('common', 'general_profiles'), href: '/search/general' },
+    { key: 'islamic', label: t('common', 'islamic_profiles'), href: '/search/islamic' },
+  ]
   const matchTabs = MATCH_TABS.flatMap(tab =>
-    tab.key === 'search' ? [tab, oppositeTab] : [tab],
+    tab.key === 'dashboard' ? [tab, ...categoryTabs] : [tab],
   )
 
   // Matching features unlock only once the biodata is approved.

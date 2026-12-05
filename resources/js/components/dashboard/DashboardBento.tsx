@@ -55,8 +55,8 @@ export function DashboardBento({
 }: Props) {
   const { t } = useTranslation()
 
-  const islamicHref = route(userMode === 'islamic' ? 'search.index' : 'search.opposite')
-  const generalHref = route(userMode === 'general' ? 'search.index' : 'search.opposite')
+  const islamicHref = route('search.islamic')
+  const generalHref = route('search.general')
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:grid-flow-row-dense">

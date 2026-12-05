@@ -140,6 +140,8 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/matches',   [MatchController::class, 'index'])->name('matches.index');
         Route::get('/search',          [SearchController::class, 'index'])->name('search.index');
         Route::get('/search/opposite', [SearchController::class, 'opposite'])->name('search.opposite');
+        Route::get('/search/general',  [SearchController::class, 'general'])->name('search.general');
+        Route::get('/search/islamic',  [SearchController::class, 'islamic'])->name('search.islamic');
         Route::get('/search/quick',    [SearchController::class, 'quick'])->name('search.quick');
 
         // Interests / connection requests
