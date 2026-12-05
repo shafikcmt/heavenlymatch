@@ -92,7 +92,7 @@ export default function Shortlist({ shortlisted }: Props) {
 
         {shortlisted.data.length === 0 ? (
           <EmptyState
-            icon={Star}
+            icon={Heart}
             title={t('dashboard', 'no_shortlist')}
             description={t('dashboard', 'no_shortlist_desc') || 'Start adding profiles you like to your shortlist.'}
             ctaLabel={t('dashboard', 'browse_profiles')}

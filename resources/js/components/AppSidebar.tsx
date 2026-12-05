@@ -1,7 +1,7 @@
 /// <reference path="../types/ziggy.d.ts" />
 import { Link, router, usePage } from '@inertiajs/react'
 import {
-  Home, Search, Heart, MessageCircle, Star, Sparkles, Crown,
+  Home, Search, Heart, HeartHandshake, MessageCircle, Star, Sparkles, Crown,
   FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X, Users,
   User, UserCog, Shield, Ban, XCircle, Lock, EyeOff, Trash2, LogOut,
 } from 'lucide-react'
@@ -54,9 +54,9 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'dashboard'), href: '/dashboard',          icon: Home },
         { label: t('common', 'matches'),   href: '/matches',            icon: Sparkles },
         { label: t('common', 'search'),    href: '/search/find',        icon: Search },
-        { label: t('common', 'interests'), href: '/interests/received', icon: Heart },
+        { label: t('common', 'interests'), href: '/interests/received', icon: HeartHandshake },
         { label: t('common', 'inbox'),     href: '/inbox',              icon: MessageCircle },
-        { label: t('common', 'shortlist'), href: '/shortlist',          icon: Star },
+        { label: t('common', 'tab_favorites'), href: '/shortlist',          icon: Heart },
         { label: t('common', 'general_profiles'), href: '/search/general', icon: Users },
         { label: t('common', 'islamic_profiles'), href: '/search/islamic', icon: Users },
       ]

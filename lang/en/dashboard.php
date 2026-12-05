@@ -80,12 +80,12 @@ return [
     'search_limited'        => 'Upgrade to see more results',
 
     // ── Shortlist ─────────────────────────────────────────────────────────────
-    'shortlist_title'   => 'My Shortlist',
-    'shortlist_add'     => 'Add to Shortlist',
-    'shortlist_remove'  => 'Remove',
+    'shortlist_title'   => 'My Favorite List',
+    'shortlist_add'     => 'Add to Favorites',
+    'shortlist_remove'  => 'Remove from Favorites',
     'shortlist_note'    => 'Private Note',
     'shortlisted_at'    => 'Added :date',
-    'no_shortlist'      => 'No profiles shortlisted yet.',
+    'no_shortlist'      => 'No favorite profiles yet.',
 
     // ── Profile view ──────────────────────────────────────────────────────────
     'who_viewed_title'  => 'Who Viewed My Profile',
@@ -132,8 +132,8 @@ return [
     'photo_access_no_requests'    => 'No pending photo access requests.',
     'save_profile'        => 'Save',
     'interest_btn'        => 'Send Interest',
-    'shortlist_added'     => 'Added to shortlist',
-    'shortlist_removed'   => 'Removed from shortlist',
+    'shortlist_added'     => 'Added to favorites',
+    'shortlist_removed'   => 'Removed from favorites',
     'online_now'          => 'Online',
     'viewed_by_me'        => "You've viewed this profile",
     'not_viewed_by_me'    => "You haven't viewed this profile yet",
@@ -214,10 +214,10 @@ return [
 
     // ── Mobile UI additions ───────────────────────────────────────────────────
     'members_match_pref'      => 'Members match your preferences',
-    'members_you_shortlisted' => 'Members you have shortlisted',
+    'members_you_shortlisted' => 'Members in your favorite list',
     'chat_now'                => 'Chat Now',
     'browse_matches'          => 'Browse Matches',
-    'no_shortlist_desc'       => 'Start adding profiles you like to your shortlist for quick access.',
+    'no_shortlist_desc'       => 'Tap the heart on a profile to add it to your favorite list.',
     'try_different_filters'   => 'Try adjusting your filters to find more profiles.',
 
     // ── Upgrade ───────────────────────────────────────────────────────────────

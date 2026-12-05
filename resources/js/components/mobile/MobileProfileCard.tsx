@@ -267,7 +267,7 @@ export function MobileProfileCard({
             title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
-            <Star size={18} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
+            <Heart size={18} className={cn(shortlisted && 'fill-rose-500 text-rose-500')} />
           </button>
 
           <Link

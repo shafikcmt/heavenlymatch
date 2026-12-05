@@ -294,11 +294,11 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               className={cn(
                 'flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-60 motion-reduce:active:scale-100',
                 shortlisted
-                  ? 'border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100'
-                  : 'border-slate-200 text-slate-500 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-600',
+                  ? 'border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100'
+                  : 'border-slate-200 text-slate-500 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600',
               )}
             >
-              <Star size={12} className={shortlisted ? 'fill-amber-500' : ''} />
+              <Heart size={12} className={shortlisted ? 'fill-rose-500' : ''} />
             </button>
 
             <button

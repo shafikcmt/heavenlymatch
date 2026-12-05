@@ -69,8 +69,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { key: 'dashboard', label: t('common', 'dashboard'),     href: '/dashboard' },
     ...categoryTabs,
     { key: 'matches',   label: t('common', 'matches'),       href: '/matches' },
-    { key: 'shortlist', label: t('common', 'shortlist'),     href: '/shortlist' },
-    { key: 'mutual',    label: t('common', 'tab_mutual'),    href: '/interests/received' },
+    { key: 'shortlist', label: t('common', 'tab_favorites'), href: '/shortlist' },
     { key: 'viewed',    label: t('common', 'tab_viewed_me'), href: '/profile/who-viewed' },
   ]
 

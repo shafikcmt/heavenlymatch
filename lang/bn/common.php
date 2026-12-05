@@ -22,7 +22,7 @@ return [
     'search'        => 'অনুসন্ধান',
     'interests'     => 'আগ্রহ',
     'inbox'         => 'বার্তা',
-    'shortlist'     => 'শর্টলিস্ট',
+    'shortlist'     => 'পছন্দের তালিকা',
     'islamic_profiles' => 'ইসলামিক প্রোফাইল',
     'general_profiles' => 'জেনারেল প্রোফাইল',
     'notifications' => 'বিজ্ঞপ্তি',
@@ -218,4 +218,5 @@ return [
     'dob_month' => 'মাস',
     'dob_year' => 'বছর',
     'profile_more' => 'আরও',
+    'tab_favorites' => 'পছন্দের তালিকা',
 ];
