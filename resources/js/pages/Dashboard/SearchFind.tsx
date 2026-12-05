@@ -11,7 +11,10 @@ import { useTranslation } from '@/lib/i18n'
  */
 export default function SearchFind() {
   const { t } = useTranslation()
-  const [id, setId] = useState('')
+  const PREFIX = 'HM'
+  const [id, setId] = useState(PREFIX)
+  // Keep the fixed "HM" prefix; the user only types the digits after it.
+  const onId = (v: string) => setId(PREFIX + v.replace(/\D/g, ''))
   const [keyword, setKeyword] = useState('')
 
   const go = (params: Record<string, string>) => router.get(route('search.index'), params)
@@ -23,13 +26,13 @@ export default function SearchFind() {
       <div className="mx-auto max-w-xl space-y-6 pb-6">
         {/* Search by ID */}
         <form
-          onSubmit={e => { e.preventDefault(); if (id.trim()) go({ id: id.trim() }) }}
+          onSubmit={e => { e.preventDefault(); if (id.length > PREFIX.length) go({ id }) }}
           className="rounded-2xl border border-slate-200 bg-white p-5"
         >
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-bold text-slate-900">{t('dashboard', 'find_by_id')}</h2>
-            {(id || keyword) && (
-              <button type="button" onClick={() => { setId(''); setKeyword('') }} className="text-sm font-semibold text-red-600">
+            {(id.length > PREFIX.length || keyword) && (
+              <button type="button" onClick={() => { setId(PREFIX); setKeyword('') }} className="text-sm font-semibold text-red-600">
                 {t('dashboard', 'find_reset')}
               </button>
             )}
@@ -37,13 +40,15 @@ export default function SearchFind() {
           <div className="flex overflow-hidden rounded-xl border border-slate-300 focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20">
             <input
               value={id}
-              onChange={e => setId(e.target.value)}
-              placeholder={t('dashboard', 'find_id_ph')}
+              onChange={e => onId(e.target.value)}
+              onFocus={e => { const el = e.target; requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length)) }}
+              placeholder="HM000014"
+              inputMode="numeric"
               autoCapitalize="characters"
               enterKeyHint="search"
               className="min-w-0 flex-1 bg-white px-4 py-3.5 text-base text-slate-900 outline-none"
             />
-            <button type="submit" aria-label={t('common', 'search_action')} className="flex w-14 items-center justify-center bg-slate-100 text-slate-600 hover:bg-primary-50 hover:text-primary-700">
+            <button type="submit" aria-label={t('common', 'search_action')} className="flex w-14 items-center justify-center bg-primary-600 text-white hover:bg-primary-700">
               <SearchIcon size={22} />
             </button>
           </div>
@@ -77,8 +82,8 @@ export default function SearchFind() {
                 <X size={18} />
               </button>
             )}
-            <button type="submit" className="bg-primary-600 px-5 text-sm font-bold uppercase tracking-wide text-white hover:bg-primary-700">
-              {t('dashboard', 'find_go')}
+            <button type="submit" aria-label={t('dashboard', 'find_go')} className="flex w-14 items-center justify-center bg-primary-600 text-white hover:bg-primary-700">
+              <SearchIcon size={22} />
             </button>
           </div>
         </form>
