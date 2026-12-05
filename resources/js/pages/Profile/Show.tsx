@@ -874,33 +874,33 @@ export default function ProfileShow({
           {/* ═════════ Main: at a glance + sections ═════════ */}
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
-            <article className="overflow-clip rounded-2xl bg-white shadow-card ring-1 ring-slate-100">
-              {sections.length > 2 && (
-                <nav
-                  aria-label={t('dashboard', 'profile_sections_nav')}
-                  ref={navRef}
-                  className={cn('sticky z-20 overflow-x-auto border-b border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur transition-[top] duration-300 scrollbar-none', hdrVisible ? 'top-16' : 'top-0')}
-                >
-                  <ul className="flex gap-1.5">
-                    {sections.map(s => (
-                      <li key={s.id} className="shrink-0">
-                        <button
-                          onClick={() => scrollToSection(s.id)}
-                          aria-current={activeSection === s.id ? 'true' : undefined}
-                          className={cn(
-                            'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
-                            activeSection === s.id ? 'bg-primary-600 text-white' : 'text-slate-600 hover:bg-slate-100',
-                          )}
-                        >
-                          <s.icon size={14} aria-hidden="true" />
-                          {s.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              )}
+            {sections.length > 2 && (
+              <nav
+                aria-label={t('dashboard', 'profile_sections_nav')}
+                ref={navRef}
+                className={cn('sticky z-20 -mx-1 overflow-x-auto rounded-xl border border-slate-200 bg-white/95 px-2.5 py-2 shadow-sm backdrop-blur transition-[top] duration-300 scrollbar-none', hdrVisible ? 'top-16' : 'top-0')}
+              >
+                <ul className="flex gap-1.5">
+                  {sections.map(s => (
+                    <li key={s.id} className="shrink-0">
+                      <button
+                        onClick={() => scrollToSection(s.id)}
+                        aria-current={activeSection === s.id ? 'true' : undefined}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                          activeSection === s.id ? 'bg-primary-600 text-white' : 'text-slate-600 hover:bg-slate-100',
+                        )}
+                      >
+                        <s.icon size={14} aria-hidden="true" />
+                        {s.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
+            <article className="overflow-clip rounded-xl border border-primary-700/50 bg-white">
               {biodata?.about_me && (
                 <section className="px-4 py-6 sm:px-7">
                   <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
