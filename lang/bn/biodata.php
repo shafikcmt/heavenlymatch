@@ -351,7 +351,7 @@ return [
     'photo_uploading'           => 'আপলোড হচ্ছে…',
     'photo_too_large'           => 'ফাইলটি অনেক বড়। সর্বোচ্চ ৪ MB অনুমোদিত।',
     'photo_preview_label'       => 'প্রিভিউ',
-    'photo_confirm_upload'      => 'এই ছবি আপলোড করুন',
+    'photo_confirm_upload'      => 'নির্বাচিত ছবি আপলোড',
     'photo_cancel_preview'      => 'বাতিল',
     'photo_not_found'           => 'ছবি পাওয়া যায়নি।',
     'photo_access_granted'      => 'ছবির অ্যাক্সেস অনুমোদন করা হয়েছে।',
@@ -721,4 +721,9 @@ return [
     'gender_bride' => 'পাত্রী (কনে)',
     'gender_card_hint' => 'সঠিক না হলে বদলে নিন, প্রশ্নগুলো সেই অনুযায়ী আসবে।',
     'gender_change_confirm' => 'লিঙ্গ বদলালে অন্য লিঙ্গের উত্তরগুলো (যেমন দাড়ি/হিজাব) মুছে যাবে। চালিয়ে যাবেন?',
+    'photo_some_skipped'        => 'কিছু ছবি যোগ হয়নি: সর্বোচ্চ :max টি ছবি রাখা যায়।',
+    'photo_select_multi'        => 'একসাথে একাধিক ছবি বাছাই করতে পারবেন',
+    'photo_selected_n'          => ':count টি ছবি বাছাই করা হয়েছে',
+    'photo_remove_one'          => 'বাদ দিন',
+    'photo_add_more'            => 'আরও ছবি যোগ করুন',
 ];

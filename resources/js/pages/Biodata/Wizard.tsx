@@ -1147,7 +1147,24 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const [deletingPhotoIdx, setDeletingPhotoIdx] = useState<number | null>(null)
 
   function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const picked = Array.from(e.target.files ?? [])
+    if (picked.length > 1) {
+      // Several photos selected at once → upload them straight away in one request.
+      setPhotoError(null)
+      const ok = picked.filter(f => f.size <= 4 * 1024 * 1024)
+      if (ok.length < picked.length) setPhotoError(t('biodata', 'photo_too_large'))
+      if (ok.length > 0) {
+        const fd = new FormData()
+        ok.forEach(f => fd.append('photos[]', f))
+        setPhotoUploading(true)
+        router.post(route('profile.photos.store'), fd as never, {
+          forceFormData: true,
+          onFinish: () => { setPhotoUploading(false); clearPhotoPreview() },
+        })
+      }
+      return
+    }
+    const file = picked[0]
     if (!file) return
     setPhotoError(null)
     if (file.size > 4 * 1024 * 1024) {
@@ -3310,7 +3327,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onClick={() => photoInputRef.current?.click()}
                     className="rounded-2xl border-2 border-dashed border-slate-200 hover:border-primary-400 p-7 text-center cursor-pointer transition-colors group"
                   >
-                    <input ref={photoInputRef} type="file"
+                    <input ref={photoInputRef} type="file" multiple
                       accept="image/jpeg,image/png,image/webp"
                       className="hidden" onChange={handlePhotoSelect} />
                     <Upload size={22} className="mx-auto mb-2 text-slate-400 group-hover:text-primary-500 transition-colors" />

@@ -84,36 +84,50 @@ class PhotoUploadController extends Controller
             ]);
         }
 
-        $file      = $request->file('photo');
-        $filename  = Str::uuid() . '.jpg';
+        $files = array_values(array_filter(array_merge(
+            $request->file('photos', []) ?: [],
+            $request->file('photo') ? [$request->file('photo')] : [],
+        )));
+
+        $room      = self::MAX_PHOTOS - count($photos);
+        $uploaded  = 0;
         $dir       = 'photos/' . $user->registration_id;
-        $storagePath = "{$dir}/{$filename}";
 
-        // Process: auto-orient (fix EXIF rotation), resize, strip metadata, save as JPEG
-        try {
-            $processed = Image::make($file)
-                ->orientate()
-                ->resize(1200, 1200, function ($constraint) {
-                    $constraint->aspectRatio();
-                    $constraint->upsize();
-                })
-                ->encode('jpg', 85);
+        foreach (array_slice($files, 0, $room) as $file) {
+            $filename    = Str::uuid() . '.jpg';
+            $storagePath = "{$dir}/{$filename}";
 
-            Storage::disk(self::DISK)->put($storagePath, (string) $processed);
-        } catch (\Throwable $e) {
-            // Intervention Image failed — store original file as-is
-            Storage::disk(self::DISK)->putFileAs($dir, $file, $filename);
+            // Process: auto-orient (fix EXIF rotation), resize, strip metadata, save as JPEG
+            try {
+                $processed = Image::make($file)
+                    ->orientate()
+                    ->resize(1200, 1200, function ($constraint) {
+                        $constraint->aspectRatio();
+                        $constraint->upsize();
+                    })
+                    ->encode('jpg', 85);
+
+                Storage::disk(self::DISK)->put($storagePath, (string) $processed);
+            } catch (\Throwable $e) {
+                // Intervention Image failed — store original file as-is
+                Storage::disk(self::DISK)->putFileAs($dir, $file, $filename);
+            }
+
+            $photos[] = [
+                'path'        => $storagePath,
+                'is_primary'  => empty($photos), // first-ever photo becomes primary
+                'uploaded_at' => now()->toISOString(),
+            ];
+            $uploaded++;
         }
 
-        $isPrimary = empty($photos); // first-ever photo becomes primary
-
-        $photos[] = [
-            'path'        => $storagePath,
-            'is_primary'  => $isPrimary,
-            'uploaded_at' => now()->toISOString(),
-        ];
-
         $biodata->update(['photos' => $photos]);
+
+        $skipped = count($files) - $uploaded;
+        if ($skipped > 0) {
+            return back()->with('success', __('biodata.photo_uploaded_success'))
+                ->with('info', __('biodata.photo_some_skipped', ['count' => $skipped, 'max' => self::MAX_PHOTOS]));
+        }
 
         return back()->with('success', __('biodata.photo_uploaded_success'));
     }
