@@ -140,7 +140,7 @@ export default function Shortlist({ shortlisted }: Props) {
                       {/* Info */}
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-slate-900 text-[15px] leading-tight truncate">{profile.name}</p>
-                        <p className="text-xs text-slate-500 mt-1 font-mono">{profile.registration_id}</p>
+                        <p className="mt-1 font-mono text-xs font-semibold tracking-wide text-primary-700">{profile.registration_id}</p>
                         <p className="text-xs text-slate-400 mt-0.5">
                           {[
                             age ? `${age} ${t('common', 'yrs')}` : null,

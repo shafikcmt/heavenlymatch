@@ -332,7 +332,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
               <div className="px-4 py-3 space-y-3">
                 <div>
                   <p className="font-semibold text-slate-900 truncate">{user.name}</p>
-                  <p className="text-xs text-slate-400">{user.registration_id}</p>
+                  <p className="font-mono text-xs font-semibold tracking-wide text-primary-700">{user.registration_id}</p>
                 </div>
 
                 {biodata && <StatusBadge status={biodata.status} />}
