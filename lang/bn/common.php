@@ -22,7 +22,7 @@ return [
     'search'        => 'অনুসন্ধান',
     'interests'     => 'আগ্রহ',
     'inbox'         => 'বার্তা',
-    'shortlist'     => 'পছন্দের তালিকা',
+    'shortlist'     => 'শর্টলিস্ট',
     'islamic_profiles' => 'ইসলামিক প্রোফাইল',
     'general_profiles' => 'জেনারেল প্রোফাইল',
     'notifications' => 'বিজ্ঞপ্তি',

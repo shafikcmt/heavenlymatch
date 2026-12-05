@@ -78,6 +78,9 @@ class HandleInertiaRequests extends Middleware
                     'photo_url'         => $this->ownPrimaryPhotoUrl($user),
                 ] : null,
             ],
+            'favoriteIds' => fn () => $user
+                ? \Illuminate\Support\Facades\DB::table('favorites')->where('user_id', $user->registration_id)->pluck('favorite_id')
+                : [],
             'completion' => fn () => $user
                 ? ProfileCompletionService::compute($user)
                 : null,

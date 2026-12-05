@@ -1,5 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link, router, usePage } from '@inertiajs/react'
+import { useFavorite } from '@/hooks/useFavorite'
+import { openCompose } from '@/components/chat/ComposeModal'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   Star,
@@ -92,6 +94,8 @@ export function MobileProfileCard({
   const isOnline = profile.last_active_at
     ? Date.now() - new Date(profile.last_active_at).getTime() < 3_600_000
     : false
+
+  const fav = useFavorite(profile.registration_id)
 
   const toggleShortlist = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -267,17 +271,28 @@ export function MobileProfileCard({
             title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
-            <Heart size={18} className={cn(shortlisted && 'fill-rose-500 text-rose-500')} />
+            <Star size={18} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
           </button>
 
-          <Link
-            href={profileUrl}
+          <button
+            onClick={fav.toggle}
+            disabled={fav.busy}
+            aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
+            title={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
+          >
+            <Heart size={18} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCompose(profile.registration_id, profile.name) }}
             aria-label={t('dashboard', 'chat_now')}
             title={t('dashboard', 'chat_now')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95"
           >
             <MessageSquare size={18} />
-          </Link>
+          </button>
         </div>
       </motion.article>
     </>

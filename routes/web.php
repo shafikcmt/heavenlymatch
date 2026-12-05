@@ -162,6 +162,13 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/shortlist',   [ShortlistController::class, 'index'])->name('shortlist.index');
         Route::post('/shortlist',  [ShortlistController::class, 'toggle'])->name('shortlist.toggle');
 
+        // Favorites (heart) + message composer with gift emoji
+        Route::get('/favorites',   [\App\Http\Controllers\Dashboard\FavoriteController::class, 'index'])->name('favorites.index');
+        Route::post('/favorites',  [\App\Http\Controllers\Dashboard\FavoriteController::class, 'toggle'])->name('favorites.toggle');
+        Route::get('/compose/gifts',          [\App\Http\Controllers\Dashboard\ComposeController::class, 'gifts'])->name('compose.gifts');
+        Route::post('/compose/gifts/{gift}/purchase', [\App\Http\Controllers\Dashboard\ComposeController::class, 'purchase'])->name('compose.purchase')->whereNumber('gift');
+        Route::post('/compose/send',          [\App\Http\Controllers\Dashboard\ComposeController::class, 'send'])->name('compose.send');
+
         // Notifications
         Route::get('/notifications',           [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/{id}/read',[NotificationController::class, 'markRead'])->name('notifications.read');
@@ -268,6 +275,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/app-icon',           [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadAppIcon'])->name('settings.app-icon.upload');
 
     // Payment Gateways — dedicated CRUD (moved out of Settings)
+    Route::get('/gifts',                 [\App\Http\Controllers\Admin\AdminGiftController::class, 'index'])->name('gifts.index');
+    Route::post('/gifts',                [\App\Http\Controllers\Admin\AdminGiftController::class, 'store'])->name('gifts.store');
+    Route::put('/gifts/{id}',            [\App\Http\Controllers\Admin\AdminGiftController::class, 'update'])->name('gifts.update')->whereNumber('id');
+    Route::delete('/gifts/{id}',         [\App\Http\Controllers\Admin\AdminGiftController::class, 'destroy'])->name('gifts.destroy')->whereNumber('id');
+    Route::post('/gift-purchases/{id}',  [\App\Http\Controllers\Admin\AdminGiftController::class, 'review'])->name('gift-purchases.review')->whereNumber('id');
+
     Route::get('/payment-gateways',               [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payment-gateways.index');
     Route::get('/payment-gateways/create',        [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'create'])->name('payment-gateways.create');
     Route::post('/payment-gateways',              [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'store'])->name('payment-gateways.store');

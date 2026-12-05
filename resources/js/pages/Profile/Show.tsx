@@ -1,4 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { useFavorite } from '@/hooks/useFavorite'
+import { openCompose } from '@/components/chat/ComposeModal'
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
@@ -10,7 +12,7 @@ import {
   CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
   MessageCircle, User, BookOpen, Users,
   GraduationCap, Briefcase, MapPin, HeartHandshake, Coffee, Plus,
-  MoreVertical, Ban, EyeOff,
+  MoreVertical, Ban, EyeOff, MessageSquare,
   type LucideIcon,
 } from 'lucide-react'
 import { DetailSection, GlanceChip, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
@@ -293,6 +295,7 @@ export default function ProfileShow({
     return parts.join(' · ')
   }
 
+  const fav = useFavorite(profile.registration_id)
   const [shortlisted, setShortlisted]           = useState(isShortlisted)
   const [sent, setSent]                         = useState(interestSent)
   const [reportOpen, setReportOpen]             = useState(false)
@@ -675,7 +678,23 @@ export default function ProfileShow({
           title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
           className={iconBtn}
         >
-          <Heart size={19} className={cn(shortlisted && 'fill-rose-500 text-rose-500')} />
+          <Star size={19} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
+        </button>
+        <button
+          onClick={fav.toggle}
+          aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
+          title={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
+          className={iconBtn}
+        >
+          <Heart size={19} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
+        </button>
+        <button
+          onClick={() => openCompose(profile.registration_id, profile.name)}
+          aria-label={t('dashboard', 'chat_now')}
+          title={t('dashboard', 'chat_now')}
+          className={iconBtn}
+        >
+          <MessageSquare size={19} />
         </button>
         {!isAlreadyReported && (
           <button

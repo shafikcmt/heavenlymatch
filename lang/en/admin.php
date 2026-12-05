@@ -724,4 +724,5 @@ return [
     'settings_nav_approval' => 'Approval',
     'settings_nav_payment' => 'Payment',
     'settings_nav_branding' => 'Branding',
+    'nav_gifts' => 'Gifts',
 ];

@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/react'
 import {
   LayoutDashboard, Users, FileText, CreditCard, Wallet, Gem,
-  Flag, Settings, SlidersHorizontal, Crown, X, ChevronsLeft, ChevronsRight,
+  Flag, Settings, Gift, SlidersHorizontal, Crown, X, ChevronsLeft, ChevronsRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -26,6 +26,7 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
     { label: t('admin', 'nav_payments'),         href: route('admin.payments.index'),        match: '/admin/payments',       icon: CreditCard },
     { label: t('admin', 'nav_payment_gateways'), href: route('admin.payment-gateways.index'),match: '/admin/payment-gateways', icon: Wallet },
     { label: t('admin', 'nav_membership_plans'), href: route('admin.membership-plans.index'),match: '/admin/membership-plans', icon: Gem },
+    { label: t('admin', 'nav_gifts'),            href: route('admin.gifts.index'),          match: '/admin/gifts',          icon: Gift },
     { label: t('admin', 'nav_reports'),          href: route('admin.reports.index'),         match: '/admin/reports',        icon: Flag },
     { label: t('admin', 'nav_settings'),         href: route('admin.settings.index'),        match: '/admin/settings',       icon: Settings },
   ]
