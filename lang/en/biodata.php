@@ -357,7 +357,7 @@ return [
     'photo_uploading'           => 'Uploading…',
     'photo_too_large'           => 'File is too large. Maximum allowed size is 4 MB.',
     'photo_preview_label'       => 'Preview',
-    'photo_confirm_upload'      => 'Upload This Photo',
+    'photo_confirm_upload'      => 'Upload selected',
     'photo_cancel_preview'      => 'Cancel',
     'photo_not_found'           => 'Photo not found.',
     'photo_access_granted'      => 'Photo access approved.',
@@ -733,4 +733,9 @@ return [
     'gender_bride' => 'Bride (female)',
     'gender_card_hint' => 'If this is wrong, change it — the questions will follow.',
     'gender_change_confirm' => 'Changing gender clears answers that belong to the other gender (e.g. beard / hijab). Continue?',
+    'photo_some_skipped'        => 'Some photos were not added: the limit is :max photos.',
+    'photo_select_multi'        => 'You can select several photos at once',
+    'photo_selected_n'          => ':count photos selected',
+    'photo_remove_one'          => 'Remove',
+    'photo_add_more'            => 'Add more',
 ];

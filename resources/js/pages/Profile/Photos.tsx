@@ -3,6 +3,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/react'
 import { useRef, useState } from 'react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
+import { PhotoSlider } from '@/components/profile/PhotoSlider'
 import { useTranslation } from '@/lib/i18n'
 import { Star, Trash2, Upload, ImageOff, AlertCircle, Shield, CheckCircle, X, UserCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -35,51 +36,56 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
   const { flash, auth } = usePage<PageProps>().props
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [deletingIndex, setDeletingIndex] = useState<number | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [files, setFiles] = useState<File[]>([])
+  const [previews, setPreviews] = useState<string[]>([])
   const [previewError, setPreviewError] = useState<string | null>(null)
 
-  const canUpload = photos.length < maxPhotos
+  const room = Math.max(0, maxPhotos - photos.length)
+  const canUpload = room > 0
   const isIslamic = auth.user?.platform_mode === 'islamic'
 
-  const { data, setData, post, processing, errors, reset } = useForm<{ photo: File | null }>({
-    photo: null,
-  })
+  const { setData, post, processing, errors, reset } = useForm<{ photos: File[] }>({ photos: [] })
+
+  function clearSelection() {
+    previews.forEach(u => URL.revokeObjectURL(u))
+    setFiles([]); setPreviews([]); setPreviewError(null); reset()
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  function applyFiles(next: File[]) {
+    setFiles(next)
+    setData('photos', next)
+  }
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const picked = Array.from(e.target.files ?? [])
+    if (fileInputRef.current) fileInputRef.current.value = ''
+    if (picked.length === 0) return
 
     setPreviewError(null)
+    const ok = picked.filter(f => f.size <= 4 * 1024 * 1024)
+    if (ok.length < picked.length) setPreviewError(t('biodata', 'photo_too_large'))
 
-    if (file.size > 4 * 1024 * 1024) {
-      setPreviewError(t('biodata', 'photo_too_large'))
-      if (fileInputRef.current) fileInputRef.current.value = ''
-      return
+    const merged = [...files, ...ok].slice(0, room)
+    if (merged.length < files.length + ok.length) {
+      setPreviewError(t('biodata', 'photo_limit_reached', { max: String(maxPhotos) }))
     }
+    previews.forEach(u => URL.revokeObjectURL(u))
+    setPreviews(merged.map(f => URL.createObjectURL(f)))
+    applyFiles(merged)
+  }
 
-    setData('photo', file)
-    setPreviewUrl(URL.createObjectURL(file))
+  function removeSelected(i: number) {
+    URL.revokeObjectURL(previews[i] ?? '')
+    setPreviews(previews.filter((_, k) => k !== i))
+    applyFiles(files.filter((_, k) => k !== i))
   }
 
   function handleUploadConfirm() {
     post(route('profile.photos.store'), {
       forceFormData: true,
-      onSuccess: () => {
-        if (previewUrl) URL.revokeObjectURL(previewUrl)
-        setPreviewUrl(null)
-        setPreviewError(null)
-        reset()
-        if (fileInputRef.current) fileInputRef.current.value = ''
-      },
+      onSuccess: () => clearSelection(),
     })
-  }
-
-  function handlePreviewCancel() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
-    setPreviewUrl(null)
-    setPreviewError(null)
-    reset()
-    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   function handleDelete(index: number) {
@@ -137,36 +143,57 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
           </div>
         )}
 
-        {/* Preview panel (shown after file is selected) */}
-        {previewUrl && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={handleFileChange}
+          disabled={!canUpload || processing}
+        />
+
+        {/* Selected photos — thumbnails with remove, then upload all at once */}
+        {previews.length > 0 && (
           <div className="rounded-2xl border-2 border-primary-300 bg-primary-50 p-5 space-y-4">
-            <p className="text-sm font-semibold text-slate-700">{t('biodata', 'photo_preview_label')}</p>
-            <img
-              src={previewUrl}
-              alt="preview"
-              className="w-40 h-40 object-cover rounded-2xl border border-slate-200 mx-auto shadow"
-            />
-            {errors.photo && (
-              <p className="text-xs text-red-600 text-center">{errors.photo}</p>
+            <p className="text-sm font-semibold text-slate-700">
+              {t('biodata', 'photo_selected_n', { count: String(previews.length) })}
+            </p>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              {previews.map((u, i) => (
+                <div key={u} className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <img src={u} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => removeSelected(i)}
+                    disabled={processing}
+                    aria-label={t('biodata', 'photo_remove_one')}
+                    className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-white"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            {(errors as Record<string, string>).photos && (
+              <p className="text-xs text-red-600 text-center">{(errors as Record<string, string>).photos}</p>
             )}
+            {Object.entries(errors).filter(([k]) => k.startsWith('photos.') || k === 'photo').map(([k, v]) => (
+              <p key={k} className="text-xs text-red-600 text-center">{v as string}</p>
+            ))}
+            {previewError && <p className="text-xs text-amber-700 text-center">{previewError}</p>}
             <div className="flex gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={handlePreviewCancel}
-                disabled={processing}
-              >
+              {previews.length < room && (
+                <Button variant="outline" size="sm" className="flex-1" onClick={() => fileInputRef.current?.click()} disabled={processing}>
+                  <Upload size={14} />
+                  {t('biodata', 'photo_add_more')}
+                </Button>
+              )}
+              <Button variant="outline" size="sm" className="flex-1" onClick={clearSelection} disabled={processing}>
                 <X size={14} />
                 {t('biodata', 'photo_cancel_preview')}
               </Button>
-              <Button
-                size="sm"
-                className="flex-1"
-                onClick={handleUploadConfirm}
-                isLoading={processing}
-                disabled={processing}
-              >
+              <Button size="sm" className="flex-1" onClick={handleUploadConfirm} isLoading={processing} disabled={processing}>
                 <Upload size={14} />
                 {t('biodata', 'photo_confirm_upload')}
               </Button>
@@ -175,7 +202,7 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
         )}
 
         {/* Upload drop zone (hidden when preview is showing) */}
-        {hasBiodata && !previewUrl && (
+        {hasBiodata && previews.length === 0 && (
           <div
             className={cn(
               'rounded-2xl border-2 border-dashed p-6 text-center transition-colors',
@@ -185,15 +212,6 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
             )}
             onClick={() => canUpload && fileInputRef.current?.click()}
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={handleFileChange}
-              disabled={!canUpload || processing}
-            />
-
             <Upload size={28} className={cn('mx-auto mb-3', canUpload ? 'text-primary-500' : 'text-slate-400')} />
             <p className="text-sm font-medium text-slate-700 mb-1">
               {canUpload
@@ -206,10 +224,17 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
               {t('biodata', 'photo_file_hint')}
             </p>
 
+            {canUpload && <p className="mt-1 text-xs text-primary-600">{t('biodata', 'photo_select_multi')}</p>}
+
             {previewError && (
               <p className="mt-2 text-xs text-red-600">{previewError}</p>
             )}
           </div>
+        )}
+
+        {/* Slideshow — how your photos swipe on your profile */}
+        {photoUrls.length > 1 && (
+          <PhotoSlider urls={photoUrls} className="mx-auto max-w-sm" />
         )}
 
         {/* Photo grid */}
