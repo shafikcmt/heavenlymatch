@@ -45,12 +45,12 @@ export function DetailSection({
   return (
     <section
       id={id}
-      className={cn('scroll-mt-28 border-t border-slate-100 px-4 py-6 first:border-t-0 sm:px-7 sm:py-7', className)}
+      className={cn('scroll-mt-28 px-4 py-5 sm:px-7 sm:py-6', className)}
     >
-      {/* Heading stays visible as a full-width band — content below is never clipped */}
-      <header className="-mx-4 mb-5 flex items-center gap-2.5 border-l-4 border-primary-600 bg-primary-50/60 px-4 py-2.5 sm:-mx-7 sm:px-7">
-        <Icon size={18} className="text-primary-700" aria-hidden="true" />
-        <h2 className="text-[17px] font-bold text-primary-900">{title}</h2>
+      {/* Plain biodata-style heading: body colours, thin rule underneath */}
+      <header className="mb-3 flex items-center gap-2 border-b border-slate-300 pb-2">
+        <Icon size={17} className="text-slate-500" aria-hidden="true" />
+        <h2 className="text-[17px] font-bold text-slate-900">{title}</h2>
       </header>
 
       {children}
