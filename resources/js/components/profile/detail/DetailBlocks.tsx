@@ -88,22 +88,38 @@ export function GlanceChip({ icon: Icon, children }: { icon: LucideIcon; childre
 
 /** Circular percentage ring (profile completeness). */
 export function ScoreRing({ value, label }: { value: number; label: string }) {
-  const r = 22
+  const r = 26
   const c = 2 * Math.PI * r
   const pct = Math.max(0, Math.min(100, value))
+  // Colour follows the level: strong = emerald, medium = amber, low = rose.
+  const tone = pct >= 80
+    ? { from: '#34d399', to: '#059669', text: 'text-emerald-700', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200' }
+    : pct >= 50
+      ? { from: '#fbbf24', to: '#d97706', text: 'text-amber-700', chip: 'bg-amber-50 text-amber-700 ring-amber-200' }
+      : { from: '#fb7185', to: '#e11d48', text: 'text-rose-700', chip: 'bg-rose-50 text-rose-700 ring-rose-200' }
+  const gid = `ring-${pct}-${tone.to.slice(1)}`
   return (
-    <div className="flex shrink-0 flex-col items-center" aria-label={`${label}: ${pct}%`}>
-      <div className="relative h-14 w-14">
-        <svg viewBox="0 0 56 56" className="h-full w-full -rotate-90">
-          <circle cx="28" cy="28" r={r} fill="none" stroke="#d7f3e6" strokeWidth="5" />
+    <div className="flex shrink-0 flex-col items-center gap-1.5" role="img" aria-label={`${label}: ${pct}%`}>
+      <div className="relative h-[66px] w-[66px] rounded-full bg-white shadow-[0_4px_14px_-4px_rgba(15,23,42,0.25)] ring-1 ring-slate-100">
+        <svg viewBox="0 0 66 66" className="h-full w-full -rotate-90">
+          <defs>
+            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={tone.from} />
+              <stop offset="100%" stopColor={tone.to} />
+            </linearGradient>
+          </defs>
+          <circle cx="33" cy="33" r={r} fill="none" stroke="#f1f5f9" strokeWidth="6" />
           <circle
-            cx="28" cy="28" r={r} fill="none" stroke="#1a7f62" strokeWidth="5" strokeLinecap="round"
+            cx="33" cy="33" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="6" strokeLinecap="round"
             strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c}
+            style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1)' }}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-800">{pct}%</span>
+        <span className={`absolute inset-0 flex items-center justify-center text-[17px] font-extrabold tabular-nums ${tone.text}`}>
+          {pct}<span className="ml-px text-[9px] font-bold opacity-70">%</span>
+        </span>
       </div>
-      <span className="mt-1 text-[11px] text-slate-500">{label}</span>
+      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${tone.chip}`}>{label}</span>
     </div>
   )
 }
