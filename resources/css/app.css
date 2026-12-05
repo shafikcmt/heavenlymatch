@@ -124,10 +124,10 @@
 
   /* ── Toast ── entrance/exit + swipe handled by Radix data-state/data-swipe. */
   .toast-root[data-state='open'] {
-    animation: toast-in 0.3s var(--ease-spring);
+    animation: toast-in 0.15s ease-out;
   }
   .toast-root[data-state='closed'] {
-    animation: toast-out 0.2s ease-in forwards;
+    animation: toast-out 0.12s ease-in forwards;
   }
   .toast-root[data-swipe='move'] {
     transform: translateX(var(--radix-toast-swipe-move-x));
