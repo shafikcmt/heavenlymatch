@@ -15,7 +15,7 @@ import {
   MoreVertical, Ban, EyeOff, MessageSquare,
   type LucideIcon,
 } from 'lucide-react'
-import { DetailSection, GlanceChip, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
+import { DetailSection, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { optionLabel } from '@/lib/optionLabels'
@@ -618,12 +618,6 @@ export default function ProfileShow({
 
   // Quick-scan facts under the name (only what exists).
   const locationLine = [biodata?.district || biodata?.current_district, biodata?.residing_country].filter(Boolean).join(', ')
-  const glance: Array<{ icon: LucideIcon; text: string }> = [
-    biodata?.marital_status ? { icon: Heart, text: ev(biodata.marital_status) ?? '' } : null,
-    biodata?.occupation ? { icon: Briefcase, text: ev(biodata.occupation) ?? '' } : null,
-    biodata?.highest_qualification ? { icon: GraduationCap, text: eduLevelLabel(biodata.highest_qualification) ?? '' } : null,
-    locationLine ? { icon: MapPin, text: locationLine } : null,
-  ].filter((x): x is { icon: LucideIcon; text: string } => !!x && !!x.text)
   const factsLine = [age ? `${age} ${yrs}` : null, biodata?.height_cm ? cmToFeetInches(biodata.height_cm) : null].filter(Boolean).join(' · ')
 
   const trustChips: Array<{ icon: LucideIcon; text: string; tone: string }> = [
@@ -879,12 +873,6 @@ export default function ProfileShow({
 
           {/* ═════════ Main: at a glance + sections ═════════ */}
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
-            {glance.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {glance.map(g => <GlanceChip key={g.text} icon={g.icon}>{g.text}</GlanceChip>)}
-              </div>
-            )}
-
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
             <article className="overflow-clip rounded-2xl bg-white shadow-card ring-1 ring-slate-100">
               {sections.length > 2 && (
