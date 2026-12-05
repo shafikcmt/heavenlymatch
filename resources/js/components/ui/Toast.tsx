@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       title: opts.title,
       description: opts.description,
       type: opts.type ?? 'info',
-      duration: opts.duration ?? 5000,
+      duration: opts.duration ?? (opts.type === 'error' || opts.type === 'warning' ? 3500 : 1800),
     }
     // Cap the stack — appending keeps the newest nearest the corner and drops
     // the oldest off the far end ("new ones push old up").
@@ -85,7 +85,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ToastContext.Provider value={api}>
-      <ToastPrimitive.Provider swipeDirection="right" duration={5000}>
+      <ToastPrimitive.Provider swipeDirection="right" duration={1800}>
         {children}
         {toasts.map((t) => {
           const cfg = typeConfig[t.type]
@@ -98,7 +98,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 'toast-root group pointer-events-auto relative w-full overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lg',
               )}
             >
-              <div className="flex items-start gap-3 p-4 pr-10">
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 pr-9">
                 <span className={cn('mt-0.5 shrink-0', cfg.accent)}>{cfg.icon}</span>
                 <div className="min-w-0 flex-1">
                   <ToastPrimitive.Title className="text-sm font-semibold text-slate-900">
@@ -113,17 +113,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               </div>
               <ToastPrimitive.Close
                 aria-label="Dismiss"
-                className="absolute right-2 top-2 rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
               >
                 <X size={16} />
               </ToastPrimitive.Close>
-              {/* Auto-dismiss progress bar */}
-              <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-100">
-                <div
-                  className={cn('h-full origin-left', cfg.bar)}
-                  style={{ animation: `toast-progress ${t.duration}ms linear forwards` }}
-                />
-              </div>
             </ToastPrimitive.Root>
           )
         })}
