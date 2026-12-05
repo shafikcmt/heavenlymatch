@@ -87,39 +87,26 @@ export function GlanceChip({ icon: Icon, children }: { icon: LucideIcon; childre
 }
 
 /** Circular percentage ring (profile completeness). */
+/** Profile-completeness meter: slim gradient bar with the percentage (no circle). */
 export function ScoreRing({ value, label }: { value: number; label: string }) {
-  const r = 26
-  const c = 2 * Math.PI * r
   const pct = Math.max(0, Math.min(100, value))
-  // Colour follows the level: strong = emerald, medium = amber, low = rose.
   const tone = pct >= 80
-    ? { from: '#34d399', to: '#059669', text: 'text-emerald-700', chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200' }
+    ? { bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' }
     : pct >= 50
-      ? { from: '#fbbf24', to: '#d97706', text: 'text-amber-700', chip: 'bg-amber-50 text-amber-700 ring-amber-200' }
-      : { from: '#fb7185', to: '#e11d48', text: 'text-rose-700', chip: 'bg-rose-50 text-rose-700 ring-rose-200' }
-  const gid = `ring-${pct}-${tone.to.slice(1)}`
+      ? { bar: 'from-amber-300 to-amber-500', text: 'text-amber-700' }
+      : { bar: 'from-rose-400 to-rose-600', text: 'text-rose-700' }
   return (
-    <div className="flex shrink-0 flex-col items-center gap-1.5" role="img" aria-label={`${label}: ${pct}%`}>
-      <div className="relative h-[66px] w-[66px] rounded-full bg-white shadow-[0_4px_14px_-4px_rgba(15,23,42,0.25)] ring-1 ring-slate-100">
-        <svg viewBox="0 0 66 66" className="h-full w-full -rotate-90">
-          <defs>
-            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={tone.from} />
-              <stop offset="100%" stopColor={tone.to} />
-            </linearGradient>
-          </defs>
-          <circle cx="33" cy="33" r={r} fill="none" stroke="#f1f5f9" strokeWidth="6" />
-          <circle
-            cx="33" cy="33" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="6" strokeLinecap="round"
-            strokeDasharray={c} strokeDashoffset={c - (pct / 100) * c}
-            style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(.2,.8,.2,1)' }}
-          />
-        </svg>
-        <span className={`absolute inset-0 flex items-center justify-center text-[17px] font-extrabold tabular-nums ${tone.text}`}>
-          {pct}<span className="ml-px text-[9px] font-bold opacity-70">%</span>
-        </span>
+    <div className="w-full" role="img" aria-label={`${label}: ${pct}%`}>
+      <div className="mb-1 flex items-baseline justify-between">
+        <span className="text-xs font-semibold text-slate-500">{label}</span>
+        <span className={`text-sm font-extrabold tabular-nums ${tone.text}`}>{pct}%</span>
       </div>
-      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${tone.chip}`}>{label}</span>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+        <div
+          className={`h-full rounded-full bg-gradient-to-r ${tone.bar}`}
+          style={{ width: `${pct}%`, transition: 'width 0.9s cubic-bezier(.2,.8,.2,1)' }}
+        />
+      </div>
     </div>
   )
 }

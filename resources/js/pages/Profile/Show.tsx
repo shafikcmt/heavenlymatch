@@ -849,23 +849,14 @@ export default function ProfileShow({
                     <p className="mt-1 font-mono text-sm font-semibold tracking-wide text-primary-700">{profile.registration_id}</p>
                     {factsLine && <p className="mt-1.5 text-[15px] text-slate-600">{factsLine}</p>}
                   </div>
-                  {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
-                    <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_short')} />
-                  )}
                 </div>
+
+                {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
+                  <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_bio')} />
+                )}
 
                 {biodata?.profile_headline && (
                   <p className="text-sm italic leading-snug text-slate-500">&ldquo;{biodata.profile_headline}&rdquo;</p>
-                )}
-
-                {trustChips.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {trustChips.map(c => (
-                      <span key={c.text} className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ring-1', c.tone)}>
-                        <c.icon size={12} aria-hidden="true" /> {c.text}
-                      </span>
-                    ))}
-                  </div>
                 )}
 
                 {/* Desktop actions (phones get the sticky bar below) */}
@@ -950,6 +941,14 @@ export default function ProfileShow({
                   icon={Plus}
                   title={t('biodata', 'additional_info')}
                   items={customFields.map(cf => ({ label: cf.label, value: fmtCustomValue(cf) }))}
+                />
+              )}
+
+              {trustChips.length > 0 && (
+                <DetailSection
+                  icon={ShieldCheck}
+                  title={t('dashboard', 'trust_section')}
+                  items={trustChips.map(c => ({ label: c.text, value: '✓ ' + t('dashboard', 'trust_yes') }))}
                 />
               )}
             </article>

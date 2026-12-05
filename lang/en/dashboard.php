@@ -477,4 +477,7 @@ return [
     'sug_3' => 'Your biodata looks great. Can we talk further?',
     'sug_4' => 'JazakAllah for your time. Looking forward to hearing from you.',
     'sug_5' => 'May I share my guardian\'s contact so we can talk formally?',
+    'trust_section' => 'Verification & Trust',
+    'trust_yes' => 'Yes',
+    'profile_complete_bio' => 'Biodata complete',
 ];
