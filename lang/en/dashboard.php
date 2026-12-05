@@ -431,5 +431,8 @@ return [
     'btn_sent' => 'Sent',
     'profile_complete_short' => 'Complete',
     'profile_sections_nav' => 'Profile sections',
+    'who_viewed_total' => 'total profile views',
+    'who_viewed_upgrade_title' => 'Upgrade to see all viewers',
+    'who_viewed_upgrade_desc' => 'Free accounts see the last 5 viewers. Premium unlocks full history.',
+    'who_viewed_empty' => 'No profile views yet.',
 ];
-

@@ -424,7 +424,7 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
         </p>
         <button type="button" onClick={onRemove}
           className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 font-medium transition-colors">
-          <Trash2 size={12} /> Remove
+          <Trash2 size={12} /> {t('biodata', 'x_remove')}
         </button>
       </div>
 
@@ -433,36 +433,36 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
           onChange={v => upd('level', v)} options={levelOptions}
           allowFreeText={allowFreeLevel}
           error={invalid ? invalidMsg : undefined}
-          emptyText={allowFreeLevel ? undefined : 'No levels available'}
+          emptyText={allowFreeLevel ? undefined : t('biodata', 'x_no_levels')}
           placeholder={t('biodata', 'wz_ph_select')} />
-        <Input label="Subject / Group / Dept" value={record.subject ?? ''}
-          onChange={e => upd('subject', e.target.value)} placeholder="e.g. Science, CSE, Arabic" />
+        <Input label={t('biodata', 'x_subject')} value={record.subject ?? ''}
+          onChange={e => upd('subject', e.target.value)} placeholder={t('biodata', 'x_ph_subject')} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Input label="Institute Name" value={record.institute ?? ''}
-          onChange={e => upd('institute', e.target.value)} placeholder="e.g. Dhaka University" />
-        <Input label="Board / University" value={record.board_university ?? ''}
-          onChange={e => upd('board_university', e.target.value)} placeholder="e.g. Dhaka Board" />
+        <Input label={t('biodata', 'x_institute')} value={record.institute ?? ''}
+          onChange={e => upd('institute', e.target.value)} placeholder={t('biodata', 'x_ph_institute')} />
+        <Input label={t('biodata', 'x_board')} value={record.board_university ?? ''}
+          onChange={e => upd('board_university', e.target.value)} placeholder={t('biodata', 'x_ph_board')} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Input label="Passing Year" value={record.passing_year ?? ''}
-          onChange={e => upd('passing_year', e.target.value)} placeholder="e.g. 2018" />
+        <Input label={t('biodata', 'x_passing_year')} value={record.passing_year ?? ''}
+          onChange={e => upd('passing_year', e.target.value)} placeholder={t('biodata', 'x_ph_year')} />
         <div className="flex items-end pb-1">
-          <WizardToggle value={!!record.is_current} label="Currently studying"
+          <WizardToggle value={!!record.is_current} label={t('biodata', 'x_currently_studying')}
             onChange={v => upd('is_current', v)} />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <SearchableSelect label="Result Type" value={record.result_type ?? ''}
+        <SearchableSelect label={t('biodata', 'x_result_type')} value={record.result_type ?? ''}
           onChange={v => upd('result_type', v)} options={localizeOptions(RESULT_TYPE_OPTS, locale)} placeholder={t('biodata', 'wz_ph_gpa')} />
-        <Input label="Result" value={record.result_value ?? ''}
-          onChange={e => upd('result_value', e.target.value)} placeholder="e.g. 5.00, First Division" />
+        <Input label={t('biodata', 'x_result')} value={record.result_value ?? ''}
+          onChange={e => upd('result_value', e.target.value)} placeholder={t('biodata', 'x_ph_result')} />
       </div>
 
-      <Input label="Note (optional)" value={record.note ?? ''}
+      <Input label={t('biodata', 'x_note_optional')} value={record.note ?? ''}
         onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_more_info')} />
     </div>
   )
@@ -498,27 +498,27 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
         </p>
         <button type="button" onClick={onRemove}
           className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 font-medium transition-colors">
-          <Trash2 size={12} /> Remove
+          <Trash2 size={12} /> {t('biodata', 'x_remove')}
         </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <SearchableSelect label="Position" value={sibling.position ?? ''}
+        <SearchableSelect label={t('biodata', 'x_position')} value={sibling.position ?? ''}
           onChange={v => upd('position', v)} options={localizeOptions(POSITION_OPTS, locale)} placeholder={t('biodata', 'wz_ph_elder_younger')} />
-        <SearchableSelect label="Marital Status" value={sibling.marital_status ?? ''}
+        <SearchableSelect label={t('biodata', 'x_marital_status')} value={sibling.marital_status ?? ''}
           onChange={v => upd('marital_status', v)} options={localizeOptions(SIBLING_MARITAL_OPTS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
-        <Input label="Education" value={sibling.education ?? ''}
-          onChange={e => upd('education', e.target.value)} placeholder="e.g. Graduation" />
+        <Input label={t('biodata', 'x_education')} value={sibling.education ?? ''}
+          onChange={e => upd('education', e.target.value)} placeholder={t('biodata', 'x_ph_education')} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Input label="Profession" value={sibling.profession ?? ''}
-          onChange={e => upd('profession', e.target.value)} placeholder="e.g. Engineer" />
-        <Input label="Location" value={sibling.location ?? ''}
-          onChange={e => upd('location', e.target.value)} placeholder="e.g. Dhaka, UK" />
+        <Input label={t('biodata', 'x_profession')} value={sibling.profession ?? ''}
+          onChange={e => upd('profession', e.target.value)} placeholder={t('biodata', 'x_ph_profession')} />
+        <Input label={t('biodata', 'x_location')} value={sibling.location ?? ''}
+          onChange={e => upd('location', e.target.value)} placeholder={t('biodata', 'x_ph_location')} />
       </div>
 
-      <Input label="Note (optional)" value={sibling.note ?? ''}
+      <Input label={t('biodata', 'x_note_optional')} value={sibling.note ?? ''}
         onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} />
     </div>
   )
@@ -1931,7 +1931,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       error={errors.sect}
                       allowFreeText
                       required={fcRequired('sect')}
-                      placeholder="e.g. Hanafi, Ahle Hadith"
+                      placeholder={t('biodata', 'x_ph_sect')}
                     />
                   )}
                 </div>
@@ -2099,7 +2099,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
 
                     {user.mode === 'islamic' && (
-                      <IslamicHighlightCard icon={HeartHandshake} title="Islamic Mode">
+                      <IslamicHighlightCard icon={HeartHandshake} title={t('biodata', 'x_islamic_mode')}>
                         <WizardToggle
                           value={!!data.wali_approval}
                           label={t('biodata', 'wali_approval')}
@@ -2410,7 +2410,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       error={errors.father_profession}
                       allowFreeText
                       required={fcRequired('father_profession')}
-                      placeholder="e.g. Retired, Business"
+                      placeholder={t('biodata', 'x_ph_father_prof')}
                     />
                   )}
                 </div>
@@ -2438,7 +2438,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       error={errors.mother_profession}
                       allowFreeText
                       required={fcRequired('mother_profession')}
-                      placeholder="e.g. Homemaker, Teacher"
+                      placeholder={t('biodata', 'x_ph_mother_prof')}
                     />
                   )}
                 </div>
@@ -2744,30 +2744,30 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     <SectionLabel>{t('biodata', 'wz_sec_prev_children')}</SectionLabel>
                     <WizardToggle
                       value={!!data.has_children}
-                      label="Yes, I have children from a previous marriage"
+                      label={t('biodata', 'x_has_children')}
                       onChange={v => setData('has_children', v as never)}
                     />
                     {data.has_children && (
                       <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <Input
-                            label="Number of children"
+                            label={t('biodata', 'x_children_count')}
                             type="number"
                             value={data.children_count !== '' && data.children_count !== undefined ? String(data.children_count) : ''}
                             onChange={e => setData('children_count', (e.target.value ? parseInt(e.target.value, 10) : '') as never)}
                             error={errors.children_count}
-                            placeholder="e.g. 2"
+                            placeholder={t('biodata', 'x_ph_count')}
                           />
                           <Input
-                            label="Children live with"
+                            label={t('biodata', 'children_live_with')}
                             value={data.children_live_with ?? ''}
                             onChange={e => setData('children_live_with', e.target.value as never)}
                             error={errors.children_live_with}
-                            placeholder="e.g. With me, With grandparents"
+                            placeholder={t('biodata', 'x_ph_live_with')}
                           />
                         </div>
                         <WizardTextarea
-                          label="Children details (optional)"
+                          label={t('biodata', 'x_children_details')}
                           value={(data.children_notes as string) ?? ''}
                           onChange={v => setData('children_notes', v as never)}
                           error={errors.children_notes}

@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/lib/i18n'
 
-const MONTHS = [
+const MONTHS_BN = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর']
+const MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export function DateOfBirthSelect({ label, value, onChange, error, required }: Props) {
+  const { t, locale } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [day, setDay] = useState('')
   const [month, setMonth] = useState('')
@@ -66,7 +69,7 @@ export function DateOfBirthSelect({ label, value, onChange, error, required }: P
           onChange={e => { setDay(e.target.value); combine(e.target.value, month, year) }}
           className={cn(BASE_SELECT, errClass, !day && 'text-slate-400')}
         >
-          <option value="">Day</option>
+          <option value="">{t('common', 'dob_day')}</option>
           {days.map(d => (
             <option key={d} value={String(d)} className="text-slate-900">{d}</option>
           ))}
@@ -77,8 +80,8 @@ export function DateOfBirthSelect({ label, value, onChange, error, required }: P
           onChange={e => { setMonth(e.target.value); combine(day, e.target.value, year) }}
           className={cn(BASE_SELECT, errClass, !month && 'text-slate-400')}
         >
-          <option value="">Month</option>
-          {MONTHS.map((m, i) => (
+          <option value="">{t('common', 'dob_month')}</option>
+          {(locale === 'bn' ? MONTHS_BN : MONTHS_EN).map((m, i) => (
             <option key={i + 1} value={String(i + 1)} className="text-slate-900">{m}</option>
           ))}
         </select>
@@ -88,7 +91,7 @@ export function DateOfBirthSelect({ label, value, onChange, error, required }: P
           onChange={e => { setYear(e.target.value); combine(day, month, e.target.value) }}
           className={cn(BASE_SELECT, errClass, !year && 'text-slate-400')}
         >
-          <option value="">Year</option>
+          <option value="">{t('common', 'dob_year')}</option>
           {years.map(y => (
             <option key={y} value={String(y)} className="text-slate-900">{y}</option>
           ))}

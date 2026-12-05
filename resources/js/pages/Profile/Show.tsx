@@ -688,7 +688,7 @@ export default function ProfileShow({
           </button>
         )}
         <div className="relative">
-          <button onClick={() => setMoreOpen(o => !o)} aria-label="More" aria-expanded={moreOpen} className={iconBtn}>
+          <button onClick={() => setMoreOpen(o => !o)} aria-label={t('common', 'profile_more')} aria-expanded={moreOpen} className={iconBtn}>
             <MoreVertical size={19} />
           </button>
           {moreOpen && (
