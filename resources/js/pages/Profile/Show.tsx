@@ -842,7 +842,7 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <p className="mt-2 inline-flex items-center rounded-md bg-[#efe9f8] px-2.5 py-1 font-mono text-sm font-bold tracking-wider text-[#5b2d8e] ring-1 ring-[#cdbfe6]">{profile.registration_id}</p>
+                    <p className="mt-1 font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
                   </div>
                 </div>
 
