@@ -56,7 +56,8 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'search'),    href: '/search/find',        icon: Search },
         { label: t('common', 'interests'), href: '/interests/received', icon: HeartHandshake },
         { label: t('common', 'inbox'),     href: '/inbox',              icon: MessageCircle },
-        { label: t('common', 'tab_favorites'), href: '/shortlist',          icon: Heart },
+        { label: t('common', 'shortlist'), href: '/shortlist',          icon: Star },
+        { label: t('common', 'tab_favorites'), href: '/favorites',          icon: Heart },
         { label: t('common', 'general_profiles'), href: '/search/general', icon: Users },
         { label: t('common', 'islamic_profiles'), href: '/search/islamic', icon: Users },
       ]

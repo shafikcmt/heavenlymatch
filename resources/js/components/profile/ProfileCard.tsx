@@ -1,6 +1,8 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link, router, usePage } from '@inertiajs/react'
-import { MapPin, GraduationCap, Briefcase, Heart, Star, Flame, CheckCircle2, X } from 'lucide-react'
+import { useFavorite } from '@/hooks/useFavorite'
+import { openCompose } from '@/components/chat/ComposeModal'
+import { MapPin, GraduationCap, Briefcase, Heart, Star, MessageSquare, Flame, CheckCircle2, X } from 'lucide-react'
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches, scoreRingColor } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -97,6 +99,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
   const { completion } = usePage<PageProps>().props
   const { t } = useTranslation()
 
+  const fav = useFavorite(profile.registration_id)
   const [shortlisted, setShortlisted]     = useState(isShortlisted)
   const [interested, setInterested]       = useState(interestSent)
   const [justSent, setJustSent]           = useState(false)
@@ -294,11 +297,32 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               className={cn(
                 'flex items-center justify-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-60 motion-reduce:active:scale-100',
                 shortlisted
-                  ? 'border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100'
-                  : 'border-slate-200 text-slate-500 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-600',
+                  ? 'border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100'
+                  : 'border-slate-200 text-slate-500 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-600',
               )}
             >
-              <Heart size={12} className={shortlisted ? 'fill-rose-500' : ''} />
+              <Star size={12} className={shortlisted ? 'fill-amber-500' : ''} />
+            </button>
+
+            <button
+              onClick={fav.toggle}
+              disabled={fav.busy}
+              aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
+              className={cn(
+                'flex items-center justify-center rounded-lg border px-2.5 py-1.5 text-xs transition active:scale-95 disabled:opacity-60',
+                fav.fav ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600',
+              )}
+            >
+              <Heart size={12} className={fav.fav ? 'fill-rose-500' : ''} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openCompose(profile.registration_id, profile.name)}
+              aria-label={t('dashboard', 'chat_now')}
+              className="flex items-center justify-center rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-500 transition active:scale-95 hover:bg-slate-50"
+            >
+              <MessageSquare size={12} />
             </button>
 
             <button

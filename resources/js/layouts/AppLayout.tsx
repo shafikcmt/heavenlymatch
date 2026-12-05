@@ -10,6 +10,7 @@ import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { MobileTabs, type MobileTab } from '@/components/mobile/MobileTabs'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
 import { CommandPalette } from '@/components/search/CommandPalette'
+import ComposeModal from '@/components/chat/ComposeModal'
 import { useCommandPalette } from '@/hooks/useCommandPalette'
 
 const LS_COLLAPSED = 'hm_sidebar_collapsed'
@@ -20,6 +21,7 @@ function getActiveTab(path: string): string {
   if (path.startsWith('/search/islamic'))      return 'islamic'
   if (path.startsWith('/search'))              return 'general'
   if (path.startsWith('/shortlist'))           return 'shortlist'
+  if (path.startsWith('/favorites'))           return 'favorites'
   if (path.startsWith('/interests/received'))  return 'mutual'
   if (path.startsWith('/profile/who-viewed'))  return 'viewed'
   if (path.startsWith('/dashboard'))           return 'dashboard'
@@ -27,7 +29,7 @@ function getActiveTab(path: string): string {
 }
 
 // Pages that show the match tabs row
-const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/interests/received', '/profile/who-viewed']
+const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/favorites', '/interests/received', '/profile/who-viewed']
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { auth, access } = usePage<PageProps>().props
@@ -69,7 +71,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { key: 'dashboard', label: t('common', 'dashboard'),     href: '/dashboard' },
     ...categoryTabs,
     { key: 'matches',   label: t('common', 'matches'),       href: '/matches' },
-    { key: 'shortlist', label: t('common', 'tab_favorites'), href: '/shortlist' },
+    { key: 'shortlist', label: t('common', 'shortlist'),     href: '/shortlist' },
+    { key: 'favorites', label: t('common', 'tab_favorites'), href: '/favorites' },
     { key: 'viewed',    label: t('common', 'tab_viewed_me'), href: '/profile/who-viewed' },
   ]
 
@@ -116,6 +119,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* Command palette (⌘K) — only for approved users with full access */}
       {fullAccess && <CommandPalette open={cmdkOpen} onClose={closeCmdk} />}
+      {fullAccess && <ComposeModal />}
     </div>
   )
 }
