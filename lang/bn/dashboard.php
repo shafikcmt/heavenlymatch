@@ -431,5 +431,8 @@ return [
     'btn_sent' => 'পাঠানো হয়েছে',
     'profile_complete_short' => 'সম্পূর্ণ',
     'profile_sections_nav' => 'প্রোফাইলের অংশ',
+    'who_viewed_total' => 'মোট প্রোফাইল ভিউ',
+    'who_viewed_upgrade_title' => 'সব দর্শক দেখতে আপগ্রেড করুন',
+    'who_viewed_upgrade_desc' => 'ফ্রি অ্যাকাউন্টে শেষ ৫ জন দর্শক দেখা যায়। প্রিমিয়ামে পুরো তালিকা পাবেন।',
+    'who_viewed_empty' => 'এখনো কেউ আপনার প্রোফাইল দেখেননি।',
 ];
-

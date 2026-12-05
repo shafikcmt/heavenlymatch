@@ -26,14 +26,6 @@ function getActiveTab(path: string): string {
   return 'dashboard'
 }
 
-const MATCH_TABS: MobileTab[] = [
-  { key: 'dashboard', label: 'Dashboard',       href: '/dashboard' },
-  { key: 'matches',   label: 'Matches',         href: '/matches' },
-  { key: 'shortlist', label: 'Shortlisted',     href: '/shortlist' },
-  { key: 'mutual',    label: 'Mutual',          href: '/interests/received' },
-  { key: 'viewed',    label: 'Viewed My Profile', href: '/profile/who-viewed' },
-]
-
 // Pages that show the match tabs row
 const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/interests/received', '/profile/who-viewed']
 
@@ -72,9 +64,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { key: 'general', label: t('common', 'general_profiles'), href: '/search/general' },
     { key: 'islamic', label: t('common', 'islamic_profiles'), href: '/search/islamic' },
   ]
-  const matchTabs = MATCH_TABS.flatMap(tab =>
-    tab.key === 'dashboard' ? [tab, ...categoryTabs] : [tab],
-  )
+  // Labels come from the language files so the whole row follows the active locale.
+  const matchTabs: MobileTab[] = [
+    { key: 'dashboard', label: t('common', 'dashboard'),     href: '/dashboard' },
+    ...categoryTabs,
+    { key: 'matches',   label: t('common', 'matches'),       href: '/matches' },
+    { key: 'shortlist', label: t('common', 'shortlist'),     href: '/shortlist' },
+    { key: 'mutual',    label: t('common', 'tab_mutual'),    href: '/interests/received' },
+    { key: 'viewed',    label: t('common', 'tab_viewed_me'), href: '/profile/who-viewed' },
+  ]
 
   // Matching features unlock only once the biodata is approved.
   const fullAccess = access ? access.can_access_matches : true
