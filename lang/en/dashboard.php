@@ -480,4 +480,5 @@ return [
     'trust_section' => 'Verification & Trust',
     'trust_yes' => 'Yes',
     'profile_complete_bio' => 'Biodata complete',
+    'trust_safety_title' => 'Verification & Safety',
 ];

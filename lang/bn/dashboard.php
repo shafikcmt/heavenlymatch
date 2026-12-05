@@ -480,4 +480,5 @@ return [
     'trust_section' => 'যাচাই ও বিশ্বাসযোগ্যতা',
     'trust_yes' => 'হ্যাঁ',
     'profile_complete_bio' => 'বায়োডাটা সম্পূর্ণ',
+    'trust_safety_title' => 'যাচাই ও নিরাপত্তা',
 ];

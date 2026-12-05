@@ -629,15 +629,14 @@ export default function ProfileShow({
 
   // The same action set is drawn twice: a sticky bar on phones, a stack in the sidebar.
   const renderActions = (layout: 'bar' | 'stack') => {
-    const bar = layout === 'bar'
-    if (isOwnProfile) {
+        if (isOwnProfile) {
       return (
         <Link href={route('biodata.wizard')} className="block">
           <Button className="w-full gap-2"><Edit size={16} />{t('dashboard', 'edit_biodata')}</Button>
         </Link>
       )
     }
-    const primaryCls = 'flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition active:scale-[0.98]'
+    const primaryCls = 'flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition active:scale-[0.98]'
     let primary: React.ReactNode
     if (isConnected) {
       primary = conversationId ? (
@@ -662,25 +661,19 @@ export default function ProfileShow({
         </button>
       )
     }
-    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 active:scale-95'
+    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#cdbfe6] bg-[#faf8fd] text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'
+    const menuItem = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50'
     return (
-      <div className={cn('flex items-center gap-2', !bar && 'flex-wrap')}>
+      <div className="flex items-center gap-2">
+        {/* Primary action takes the free space; label never wraps */}
         {primary}
-        <button
-          onClick={toggleShortlist}
-          aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-          title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-          className={iconBtn}
-        >
-          <Star size={19} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
-        </button>
         <button
           onClick={fav.toggle}
           aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
           title={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
-          className={iconBtn}
+          className={cn(iconBtn, fav.fav && 'border-rose-300 bg-rose-50 text-rose-600')}
         >
-          <Heart size={19} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
+          <Heart size={19} className={cn(fav.fav && 'fill-rose-500')} />
         </button>
         <button
           onClick={() => openCompose(profile.registration_id, profile.name)}
@@ -690,16 +683,7 @@ export default function ProfileShow({
         >
           <MessageSquare size={19} />
         </button>
-        {!isAlreadyReported && (
-          <button
-            onClick={() => setReportOpen(true)}
-            aria-label={t('dashboard', 'report_profile')}
-            title={t('dashboard', 'report_profile')}
-            className={iconBtn}
-          >
-            <Flag size={18} />
-          </button>
-        )}
+        {/* Everything else lives in the three-dot menu to keep the row clean */}
         <div className="relative">
           <button onClick={() => setMoreOpen(o => !o)} aria-label={t('common', 'profile_more')} aria-expanded={moreOpen} className={iconBtn}>
             <MoreVertical size={19} />
@@ -707,12 +691,21 @@ export default function ProfileShow({
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-              <div className={cn('absolute right-0 z-50 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg', 'top-full mt-2')}>
-                <button onClick={() => { setMoreOpen(false); markProfile('ignore') }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50">
-                  <EyeOff size={16} />{t('settings', 'action_ignore')}
+              <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#cdbfe6] bg-white py-1 shadow-lg">
+                <button onClick={() => { setMoreOpen(false); toggleShortlist() }} className={menuItem}>
+                  <Star size={17} className={cn('text-[#5b2d8e]', shortlisted && 'fill-accent-400 text-accent-500')} />
+                  {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
                 </button>
-                <button onClick={() => { setMoreOpen(false); markProfile('block') }} className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm text-red-600 hover:bg-red-50">
-                  <Ban size={16} />{t('settings', 'action_block')}
+                {!isAlreadyReported && (
+                  <button onClick={() => { setMoreOpen(false); setReportOpen(true) }} className={menuItem}>
+                    <Flag size={17} className="text-[#5b2d8e]" />{t('dashboard', 'report_profile')}
+                  </button>
+                )}
+                <button onClick={() => { setMoreOpen(false); markProfile('ignore') }} className={menuItem}>
+                  <EyeOff size={17} className="text-[#5b2d8e]" />{t('settings', 'action_ignore')}
+                </button>
+                <button onClick={() => { setMoreOpen(false); markProfile('block') }} className={cn(menuItem, 'text-red-600 hover:bg-red-50')}>
+                  <Ban size={17} />{t('settings', 'action_block')}
                 </button>
               </div>
             </>
@@ -722,21 +715,31 @@ export default function ProfileShow({
     )
   }
 
-  const safety = (
-    <details className="group overflow-clip rounded-xl border border-[#cdbfe6] bg-white px-4 py-3.5 text-sm">
-      <summary className="flex cursor-pointer list-none items-center gap-3 font-bold text-[#5b2d8e]">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe9f8]">
-          <Shield size={17} className="text-[#5b2d8e]" aria-hidden="true" />
-        </span>
-        {t('dashboard', 'safety_notice_title')}
-      </summary>
-      <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-slate-600">
-        <li>{t('dashboard', 'safety_tip_financial')}</li>
-        <li>{t('dashboard', 'safety_tip_respectful')}</li>
-        <li>{t('dashboard', 'safety_tip_guardian')}</li>
-        <li>{t('dashboard', 'safety_tip_report')}</li>
-      </ul>
-    </details>
+  // One combined card (verification + safety tips). Deliberately styled differently
+  // from the biodata card: soft green panel, chips instead of Q&A rows.
+  const trustSafety = (
+    <section className="rounded-2xl border border-emerald-200 bg-gradient-to-b from-emerald-50 to-white p-4">
+      <div className="mb-3 flex items-center gap-2">
+        <ShieldCheck size={18} className="text-emerald-600" aria-hidden="true" />
+        <h2 className="text-sm font-bold text-slate-800">{t('dashboard', 'trust_safety_title')}</h2>
+      </div>
+      {trustChips.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-2">
+          {trustChips.map(c => (
+            <span key={c.text} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm ring-1 ring-emerald-200">
+              <CheckCircle2 size={13} aria-hidden="true" />{c.text}
+            </span>
+          ))}
+        </div>
+      )}
+      {!isOwnProfile && (
+        <ul className="space-y-1.5 text-[13px] leading-relaxed text-slate-600">
+          {['safety_tip_financial', 'safety_tip_respectful', 'safety_tip_guardian', 'safety_tip_report'].map(k => (
+            <li key={k} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />{t('dashboard', k)}</li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 
   return (
@@ -869,7 +872,7 @@ export default function ProfileShow({
               />
             )}
 
-            {!isOwnProfile && <div className="mx-4 mt-3 hidden lg:mx-0 lg:mt-4 lg:block">{safety}</div>}
+            {(trustChips.length > 0 || !isOwnProfile) && <div className="mx-4 mt-3 hidden lg:mx-0 lg:mt-4 lg:block">{trustSafety}</div>}
           </aside>
 
           {/* ═════════ Main: at a glance + sections ═════════ */}
@@ -939,17 +942,7 @@ export default function ProfileShow({
               )}
             </article>
 
-            {trustChips.length > 0 && (
-              <div className="overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
-                <DetailSection
-                  icon={ShieldCheck}
-                  title={t('dashboard', 'trust_section')}
-                  items={trustChips.map(c => ({ label: c.text, value: '✓ ' + t('dashboard', 'trust_yes') }))}
-                />
-              </div>
-            )}
-
-            {!isOwnProfile && <div className="lg:hidden">{safety}</div>}
+            {(trustChips.length > 0 || !isOwnProfile) && <div className="lg:hidden">{trustSafety}</div>}
           </main>
         </div>
       </div>
