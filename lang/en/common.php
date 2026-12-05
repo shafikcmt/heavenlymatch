@@ -26,7 +26,7 @@ return [
     'search'        => 'Search',
     'interests'     => 'Interests',
     'inbox'         => 'Inbox',
-    'shortlist'     => 'Shortlist',
+    'shortlist'     => 'Favorite List',
     'islamic_profiles' => 'Islamic Profiles',
     'general_profiles' => 'General Profiles',
     'notifications' => 'Notifications',
@@ -222,4 +222,5 @@ return [
     'dob_month' => 'Month',
     'dob_year' => 'Year',
     'profile_more' => 'More',
+    'tab_favorites' => 'Favorite List',
 ];

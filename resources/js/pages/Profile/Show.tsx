@@ -675,7 +675,7 @@ export default function ProfileShow({
           title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
           className={iconBtn}
         >
-          <Star size={19} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
+          <Heart size={19} className={cn(shortlisted && 'fill-rose-500 text-rose-500')} />
         </button>
         {!isAlreadyReported && (
           <button
