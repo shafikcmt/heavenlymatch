@@ -16,19 +16,19 @@ interface Props {
   filters: ProfileFilters
   membershipTier: string
   platformMode: string
-  /** When set, this is the opposite-mode browse view ('islamic' | 'general'). */
-  oppositeMode?: string | null
+  /** Category tab ('general' | 'islamic'); null = the plain all-profiles search. */
+  listMode?: string | null
 }
 
-export default function Search({ results, filters, membershipTier, platformMode, oppositeMode }: Props) {
+export default function Search({ results, filters, membershipTier, platformMode, listMode }: Props) {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
 
   // Opposite-mode browse reuses this page but must keep submitting/clearing to
   // its own route, and shows the opposite mode's title.
-  const listRoute = oppositeMode ? 'search.opposite' : 'search.index'
-  const pageTitle = oppositeMode
-    ? t('common', oppositeMode === 'islamic' ? 'islamic_profiles' : 'general_profiles')
+  const listRoute = listMode === 'islamic' ? 'search.islamic' : listMode === 'general' ? 'search.general' : 'search.index'
+  const pageTitle = listMode
+    ? t('common', listMode === 'islamic' ? 'islamic_profiles' : 'general_profiles')
     : t('dashboard', 'search_title')
 
   // Derived from the server-applied filters — drives the empty-state CTA.

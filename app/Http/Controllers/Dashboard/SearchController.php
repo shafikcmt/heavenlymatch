@@ -36,19 +36,33 @@ class SearchController extends Controller
         return $this->renderListing($request);
     }
 
+    /** Category tabs: every member can browse either category explicitly. */
+    public function general(Request $request): Response
+    {
+        return $this->renderListing($request, 'general');
+    }
+
+    public function islamic(Request $request): Response
+    {
+        return $this->renderListing($request, 'islamic');
+    }
+
     /**
      * Opposite-mode browse — an explicit, opt-in listing of profiles in the mode
      * OPPOSITE to the current user's (general ⇄ islamic). This is the ONLY entry
      * point that bypasses the Islamic-only discovery guard applied by
      * renderListing(); default Search / Matches / command palette stay mode-scoped.
      */
-    public function opposite(Request $request): Response
+    public function opposite(Request $request)
     {
         /** @var Registration $user */
-        $user         = Auth::user();
-        $oppositeMode = $user->platform_mode === 'islamic' ? 'general' : 'islamic';
+        $user = Auth::user();
 
-        return $this->renderListing($request, $oppositeMode);
+        // Legacy URL — now simply the other category tab.
+        return redirect()->route(
+            $user->platform_mode === 'islamic' ? 'search.general' : 'search.islamic',
+            $request->query(),
+        );
     }
 
     /**
@@ -197,7 +211,7 @@ class SearchController extends Controller
         // AND this user hasn't already been shown it. Opposite-mode browse
         // ($forceMode set) is left untouched — no badge, no dismissals recorded.
         $newIds = [];
-        if ($forceMode === null) {
+        {
             $threshold = now()->subDays(self::NEW_BADGE_WINDOW_DAYS);
             $dismissedIds = array_flip(
                 DB::table('new_badge_dismissals')
@@ -241,7 +255,7 @@ class SearchController extends Controller
             'filters'        => $filters,
             'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
             'platformMode'   => $user->platform_mode,
-            'oppositeMode'   => $forceMode, // null = default search; 'islamic'|'general' = opposite browse
+            'listMode'       => $forceMode, // null = default search; 'general'|'islamic' = category tab
         ]);
     }
 
