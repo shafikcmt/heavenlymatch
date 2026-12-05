@@ -188,6 +188,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
 
         // Profile pages
         Route::get('/dashboard/profile',        [ProfileViewController::class, 'myProfile'])->name('dashboard.profile');
+        Route::post('/profile/{registrationId}/contact', [\App\Http\Controllers\Dashboard\ContactController::class, 'reveal'])->name('profile.contact');
         Route::get('/profile/{registrationId}', [ProfileViewController::class, 'show'])->name('profile.show');
         Route::get('/who-viewed',               [ProfileViewController::class, 'whoViewed'])->name('profile.who-viewed');
 
