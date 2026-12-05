@@ -68,7 +68,7 @@ export function DetailSection({
               <div
                 key={`${item.label}-${i}`}
                 className={cn(
-                  'min-w-0 border-b border-dashed border-slate-200 py-3',
+                  'min-w-0 py-2.5',
                   long ? 'sm:col-span-2' : 'flex items-baseline gap-2',
                 )}
               >
