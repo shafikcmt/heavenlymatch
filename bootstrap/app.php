@@ -46,14 +46,41 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()->guest(route('login'));
         });
 
+        // Friendly branded error pages for every browser request (not only Inertia
+        // visits): direct URL loads used to fall back to Laravel's bare grey page.
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
-            if ($request->inertia()) {
-                return Inertia::render('Errors/HttpError', [
-                    'status' => $e->getStatusCode(),
-                ])
-                ->toResponse($request)
-                ->setStatusCode($e->getStatusCode());
+            if ($request->expectsJson() && !$request->inertia()) {
+                return null;
             }
+            $code = $e->getStatusCode();
+            $key  = in_array($code, [401, 403, 404, 419, 429, 500, 503], true) ? $code : ($code >= 500 ? 500 : 404);
+            // Copy is resolved server-side: unmatched routes (404) never run the web
+            // middleware group, so shared translations are not available there.
+            return Inertia::render('Errors/HttpError', [
+                'status' => $code,
+                'title'  => __("common.error_{$key}_title"),
+                'desc'   => __("common.error_{$key}_desc"),
+            ])->toResponse($request)
+                ->setStatusCode($e->getStatusCode());
+        });
+
+        // Unhandled exceptions in production → branded 500 page instead of a bare error.
+        $exceptions->render(function (\Throwable $e, $request) {
+            if (config('app.debug') || ($request->expectsJson() && !$request->inertia())) {
+                return null;
+            }
+            if ($e instanceof \Illuminate\Validation\ValidationException
+                || $e instanceof \Illuminate\Http\Exceptions\HttpResponseException
+                || $e instanceof \Illuminate\Auth\AuthenticationException
+                || $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                return null;
+            }
+            report($e);
+            return Inertia::render('Errors/HttpError', [
+                'status' => 500,
+                'title'  => __('common.error_500_title'),
+                'desc'   => __('common.error_500_desc'),
+            ])->toResponse($request)->setStatusCode(500);
         });
     })
     ->create();
