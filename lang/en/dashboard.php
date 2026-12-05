@@ -495,4 +495,5 @@ return [
     'share_profile' => 'Share profile',
     'share_copied' => 'Profile link copied',
     'contact_now' => 'Contact Now',
+    'biodata_title' => 'Biodata',
 ];

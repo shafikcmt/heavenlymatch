@@ -1,6 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
+import ShareButton from '@/components/profile/ShareButton'
 import { openCompose } from '@/components/chat/ComposeModal'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
@@ -226,6 +227,7 @@ export function MobileProfileCard({
               )}
               {profile.is_premium && <Star size={14} className="shrink-0 fill-accent-400 text-accent-500" aria-hidden="true" />}
               {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
+              <ShareButton url={new URL(profileUrl, window.location.origin).toString()} title={`${profile.name} — HeavenlyMatch`} className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5b2d8e] hover:bg-[#efe9f8] active:scale-95" />
             </div>
             <p className="mt-0.5 font-mono text-xs font-semibold leading-none tracking-wide text-primary-700">{profile.registration_id}</p>
 
