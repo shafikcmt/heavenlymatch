@@ -48,11 +48,12 @@ export function DetailSection({
       className={cn('scroll-mt-28 px-4 py-5 sm:px-7 sm:py-6', className)}
     >
       {/* Biodata heading: tinted icon badge + deep-violet title, thin rule below */}
-      <header className="mb-3 flex items-center gap-3 border-b border-[#e4dcf0] pb-3">
+      <header className="mb-3 flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe9f8]">
           <Icon size={17} className="text-[#5b2d8e]" aria-hidden="true" />
         </span>
-        <h2 className="text-[17px] font-bold text-[#5b2d8e]">{title}</h2>
+        {/* Underline hugs the title text only */}
+        <h2 className="border-b-2 border-[#5b2d8e]/40 pb-0.5 text-[17px] font-bold text-[#5b2d8e]">{title}</h2>
       </header>
 
       {children}

@@ -693,6 +693,9 @@ export default function ProfileShow({
                     <MessageCircle size={17} className="text-[#5b2d8e]" />{t('interests', 'message')}
                   </Link>
                 )}
+                <button onClick={() => { setMoreOpen(false); shareProfile() }} className={menuItem}>
+                  <Share2 size={17} className="text-[#5b2d8e]" />{t('dashboard', 'share_profile')}
+                </button>
                 <button onClick={() => { setMoreOpen(false); toggleShortlist() }} className={menuItem}>
                   <Star size={17} className={cn('text-[#5b2d8e]', shortlisted && 'fill-accent-400 text-accent-500')} />
                   {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
@@ -911,15 +914,19 @@ export default function ProfileShow({
             )}
 
             <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
-              <button
-                type="button"
-                onClick={shareProfile}
-                aria-label={t('dashboard', 'share_profile')}
-                title={t('dashboard', 'share_profile')}
-                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#efe9f8] text-[#5b2d8e] transition hover:bg-[#e3d9f3] active:scale-95"
-              >
-                <Share2 size={17} />
-              </button>
+              {/* Biodata title row — heading centred, share icon on the same centre line */}
+              <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#faf8fd] px-12 py-3">
+                <h2 className="text-center text-[17px] font-extrabold tracking-wide text-[#5b2d8e]">{t('dashboard', 'biodata_title')}</h2>
+                <button
+                  type="button"
+                  onClick={shareProfile}
+                  aria-label={t('dashboard', 'share_profile')}
+                  title={t('dashboard', 'share_profile')}
+                  className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#efe9f8] text-[#5b2d8e] transition hover:bg-[#e3d9f3] active:scale-95"
+                >
+                  <Share2 size={17} />
+                </button>
+              </div>
               {biodata?.about_me && (
                 <section className="px-4 py-6 sm:px-7">
                   <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>

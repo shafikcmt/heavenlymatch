@@ -1,0 +1,31 @@
+import { Share2 } from 'lucide-react'
+import { useTranslation } from '@/lib/i18n'
+import { useToast } from '@/components/ui/Toast'
+
+/** Share a profile link: native share sheet on phones, clipboard copy elsewhere. */
+export function useShare() {
+  const { t } = useTranslation()
+  const toast = useToast()
+  return async (url: string, title: string) => {
+    try {
+      if (navigator.share) await navigator.share({ title, url })
+      else { await navigator.clipboard.writeText(url); toast.success(t('dashboard', 'share_copied')) }
+    } catch { /* user cancelled */ }
+  }
+}
+
+export default function ShareButton({ url, title, className, size = 16 }: { url: string; title: string; className?: string; size?: number }) {
+  const { t } = useTranslation()
+  const share = useShare()
+  return (
+    <button
+      type="button"
+      onClick={e => { e.preventDefault(); e.stopPropagation(); share(url, title) }}
+      aria-label={t('dashboard', 'share_profile')}
+      title={t('dashboard', 'share_profile')}
+      className={className ?? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'}
+    >
+      <Share2 size={size} />
+    </button>
+  )
+}

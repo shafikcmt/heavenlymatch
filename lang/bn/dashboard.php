@@ -495,4 +495,5 @@ return [
     'share_profile' => 'প্রোফাইল শেয়ার করুন',
     'share_copied' => 'প্রোফাইল লিংক কপি হয়েছে',
     'contact_now' => 'যোগাযোগ করুন',
+    'biodata_title' => 'বায়োডাটা',
 ];
