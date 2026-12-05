@@ -67,18 +67,23 @@ export function DetailSection({
                 key={`${item.label}-${i}`}
                 className={cn(
                   'min-w-0 border-b border-dashed border-slate-200 py-3',
-                  long ? 'sm:col-span-2' : 'flex items-baseline justify-between gap-4',
+                  long ? 'sm:col-span-2' : 'flex items-baseline gap-2',
                 )}
               >
+                {/* Biodata style: "Question : Answer", answer left-aligned after the colon. */}
                 {item.label && (
-                  <dt className={cn('text-[13px] font-medium text-slate-500', !long && 'shrink-0')}>{item.label}</dt>
+                  <dt className={cn('text-[13px] font-medium text-slate-500', !long && 'w-[40%] max-w-[190px] shrink-0')}>
+                    {item.label}
+                    {!long && <span className="float-right pr-0.5 font-semibold text-slate-400">:</span>}
+                    {long && <span className="ml-1 font-semibold text-slate-400">:</span>}
+                  </dt>
                 )}
                 <dd
                   className={cn(
                     'break-words text-[15px] text-slate-900',
                     long
                       ? 'mt-1 whitespace-pre-wrap font-normal leading-relaxed text-slate-700'
-                      : 'min-w-0 text-right font-semibold',
+                      : 'min-w-0 flex-1 text-left font-semibold',
                   )}
                 >
                   {item.node ?? item.value}
