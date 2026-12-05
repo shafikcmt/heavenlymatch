@@ -1,5 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { useFavorite } from '@/hooks/useFavorite'
+import { useToast } from '@/components/ui/Toast'
+import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
@@ -12,7 +14,7 @@ import {
   CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
   MessageCircle, User, BookOpen, Users,
   GraduationCap, Briefcase, MapPin, HeartHandshake, Coffee, Plus,
-  MoreVertical, Ban, EyeOff, MessageSquare,
+  MoreVertical, Ban, EyeOff, MessageSquare, Share2,
   type LucideIcon,
 } from 'lucide-react'
 import { DetailSection, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
@@ -208,6 +210,7 @@ interface Props {
   profile: ProfileData
   biodata?: BiodataDetail
   photos: Array<{ url: string; is_primary: boolean; blurred: boolean }>
+  contactQuota?: ContactQuota | null
   interestSent: boolean
   interestReceived: boolean
   isConnected: boolean
@@ -230,10 +233,11 @@ interface CustomFieldValue {
 
 export default function ProfileShow({
   profile, biodata, photos,
-  interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile,
+  interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota,
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
+  const toast = useToast()
   const { t, locale } = useTranslation()
   // Translate a stored enum code (never_married, 5_times, small_business…) for display:
   // biodata/common language key first, else a readable fallback — never a raw code.
@@ -391,6 +395,14 @@ export default function ProfileShow({
   }
   const prevPhoto = () => goToPhoto(Math.max(0, photoIdx - 1))
   const nextPhoto = () => goToPhoto(Math.min(displayPhotos.length - 1, photoIdx + 1))
+
+  const shareProfile = async () => {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: `${profile.name} — HeavenlyMatch`, url })
+      else { await navigator.clipboard.writeText(url); toast.success(t('dashboard', 'share_copied')) }
+    } catch { /* user cancelled */ }
+  }
 
   const sendInterest = () => {
     if (sent) return
@@ -637,30 +649,9 @@ export default function ProfileShow({
       )
     }
     const primaryCls = 'flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition active:scale-[0.98]'
-    let primary: React.ReactNode
-    if (isConnected) {
-      primary = conversationId ? (
-        <Link href={route('inbox.show', { conversationId })} className={cn(primaryCls, 'bg-primary-600 text-white hover:bg-primary-700')}>
-          <MessageCircle size={17} />{t('interests', 'message')}
-        </Link>
-      ) : (
-        <span className={cn(primaryCls, 'bg-primary-50 text-primary-700')}><CheckCircle2 size={17} />{t('dashboard', 'connected_label')}</span>
-      )
-    } else if (sent) {
-      primary = <span className={cn(primaryCls, 'bg-primary-50 text-primary-700')}><CheckCircle2 size={17} />{t('dashboard', 'interest_sent_label')}</span>
-    } else if (interestReceived) {
-      primary = (
-        <Link href={route('interests.received')} className={cn(primaryCls, 'bg-primary-600 text-white hover:bg-primary-700')}>
-          <CheckCircle2 size={17} />{t('dashboard', 'accept_interest')}
-        </Link>
-      )
-    } else {
-      primary = (
-        <button onClick={sendInterest} className={cn(primaryCls, 'bg-love-600 text-white hover:bg-love-700')}>
-          <Heart size={17} />{t('dashboard', 'interest_btn')}
-        </button>
-      )
-    }
+    const primary = (
+      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} className={cn(primaryCls, 'bg-[#5b2d8e] text-white hover:bg-[#4a2374]')} />
+    )
     const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#cdbfe6] bg-[#faf8fd] text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'
     const menuItem = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50'
     return (
@@ -692,6 +683,16 @@ export default function ProfileShow({
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
               <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#cdbfe6] bg-white py-1 shadow-lg">
+                {!sent && !isConnected && !interestReceived && (
+                  <button onClick={() => { setMoreOpen(false); sendInterest() }} className={menuItem}>
+                    <Heart size={17} className="text-rose-500" />{t('dashboard', 'interest_btn')}
+                  </button>
+                )}
+                {isConnected && conversationId && (
+                  <Link href={route('inbox.show', { conversationId })} className={menuItem}>
+                    <MessageCircle size={17} className="text-[#5b2d8e]" />{t('interests', 'message')}
+                  </Link>
+                )}
                 <button onClick={() => { setMoreOpen(false); toggleShortlist() }} className={menuItem}>
                   <Star size={17} className={cn('text-[#5b2d8e]', shortlisted && 'fill-accent-400 text-accent-500')} />
                   {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
@@ -909,7 +910,16 @@ export default function ProfileShow({
               </nav>
             )}
 
-            <article className="overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
+            <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
+              <button
+                type="button"
+                onClick={shareProfile}
+                aria-label={t('dashboard', 'share_profile')}
+                title={t('dashboard', 'share_profile')}
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#efe9f8] text-[#5b2d8e] transition hover:bg-[#e3d9f3] active:scale-95"
+              >
+                <Share2 size={17} />
+              </button>
               {biodata?.about_me && (
                 <section className="px-4 py-6 sm:px-7">
                   <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
@@ -941,6 +951,14 @@ export default function ProfileShow({
                 />
               )}
             </article>
+
+            {!isOwnProfile && (
+              <ContactButton
+                registrationId={profile.registration_id}
+                quota={contactQuota ?? null}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#5b2d8e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
+              />
+            )}
 
             {(trustChips.length > 0 || !isOwnProfile) && <div className="lg:hidden">{trustSafety}</div>}
           </main>

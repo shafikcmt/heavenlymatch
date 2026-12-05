@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { router } from '@inertiajs/react'
+import { Phone, MessageCircle, Mail, Copy, X, Lock } from 'lucide-react'
+import { useTranslation } from '@/lib/i18n'
+import { useToast } from '@/components/ui/Toast'
+import { cn } from '@/lib/utils'
+
+export interface ContactQuota { limit: number; used: number; unlimited: boolean; remaining: number | null }
+interface Contact { key: string; value: string; kind: 'phone' | 'whatsapp' | 'email' }
+
+const csrf = () => decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
+
+/**
+ * "Contact details" button. Free users are sent to the plans page; members see the
+ * contact in a window and each new profile uses one of the plan's contact views.
+ */
+export default function ContactButton({
+  registrationId, quota, className, children,
+}: { registrationId: string; quota: ContactQuota | null; className?: string; children?: React.ReactNode }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const [data, setData] = useState<{ name: string; contacts: Contact[]; quota: ContactQuota } | null>(null)
+
+  const open = async () => {
+    if (!quota) { router.visit(route('upgrade.plans')); return }
+    setBusy(true)
+    try {
+      const res = await fetch(route('profile.contact', { registrationId }), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'X-XSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin',
+      })
+      const json = await res.json().catch(() => ({}))
+      if (res.status === 402) {
+        if (json.limit_reached) toast.error(t('dashboard', 'contact_limit_reached'))
+        router.visit(json.url ?? route('upgrade.plans'))
+        return
+      }
+      if (!res.ok) throw new Error(json.message ?? 'Error')
+      setData(json)
+      router.reload({ only: ['contactQuota'] })
+    } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) }
+  }
+
+  const copy = (v: string) => { navigator.clipboard?.writeText(v); toast.success(t('dashboard', 'contact_copied')) }
+  const icon = (k: Contact['kind']) => k === 'email' ? <Mail size={16} /> : k === 'whatsapp' ? <MessageCircle size={16} /> : <Phone size={16} />
+  const href = (c: Contact) => c.kind === 'email' ? `mailto:${c.value}` : c.kind === 'whatsapp' ? `https://wa.me/${c.value.replace(/\D/g, '')}` : `tel:${c.value}`
+
+  return (
+    <>
+      <button type="button" onClick={open} disabled={busy} className={className}>
+        {children ?? <><Phone size={17} />{t('dashboard', 'contact_details')}</>}
+      </button>
+
+      {data && createPortal(
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setData(null)}>
+          <div className="w-full rounded-t-2xl bg-white p-4 shadow-2xl sm:max-w-sm sm:rounded-2xl" onClick={e => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
+              <button onClick={() => setData(null)} aria-label={t('common', 'close')} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
+            </div>
+            <p className="mb-3 text-sm font-semibold text-slate-800">{data.name}</p>
+            {data.contacts.length === 0 ? (
+              <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
+            ) : (
+              <ul className="space-y-2">
+                {data.contacts.map(c => (
+                  <li key={c.key} className="flex items-center gap-3 rounded-xl border border-[#cdbfe6] p-3">
+                    <span className="text-[#5b2d8e]">{icon(c.kind)}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[11px] font-medium text-[#5b2d8e]">{t('dashboard', `contact_${c.key}`)}</div>
+                      <a href={href(c)} className="block truncate text-[15px] font-bold text-slate-900">{c.value}</a>
+                    </div>
+                    <button onClick={() => copy(c.value)} aria-label={t('dashboard', 'contact_copy')} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Copy size={16} /></button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={cn('mt-3 text-center text-xs', data.quota.unlimited ? 'text-emerald-600' : 'text-slate-500')}>
+              {data.quota.unlimited
+                ? t('dashboard', 'contact_unlimited')
+                : t('dashboard', 'contact_left').replace(':n', String(data.quota.remaining)).replace(':limit', String(data.quota.limit))}
+            </p>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}
