@@ -45,7 +45,7 @@ class ShortlistController extends Controller
             ->paginate(20);
 
         // Decode photos JSON and compute photo_url
-        $shortlisted->through(function ($row) {
+        $shortlisted->through(function ($row) use ($user) {
             $photos = [];
             if (!empty($row->photos)) {
                 $decoded = is_string($row->photos) ? json_decode($row->photos, true) : $row->photos;
