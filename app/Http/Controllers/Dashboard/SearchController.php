@@ -159,9 +159,13 @@ class SearchController extends Controller
         }
 
         if (!empty($filters['keyword'])) {
-            // Search by profile ID (registration_id, e.g. "HM000014"). Partial
-            // LIKE so "14" or "HM0000" both resolve to "HM000014".
-            $query->where('registration_id', 'like', '%' . $filters['keyword'] . '%');
+            // Search by profile ID (registration_id, e.g. "HM000014") or by name.
+            // Partial LIKE so "14" or "HM0000" resolve to "HM000014".
+            $kw = '%' . addcslashes(trim($filters['keyword']), '%_\\') . '%';
+            $query->where(function ($w) use ($kw) {
+                $w->where('biodatas.registration_id', 'like', $kw)
+                  ->orWhereHas('registration', fn ($r) => $r->where('name', 'like', $kw));
+            });
         }
 
         // Command-palette handoff: boolean chip_* flags resolved against the
