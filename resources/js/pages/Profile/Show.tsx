@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import EducationRecords from '@/components/profile/EducationRecords'
 import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
@@ -507,35 +508,10 @@ export default function ProfileShow({
           items: [
             { label: t('biodata', 'education_system'), value: eduSystemLabel },
             { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
-            // One row per level (highest first), details as a point list.
-            ...[...eduRecords].filter(r => r.level).map(r => {
-              const bn = locale === 'bn'
-              const lab = (en: string, b: string) => (bn ? b : en)
-              const yr = r.passing_year ? (bn ? toBnDigits(r.passing_year) : r.passing_year) : ''
-              const res = r.result_value ? eduText(r.result_value, locale) : ''
-              const pts: Array<[string, string]> = ([
-                [r.is_current ? lab('Status', 'অবস্থা') : lab('Passing year', 'পাসের সন'), r.is_current ? `${lab('Currently studying', 'বর্তমানে পড়ছেন')}${yr ? ` (${yr})` : ''}` : yr],
-                [lab('Group / Subject', 'বিভাগ / বিষয়'), eduText(r.subject, locale)],
-                [lab('Board / University', 'বোর্ড / বিশ্ববিদ্যালয়'), eduText(r.board_university, locale)],
-                [lab('Institution', 'প্রতিষ্ঠান'), r.institute ?? ''],
-                [lab('Result', 'ফলাফল'), res],
-                [r.result_type === 'CGPA' ? lab('CGPA point', 'সিজিপিএ পয়েন্ট') : lab('GPA point', 'জিপিএ পয়েন্ট'), r.result_point ? (bn ? toBnDigits(r.result_point) : r.result_point) : ''],
-              ] as Array<[string, string]>).filter(([, v]) => v)
-              return {
-                label: eduLevelLabel(r.level) ?? '',
-                wide: true,
-                node: pts.length === 0 ? null : (
-                  <dl className="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1 pl-3 text-[15px] border-l-2 border-[#e3d9f2]">
-                    {pts.map(([k, v]) => (
-                      <div key={k} className="contents">
-                        <dt className="font-normal text-slate-500">{k}</dt>
-                        <dd className="font-semibold text-slate-900">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ),
-              }
-            }),
+            // Reference layout: one table, level on the left and points on the right.
+            ...(eduRecords.some(r => r.level)
+              ? [{ label: '', wide: true, node: <EducationRecords system={biodata.education_medium} records={eduRecords} variant="biodata" /> }]
+              : []),
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
