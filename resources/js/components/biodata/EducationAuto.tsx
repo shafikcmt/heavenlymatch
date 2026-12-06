@@ -9,7 +9,7 @@ import {
 
 export interface EduRec {
   level?: string; edu_type?: string; subject?: string; institute?: string; board_university?: string
-  passing_year?: string; result_type?: string; result_value?: string; is_current?: boolean; note?: string
+  passing_year?: string; result_type?: string; result_value?: string; result_point?: string; is_current?: boolean; note?: string
 }
 
 interface Props {
@@ -112,7 +112,7 @@ export default function EducationAuto({ records, levelLabel, locale, onChange }:
                 </>
               )}
 
-              <div className={cn('grid gap-3', rec.is_current ? 'grid-cols-1' : 'grid-cols-[7.5rem_1fr]')}>
+              <div className={cn('grid gap-3', rec.is_current ? 'grid-cols-1' : 'grid-cols-[8.5rem_1fr]')}>
                 <SheetSelect {...sp} searchAt={999} label={rec.is_current ? txt('Expected year', 'শেষ হওয়ার বছর (প্রত্যাশিত)') : txt('Passing year', 'পাসের সন')}
                   value={rec.passing_year ?? ''} onChange={v => set({ passing_year: v })}
                   options={years.map(y => ({ value: String(y), label: bn ? bnDigits(y) : String(y) }))} />
@@ -124,6 +124,20 @@ export default function EducationAuto({ records, levelLabel, locale, onChange }:
                     }} options={toOpts(resultOpts)} />
                 )}
               </div>
+
+              {!rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_value && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA'))) && (
+                <Input
+                  label={`${rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA')) ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')} (${txt('optional', 'ঐচ্ছিক')})`}
+                  inputMode="decimal" placeholder={cfg.results.some(x => x.type === 'CGPA') ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫')}
+                  value={rec.result_point ?? ''}
+                  onChange={e => {
+                    const max = cfg.results.some(x => x.type === 'CGPA') ? 4 : 5
+                    let v = e.target.value.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1')
+                    if (v.split('.').length > 2) v = v.slice(0, v.lastIndexOf('.'))
+                    if (parseFloat(v) > max) v = String(max)
+                    set({ result_point: v })
+                  }} />
+              )}
 
               {isHighest && (
                 <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 active:bg-slate-100">

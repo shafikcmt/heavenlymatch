@@ -51,6 +51,7 @@ interface EduRecordView {
   board_university?: string
   passing_year?: string
   is_current?: boolean
+  result_point?: string
   result_type?: string
   result_value?: string
 }
@@ -518,6 +519,7 @@ export default function ProfileShow({
                 [lab('Board / University', 'বোর্ড / বিশ্ববিদ্যালয়'), eduText(r.board_university, locale)],
                 [lab('Institution', 'প্রতিষ্ঠান'), r.institute ?? ''],
                 [lab('Result', 'ফলাফল'), res],
+                [r.result_type === 'CGPA' ? lab('CGPA point', 'সিজিপিএ পয়েন্ট') : lab('GPA point', 'জিপিএ পয়েন্ট'), r.result_point ? (bn ? toBnDigits(r.result_point) : r.result_point) : ''],
               ] as Array<[string, string]>).filter(([, v]) => v)
               return {
                 label: eduLevelLabel(r.level) ?? '',

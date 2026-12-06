@@ -551,6 +551,7 @@ class BiodataWizardController extends Controller
                 'education_details.*.passing_year'        => ['nullable', 'string', 'max:10'],
                 'education_details.*.result_type'         => ['nullable', 'string', 'max:50'],
                 'education_details.*.result_value'        => ['nullable', 'string', 'max:100'],
+                'education_details.*.result_point'        => ['nullable', 'numeric', 'min:0', 'max:5'],
                 'education_details.*.is_current'          => ['nullable', 'boolean'],
                 'education_details.*.note'                => ['nullable', 'string', 'max:300'],
                 'occupation'            => ['nullable', 'string', 'max:100'],
