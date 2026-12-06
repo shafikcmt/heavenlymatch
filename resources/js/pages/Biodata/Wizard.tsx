@@ -8,6 +8,9 @@ import { Input } from '@/components/ui/Input'
 import { SearchableSelect } from '@/components/ui/SearchableSelect'
 import WritingAssistant from '@/components/ui/WritingAssistant'
 import SuggestChips from '@/components/ui/SuggestChips'
+import SheetSelect from '@/components/ui/SheetSelect'
+import EducationAuto from '@/components/biodata/EducationAuto'
+import { autoMilestones } from '@/lib/eduOptions'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
 import { Stepper } from '@/components/biodata/Stepper'
@@ -1381,6 +1384,26 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     setData('education_details', eduRecords.filter((_, i) => i !== idx) as never)
   }
 
+  // Auto-generate one record per level (highest → SSC-equivalent) from the chosen
+  // highest qualification. Existing records with real data are always preserved.
+  const autoMode = isEduSystem(eduSystem) && !isOtherSystem && hasHighest && !isLowQualification
+  const autoLevels = autoMode ? autoMilestones(levelsForSystem(eduSystem), eduHighest) : []
+  const autoKey = autoLevels.join(',')
+  useEffect(() => {
+    if (step !== 4 || !autoMode) return
+    const hasData = (r: EducationRecord) =>
+      !!(r.institute || r.subject || r.board_university || r.passing_year || r.result_value)
+    const wanted = new Set(autoLevels)
+    const keep = eduRecords.filter(r => r.level && !wanted.has(r.level) && hasData(r) && isRecordLevelValid(eduSystem, eduHighest, r.level)
+      && (rankOf(eduSystem, r.level) ?? 0) >= SSC_EQUIVALENT_RANK && (rankOf(eduSystem, r.level) ?? 0) < 99)
+    const levels = [...autoLevels, ...keep.map(r => r.level as string)]
+      .sort((a, b) => (rankOf(eduSystem, b) ?? 0) - (rankOf(eduSystem, a) ?? 0))
+    if (levels.join(',') === eduRecords.map(r => r.level ?? '').join(',')) return
+    setData('education_details', levels.map(lv =>
+      eduRecords.find(r => r.level === lv) ?? normaliseEdu({ level: lv, edu_type: deriveEduMethod(eduSystem) })) as never)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, autoMode, autoKey, eduSystem])
+
   // ── Date of birth: day + month + year compose birth_date (single DB column) ──
   // birth_date stays the source of truth (age, search, matching, completion).
   const birthDay   = (data.birth_day as string) ?? ''
@@ -2151,7 +2174,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 {/* Education System drives everything below. Highest Qualification
                     appears only for the laddered systems (not free-text `other`). */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <SearchableSelect
+                  <SheetSelect
                     label={fcLabel('education_medium', t('biodata', 'education_system'))}
                     value={data.education_medium ?? ''}
                     onChange={handleSystemChange}
@@ -2161,13 +2184,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     required={fcRequired('education_medium')}
                   />
                   {isEduSystem(eduSystem) && !isOtherSystem && fcVisible('highest_qualification') && (
-                    <SearchableSelect
+                    <SheetSelect
                       label={fcLabel('highest_qualification', t('biodata', 'highest_qualification'))}
                       value={data.highest_qualification ?? ''}
                       onChange={handleHighestChange}
                       options={highestOpts}
                       error={errors.highest_qualification}
-                      emptyText={t('biodata', 'edu_select_system_first')}
                       required={fcRequired('highest_qualification')}
                     />
                   )}
@@ -2240,18 +2262,20 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   </div>
                 )}
 
-                {/* (d) Detailed education records (SSC+ or free-text `other`).
-                    Admin can hide the whole records repeater via education_details. */}
-                {showDetailedRecords && fcVisible('education_details') && (
+                {/* (d) Auto-generated education timeline (dropdown-only). */}
+                {autoMode && fcVisible('education_details') && (
+                  <EducationAuto
+                    records={eduRecords}
+                    locale={locale}
+                    levelLabel={lv => { const k = levelLabelKey(eduSystem, lv); return k ? t('biodata', k) : lv }}
+                    onChange={updateEdu}
+                  />
+                )}
+
+                {/* (e) Free-text `other` system keeps the manual record cards. */}
+                {isOtherSystem && fcVisible('education_details') && (
                   <div className="space-y-3">
                     <p className="text-xs text-slate-400">{t('biodata', 'education_records_help')}</p>
-
-                    {eduRecords.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 py-8 text-center">
-                        <p className="text-sm text-slate-400">{t('biodata', 'edu_no_records')}</p>
-                      </div>
-                    )}
-
                     <div className="space-y-3">
                       {eduRecords.map((rec, idx) => (
                         <EducationRecordCard
@@ -2260,7 +2284,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                           index={idx}
                           levelOptions={recordLevelOpts(rec.level ?? '')}
                           levelLabel={t('biodata', 'edu_record_level')}
-                          allowFreeLevel={isOtherSystem}
+                          allowFreeLevel
                           invalid={eduInvalidIndexes.includes(idx)}
                           invalidMsg={t('biodata', 'edu_level_too_high')}
                           onChange={r => updateEdu(idx, r)}
@@ -2268,22 +2292,13 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         />
                       ))}
                     </div>
-
-                    {/* Add button only when an allowed level is still missing.
-                        Free-text `other` always allows adding more records. */}
-                    {!isOtherSystem && allLevelsAdded ? (
-                      <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-center text-xs text-slate-500">
-                        {t('biodata', 'edu_all_levels_added')}
-                      </p>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={addEdu}
-                        className="flex items-center gap-2 w-full justify-center rounded-xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3 text-sm font-medium text-primary-600 hover:bg-primary-100 hover:border-primary-400 transition-colors"
-                      >
-                        <Plus size={16} /> {isOtherSystem ? t('biodata', 'edu_add_record') : addButtonLabel}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={addEdu}
+                      className="flex items-center gap-2 w-full justify-center rounded-xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3 text-sm font-medium text-primary-600 hover:bg-primary-100 hover:border-primary-400 transition-colors"
+                    >
+                      <Plus size={16} /> {t('biodata', 'edu_add_record')}
+                    </button>
                   </div>
                 )}
                 </>
