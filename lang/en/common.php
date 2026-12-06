@@ -236,4 +236,6 @@ return [
     'sign_in' => 'Sign in',
     'tab_contacts_mine' => 'Contacts I Viewed',
     'tab_contacts_viewers' => 'Viewed My Contact',
+    'deletion_need_identifier' => 'Enter your account ID, email or mobile number.',
+    'deletion_received' => 'Request received. We will verify and delete your account within 7 days.',
 ];
