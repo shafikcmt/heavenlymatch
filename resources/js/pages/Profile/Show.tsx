@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
 import { useToast } from '@/components/ui/Toast'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
@@ -408,6 +409,7 @@ export default function ProfileShow({
     if (sent) return
     if (!completion?.can_send_interest) { setShowGuard(true); return }
     setSent(true)
+    burst(document.activeElement)
     router.post(route('interests.store'), { receiver_id: profile.registration_id }, {
       preserveScroll: true,
       onError: () => setSent(false),
@@ -883,7 +885,7 @@ export default function ProfileShow({
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
             {/* Phone actions — inline, right above the biodata category tabs */}
             {!isOwnProfile && (
-              <div className="rounded-xl border border-[#cdbfe6] bg-white p-2.5 lg:hidden">{renderActions('bar')}</div>
+              <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#cdbfe6] bg-white/95 p-2.5 shadow-lg shadow-purple-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
             )}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}

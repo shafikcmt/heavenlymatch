@@ -33,6 +33,9 @@ function getActiveTab(path: string): string {
 // Pages that show the match tabs row
 const TAB_PATHS = ['/dashboard', '/matches', '/search', '/shortlist', '/favorites', '/interests/received', '/profile/who-viewed', '/contacts']
 
+import NavSkeleton from '@/components/NavSkeleton'
+import { useSwipeTabs } from '@/hooks/useSwipeTabs'
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { auth, access } = usePage<PageProps>().props
   const { t } = useTranslation()
@@ -87,6 +90,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const fullAccess = access ? access.can_access_matches : true
   const showTabs = fullAccess && currentPath !== '/search/find' && TAB_PATHS.some(p => currentPath.startsWith(p))
 
+  const swipeTabs = inContactHistory ? contactTabs : matchTabs
+  useSwipeTabs(swipeTabs.map(t => t.href), swipeTabs.findIndex(t => t.key === activeTab), showTabs)
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* ── Primary nav: collapsible sidebar (desktop) / drawer (mobile) ── */}
@@ -117,7 +123,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {/* Flash messages surface as toasts globally (see FlashToaster). */}
 
         {/* Page content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-24 lg:p-6 lg:pb-6">
+        <main className="relative mx-auto w-full max-w-7xl flex-1 p-4 pb-24 lg:p-6 lg:pb-6">
+          <NavSkeleton />
           {children}
         </main>
       </div>

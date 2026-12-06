@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
 import ShareButton from '@/components/profile/ShareButton'
@@ -124,6 +125,7 @@ export function MobileProfileCard({
       setShowGuard(true)
       return
     }
+    burst(e.currentTarget as Element)
     setInterested(true)
     setInterestBusy(true)
     router.post(

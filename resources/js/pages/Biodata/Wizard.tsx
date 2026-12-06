@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { SearchableSelect } from '@/components/ui/SearchableSelect'
 import WritingAssistant from '@/components/ui/WritingAssistant'
+import SuggestChips from '@/components/ui/SuggestChips'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
 import { Stepper } from '@/components/biodata/Stepper'
@@ -258,6 +259,12 @@ interface Props {
 
 // ─── Module-level helpers to normalise server data ────────────────────────────
 
+const SUBJECTS = ['Computer Science (CSE)', 'BBA', 'Accounting', 'English', 'Bangla', 'Economics', 'Islamic Studies', 'Law (LLB)', 'Medicine (MBBS)', 'Electrical Engineering (EEE)', 'Civil Engineering', 'Science', 'Commerce', 'Arts']
+const INSTITUTES = ['University of Dhaka', 'BUET', 'North South University', 'BRAC University', 'Jahangirnagar University', 'Rajshahi University', 'Chittagong University', 'National University', 'Islamic University', 'Madrasa', 'Dhaka College', 'Notre Dame College']
+const BOARDS = ['Dhaka Board', 'Chattogram Board', 'Rajshahi Board', 'Sylhet Board', 'Comilla Board', 'Barishal Board', 'Madrasah Board', 'National University', 'Technical Board', 'Cambridge / Edexcel']
+const PROFESSION_HINTS = ['Business', 'Teacher', 'Government Service', 'Private Service', 'Farmer', 'Doctor', 'Engineer', 'Retired', 'Imam', 'Expatriate']
+const WORKPLACE_HINTS = ['Private Company', 'Government Office', 'Bank', 'Hospital', 'School / College', 'University', 'NGO', 'Own Business', 'Remote / Freelance', 'Abroad']
+
 function normaliseEdu(raw: unknown): EducationRecord {
   const o = (raw as Record<string, unknown>) ?? {}
   return {
@@ -437,13 +444,16 @@ function EducationRecordCard({ record, index, levelOptions, levelLabel, allowFre
           placeholder={t('biodata', 'wz_ph_select')} />
         <Input label={t('biodata', 'x_subject')} value={record.subject ?? ''}
           onChange={e => upd('subject', e.target.value)} placeholder={t('biodata', 'x_ph_subject')} />
+        <SuggestChips className="sm:col-span-2" options={SUBJECTS} value={record.subject} onPick={v => upd('subject', v)} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <Input label={t('biodata', 'x_institute')} value={record.institute ?? ''}
           onChange={e => upd('institute', e.target.value)} placeholder={t('biodata', 'x_ph_institute')} />
+        <SuggestChips options={INSTITUTES} value={record.institute} onPick={v => upd('institute', v)} />
         <Input label={t('biodata', 'x_board')} value={record.board_university ?? ''}
           onChange={e => upd('board_university', e.target.value)} placeholder={t('biodata', 'x_ph_board')} />
+        <SuggestChips options={BOARDS} value={record.board_university} onPick={v => upd('board_university', v)} />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2374,6 +2384,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     error={errors.workplace_type}
                     placeholder={t('biodata', 'workplace_type_ph')}
                   />
+                <SuggestChips options={WORKPLACE_HINTS} value={data.workplace_type as string} onPick={v => setData('workplace_type', v as never)} />
                 </div>
 
                 <WizardTextarea
@@ -2559,6 +2570,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   error={errors.uncle_profession}
                   placeholder={t('biodata', 'uncle_profession_ph')}
                 />
+                <SuggestChips options={PROFESSION_HINTS} value={data.uncle_profession as string} onPick={v => setData('uncle_profession', v as never)} />
 
                 {fcVisible('family_details') && (
                   <WizardTextarea
@@ -3425,7 +3437,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Navigation ── */}
-            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-slate-100">
+            <div className="sticky bottom-[4.5rem] z-20 -mx-6 -mb-6 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-6 py-3 backdrop-blur sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4 lg:bottom-0">
               {step > 1 && (
                 <Button
                   type="button"
