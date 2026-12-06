@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
 import { useToast } from '@/components/ui/Toast'
@@ -49,6 +50,7 @@ interface EduRecordView {
   institute?: string
   board_university?: string
   passing_year?: string
+  is_current?: boolean
   result_type?: string
   result_value?: string
 }
@@ -504,18 +506,34 @@ export default function ProfileShow({
           items: [
             { label: t('biodata', 'education_system'), value: eduSystemLabel },
             { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
-            ...(eduRecords.length > 0
-              ? [{
-                  label: t('biodata', 'education_records'), wide: true,
-                  node: (
-                    <ul className="space-y-1.5">
-                      {eduRecords.map((r, i) => (
-                        <li key={i} className="text-[15px] font-normal text-slate-800">{eduRecordLine(r)}</li>
-                      ))}
-                    </ul>
-                  ),
-                }]
-              : []),
+            // One row per level (highest first), details as a point list.
+            ...[...eduRecords].filter(r => r.level).map(r => {
+              const bn = locale === 'bn'
+              const lab = (en: string, b: string) => (bn ? b : en)
+              const yr = r.passing_year ? (bn ? toBnDigits(r.passing_year) : r.passing_year) : ''
+              const res = r.result_value ? eduText(r.result_value, locale) : ''
+              const pts: Array<[string, string]> = ([
+                [r.is_current ? lab('Status', 'অবস্থা') : lab('Passing year', 'পাসের সন'), r.is_current ? `${lab('Currently studying', 'বর্তমানে পড়ছেন')}${yr ? ` (${yr})` : ''}` : yr],
+                [lab('Group / Subject', 'বিভাগ / বিষয়'), eduText(r.subject, locale)],
+                [lab('Board / University', 'বোর্ড / বিশ্ববিদ্যালয়'), eduText(r.board_university, locale)],
+                [lab('Institution', 'প্রতিষ্ঠান'), r.institute ?? ''],
+                [lab('Result', 'ফলাফল'), res],
+              ] as Array<[string, string]>).filter(([, v]) => v)
+              return {
+                label: eduLevelLabel(r.level) ?? '',
+                wide: true,
+                node: pts.length === 0 ? null : (
+                  <dl className="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-1 pl-3 text-[15px] border-l-2 border-[#e3d9f2]">
+                    {pts.map(([k, v]) => (
+                      <div key={k} className="contents">
+                        <dt className="font-normal text-slate-500">{k}</dt>
+                        <dd className="font-semibold text-slate-900">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ),
+              }
+            }),
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
