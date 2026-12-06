@@ -149,9 +149,10 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                 // Show the range error as soon as a value is typed (not only after Continue).
                 const err = showErrors || (rec.result_point ?? '').length >= 3 ? pointError(rec, locale) : null
                 return (
-                  <div data-edu-error={err ? '1' : undefined}>
+                  <div data-edu-error={err ? '1' : undefined} className="relative">
                   <Input
                     required
+                    className="pr-14"
                     label={isC ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')}
                     inputMode="decimal"
                     placeholder={range ? `${range[0].toFixed(2)} – ${range[1].toFixed(2)}` : (isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫'))}
@@ -166,6 +167,14 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                       if (parseFloat(v) > max) return
                       set({ result_point: v })
                     }} />
+                  {(rec.result_point ?? '').length > 0 && (
+                    <button type="button" aria-label={txt('Done', 'ঠিক আছে')}
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+                      className="absolute right-2 top-[1.625rem] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
+                      <CheckCircle2 size={20} />
+                    </button>
+                  )}
                   </div>
                 )
               })()}
