@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { CheckCircle2, Sparkles, GraduationCap } from 'lucide-react'
+import { CheckCircle2, GraduationCap } from 'lucide-react'
 import SheetSelect from '@/components/ui/SheetSelect'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
@@ -41,14 +41,6 @@ export default function EducationAuto({ records, levelLabel, locale, onChange }:
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-2.5 rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-primary-800">
-        <Sparkles size={18} className="mt-0.5 shrink-0" />
-        <span>{txt(
-          'Your levels were added automatically, highest first. Just tap and choose — no typing needed.',
-          'আপনার সর্বোচ্চ ডিগ্রি অনুযায়ী স্তরগুলো নিজে থেকেই এসেছে (সর্বোচ্চ আগে)। শুধু ট্যাপ করে বেছে নিন — টাইপ করতে হবে না।',
-        )}</span>
-      </div>
-
       {records.map((rec, idx) => {
         const level = rec.level ?? ''
         const cfg = levelCfg(level)
