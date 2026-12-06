@@ -133,7 +133,7 @@ const ALT_PATH = new Set(['diploma'])
 /** Ladder levels to auto-generate for a system/highest, highest first (SSC-equivalent and above). */
 export function autoMilestones(levels: { value: string; rank: number }[], highest: string, minRank = 4): string[] {
   const cap = levels.find(l => l.value === highest)?.rank
-  if (cap == null) return []
+  if (cap == null || cap >= 99) return []
   return levels
     .filter(l => l.rank >= minRank && l.rank <= cap && l.rank < 99 && (!ALT_PATH.has(l.value) || l.value === highest))
     .sort((a, b) => b.rank - a.rank)
