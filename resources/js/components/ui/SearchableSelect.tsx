@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import SheetSelect from '@/components/ui/SheetSelect'
 import { useTranslation } from '@/lib/i18n'
 
 interface Option {
@@ -45,6 +46,8 @@ export function SearchableSelect({
   emptyText,
 }: Props) {
   const { t: tr } = useTranslation()
+  // Touch devices: open a keyboard-free popup sheet instead of the inline menu.
+  const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none), (max-width: 767px)').matches)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlighted, setHighlighted] = useState(0)
@@ -148,6 +151,16 @@ export function SearchableSelect({
       e.preventDefault()
       setHighlighted(h => Math.max(h - 1, 0))
     }
+  }
+
+  if (touch) {
+    return (
+      <SheetSelect
+        label={label} value={value} options={options} onChange={onChange}
+        placeholder={placeholder || tr('biodata', 'wz_ph_select')} required={required} error={error} helperText={helperText}
+        allowFreeText={allowFreeText} disabled={disabled} searchPlaceholder={tr('common', 'type_to_search')}
+      />
+    )
   }
 
   return (

@@ -145,3 +145,23 @@ export function yearOptions(current: boolean): number[] {
   const from = current ? now + 6 : now
   return Array.from({ length: from - 1969 }, (_, i) => from - i)
 }
+
+// ─── Display helpers (profile view) ─────────────────────────────────────────
+let _bnMap: Map<string, string> | null = null
+function bnMap(): Map<string, string> {
+  if (_bnMap) return _bnMap
+  const m = new Map<string, string>()
+  const lists: readonly (readonly Opt[])[] = [
+    GROUPS_SCHOOL, GROUPS_ALIA, GROUPS_SSC, GROUPS_OA, TRADES, DIPLOMA_SUBJECTS, DEGREE_SUBJECTS, ALIA_SUBJECTS,
+    BOARDS_SCHOOL, BOARDS_MADRASA, BOARDS_TECH, BOARDS_OA, BOARDS_QAWMI, UNIVERSITIES,
+    ...[RESULTS_GPA5, RESULTS_DEGREE, RESULTS_DIPLOMA, RESULTS_DIVISION, RESULTS_QAWMI, RESULTS_OA].map(l => l.map(x => x.v)),
+  ]
+  lists.forEach(l => l.forEach(([en, bn]) => { if (en !== OTHER[0]) m.set(en, bn) }))
+  return (_bnMap = m)
+}
+/** Localise a stored English education value (subject/board/result) for display. */
+export function eduText(value: string | null | undefined, locale: string): string {
+  if (!value) return ''
+  return locale === 'bn' ? (bnMap().get(value) ?? value) : value
+}
+export const toBnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!)

@@ -1685,7 +1685,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     <AppLayout>
       <Head title={t('biodata', 'wizard_title')} />
 
-      <div className="max-w-[772px] mx-auto px-4 py-6 sm:py-8">
+      <div className="max-w-[772px] mx-auto px-2 py-4 sm:px-4 sm:py-8">
 
         {/* Premium stepper (horizontal on desktop, scrollable rail on mobile) */}
         <Stepper
@@ -1723,7 +1723,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
         {/* Form card — starts directly with the step fields */}
         <WizardSection>
           {/* Form — each step fades + slides in on server-driven load */}
-          <form ref={formRef} onSubmit={submit} className={cn('p-6', hasStepErrors && 'animate-shake')}>
+          <form ref={formRef} onSubmit={submit} className={cn('p-3.5 sm:p-6', hasStepErrors && 'animate-shake')}>
             <motion.div
               key={step}
               initial={{ opacity: 0, x: 20 }}
@@ -3452,7 +3452,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Navigation ── */}
-            <div className="sticky bottom-[4.5rem] z-20 -mx-6 -mb-6 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-6 py-3 backdrop-blur sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4 lg:bottom-0">
+            <div className="sticky bottom-[4.5rem] z-20 -mx-3.5 -mb-3.5 mt-2 flex flex-col-reverse gap-3 border-t border-slate-100 bg-white/95 px-3.5 py-3 backdrop-blur sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4 lg:bottom-0">
               {step > 1 && (
                 <Button
                   type="button"
