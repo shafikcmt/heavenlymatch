@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Check as TickIcon } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
@@ -31,6 +32,16 @@ export default function SheetSelect({ label, value, options, onChange, placehold
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const selected = options.find(o => o.value === value)
+  // Track the visible area so the sheet stays above the on-screen keyboard.
+  const [vv, setVv] = useState<{ h: number; top: number } | null>(null)
+  useEffect(() => {
+    if (!open || typeof window === 'undefined' || !window.visualViewport) return
+    const v = window.visualViewport
+    const upd = () => setVv({ h: v.height, top: v.offsetTop })
+    upd()
+    v.addEventListener('resize', upd); v.addEventListener('scroll', upd)
+    return () => { v.removeEventListener('resize', upd); v.removeEventListener('scroll', upd); setVv(null) }
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -42,6 +53,7 @@ export default function SheetSelect({ label, value, options, onChange, placehold
   }, [open])
 
   const close = () => { setOpen(false); setQ('') }
+  const canAdd = !!allowFreeText && !!q.trim() && !options.some(o => o.label.toLowerCase() === q.trim().toLowerCase())
   const shown = q.trim() ? options.filter(o => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
 
   return (
@@ -61,9 +73,11 @@ export default function SheetSelect({ label, value, options, onChange, placehold
       {createPortal(
         <AnimatePresence>
           {open && (
-            <motion.div className="fixed inset-0 z-[10000] flex items-end justify-center bg-slate-900/50 sm:items-center"
+            <motion.div className="fixed inset-x-0 z-[10000] flex items-end justify-center bg-slate-900/50 sm:items-center"
+              style={vv ? { top: vv.top, height: vv.h } : { top: 0, bottom: 0 }}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close}>
               <motion.div role="dialog" aria-label={label}
+                style={vv ? { maxHeight: Math.round(vv.h * 0.92) } : undefined}
                 className="flex max-h-[78vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-md sm:rounded-3xl"
                 initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }}
                 onClick={e => e.stopPropagation()}>
@@ -91,10 +105,28 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                         }}
                         className="w-full border-0 bg-transparent p-0 text-[15px] text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0" />
                       {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="text-slate-400"><X size={16} /></button>}
+                      {canAdd && (
+                        <button type="button" onClick={() => { onChange(q.trim()); close() }} aria-label={addLabel}
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
+                          <TickIcon size={18} strokeWidth={3} />
+                        </button>
+                      )}
                     </div>
                   </div>
                 )}
                 <ul className="overflow-y-auto overscroll-contain px-3 pb-5 pt-1">
+                  {canAdd && (
+                    <li className="px-1 pb-2">
+                      <button type="button" onClick={() => { onChange(q.trim()); close() }}
+                        className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3.5 text-left active:scale-[0.99]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-lg font-bold leading-none text-white">+</span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-medium text-primary-700">{addLabel}</span>
+                          <span className="block truncate text-[15px] font-bold text-slate-900">{q.trim()}</span>
+                        </span>
+                      </button>
+                    </li>
+                  )}
                   {shown.map(o => {
                     const on = o.value === value
                     return (
@@ -108,18 +140,6 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                       </li>
                     )
                   })}
-                  {allowFreeText && q.trim() && !options.some(o => o.label.toLowerCase() === q.trim().toLowerCase()) && (
-                    <li className="px-1 pb-2">
-                      <button type="button" onClick={() => { onChange(q.trim()); close() }}
-                        className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3.5 text-left active:scale-[0.99]">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-lg font-bold leading-none text-white">+</span>
-                        <span className="min-w-0">
-                          <span className="block text-xs font-medium text-primary-700">{addLabel}</span>
-                          <span className="block truncate text-[15px] font-bold text-slate-900">{q.trim()}</span>
-                        </span>
-                      </button>
-                    </li>
-                  )}
                   {shown.length === 0 && !(allowFreeText && q.trim()) && <li className="py-6 text-center text-sm text-slate-400">—</li>}
                 </ul>
               </motion.div>
