@@ -724,4 +724,5 @@ return [
     'settings_nav_payment' => 'পেমেন্ট',
     'settings_nav_branding' => 'ব্র্যান্ডিং',
     'nav_gifts' => 'গিফট',
+    'nav_deletions' => 'ডিলিট অনুরোধ',
 ];

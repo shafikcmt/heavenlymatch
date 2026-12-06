@@ -4,8 +4,8 @@
  * hard requirement for PWA installability (so `beforeinstallprompt` fires).
  * Strategy = network-first passthrough, with the app shell ("/") cached so a
  * navigation still resolves when offline. This is NOT a full offline cache. */
-const CACHE = 'hm-shell-v1';
-const SHELL = ['/'];
+const CACHE = 'hm-shell-v2';
+const SHELL = ['/', '/offline.html'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() =>
-        caches.match('/').then((cached) => cached || Response.error())
+        caches.match(request).then((c) => c || caches.match('/offline.html')).then((cached) => cached || Response.error())
       )
     );
   }

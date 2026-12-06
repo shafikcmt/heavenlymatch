@@ -35,6 +35,15 @@ Route::get('/blog',         [PublicPageController::class, 'blog'])->name('blog.i
 Route::get('/blog/{slug}',  [PublicPageController::class, 'blogShow'])->name('blog.show');
 Route::get('/terms',        [PublicPageController::class, 'terms'])->name('terms');
 Route::get('/privacy',      [PublicPageController::class, 'privacy'])->name('privacy');
+Route::get('/.well-known/assetlinks.json', function () {
+    $fp = array_filter(array_map('trim', explode(',', (string) env('ANDROID_CERT_SHA256', ''))));
+    return response()->json(!$fp ? [] : [[
+        'relation' => ['delegate_permission/common.handle_all_urls'],
+        'target' => ['namespace' => 'android_app', 'package_name' => env('ANDROID_PACKAGE', 'dev.shafiqul.heavenlymatch'), 'sha256_cert_fingerprints' => array_values($fp)],
+    ]]);
+});
+Route::get('/delete-account',  [\App\Http\Controllers\DeletionRequestController::class, 'show'])->name('account.deletion');
+Route::post('/delete-account', [\App\Http\Controllers\DeletionRequestController::class, 'store'])->middleware('throttle:5,60')->name('account.deletion.store');
 
 // ── Public biodata search (accessible to guests) ─────────────────────────────
 Route::get('/profiles',                  [PublicProfileController::class, 'index'])->name('profiles.index');
@@ -278,6 +287,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/app-icon',           [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadAppIcon'])->name('settings.app-icon.upload');
 
     // Payment Gateways — dedicated CRUD (moved out of Settings)
+    Route::get('/deletion-requests',          [\App\Http\Controllers\Admin\AdminDeletionRequestController::class, 'index'])->name('deletion-requests.index');
+    Route::post('/deletion-requests/{id}',    [\App\Http\Controllers\Admin\AdminDeletionRequestController::class, 'handle'])->name('deletion-requests.handle')->whereNumber('id');
     Route::get('/gifts',                 [\App\Http\Controllers\Admin\AdminGiftController::class, 'index'])->name('gifts.index');
     Route::post('/gifts',                [\App\Http\Controllers\Admin\AdminGiftController::class, 'store'])->name('gifts.store');
     Route::put('/gifts/{id}',            [\App\Http\Controllers\Admin\AdminGiftController::class, 'update'])->name('gifts.update')->whereNumber('id');

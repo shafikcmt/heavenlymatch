@@ -725,4 +725,5 @@ return [
     'settings_nav_payment' => 'Payment',
     'settings_nav_branding' => 'Branding',
     'nav_gifts' => 'Gifts',
+    'nav_deletions' => 'Deletion Requests',
 ];
