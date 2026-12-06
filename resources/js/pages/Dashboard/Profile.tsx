@@ -14,6 +14,8 @@ import type { PageProps } from '@/types'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
+import EducationRecords, { type EduRecordView } from '@/components/profile/EducationRecords'
+import { levelLabelKey } from '@/lib/education'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -59,6 +61,8 @@ interface BiodataData {
   sunni_scale?: number | null
   // Education
   education_method?: string
+  education_medium?: string
+  education_details?: EduRecordView[]
   highest_qualification?: string
   occupation?: string
   occupation_category?: string
@@ -306,6 +310,15 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
   const score = biodata?.completeness_score ?? 0
   const age = computeAge(biodata?.birth_date)
 
+  // Localised labels instead of raw stored codes (general, bachelor, education …).
+  const eduSys = biodata?.education_medium
+  const eduSystemText = eduSys ? t('biodata', `edu_medium_${eduSys === 'english_medium' ? 'english' : eduSys}`) : null
+  const hq = biodata?.highest_qualification
+  const hqKey = hq ? levelLabelKey(eduSys, hq) : null
+  const eduHighestText = !hq ? null : hqKey ? t('biodata', hqKey) : (t('biodata', `lvl_${hq}`) !== `lvl_${hq}` ? t('biodata', `lvl_${hq}`) : hq)
+  const occ = biodata?.occupation_category
+  const occCategoryText = occ ? (t('biodata', `occ_${occ}`) !== `occ_${occ}` ? t('biodata', `occ_${occ}`) : occ) : null
+
   return (
     <AppLayout>
       <Head title={t('dashboard', 'my_profile_title')} />
@@ -464,10 +477,11 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
 
                 {/* Education & Profession */}
                 <Section title={t('dashboard', 'profile_section_education')} step={4}>
-                  <Row label={t('biodata', 'education_method')} value={biodata.education_method} />
-                  <Row label={t('biodata', 'highest_qualification')} value={biodata.highest_qualification} />
+                  <Row label={t('biodata', 'education_system')} value={eduSystemText} />
+                  <Row label={t('biodata', 'highest_qualification')} value={eduHighestText} />
+                  <EducationRecords system={biodata.education_medium} records={Array.isArray(biodata.education_details) ? biodata.education_details : []} />
                   <Row label={t('biodata', 'occupation')} value={biodata.occupation} />
-                  <Row label={t('biodata', 'occupation_category')} value={biodata.occupation_category} />
+                  <Row label={t('biodata', 'occupation_category')} value={occCategoryText} />
                   {!isEmpty(biodata.monthly_income) && (
                     <Row label={t('biodata', 'monthly_income')} value={`৳ ${biodata.monthly_income?.toLocaleString()}`} />
                   )}
