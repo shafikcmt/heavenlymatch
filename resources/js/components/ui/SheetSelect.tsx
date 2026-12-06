@@ -44,11 +44,14 @@ export default function SheetSelect({ label, value, options, onChange, placehold
 
   return (
     <div className="flex flex-col gap-1.5">
-      {label && <span className="text-sm font-medium text-slate-700">{label}{required && <span className="ml-0.5 text-primary-500">*</span>}</span>}
       <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-haspopup="dialog"
-        className={cn('flex w-full items-center justify-between gap-2 rounded-xl border bg-white px-4 py-3 text-left text-sm shadow-sm transition active:scale-[0.99]',
-          open ? 'border-primary-500 ring-2 ring-primary-500/20' : error ? 'border-red-400' : 'border-slate-200')}>
-        <span className={cn('truncate', selected ? 'text-slate-900' : 'text-slate-400')}>{selected?.label ?? (value || placeholder)}</span>
+        className={cn('flex min-h-[3.5rem] w-full items-center justify-between gap-2 rounded-xl border bg-white px-4 py-1.5 text-left shadow-sm transition active:scale-[0.99]',
+          open ? 'border-primary-500 ring-1 ring-primary-500' : error ? 'border-red-400' : 'border-slate-300',
+          disabled && 'cursor-not-allowed bg-slate-50')}>
+        <span className="flex min-w-0 flex-1 flex-col justify-center">
+          {label && <span className={cn('truncate text-xs leading-tight', open ? 'text-primary-600' : 'text-slate-500')}>{label}{required && <span className="ml-0.5 text-red-500">*</span>}</span>}
+          <span className={cn('truncate text-[15px]', selected || value ? 'text-slate-900' : 'text-slate-400', label && 'mt-0.5')}>{selected?.label ?? (value || placeholder)}</span>
+        </span>
         <ChevronDown size={18} className="shrink-0 text-slate-400" />
       </button>
       {error ? <p className="text-xs text-red-600">{error}</p> : helperText && <p className="text-xs text-slate-500">{helperText}</p>}
