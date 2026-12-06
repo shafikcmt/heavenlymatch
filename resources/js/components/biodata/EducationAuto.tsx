@@ -5,7 +5,7 @@ import SheetSelect from '@/components/ui/SheetSelect'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
 import {
-  levelCfg, yearOptions, pointError, inferYear, NATIONAL_UNIVERSITY, OTHER, type Opt,
+  levelCfg, yearOptions, pointError, inferYear, OTHER, type Opt,
 } from '@/lib/eduOptions'
 
 export interface EduRec {
@@ -64,7 +64,7 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
     value && value !== OTHER[0] && !opts.some(o => o[0] === value) ? [...opts, [value, value] as Opt] : [...opts]
 
   const toOpts = (opts: readonly Opt[]) => opts.map(o => ({ value: o[0], label: L(o) }))
-  const sp = { placeholder: pick, searchPlaceholder: txt('Search', 'খুঁজুন') }
+  const sp = { placeholder: pick, searchPlaceholder: txt('Search', 'খুঁজুন'), addLabel: txt('Not in the list? Use my own', 'তালিকায় নেই? নিজের লেখাটি ব্যবহার করুন'), clearLabel: txt('Clear', 'মুছুন') }
 
   return (
     <div className="space-y-4">
@@ -75,15 +75,13 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
         const done = !!rec.passing_year && (rec.is_current || !!rec.result_value)
         const set = (patch: Partial<EduRec>) => onChange(idx, { ...rec, ...patch })
 
-        const groupOpts = cfg.groups ? withCurrent(cfg.groups, rec.subject ?? '') : []
-        const groupIsOther = !!rec.subject && !cfg.groups?.some(o => o[0] === rec.subject && o[0] !== OTHER[0]) && !groupOpts.some(o => o[0] === rec.subject && o[0] !== OTHER[0])
-        const groupSel = rec.subject === OTHER[0] || groupIsOther ? OTHER[0] : (rec.subject ?? '')
-
+        // Lists that end with "Other" become searchable + "type your own" (no separate box).
+        const noOther = (l?: readonly Opt[]) => (l ?? []).filter(o => o[0] !== OTHER[0])
+        const groupFree = !!cfg.groups?.some(o => o[0] === OTHER[0])
+        const groupOpts = withCurrent(noOther(cfg.groups), rec.subject ?? '')
         const board = rec.board_university ?? ''
-        const boardOpts = cfg.boards ? withCurrent(cfg.boards, board) : []
-        const boardKnown = boardOpts.some(o => o[0] === board && o[0] !== OTHER[0])
-        const boardSel = board === OTHER[0] || (board && !boardKnown) ? OTHER[0] : board
-        const hasOtherOpt = !!cfg.boards?.some(o => o[0] === OTHER[0])
+        const boardFree = !!cfg.boards?.some(o => o[0] === OTHER[0])
+        const boardOpts = withCurrent(noOther(cfg.boards), board)
 
         const resultOpts = withCurrent(cfg.results.map(r => r.v), rec.result_value ?? '')
         const years = yearOptions(!!rec.is_current)
@@ -113,26 +111,17 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
 
             <div className="space-y-3 p-4">
               {cfg.groups && (
-                <>
-                  <SheetSelect {...sp} label={L(cfg.groupLabel ?? ['Subject', 'বিষয়'])} value={groupSel}
-                    onChange={v => set({ subject: v })} options={toOpts(groupOpts)} />
-                  {groupSel === OTHER[0] && (
-                    <Input placeholder={txt('Type your subject', 'আপনার বিষয় লিখুন')} value={rec.subject === OTHER[0] ? '' : rec.subject ?? ''}
-                      onChange={e => set({ subject: e.target.value || OTHER[0] })} />
-                  )}
-                </>
+                <SheetSelect {...sp} searchAt={8} allowFreeText={groupFree}
+                  searchPlaceholder={groupFree ? txt('Search or type your own', 'খুঁজুন বা নিজে লিখুন') : sp.searchPlaceholder}
+                  label={L(cfg.groupLabel ?? ['Subject', 'বিষয়'])} value={rec.subject ?? ''}
+                  onChange={v => set({ subject: v })} options={toOpts(groupOpts)} />
               )}
 
               {cfg.boards && (
-                <>
-                  <SheetSelect {...sp} label={L(cfg.boardLabel)} value={boardSel}
-                    onChange={v => set({ board_university: v })}
-                    options={toOpts(boardOpts)} />
-                  {hasOtherOpt && boardSel === OTHER[0] && (
-                    <Input placeholder={txt('Type the name', 'নাম লিখুন')} value={board === OTHER[0] ? '' : board}
-                      onChange={e => set({ board_university: e.target.value || OTHER[0] })} />
-                  )}
-                </>
+                <SheetSelect {...sp} searchAt={8} allowFreeText={boardFree}
+                  searchPlaceholder={boardFree ? txt('Search or type your own', 'খুঁজুন বা নিজে লিখুন') : sp.searchPlaceholder}
+                  label={L(cfg.boardLabel)} value={board}
+                  onChange={v => set({ board_university: v })} options={toOpts(boardOpts)} />
               )}
 
               {cfg.boards !== undefined || cfg.groups ? (
