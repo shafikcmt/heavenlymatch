@@ -10,6 +10,7 @@ import WritingAssistant from '@/components/ui/WritingAssistant'
 import SuggestChips from '@/components/ui/SuggestChips'
 import SheetSelect from '@/components/ui/SheetSelect'
 import EducationAuto from '@/components/biodata/EducationAuto'
+import EducationExtra, { toExtras, type EduExtra } from '@/components/biodata/EducationExtra'
 import { autoMilestones, pointError } from '@/lib/eduOptions'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
@@ -122,6 +123,7 @@ interface BiodataData {
   education_medium?: string
   highest_qualification?: string
   education_details?: EducationRecord[]
+  education_extra?: EduExtra[]
   occupation?: string
   occupation_category?: string
   profession_details?: string
@@ -1229,6 +1231,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const { data, setData, post, processing, errors, isDirty } = useForm<BiodataData>({
     ...biodata,
     education_details: toEduList(biodata.education_details),
+    education_extra: toExtras(biodata.education_extra),
     brothers_details: toSiblingList(biodata.brothers_details),
     sisters_details: toSiblingList(biodata.sisters_details),
     partner_districts: Array.isArray(biodata.partner_districts) ? biodata.partner_districts : [],
@@ -1269,7 +1272,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
       return
     }
     // Block step 4 while a GPA/CGPA point is missing or does not fit its grade.
-    if (step === 4 && autoMode && eduRecords.some(r => pointError(r, locale))) {
+    if (step === 4 && (autoMode && eduRecords.some(r => pointError(r, locale)) || toExtras(data.education_extra).some(x => x.records.some(r => pointError(r, locale))))) {
       setEduTried(true)
       setEduNotice(null)
       requestAnimationFrame(() => document.querySelector('[data-edu-error="1"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
@@ -1366,6 +1369,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const handleSystemChange = (system: string) => {
     setData('education_method', deriveEduMethod(system) as never)
     setData('education_medium', system as never)
+    setData('education_extra', toExtras(data.education_extra).filter(x => x.system !== system) as never)
     // Clear a highest qualification that doesn't belong to the new system.
     if (!isHighestValidForSystem(system, eduHighest)) {
       setData('highest_qualification', '' as never)
@@ -2287,6 +2291,17 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={updateEdu}
                     onChangeAll={rs => setData('education_details', rs as never)}
                     showErrors={eduTried}
+                  />
+                )}
+
+                {/* (d2) Additional education systems (General + Alia + Qawmi …). */}
+                {fcVisible('education_details') && isEduSystem(eduSystem) && !isOtherSystem && (
+                  <EducationExtra
+                    primary={eduSystem}
+                    extras={toExtras(data.education_extra)}
+                    locale={locale}
+                    showErrors={eduTried}
+                    onChange={n => setData('education_extra', n as never)}
                   />
                 )}
 

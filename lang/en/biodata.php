@@ -772,4 +772,8 @@ return [
     'x_ph_live_with' => 'e.g. With me, With grandparents',
     'x_children_details' => 'Children details (optional)',
     'edu_point_required' => 'GPA / CGPA point is required.',
+    'edu_extra_add' => 'Add another education system',
+    'edu_extra_remove' => 'Remove',
+    'edu_extra_hint' => 'Studied in more than one system? e.g. General + Alia + Qawmi.',
+    'edu_extra_title' => 'Other education',
 ];

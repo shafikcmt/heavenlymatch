@@ -1,5 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
-import EducationRecords from '@/components/profile/EducationRecords'
+import { EducationAll } from '@/components/profile/EducationRecords'
 import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
@@ -110,6 +110,7 @@ interface BiodataDetail {
   education_medium?: string
   highest_qualification?: string
   education_details?: EduRecordView[]
+  education_extra?: { system?: string; highest?: string; records?: EduRecordView[] }[]
   occupation?: string
   occupation_category?: string
   monthly_income?: number
@@ -509,8 +510,8 @@ export default function ProfileShow({
             { label: t('biodata', 'education_system'), value: eduSystemLabel },
             { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
             // Reference layout: one table, level on the left and points on the right.
-            ...(eduRecords.some(r => r.level)
-              ? [{ label: '', wide: true, node: <EducationRecords system={biodata.education_medium} records={eduRecords} variant="biodata" /> }]
+            ...(eduRecords.some(r => r.level) || (biodata.education_extra ?? []).length > 0
+              ? [{ label: '', wide: true, node: <EducationAll system={biodata.education_medium} records={eduRecords} extra={biodata.education_extra} variant="biodata" /> }]
               : []),
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
