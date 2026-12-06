@@ -145,7 +145,6 @@ export function yearOptions(current: boolean): number[] {
   const from = current ? now + 6 : now
   return Array.from({ length: from - 1969 }, (_, i) => from - i)
 }
-<<<<<<< HEAD
 
 // ─── Display helpers (profile view) ─────────────────────────────────────────
 let _bnMap: Map<string, string> | null = null
@@ -166,5 +165,3 @@ export function eduText(value: string | null | undefined, locale: string): strin
   return locale === 'bn' ? (bnMap().get(value) ?? value) : value
 }
 export const toBnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!)
-=======
->>>>>>> origin/master
