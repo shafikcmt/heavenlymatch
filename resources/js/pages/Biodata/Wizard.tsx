@@ -2349,16 +2349,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
                 <div className="space-y-4 rounded-2xl border border-amber-200/80 bg-white p-3.5 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('occupation_category') && (
-                    <SearchableSelect
-                      label={fcLabel('occupation_category', t('biodata', 'occupation_category'))}
-                      value={data.occupation_category ?? ''}
-                      onChange={v => setData('occupation_category', v as never)}
-                      options={occCatOpts}
-                      error={errors.occupation_category}
-                      required={fcRequired('occupation_category')}
-                    />
-                  )}
                   {fcVisible('occupation') && (
                     <SearchableSelect
                       label={fcLabel('occupation', t('biodata', 'occupation'))}
@@ -2389,7 +2379,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     label={`${t('biodata', 'monthly_income')} (${t('common', 'optional')})`}
                     type="text"
                     inputMode="numeric"
-                    value={data.monthly_income !== '' && data.monthly_income !== undefined ? String(data.monthly_income) : ''}
+                    value={data.monthly_income !== '' && data.monthly_income != null ? String(data.monthly_income) : ''}
                     onChange={e => {
                       const digits = e.target.value.replace(/[^\d]/g, '')
                       setData('monthly_income', (digits ? parseInt(digits, 10) : '') as never)
@@ -2399,48 +2389,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     placeholder={t('biodata', 'monthly_income_ph')}
                     helperText={t('biodata', 'monthly_income_help')}
                   />
-                  <SearchableSelect
-                    label={`${t('biodata', 'income_type')} (${t('common', 'optional')})`}
-                    value={data.income_type ?? ''}
-                    onChange={v => setData('income_type', v as never)}
-                    options={incomeTypeOpts}
-                    error={errors.income_type}
-                    placeholder={t('biodata', 'wz_ph_select')}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <SearchableSelect
-                    label={t('biodata', 'income_privacy')}
-                    value={data.income_privacy ?? ''}
-                    onChange={v => setData('income_privacy', v as never)}
-                    options={incomePrivacyOpts}
-                    error={errors.income_privacy}
-                    helperText={t('biodata', 'income_privacy_help')}
-                  />
-                  {fcVisible('profession_halal_status') && (
-                    <SearchableSelect
-                      label={fcFieldLabel('profession_halal_status', t('biodata', 'profession_halal_status'))}
-                      value={data.profession_halal_status ?? ''}
-                      onChange={v => setData('profession_halal_status', v as never)}
-                      options={halalStatusOpts}
-                      error={errors.profession_halal_status}
-                      helperText={t('biodata', 'profession_halal_help')}
-                      placeholder={t('biodata', 'wz_ph_select')}
-                      required={fcRequired('profession_halal_status')}
-                    />
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input
-                    label={`${t('biodata', 'workplace_type')} (${t('common', 'optional')})`}
-                    value={data.workplace_type ?? ''}
-                    onChange={e => setData('workplace_type', e.target.value as never)}
-                    error={errors.workplace_type}
-                    placeholder={t('biodata', 'workplace_type_ph')}
-                  />
-                <SuggestChips options={WORKPLACE_HINTS} value={data.workplace_type as string} onPick={v => setData('workplace_type', v as never)} />
                 </div>
 
                 <WizardTextarea
