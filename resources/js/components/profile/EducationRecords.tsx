@@ -8,6 +8,26 @@ export interface EduRecordView {
 }
 
 /** Education details as a clean table: level on the left, bullet-style points on the right. */
+export interface EduExtraView { system?: string; highest?: string; records?: EduRecordView[] }
+
+/** Primary system table, then one titled table per additional education system. */
+export function EducationAll({ system, records, extra, variant = 'plain' }: { system?: string | null; records: EduRecordView[]; extra?: EduExtraView[] | null; variant?: 'plain' | 'biodata' }) {
+  const { t } = useTranslation()
+  const more = (Array.isArray(extra) ? extra : []).filter(x => x.system && (x.records ?? []).some(r => r.level))
+  const sysName = (s: string) => t('biodata', `edu_medium_${s === 'english_medium' ? 'english' : s}`)
+  return (
+    <div className="space-y-3">
+      <EducationRecords system={system} records={records} variant={variant} />
+      {more.map(x => (
+        <div key={x.system}>
+          <p className="mb-1.5 text-[13px] font-bold text-[#5b2d8e]">{sysName(x.system!)}</p>
+          <EducationRecords system={x.system} records={x.records ?? []} variant={variant} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function EducationRecords({ system, records, variant = 'plain' }: { system?: string | null; records: EduRecordView[]; variant?: 'plain' | 'biodata' }) {
   const { t, locale } = useTranslation()
   const bn = locale === 'bn'

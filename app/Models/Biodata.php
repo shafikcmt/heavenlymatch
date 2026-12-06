@@ -78,6 +78,7 @@ class Biodata extends Model
         'education_medium',
         'highest_qualification',
         'education_details',
+        'education_extra',
         'occupation',
         'occupation_category',
         'profession_details',
@@ -257,6 +258,7 @@ class Biodata extends Model
         // Arrays/JSON
         'photos'            => 'array',
         'education_details' => 'array',
+        'education_extra'   => 'array',
         'brothers_details'  => 'array',
         'sisters_details'   => 'array',
         'partner_districts' => 'array',

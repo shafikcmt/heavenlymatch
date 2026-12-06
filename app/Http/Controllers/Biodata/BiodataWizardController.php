@@ -238,6 +238,19 @@ class BiodataWizardController extends Controller
             $this->validateEducationConsistency($validated);
             if (! $isDraft) {
                 $this->validateEducationPoints($validated);
+                foreach (($validated['education_extra'] ?? []) as $x => $extra) {
+                    foreach (($extra['records'] ?? []) as $i => $record) {
+                        $type = $record['result_type'] ?? null;
+                        if (! empty($record['is_current']) || ! in_array($type, ['GPA', 'CGPA'], true)) {
+                            continue;
+                        }
+                        if (($record['result_point'] ?? '') === '' || $record['result_point'] === null) {
+                            throw ValidationException::withMessages([
+                                "education_extra.$x.records.$i.result_point" => __('biodata.edu_point_required'),
+                            ]);
+                        }
+                    }
+                }
             }
         }
 
@@ -573,6 +586,24 @@ class BiodataWizardController extends Controller
                 'education_details.*.result_point'        => ['nullable', 'numeric', 'min:0', 'max:5'],
                 'education_details.*.is_current'          => ['nullable', 'boolean'],
                 'education_details.*.note'                => ['nullable', 'string', 'max:300'],
+                // Additional education systems (each: system + highest + its own records).
+                'education_extra'                         => ['nullable', 'array', 'max:5'],
+                'education_extra.*'                       => ['nullable', 'array'],
+                'education_extra.*.system'                => ['nullable', 'in:general,qawmi,alia,english_medium,vocational'],
+                'education_extra.*.highest'               => ['nullable', 'string', 'max:100'],
+                'education_extra.*.records'               => ['nullable', 'array'],
+                'education_extra.*.records.*'             => ['nullable', 'array'],
+                'education_extra.*.records.*.level'       => ['nullable', 'string', 'max:100'],
+                'education_extra.*.records.*.edu_type'    => ['nullable', 'string', 'max:50'],
+                'education_extra.*.records.*.subject'     => ['nullable', 'string', 'max:100'],
+                'education_extra.*.records.*.institute'   => ['nullable', 'string', 'max:200'],
+                'education_extra.*.records.*.board_university' => ['nullable', 'string', 'max:200'],
+                'education_extra.*.records.*.passing_year' => ['nullable', 'string', 'max:10'],
+                'education_extra.*.records.*.result_type' => ['nullable', 'string', 'max:50'],
+                'education_extra.*.records.*.result_value' => ['nullable', 'string', 'max:100'],
+                'education_extra.*.records.*.result_point' => ['nullable', 'numeric', 'min:0', 'max:5'],
+                'education_extra.*.records.*.is_current'  => ['nullable', 'boolean'],
+                'education_extra.*.records.*.note'        => ['nullable', 'string', 'max:300'],
                 'occupation'            => ['nullable', 'string', 'max:100'],
                 'occupation_category'   => ['nullable', 'in:business,service_govt,service_private,education,medical,engineering,agriculture,student,housewife,ngo,it,abroad_job,other'],
                 'profession_details'    => ['nullable', 'string', 'max:500'],

@@ -14,7 +14,7 @@ import type { PageProps } from '@/types'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
-import EducationRecords, { type EduRecordView } from '@/components/profile/EducationRecords'
+import { EducationAll, type EduRecordView } from '@/components/profile/EducationRecords'
 import { levelLabelKey } from '@/lib/education'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -63,6 +63,7 @@ interface BiodataData {
   education_method?: string
   education_medium?: string
   education_details?: EduRecordView[]
+  education_extra?: { system?: string; highest?: string; records?: EduRecordView[] }[]
   highest_qualification?: string
   occupation?: string
   occupation_category?: string
@@ -479,7 +480,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                 <Section title={t('dashboard', 'profile_section_education')} step={4}>
                   <Row label={t('biodata', 'education_system')} value={eduSystemText} />
                   <Row label={t('biodata', 'highest_qualification')} value={eduHighestText} />
-                  <EducationRecords system={biodata.education_medium} records={Array.isArray(biodata.education_details) ? biodata.education_details : []} />
+                  <EducationAll system={biodata.education_medium} records={Array.isArray(biodata.education_details) ? biodata.education_details : []} extra={biodata.education_extra} />
                   <Row label={t('biodata', 'occupation')} value={biodata.occupation} />
                   <Row label={t('biodata', 'occupation_category')} value={occCategoryText} />
                   {!isEmpty(biodata.monthly_income) && (
