@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import { localizeOptions } from '@/lib/optionLabels'
 import { useTranslation } from '@/lib/i18n'
 import {
-  CheckCircle, Save, Plus, Trash2, Camera, Upload, X, Star,
+  Briefcase, CheckCircle, Save, Plus, Trash2, Camera, Upload, X, Star,
   User, MapPin, Moon, GraduationCap, HeartPulse, Users, HeartHandshake,
   Search, Phone, ClipboardCheck, AlertTriangle, Pencil, ArrowLeft, ArrowRight,
 } from 'lucide-react'
@@ -1343,10 +1343,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const isLowQualification =
     isEduSystem(eduSystem) && !isOtherSystem && hasHighest &&
     highestRank != null && highestRank < SSC_EQUIVALENT_RANK
+  // "Other" highest = something outside the ladder → just describe it, no timeline.
+  const isOtherHighest = isEduSystem(eduSystem) && !isOtherSystem && eduHighest === 'other'
   // Show the detailed records UI only once we know the ceiling (highest selected,
   // SSC+), or for the free-text `other` system.
   const showDetailedRecords =
-    isOtherSystem || (isEduSystem(eduSystem) && hasHighest && !isLowQualification)
+    isOtherSystem || (isEduSystem(eduSystem) && hasHighest && !isLowQualification && !isOtherHighest)
   // A record counts as "detailed" if it carries any real schooling data (not just
   // a free-text note) — used to honour data-safety when downgrading to low-qual.
   const hasDetailedRecords = eduRecords.some(r =>
@@ -1382,6 +1384,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
   const handleHighestChange = (value: string) => {
     setData('highest_qualification', value as never)
+    // "Other" has no ladder → drop the timeline, keep a single free-text description.
+    if (value === 'other' && isEduSystem(eduSystem)) setData('education_details', [] as never)
     const nowInvalid = eduRecords.some(r => r.level && !isRecordLevelValid(eduSystem, value, r.level))
     void nowInvalid
     setEduNotice(null)
@@ -1403,7 +1407,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
   // Auto-generate one record per level (highest → SSC-equivalent) from the chosen
   // highest qualification. Existing records with real data are always preserved.
-  const autoMode = isEduSystem(eduSystem) && !isOtherSystem && hasHighest && !isLowQualification
+  const autoMode = isEduSystem(eduSystem) && !isOtherSystem && hasHighest && !isLowQualification && !isOtherHighest
   const autoLevels = autoMode ? autoMilestones(levelsForSystem(eduSystem), eduHighest) : []
   const autoKey = autoLevels.join(',')
   useEffect(() => {
@@ -2238,17 +2242,17 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 )}
 
                 {/* (c) Low qualification (below SSC-equivalent): no detailed records */}
-                {isLowQualification && (
+                {(isLowQualification || isOtherHighest) && (
                   <div className="space-y-3">
-                    <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    {isLowQualification && <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
                       <CheckCircle size={18} className="mt-0.5 shrink-0 text-emerald-500" />
                       <div>
                         <p className="text-sm font-medium text-slate-700">{t('biodata', 'edu_low_qual_title')}</p>
                         <p className="text-xs text-slate-500 mt-0.5">{t('biodata', 'edu_low_qual_desc')}</p>
                       </div>
-                    </div>
+                    </div>}
 
-                    {hasDetailedRecords ? (
+                    {hasDetailedRecords && !isOtherHighest ? (
                       <>
                         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
                           <AlertTriangle size={15} className="mt-0.5 shrink-0" />
@@ -2338,8 +2342,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 )}
 
                 {/* ═══ CAREER ═══ */}
-                <SectionLabel>{t('biodata', 'section_career')}</SectionLabel>
+                <div className="flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700"><Briefcase size={19} /></span>
+                  <p className="text-base font-bold text-amber-900">{t('biodata', 'section_career')}</p>
+                </div>
 
+                <div className="space-y-4 rounded-2xl border border-amber-200/80 bg-white p-3.5 shadow-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('occupation_category') && (
                     <SearchableSelect
@@ -2445,6 +2453,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   maxLength={500}
                   assist={{ field: 'future_career_plan', mode: user.mode, gender: user.gender }}
                 />
+                </div>
               </>
             )}
 
