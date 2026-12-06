@@ -21,11 +21,13 @@ interface Props {
   /** Lets the user add a value that is not in the list (typed in the search box). */
   allowFreeText?: boolean
   clearLabel?: string
+  /** Caption above the typed value in the "add your own" button. */
+  addLabel?: string
   disabled?: boolean
 }
 
 /** Tap-to-open popup selector (bottom sheet on phones, centered modal on desktop). Keyboard-free. */
-export default function SheetSelect({ label, value, options, onChange, placeholder = 'Select', required, error, helperText, searchAt = 12, searchPlaceholder = 'Search', allowFreeText, clearLabel = 'Clear', disabled }: Props) {
+export default function SheetSelect({ label, value, options, onChange, placeholder = 'Select', required, error, helperText, searchAt = 12, searchPlaceholder = 'Search', allowFreeText, clearLabel = 'Clear', addLabel = 'Use my own', disabled }: Props) {
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   const selected = options.find(o => o.value === value)
@@ -77,7 +79,18 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                   <div className="px-5 pb-2">
                     <div className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2">
                       <Search size={16} className="text-slate-400" />
-                      <input value={q} onChange={e => setQ(e.target.value)} placeholder={searchPlaceholder} className="w-full bg-transparent text-sm outline-none" />
+                      <input value={q} onChange={e => setQ(e.target.value)} placeholder={searchPlaceholder}
+                        enterKeyHint={allowFreeText ? 'done' : 'search'}
+                        onKeyDown={e => {
+                          if (e.key !== 'Enter') return
+                          e.preventDefault()
+                          const t = q.trim()
+                          if (!t) return
+                          if (shown.length === 1) { onChange(shown[0]!.value); close() }
+                          else if (allowFreeText && !shown.some(o => o.label.toLowerCase() === t.toLowerCase())) { onChange(t); close() }
+                        }}
+                        className="w-full border-0 bg-transparent p-0 text-[15px] text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0" />
+                      {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="text-slate-400"><X size={16} /></button>}
                     </div>
                   </div>
                 )}
@@ -96,10 +109,14 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                     )
                   })}
                   {allowFreeText && q.trim() && !options.some(o => o.label.toLowerCase() === q.trim().toLowerCase()) && (
-                    <li>
+                    <li className="px-1 pb-2">
                       <button type="button" onClick={() => { onChange(q.trim()); close() }}
-                        className="flex w-full items-center gap-2 rounded-xl bg-primary-50 px-3 py-3.5 text-left text-[15px] font-semibold text-primary-700">
-                        + “{q.trim()}”
+                        className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3.5 text-left active:scale-[0.99]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-lg font-bold leading-none text-white">+</span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-medium text-primary-700">{addLabel}</span>
+                          <span className="block truncate text-[15px] font-bold text-slate-900">{q.trim()}</span>
+                        </span>
                       </button>
                     </li>
                   )}

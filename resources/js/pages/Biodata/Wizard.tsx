@@ -1372,13 +1372,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     }
     // Flag records that no longer belong to the new system.
     const stale = eduRecords.some(r => r.level && !isRecordLevelValid(system, '', r.level))
-    setEduNotice(stale || eduRecords.length > 0 ? t('biodata', 'edu_system_changed_notice') : null)
+    void stale
+    setEduNotice(null)
   }
 
   const handleHighestChange = (value: string) => {
     setData('highest_qualification', value as never)
     const nowInvalid = eduRecords.some(r => r.level && !isRecordLevelValid(eduSystem, value, r.level))
-    setEduNotice(nowInvalid ? t('biodata', 'edu_highest_changed_notice') : null)
+    void nowInvalid
+    setEduNotice(null)
   }
 
   const addEdu = () => {
