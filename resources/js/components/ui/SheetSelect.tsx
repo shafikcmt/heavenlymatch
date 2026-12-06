@@ -43,7 +43,7 @@ export default function SheetSelect({ label, value, options, onChange, placehold
   const shown = q.trim() ? options.filter(o => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <button type="button" disabled={disabled} onClick={() => setOpen(true)} aria-haspopup="dialog"
         className={cn('flex min-h-[3.5rem] w-full items-center justify-between gap-2 rounded-xl border bg-white px-4 py-1.5 text-left shadow-sm transition active:scale-[0.99]',
           open ? 'border-primary-500 ring-1 ring-primary-500' : error ? 'border-red-400' : 'border-slate-300',

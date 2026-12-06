@@ -47,6 +47,7 @@ interface EducationRecord {
   passing_year?: string
   result_type?: string
   result_value?: string
+  result_point?: string
   is_current?: boolean
   note?: string
 }
@@ -279,6 +280,7 @@ function normaliseEdu(raw: unknown): EducationRecord {
     passing_year: (o.passing_year as string) ?? '',
     result_type: (o.result_type as string) ?? '',
     result_value: (o.result_value as string) ?? '',
+    result_point: (o.result_point as string) ?? '',
     is_current: Boolean(o.is_current),
     note: (o.note as string) ?? '',
   }
@@ -1025,7 +1027,8 @@ function BiodataReview({ data, user, onEdit }: {
                   <p className="text-sm font-semibold text-slate-800">{eduRecordLabel(r.level)}</p>
                   <p className="text-xs text-slate-500 mt-0.5">
                     {[r.subject, r.institute, r.board_university, r.passing_year,
-                      r.result_value ? `${r.result_type ?? ''} ${r.result_value}`.trim() : '']
+                      r.result_value ? `${r.result_type ?? ''} ${r.result_value}`.trim() : '',
+                      r.result_point ? `${r.result_type || 'GPA'} ${r.result_point}` : '']
                       .filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -3457,15 +3460,14 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Navigation ── */}
             <div className="mt-2 flex flex-row items-center gap-3 border-t border-slate-200 pt-4">
               {step > 1 && (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  className="group sm:w-auto sm:px-6"
                   onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
-                  leftIcon={<ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" />}
+                  className="group flex h-[3.25rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 sm:px-6"
                 >
+                  <ArrowLeft size={18} className="transition-transform group-hover:-translate-x-0.5" />
                   {t('common', 'back')}
-                </Button>
+                </button>
               )}
               {step === totalSteps && (
                 <Button
@@ -3483,7 +3485,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 type="submit"
                 size="lg"
                 isLoading={processing}
-                className="group flex-1 hover:shadow-xl hover:shadow-primary-600/30 sm:hover:scale-[1.02]"
+                className="group h-[3.25rem] min-w-0 flex-1 whitespace-nowrap rounded-2xl px-3 text-[15px] font-bold hover:shadow-xl hover:shadow-primary-600/30 sm:px-8"
                 rightIcon={
                   step !== totalSteps
                     ? <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
@@ -3500,7 +3502,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
           </form>
         </WizardSection>
 
-        <p className="text-center text-xs text-slate-400 mt-4">
+        <p className="mt-4 px-6 text-center text-xs text-slate-400">
           {t('biodata', 'wizard_review_notice')}
         </p>
       </div>
