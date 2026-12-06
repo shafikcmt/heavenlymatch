@@ -18,6 +18,10 @@ import '../css/chat.css'
 // Attach PWA install listeners as early as possible (captures beforeinstallprompt
 // before React mounts). Side-effect import only.
 import '@/lib/pwa'
+import { initHaptics } from '@/lib/haptics'
+import AppSplash from '@/components/AppSplash'
+
+initHaptics()
 
 import { createInertiaApp, router } from '@inertiajs/react'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
@@ -61,6 +65,7 @@ createInertiaApp({
                     Inertia's page context. These persist across navigations
                     (only the keyed page div below remounts, replaying the
                     entrance animation). */}
+                <AppSplash />
                 <FlashToaster />
                 <OfflineIndicator />
                 <div key={key} className="page-transition">
@@ -75,7 +80,7 @@ createInertiaApp({
   },
 
   progress: {
-    color: '#e11d48',
+    color: '#1a7f62',
     showSpinner: true,
   },
 })

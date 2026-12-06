@@ -288,6 +288,36 @@
     background-size: 200% 100%;
   }
 
+
+  /* ── App-feel polish (applies to the installed Android app and the site) ── */
+  html { -webkit-tap-highlight-color: transparent; }
+  body { overscroll-behavior-y: none; }
+  @media (display-mode: standalone) {
+    body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    input, textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
+  }
+  /* Tactile press on every tappable thing on touch devices. */
+  @media (hover: none) {
+    a, button, [role="button"] { transition: transform 0.12s ease, opacity 0.12s ease; }
+    button:not(:disabled):active, a[href]:active, [role="button"]:active { transform: scale(0.97); opacity: 0.92; }
+  }
+  /* Cards/lists rise in one after another. */
+  @keyframes stagger-up { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+  main .grid > :nth-child(-n+12) { animation: stagger-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  main .grid > :nth-child(2) { animation-delay: 40ms; } main .grid > :nth-child(3) { animation-delay: 80ms; }
+  main .grid > :nth-child(4) { animation-delay: 120ms; } main .grid > :nth-child(5) { animation-delay: 160ms; }
+  main .grid > :nth-child(6) { animation-delay: 200ms; } main .grid > :nth-child(n+7) { animation-delay: 240ms; }
+  /* Launch splash */
+  .app-splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #1a7f62, #0f5a44); color: #fff; transition: opacity 0.4s ease, visibility 0.4s; }
+  .app-splash.hide { opacity: 0; visibility: hidden; }
+  .app-splash .logo { width: 96px; height: 96px; border-radius: 28px; animation: splash-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .app-splash .name { margin-top: 18px; font-size: 22px; font-weight: 700; letter-spacing: .3px; animation: stagger-up 0.6s 0.25s both; }
+  .app-splash .tag { margin-top: 4px; font-size: 13px; opacity: .8; animation: stagger-up 0.6s 0.4s both; }
+  @keyframes splash-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes nav-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .nav-pop { animation: nav-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
   /* Honour reduced-motion: neutralise the new motion utilities. */
   @media (prefers-reduced-motion: reduce) {
     .card-hover,
@@ -301,6 +331,10 @@
     .animate-pop,
     .animate-spin,
     .animate-page-in,
+    .nav-pop,
+    .app-splash .logo,
+    .app-splash .name,
+    .app-splash .tag,
     .btn-ripple,
     .toast-root,
     .page-transition,
