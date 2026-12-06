@@ -1,10 +1,11 @@
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { CheckCircle2, GraduationCap } from 'lucide-react'
 import SheetSelect from '@/components/ui/SheetSelect'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
 import {
-  levelCfg, yearOptions, NATIONAL_UNIVERSITY, OTHER, type Opt,
+  levelCfg, yearOptions, pointError, inferYear, NATIONAL_UNIVERSITY, OTHER, type Opt,
 } from '@/lib/eduOptions'
 
 export interface EduRec {
@@ -17,8 +18,13 @@ interface Props {
   levelLabel: (level: string) => string
   locale: string
   onChange: (idx: number, rec: EduRec) => void
+  /** Replace the whole list (used by the year auto-fill). */
+  onChangeAll: (recs: EduRec[]) => void
+  /** Show validation messages (set after a failed Continue). */
+  showErrors?: boolean
 }
 
+const isDegreeLike = (l: string) => ['bachelor', 'masters', 'phd', 'diploma', 'fazil', 'kamil'].includes(l)
 const bnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!)
 
 /**
@@ -26,7 +32,28 @@ const bnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১�
  * chosen highest qualification. Every answer is a dropdown (no keyboard); a text
  * box appears only when the user picks "Other".
  */
-export default function EducationAuto({ records, levelLabel, locale, onChange }: Props) {
+export default function EducationAuto({ records, levelLabel, locale, onChange, onChangeAll, showErrors }: Props) {
+  // Years the user typed/picked (or loaded from the saved biodata) are never overwritten.
+  const manual = useRef<Set<string>>(new Set(records.filter(r => r.passing_year).map(r => r.level ?? '')))
+  const [autoLevels, setAutoLevels] = useState<Set<string>>(new Set())
+
+  const changeYear = (idx: number, year: string) => {
+    const anchor = records[idx]
+    if (!anchor?.level) return
+    manual.current.add(anchor.level)
+    const auto = new Set(autoLevels); auto.delete(anchor.level)
+    const next = records.map((r, i) => {
+      if (i === idx) return { ...r, passing_year: year }
+      if (!r.level || manual.current.has(r.level) || !year) return r
+      const y = inferYear(r.level, anchor.level!, parseInt(year, 10))
+      if (y == null) return r
+      auto.add(r.level)
+      return { ...r, passing_year: String(y) }
+    })
+    setAutoLevels(auto)
+    onChangeAll(next)
+  }
+
   const bn = locale === 'bn'
   const L = (o: Opt) => (bn ? o[1] : o[0])
   const txt = (en: string, b: string) => (bn ? b : en)
@@ -99,45 +126,64 @@ export default function EducationAuto({ records, levelLabel, locale, onChange }:
               {cfg.boards && (
                 <>
                   <SheetSelect {...sp} label={L(cfg.boardLabel)} value={boardSel}
-                    onChange={v => set({ board_university: v, institute: v === NATIONAL_UNIVERSITY ? rec.institute : (cfg.university ? '' : rec.institute) })}
+                    onChange={v => set({ board_university: v })}
                     options={toOpts(boardOpts)} />
                   {hasOtherOpt && boardSel === OTHER[0] && (
                     <Input placeholder={txt('Type the name', 'নাম লিখুন')} value={board === OTHER[0] ? '' : board}
                       onChange={e => set({ board_university: e.target.value || OTHER[0] })} />
                   )}
-                  {board === NATIONAL_UNIVERSITY && (
-                    <Input placeholder={txt('College name (optional)', 'কলেজের নাম (ঐচ্ছিক)')} value={rec.institute ?? ''}
-                      onChange={e => set({ institute: e.target.value })} />
-                  )}
                 </>
               )}
 
+              {cfg.boards !== undefined || cfg.groups ? (
+                <Input
+                  label={`${isDegreeLike(level) ? txt('Institute / College / Department', 'প্রতিষ্ঠান / কলেজ / বিভাগের নাম') : txt('School / College name', 'স্কুল / কলেজ / মাদ্রাসার নাম')} (${txt('optional', 'ঐচ্ছিক')})`}
+                  placeholder={txt('Type the institute name', 'প্রতিষ্ঠানের নাম লিখুন')}
+                  value={rec.institute ?? ''} onChange={e => set({ institute: e.target.value })} />
+              ) : null}
+
               <div className={cn('grid gap-3', rec.is_current ? 'grid-cols-1' : 'grid-cols-[8.5rem_1fr]')}>
                 <SheetSelect {...sp} searchAt={999} label={rec.is_current ? txt('Expected year', 'শেষ হওয়ার বছর (প্রত্যাশিত)') : txt('Passing year', 'পাসের সন')}
-                  value={rec.passing_year ?? ''} onChange={v => set({ passing_year: v })}
-                  options={years.map(y => ({ value: String(y), label: bn ? bnDigits(y) : String(y) }))} />
+                  value={rec.passing_year ?? ''} onChange={v => changeYear(idx, v)}
+                  options={years.map(y => ({ value: String(y), label: bn ? bnDigits(y) : String(y) }))}
+                  helperText={autoLevels.has(level) ? txt('Auto-filled — tap to change', 'নিজে থেকে ভরা — বদলাতে ট্যাপ করুন') : undefined} />
                 {!rec.is_current && (
                   <SheetSelect {...sp} searchAt={999} label={txt('Result', 'ফলাফল')} value={rec.result_value ?? ''}
                     onChange={v => {
                       const m = cfg.results.find(r => r.v[0] === v)
-                      set({ result_value: v, result_type: m?.type ?? rec.result_type ?? '' })
+                      const [lo, hi] = m?.range ?? [0, 0]
+                      const cur = parseFloat(rec.result_point ?? '')
+                      const point = m?.range
+                        ? (lo === hi ? lo.toFixed(2) : (Number.isNaN(cur) || cur < lo || cur > hi ? '' : rec.result_point ?? ''))
+                        : ''
+                      set({ result_value: v, result_type: m?.type ?? rec.result_type ?? '', result_point: point })
                     }} options={toOpts(resultOpts)} />
                 )}
               </div>
 
-              {!rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_value && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA'))) && (
-                <Input
-                  label={`${rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA')) ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')} (${txt('optional', 'ঐচ্ছিক')})`}
-                  inputMode="decimal" placeholder={cfg.results.some(x => x.type === 'CGPA') ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫')}
-                  value={rec.result_point ?? ''}
-                  onChange={e => {
-                    const max = cfg.results.some(x => x.type === 'CGPA') ? 4 : 5
-                    let v = e.target.value.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1')
-                    if (v.split('.').length > 2) v = v.slice(0, v.lastIndexOf('.'))
-                    if (parseFloat(v) > max) v = String(max)
-                    set({ result_point: v })
-                  }} />
-              )}
+              {!rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA'))) && (() => {
+                const isC = rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA'))
+                const range = cfg.results.find(x => x.v[0] === rec.result_value)?.range
+                const err = showErrors ? pointError(rec, locale) : null
+                return (
+                  <div data-edu-error={err ? '1' : undefined}>
+                  <Input
+                    required
+                    label={isC ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')}
+                    inputMode="decimal"
+                    placeholder={range ? `${range[0].toFixed(2)} – ${range[1].toFixed(2)}` : (isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫'))}
+                    value={rec.result_point ?? ''}
+                    error={err ?? undefined}
+                    onChange={e => {
+                      const max = isC ? 4 : 5
+                      let v = e.target.value.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1')
+                      if (v.split('.').length > 2) v = v.slice(0, v.lastIndexOf('.'))
+                      if (parseFloat(v) > max) v = String(max)
+                      set({ result_point: v })
+                    }} />
+                  </div>
+                )
+              })()}
 
               {isHighest && (
                 <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 active:bg-slate-100">
