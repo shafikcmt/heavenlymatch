@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
 import ShareButton from '@/components/profile/ShareButton'
@@ -134,6 +135,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
       setShowGuard(true)
       return
     }
+    burst(document.activeElement)
     setInterested(true) // optimistic
     setJustSent(true)   // trigger one-shot heart pulse
     setInterestBusy(true)

@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { burst } from '@/lib/confetti'
 import { useState } from 'react'
 import { Link, router, usePage } from '@inertiajs/react'
 import { Heart, MessageCircle, ArrowRight, Eye, EyeOff, Lock, MapPin, X, BarChart3 } from 'lucide-react'
@@ -98,6 +99,7 @@ export function ProfileCard3D({
       setShowGuard(true)
       return
     }
+    burst(document.activeElement)
     setInterested(true)
     setInterestBusy(true)
     router.post(
