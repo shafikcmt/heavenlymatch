@@ -41,7 +41,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 flex h-16 border-t border-slate-200 bg-white lg:hidden safe-bottom"
+      className="fixed bottom-0 left-0 right-0 z-50 flex h-16 border-t border-slate-200/70 bg-white/85 backdrop-blur-xl shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)] lg:hidden safe-bottom"
     >
       {/* Sliding active-tab underline (CSS transition, honours reduced motion) */}
       <span
@@ -73,9 +73,9 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
             key={key}
             {...wrapperProps}
             aria-label={t('common', label) || label}
-            className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1 transition-colors active:bg-slate-50"
+            className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-1"
           >
-            <span className="relative">
+            <span className={cn('relative flex h-8 w-12 items-center justify-center rounded-full transition-colors duration-300', active && !isProfile && 'bg-primary-50')}>
               {isProfile && auth.user ? (
                 <ProfileTabAvatar user={auth.user} active={active} />
               ) : (
@@ -83,7 +83,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
                   size={22}
                   className={cn(
                     'transition-colors',
-                    active ? 'text-primary-700 fill-primary-700' : 'text-slate-400',
+                    active ? 'nav-pop text-primary-700 fill-primary-700' : 'text-slate-400',
                   )}
                   strokeWidth={active ? 2.5 : 1.8}
                 />
@@ -99,7 +99,7 @@ export function MobileBottomNav({ onOpenMenu }: { onOpenMenu?: () => void }) {
             </span>
             <span
               className={cn(
-                'text-[10px] font-medium leading-none',
+                'text-[10px] font-semibold leading-none transition-colors',
                 active ? 'text-primary-700' : 'text-slate-400',
               )}
             >
