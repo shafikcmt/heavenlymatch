@@ -10,7 +10,7 @@ import WritingAssistant from '@/components/ui/WritingAssistant'
 import SuggestChips from '@/components/ui/SuggestChips'
 import SheetSelect from '@/components/ui/SheetSelect'
 import EducationAuto from '@/components/biodata/EducationAuto'
-import { autoMilestones } from '@/lib/eduOptions'
+import { autoMilestones, pointError } from '@/lib/eduOptions'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
 import { Stepper } from '@/components/biodata/Stepper'
@@ -1268,6 +1268,13 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
       setEduNotice(t('biodata', 'edu_fix_records_notice'))
       return
     }
+    // Block step 4 while a GPA/CGPA point is missing or does not fit its grade.
+    if (step === 4 && autoMode && eduRecords.some(r => pointError(r, locale))) {
+      setEduTried(true)
+      setEduNotice(null)
+      requestAnimationFrame(() => document.querySelector('[data-edu-error="1"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+      return
+    }
     post(route('biodata.save', { step }))
   }
 
@@ -1292,6 +1299,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const eduSystem = data.education_medium ?? ''        // education_medium IS the system
   const eduHighest = data.highest_qualification ?? ''
   const [eduNotice, setEduNotice] = useState<string | null>(null)
+  const [eduTried, setEduTried] = useState(false)
 
   // education_method (legacy general/islamic/both) is derived from the system so
   // existing search/profile code keeps working without a confusing extra field.
@@ -2275,6 +2283,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     locale={locale}
                     levelLabel={lv => { const k = levelLabelKey(eduSystem, lv); return k ? t('biodata', k) : lv }}
                     onChange={updateEdu}
+                    onChangeAll={rs => setData('education_details', rs as never)}
+                    showErrors={eduTried}
                   />
                 )}
 

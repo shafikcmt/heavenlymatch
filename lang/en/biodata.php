@@ -771,4 +771,5 @@ return [
     'x_ph_count' => 'e.g. 2',
     'x_ph_live_with' => 'e.g. With me, With grandparents',
     'x_children_details' => 'Children details (optional)',
+    'edu_point_required' => 'GPA / CGPA point is required.',
 ];

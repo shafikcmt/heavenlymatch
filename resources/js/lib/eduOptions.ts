@@ -72,22 +72,21 @@ export const UNIVERSITIES = o(
   ['Premier / Other Private University', 'অন্য প্রাইভেট বিশ্ববিদ্যালয়'], ['Foreign University', 'বিদেশি বিশ্ববিদ্যালয়'], OTHER)
 
 // ─── Results ────────────────────────────────────────────────────────────────
-export interface ResultOpt { v: Opt; type: string }
+export interface ResultOpt { v: Opt; type: string; range?: readonly [number, number] }
 const r = (type: string, ...a: Opt[]): ResultOpt[] => a.map(v => ({ v, type }))
 const NOT_PUB: Opt = ['Result not published yet', 'ফলাফল এখনো প্রকাশিত হয়নি']
 
+const g = (type: string, grade: string, lo: number, hi: number): ResultOpt => ({ v: [grade, grade], type, range: [lo, hi] })
 export const RESULTS_GPA5: ResultOpt[] = [
-  ...r('GPA', ['A+ (GPA 5.00)', 'A+ (জিপিএ ৫.০০)'], ['A (GPA 4.00 – 4.99)', 'A (জিপিএ ৪.০০ – ৪.৯৯)'], ['A- (GPA 3.50 – 3.99)', 'A- (জিপিএ ৩.৫০ – ৩.৯৯)'],
-    ['B (GPA 3.00 – 3.49)', 'B (জিপিএ ৩.০০ – ৩.৪৯)'], ['C (GPA 2.00 – 2.99)', 'C (জিপিএ ২.০০ – ২.৯৯)'], ['D (GPA 1.00 – 1.99)', 'D (জিপিএ ১.০০ – ১.৯৯)']),
+  g('GPA', 'A+', 5, 5), g('GPA', 'A', 4, 4.99), g('GPA', 'A-', 3.5, 3.99), g('GPA', 'B', 3, 3.49), g('GPA', 'C', 2, 2.99), g('GPA', 'D', 1, 1.99),
   ...r('Pass', NOT_PUB)]
 export const RESULTS_DEGREE: ResultOpt[] = [
-  ...r('CGPA', ['A+ (CGPA 4.00)', 'A+ (সিজিপিএ ৪.০০)'], ['A (CGPA 3.75 – 3.99)', 'A (সিজিপিএ ৩.৭৫ – ৩.৯৯)'], ['A- (CGPA 3.50 – 3.74)', 'A- (সিজিপিএ ৩.৫০ – ৩.৭৪)'],
-    ['B+ (CGPA 3.25 – 3.49)', 'B+ (সিজিপিএ ৩.২৫ – ৩.৪৯)'], ['B (CGPA 3.00 – 3.24)', 'B (সিজিপিএ ৩.০০ – ৩.২৪)'], ['B- (CGPA 2.75 – 2.99)', 'B- (সিজিপিএ ২.৭৫ – ২.৯৯)'],
-    ['C (CGPA 2.00 – 2.74)', 'C (সিজিপিএ ২.০০ – ২.৭৪)'], ['Below C (CGPA below 2.00)', 'C এর নিচে (সিজিপিএ ২.০০ এর নিচে)']),
+  g('CGPA', 'A+', 4, 4), g('CGPA', 'A', 3.75, 3.99), g('CGPA', 'A-', 3.5, 3.74), g('CGPA', 'B+', 3.25, 3.49), g('CGPA', 'B', 3, 3.24),
+  g('CGPA', 'B-', 2.75, 2.99), g('CGPA', 'C', 2, 2.74), g('CGPA', 'Below C', 0, 1.99),
   ...r('Class', ['First Class', 'প্রথম শ্রেণি'], ['Second Class', 'দ্বিতীয় শ্রেণি'], ['Third Class', 'তৃতীয় শ্রেণি'], ['Pass Course', 'পাস কোর্স']), ...r('Pass', NOT_PUB)]
 export const RESULTS_DIPLOMA: ResultOpt[] = [
-  ...r('CGPA', ['CGPA 3.75 – 4.00', 'সিজিপিএ ৩.৭৫ – ৪.০০'], ['CGPA 3.50 – 3.74', 'সিজিপিএ ৩.৫০ – ৩.৭৪'], ['CGPA 3.00 – 3.49', 'সিজিপিএ ৩.০০ – ৩.৪৯'],
-    ['CGPA 2.50 – 2.99', 'সিজিপিএ ২.৫০ – ২.৯৯'], ['CGPA below 2.50', 'সিজিপিএ ২.৫০ এর নিচে']), ...r('Pass', NOT_PUB)]
+  g('CGPA', 'A+', 4, 4), g('CGPA', 'A', 3.75, 3.99), g('CGPA', 'A-', 3.5, 3.74), g('CGPA', 'B', 3, 3.49), g('CGPA', 'C', 2, 2.99), g('CGPA', 'D', 1, 1.99),
+  ...r('Pass', NOT_PUB)]
 export const RESULTS_DIVISION: ResultOpt[] = [
   ...r('Division', ['First Division', 'প্রথম বিভাগ'], ['Second Division', 'দ্বিতীয় বিভাগ'], ['Third Division', 'তৃতীয় বিভাগ']), ...r('Pass', NOT_PUB)]
 export const RESULTS_QAWMI: ResultOpt[] = [
@@ -166,3 +165,36 @@ export function eduText(value: string | null | undefined, locale: string): strin
   return locale === 'bn' ? (bnMap().get(value) ?? value) : value
 }
 export const toBnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!)
+
+/** Validation for the compulsory GPA/CGPA point (null = OK / not applicable). */
+export function pointError(rec: { level?: string; is_current?: boolean; result_type?: string; result_value?: string; result_point?: string }, locale: string): string | null {
+  const cfg = levelCfg(rec.level ?? '')
+  if (rec.is_current || !cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA')) return null
+  if (rec.result_type && rec.result_type !== 'GPA' && rec.result_type !== 'CGPA') return null
+  const bn = locale === 'bn'
+  if (!rec.result_value) return bn ? 'গ্রেড বেছে নিন এবং পয়েন্ট লিখুন' : 'Select the grade and enter the point'
+  const pt = parseFloat(rec.result_point ?? '')
+  if (!rec.result_point || Number.isNaN(pt)) return bn ? 'পয়েন্ট লেখা বাধ্যতামূলক' : 'Point is required'
+  const range = cfg.results.find(x => x.v[0] === rec.result_value)?.range
+  if (range && (pt < range[0] || pt > range[1])) {
+    const f = (n: number) => n.toFixed(2)
+    return bn ? `${rec.result_value} গ্রেডের পয়েন্ট ${f(range[0])} – ${f(range[1])} এর মধ্যে হতে হবে` : `For grade ${rec.result_value} the point must be ${f(range[0])} – ${f(range[1])}`
+  }
+  return null
+}
+
+/** Typical years after SSC-equivalent for each level (used to auto-fill passing years). */
+const YEAR_OFFSET: Record<string, number> = {
+  ssc: 0, hsc: 2, diploma: 4, bachelor: 6, masters: 7, phd: 11,
+  o_level: 0, a_level: 2,
+  dakhil: 0, alim: 2, fazil: 4, kamil: 6,
+  ssc_voc: 0, hsc_voc: 2,
+  sanawiyah: 0, fazilat: 2, takmil: 4, ifta: 6,
+}
+/** Year for `level` given an anchor level+year, or null when unknown. */
+export function inferYear(level: string, anchorLevel: string, anchorYear: number): number | null {
+  const a = YEAR_OFFSET[anchorLevel], b = YEAR_OFFSET[level]
+  if (a == null || b == null) return null
+  const y = anchorYear + (b - a)
+  return y < 1970 || y > new Date().getFullYear() + 6 ? null : y
+}

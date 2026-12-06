@@ -236,6 +236,9 @@ class BiodataWizardController extends Controller
         // Unknown/legacy/free-text level strings are tolerated (skipped).
         if ($step === 4) {
             $this->validateEducationConsistency($validated);
+            if (! $isDraft) {
+                $this->validateEducationPoints($validated);
+            }
         }
 
         // Normalise + validate the optional contact numbers (Bangladesh format).
@@ -369,6 +372,22 @@ class BiodataWizardController extends Controller
 
         // International: accept a plausible E.164 national+country length.
         return (strlen($digits) >= 8 && strlen($digits) <= 15) ? '+' . $digits : null;
+    }
+
+    /** GPA/CGPA results need the exact point (compulsory); class/division/pass/current need none. */
+    private function validateEducationPoints(array $validated): void
+    {
+        foreach (($validated['education_details'] ?? []) as $i => $record) {
+            $type = $record['result_type'] ?? null;
+            if (! empty($record['is_current']) || ! in_array($type, ['GPA', 'CGPA'], true)) {
+                continue;
+            }
+            if (($record['result_point'] ?? '') === '' || $record['result_point'] === null) {
+                throw ValidationException::withMessages([
+                    "education_details.$i.result_point" => __('biodata.edu_point_required'),
+                ]);
+            }
+        }
     }
 
     private function validateEducationConsistency(array $validated): void
