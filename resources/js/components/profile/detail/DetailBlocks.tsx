@@ -120,7 +120,7 @@ export function ScoreRing({ value, label, hidePct }: { value: number; label: str
       ? { bar: 'from-amber-300 to-amber-500', text: 'text-amber-700' }
       : { bar: 'from-rose-400 to-rose-600', text: 'text-rose-700' }
   return (
-    <div className="-mt-1 w-full" role="img" aria-label={`${label}: ${pct}%`}>
+    <div className="!mt-0.5 w-full" role="img" aria-label={`${label}: ${pct}%`}>
       {!hidePct && <p className={`mb-0.5 text-right text-sm font-extrabold leading-none tabular-nums ${tone.text}`}>{pct}%</p>}
       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
         <div
