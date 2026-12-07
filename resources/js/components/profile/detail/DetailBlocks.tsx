@@ -112,7 +112,7 @@ export function GlanceChip({ icon: Icon, children }: { icon: LucideIcon; childre
 
 /** Circular percentage ring (profile completeness). */
 /** Profile-completeness meter: slim gradient bar with the percentage (no circle). */
-export function ScoreRing({ value, label }: { value: number; label: string }) {
+export function ScoreRing({ value, label, hidePct }: { value: number; label: string; hidePct?: boolean }) {
   const pct = Math.max(0, Math.min(100, value))
   const tone = pct >= 80
     ? { bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' }
@@ -120,8 +120,8 @@ export function ScoreRing({ value, label }: { value: number; label: string }) {
       ? { bar: 'from-amber-300 to-amber-500', text: 'text-amber-700' }
       : { bar: 'from-rose-400 to-rose-600', text: 'text-rose-700' }
   return (
-    <div className="-mt-1.5 w-full" role="img" aria-label={`${label}: ${pct}%`}>
-      <p className={`mb-0.5 text-right text-sm font-extrabold leading-none tabular-nums ${tone.text}`}>{pct}%</p>
+    <div className="-mt-1 w-full" role="img" aria-label={`${label}: ${pct}%`}>
+      {!hidePct && <p className={`mb-0.5 text-right text-sm font-extrabold leading-none tabular-nums ${tone.text}`}>{pct}%</p>}
       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
         <div
           className={`h-full rounded-full bg-gradient-to-r ${tone.bar}`}
