@@ -136,6 +136,7 @@ interface BiodataDetail {
   family_financial_status?: string
   family_religious_condition?: string
   family_assets_details?: string
+  family_special_note?: string | null
   family_details?: string
   health_status?: string
   health_details?: string
@@ -544,6 +545,7 @@ export default function ProfileShow({
             { label: t('biodata', 'family_financial_status'), value: ev(biodata.family_financial_status) },
             { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
+            { label: t('biodata', 'family_special_note'), value: biodata.family_special_note, prose: true },
             { label: t('dashboard', 'profile_section_family'), value: biodata.family_details, prose: true },
           ],
         },
