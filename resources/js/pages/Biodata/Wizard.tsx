@@ -316,25 +316,21 @@ function AliveChoice({ value, label, yes, no, onChange }: {
   value: boolean; label: string; yes: string; no: string; onChange: (v: boolean) => void
 }) {
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold text-slate-700">{label}</legend>
-      <div className="grid grid-cols-2 gap-3" role="radiogroup">
-        {[{ v: true, text: yes }, { v: false, text: no }].map(o => {
-          const on = value === o.v
-          return (
-            <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.v)}
-              className={cn('flex h-[3.25rem] items-center gap-3 rounded-2xl border-2 px-4 text-left text-[15px] font-semibold transition-colors',
-                on ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-slate-200 bg-white text-slate-600')}>
-              <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
-                on ? 'border-primary-600' : 'border-slate-300')}>
-                {on && <span className="h-2.5 w-2.5 rounded-full bg-primary-600" />}
-              </span>
-              {o.text}
-            </button>
-          )
-        })}
-      </div>
-    </fieldset>
+    <div className="flex items-center gap-x-6 px-1" role="radiogroup" aria-label={label}>
+      {[{ v: true, text: yes }, { v: false, text: no }].map(o => {
+        const on = value === o.v
+        return (
+          <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.v)}
+            className="flex min-h-[2.5rem] items-center gap-2 text-[15px] font-semibold">
+            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+              on ? 'border-primary-600' : 'border-slate-300')}>
+              {on && <span className="h-2.5 w-2.5 rounded-full bg-primary-600" />}
+            </span>
+            <span className={on ? 'text-primary-800' : 'text-slate-500'}>{o.text}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -2446,7 +2442,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {step === 6 && (
               <>
                 <SectionLabel>{t('biodata', 'wz_sec_father')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-3">
                   <Input
                     label={t('biodata', 'father_name')}
                     value={data.father_name ?? ''}
@@ -2454,6 +2450,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     error={errors.father_name}
                     placeholder={t('biodata', 'wz_ph_father_name')}
                   />
+                  <AliveChoice
+                    value={data.father_alive !== false}
+                    label={t('biodata', 'father_status')}
+                    yes={t('biodata', 'alive_yes')}
+                    no={t('biodata', 'alive_no')}
+                    onChange={v => setData('father_alive', v as never)}
+                />
+                </div>
+                <div>
                   {fcVisible('father_profession') && (
                     <SearchableSelect
                       label={fcLabel('father_profession', t('biodata', 'father_profession'))}
@@ -2467,16 +2472,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <AliveChoice
-                  value={data.father_alive !== false}
-                  label={t('biodata', 'father_status')}
-                  yes={t('biodata', 'alive_yes')}
-                  no={t('biodata', 'alive_no')}
-                  onChange={v => setData('father_alive', v as never)}
-                />
 
                 <SectionLabel>{t('biodata', 'wz_sec_mother')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-3">
                   <Input
                     label={t('biodata', 'mother_name')}
                     value={data.mother_name ?? ''}
@@ -2484,6 +2482,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     error={errors.mother_name}
                     placeholder={t('biodata', 'wz_ph_mother_name')}
                   />
+                  <AliveChoice
+                    value={data.mother_alive !== false}
+                    label={t('biodata', 'mother_status')}
+                    yes={t('biodata', 'alive_yes')}
+                    no={t('biodata', 'alive_no')}
+                    onChange={v => setData('mother_alive', v as never)}
+                />
+                </div>
+                <div>
                   {fcVisible('mother_profession') && (
                     <SearchableSelect
                       label={fcLabel('mother_profession', t('biodata', 'mother_profession'))}
@@ -2497,13 +2504,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <AliveChoice
-                  value={data.mother_alive !== false}
-                  label={t('biodata', 'mother_status')}
-                  yes={t('biodata', 'alive_yes')}
-                  no={t('biodata', 'alive_no')}
-                  onChange={v => setData('mother_alive', v as never)}
-                />
 
                 {/* Siblings */}
                 <SectionLabel>{t('biodata', 'wz_sec_siblings')}</SectionLabel>
