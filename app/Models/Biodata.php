@@ -109,6 +109,7 @@ class Biodata extends Model
         // Family extras (Phase A)
         'uncle_profession',
         'family_assets_details',
+        'family_special_note',
         'guardian_name',
         'guardian_whatsapp',
 

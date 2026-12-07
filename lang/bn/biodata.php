@@ -768,4 +768,6 @@ return [
     'mother_status' => 'মাতা',
     'alive_yes' => 'জীবিত',
     'alive_no' => 'মৃত',
+    'family_special_note' => 'পারিবারিক বিশেষ নোট',
+    'family_special_note_ph' => 'আপনার পরিবার সম্পর্কে বিশেষ কিছু জানাতে চাইলে লিখুন (ঐচ্ছিক)',
 ];

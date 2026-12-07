@@ -148,6 +148,7 @@ interface BiodataData {
   family_financial_status?: string
   home_ownership?: string
   family_assets_details?: string
+  family_special_note?: string
   family_details?: string
   health_status?: string
   health_details?: string
@@ -2579,17 +2580,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
                 <SectionLabel>{t('biodata', 'wz_sec_family_bg')}</SectionLabel>
 
-                <WizardTextarea
-                  label={t('biodata', 'family_assets_details')}
-                  required
-                  value={(data.family_assets_details as string) ?? ''}
-                  onChange={v => setData('family_assets_details', v as never)}
-                  error={errors.family_assets_details}
-                  placeholder={t('biodata', 'family_assets_details_ph')}
-                  rows={3}
-                  maxLength={1000}
-                />
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('family_financial_status') && (
                     <SearchableSelect
@@ -2609,6 +2599,28 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     error={errors.home_ownership}
                   />
                 </div>
+
+                <WizardTextarea
+                  label={t('biodata', 'family_assets_details')}
+                  required
+                  value={(data.family_assets_details as string) ?? ''}
+                  onChange={v => setData('family_assets_details', v as never)}
+                  error={errors.family_assets_details}
+                  placeholder={t('biodata', 'family_assets_details_ph')}
+                  rows={3}
+                  maxLength={1000}
+                />
+
+                <SectionLabel>{t('biodata', 'family_special_note')}</SectionLabel>
+                <WizardTextarea
+                  label={`${t('biodata', 'family_special_note')} (${t('common', 'optional')})`}
+                  value={(data.family_special_note as string) ?? ''}
+                  onChange={v => setData('family_special_note', v as never)}
+                  error={errors.family_special_note}
+                  placeholder={t('biodata', 'family_special_note_ph')}
+                  rows={3}
+                  maxLength={1000}
+                />
               </>
             )}
 

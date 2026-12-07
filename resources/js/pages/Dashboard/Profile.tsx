@@ -79,6 +79,7 @@ interface BiodataData {
   mother_profession?: string
   brothers?: number | null
   family_assets_details?: string | null
+  family_special_note?: string | null
   brothers_details?: { position?: string; marital_status?: string; education?: string; profession?: string; note?: string }[]
   sisters_details?: { position?: string; marital_status?: string; education?: string; profession?: string; note?: string }[]
   sisters?: number | null
@@ -511,6 +512,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <Row label={t('biodata', 'home_ownership')} value={enumT(biodata.home_ownership, { own_house: 'home_own_house', rented: 'home_rented', family_house: 'home_family_house' })} />
                   <Row label={t('biodata', 'family_religious_condition')} value={biodata.family_religious_condition} />
                   <TextBlock label={t('biodata', 'family_assets_details')} value={biodata.family_assets_details} />
+                  <TextBlock label={t('biodata', 'family_special_note')} value={biodata.family_special_note} />
                 </Section>
 
                 {/* Lifestyle */}

@@ -780,4 +780,6 @@ return [
     'mother_status' => 'Mother',
     'alive_yes' => 'Alive',
     'alive_no' => 'Deceased',
+    'family_special_note' => 'Family Special Note',
+    'family_special_note_ph' => 'Anything special about your family you want to share (optional)',
 ];
