@@ -14,6 +14,7 @@ import type { PageProps } from '@/types'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
 import { useIslamicMode } from '@/contexts/IslamicModeContext'
+import SiblingCards from '@/components/profile/SiblingCards'
 import { EducationAll, type EduRecordView } from '@/components/profile/EducationRecords'
 import { levelLabelKey } from '@/lib/education'
 
@@ -77,6 +78,9 @@ interface BiodataData {
   mother_alive?: boolean | null
   mother_profession?: string
   brothers?: number | null
+  family_assets_details?: string | null
+  brothers_details?: { position?: string; marital_status?: string; education?: string; profession?: string; note?: string }[]
+  sisters_details?: { position?: string; marital_status?: string; education?: string; profession?: string; note?: string }[]
   sisters?: number | null
   family_type?: string
   family_financial_status?: string
@@ -313,6 +317,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
 
   // Localised labels instead of raw stored codes (general, bachelor, education …).
   const eduSys = biodata?.education_medium
+  const enumT = (v: string | null | undefined, map: Record<string, string>) => (v ? (map[v] ? t('biodata', map[v]) : v) : null)
   const eduSystemText = eduSys ? t('biodata', `edu_medium_${eduSys === 'english_medium' ? 'english' : eduSys}`) : null
   const hq = biodata?.highest_qualification
   const hqKey = hq ? levelLabelKey(eduSys, hq) : null
@@ -507,11 +512,11 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   {!isEmpty(biodata.sisters) && (
                     <Row label={t('biodata', 'sisters')} value={biodata.sisters} />
                   )}
-                  <Row label={t('biodata', 'family_type')} value={biodata.family_type} />
-                  <Row label={t('biodata', 'family_financial_status')} value={biodata.family_financial_status} />
-                  <Row label={t('biodata', 'home_ownership')} value={biodata.home_ownership} />
+                  <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} />
+                  <Row label={t('biodata', 'family_financial_status')} value={enumT(biodata.family_financial_status, { lower: 'finance_lower', lower_middle: 'finance_lower_middle', middle: 'finance_middle', upper_middle: 'finance_upper_middle', upper: 'finance_upper' })} />
+                  <Row label={t('biodata', 'home_ownership')} value={enumT(biodata.home_ownership, { own_house: 'home_own_house', rented: 'home_rented', family_house: 'home_family_house' })} />
                   <Row label={t('biodata', 'family_religious_condition')} value={biodata.family_religious_condition} />
-                  <TextBlock label={t('biodata', 'family_details')} value={biodata.family_details} />
+                  <TextBlock label={t('biodata', 'family_assets_details')} value={biodata.family_assets_details} />
                 </Section>
 
                 {/* Lifestyle */}
