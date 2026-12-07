@@ -310,6 +310,33 @@ function toSiblingList(raw: unknown): SiblingDetail[] {
 
 // ─── Module-level stable sub-components ──────────────────────────────────────
 
+/** Alive / Deceased as two clear radio cards (replaces the confusing on/off switch). */
+function AliveChoice({ value, label, yes, no, onChange }: {
+  value: boolean; label: string; yes: string; no: string; onChange: (v: boolean) => void
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-semibold text-slate-700">{label}</legend>
+      <div className="grid grid-cols-2 gap-3" role="radiogroup">
+        {[{ v: true, text: yes }, { v: false, text: no }].map(o => {
+          const on = value === o.v
+          return (
+            <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => onChange(o.v)}
+              className={cn('flex h-[3.25rem] items-center gap-3 rounded-2xl border-2 px-4 text-left text-[15px] font-semibold transition-colors',
+                on ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-slate-200 bg-white text-slate-600')}>
+              <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
+                on ? 'border-primary-600' : 'border-slate-300')}>
+                {on && <span className="h-2.5 w-2.5 rounded-full bg-primary-600" />}
+              </span>
+              {o.text}
+            </button>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
 function WizardToggle({ value, label, onChange }: {
   value: boolean | undefined; label: string; onChange: (v: boolean) => void
 }) {
@@ -2433,9 +2460,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <WizardToggle
-                  value={!!data.father_alive}
-                  label={t('biodata', 'father_alive')}
+                <AliveChoice
+                  value={data.father_alive !== false}
+                  label={t('biodata', 'father_status')}
+                  yes={t('biodata', 'alive_yes')}
+                  no={t('biodata', 'alive_no')}
                   onChange={v => setData('father_alive', v as never)}
                 />
 
@@ -2461,9 +2490,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <WizardToggle
-                  value={!!data.mother_alive}
-                  label={t('biodata', 'mother_alive')}
+                <AliveChoice
+                  value={data.mother_alive !== false}
+                  label={t('biodata', 'mother_status')}
+                  yes={t('biodata', 'alive_yes')}
+                  no={t('biodata', 'alive_no')}
                   onChange={v => setData('mother_alive', v as never)}
                 />
 

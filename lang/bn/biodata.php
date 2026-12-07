@@ -764,4 +764,8 @@ return [
     'edu_extra_remove' => 'মুছুন',
     'edu_extra_hint' => 'একাধিক ধারায় পড়েছেন? যেমন জেনারেল + আলিয়া + কওমি।',
     'edu_extra_title' => 'অন্যান্য শিক্ষা',
+    'father_status' => 'পিতা',
+    'mother_status' => 'মাতা',
+    'alive_yes' => 'জীবিত',
+    'alive_no' => 'মৃত',
 ];
