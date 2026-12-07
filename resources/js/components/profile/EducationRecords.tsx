@@ -38,56 +38,41 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
     const legacy = t('biodata', `lvl_${lv}`)
     return legacy !== `lvl_${lv}` ? legacy : lv
   }
-  const points = (r: EduRecordView): Array<[string, string]> => {
-        const yr = r.passing_year ? (bn ? toBnDigits(r.passing_year) : r.passing_year) : ''
-    return ([
-          [r.is_current ? lab('Status', 'অবস্থা') : lab('Passing year', 'পাসের সন'), r.is_current ? `${lab('Studying', 'চলমান')}${yr ? ` (${yr})` : ''}` : yr],
-          [lab('Group / Subject', 'বিভাগ / বিষয়'), eduText(r.subject, locale)],
-          [lab('Board / University', 'বোর্ড / বিশ্ববিদ্যালয়'), eduText(r.board_university, locale)],
-          [lab('Institution', 'প্রতিষ্ঠান'), r.institute ?? ''],
-          [lab('Result', 'ফলাফল'), eduText(r.result_value, locale)],
-          [r.result_type === 'CGPA' ? lab('CGPA', 'সিজিপিএ') : lab('GPA', 'জিপিএ'), r.result_point ? (bn ? toBnDigits(r.result_point) : r.result_point) : ''],
-        ] as Array<[string, string]>).filter(([, v]) => v)
-  }
   const rows = records.filter(r => r.level)
   if (rows.length === 0) return null
 
-  if (variant === 'biodata') {
-    // Reference layout: level on the left, bullet-style points on the right, banded rows.
-    return (
-      <div className="overflow-hidden rounded-xl border border-[#e3d9f2]">
-        {rows.map((r, i) => {
-          const pts = points(r)
-          return (
-            <div key={`${r.level}-${i}`} className={`grid grid-cols-[38%_1fr] gap-2 px-3 py-3 ${i % 2 === 0 ? 'bg-[#faf8fd]' : 'bg-white'} ${i > 0 ? 'border-t border-[#e3d9f2]' : ''}`}>
-              <p className="text-[13px] font-semibold leading-snug text-[#5b2d8e]">{levelName(r.level!)}</p>
-              <dl className="grid grid-cols-[4.1rem_1fr] gap-x-2 gap-y-1 text-[13.5px] leading-snug">
-                {pts.map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="font-normal text-slate-500">{k}</dt>
-                    <dd className="break-words font-semibold text-slate-900">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )
-        })}
-      </div>
-    )
+  /** Compact entry: "Degree – Year", then Institute / Subject / Result (A+ (5.00)). */
+  const lines = (r: EduRecordView): Array<[string, string]> => {
+    const inst = [eduText(r.board_university, locale), r.institute ?? ''].filter(Boolean).join(', ')
+    const res = [eduText(r.result_value, locale), r.result_point ? `(${bn ? toBnDigits(r.result_point) : r.result_point})` : ''].filter(Boolean).join(' ')
+    return ([
+      [lab('Institute', 'প্রতিষ্ঠান'), inst],
+      [lab('Subject', 'বিষয়'), eduText(r.subject, locale)],
+      [lab('Result', 'ফলাফল'), r.is_current ? lab('Studying', 'চলমান') : res],
+    ] as Array<[string, string]>).filter(([, v]) => v)
   }
+  const yearOf = (r: EduRecordView) =>
+    r.passing_year ? (bn ? toBnDigits(r.passing_year) : r.passing_year) : ''
+  const bio = variant === 'biodata'
 
   return (
-    <div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
+    <div className="space-y-2">
       {rows.map((r, i) => {
-        const pts = points(r)
+        const yr = yearOf(r)
         return (
-          <div key={`${r.level}-${i}`} className={i > 0 ? 'border-t border-slate-200' : ''}>
-            <p className="bg-slate-100/80 px-3.5 py-2 text-sm font-bold text-slate-700">{levelName(r.level!)}</p>
-            <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 px-3.5 py-3 text-sm">
-              {pts.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-slate-500">{k}</dt>
-                  <dd className="font-semibold text-slate-900">{v}</dd>
+          <div key={`${r.level}-${i}`}
+            className={bio
+              ? 'rounded-xl border border-[#e3d9f2] border-l-[3px] border-l-[#5b2d8e] bg-[#faf8fd] px-3.5 py-2.5'
+              : 'rounded-xl border border-slate-200 border-l-[3px] border-l-primary-500 bg-slate-50/60 px-3.5 py-2.5'}>
+            <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#5b2d8e]' : 'text-slate-800'}`}>
+              {levelName(r.level!)}
+              {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}
+            </p>
+            <dl className="mt-1 space-y-0.5 text-[13.5px] leading-snug">
+              {lines(r).map(([k, v]) => (
+                <div key={k} className="flex gap-1.5">
+                  <dt className="shrink-0 text-slate-500">{k}:</dt>
+                  <dd className="min-w-0 break-words font-semibold text-slate-900">{v}</dd>
                 </div>
               ))}
             </dl>
