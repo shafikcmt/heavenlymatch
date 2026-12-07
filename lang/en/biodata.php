@@ -785,4 +785,6 @@ return [
     'dob_d' => 'Day',
     'dob_m' => 'Month',
     'dob_y' => 'Year',
+    'submit_failed_title' => 'Could not save — please fix this first',
+    'submit_failed_hint' => 'Fill in the highlighted items and try again.',
 ];

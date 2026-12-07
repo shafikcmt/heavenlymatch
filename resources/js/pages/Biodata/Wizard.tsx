@@ -1308,7 +1308,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
       requestAnimationFrame(() => document.querySelector('[data-edu-error="1"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
       return
     }
-    post(route('biodata.save', { step }))
+    post(route('biodata.save', { step }), {
+      preserveScroll: 'errors',
+      onError: () => requestAnimationFrame(() =>
+        document.getElementById('wizard-error-summary')?.scrollIntoView({ behavior: 'smooth', block: 'center' })),
+    })
   }
 
   const saveDraft = (e: React.MouseEvent) => {
@@ -3398,7 +3402,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
                     {t('biodata', 'declaration_section')}
                   </p>
-                  <div>
+                  <div className={cn('rounded-xl p-2.5 transition-colors', errors.guardian_knows_biodata ? 'bg-red-50 ring-2 ring-red-400' : '')}>
                     <label className="flex items-start gap-3 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -3409,10 +3413,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       <span className="text-sm text-slate-700">{t('biodata', 'declare_guardian_knows')}</span>
                     </label>
                     {errors.guardian_knows_biodata && (
-                      <p className="mt-1 text-xs text-red-600">{errors.guardian_knows_biodata}</p>
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-red-700">
+                        <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{errors.guardian_knows_biodata}
+                      </p>
                     )}
                   </div>
-                  <div>
+                  <div className={cn('rounded-xl p-2.5 transition-colors', errors.info_truthful_confirmed ? 'bg-red-50 ring-2 ring-red-400' : '')}>
                     <label className="flex items-start gap-3 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -3423,10 +3429,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       <span className="text-sm text-slate-700">{t('biodata', 'declare_info_truthful')}</span>
                     </label>
                     {errors.info_truthful_confirmed && (
-                      <p className="mt-1 text-xs text-red-600">{errors.info_truthful_confirmed}</p>
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-red-700">
+                        <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{errors.info_truthful_confirmed}
+                      </p>
                     )}
                   </div>
-                  <div>
+                  <div className={cn('rounded-xl p-2.5 transition-colors', errors.accept_liability_terms ? 'bg-red-50 ring-2 ring-red-400' : '')}>
                     <label className="flex items-start gap-3 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -3437,7 +3445,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       <span className="text-sm text-slate-700">{t('biodata', 'declare_accept_terms')}</span>
                     </label>
                     {errors.accept_liability_terms && (
-                      <p className="mt-1 text-xs text-red-600">{errors.accept_liability_terms}</p>
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-red-700">
+                        <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{errors.accept_liability_terms}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -3463,35 +3473,37 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
               </div>
             )}
 
+            {/* ── Why it could not be saved ── */}
+            {Object.keys(errors).length > 0 && (
+              <motion.div
+                id="wizard-error-summary"
+                role="alert"
+                initial={{ opacity: 0, x: 0 }}
+                animate={{ opacity: 1, x: [0, -8, 8, -6, 6, 0] }}
+                transition={{ duration: 0.5 }}
+                className="mt-2 rounded-2xl border-2 border-red-400 bg-red-50 p-4 shadow-sm"
+              >
+                <p className="flex items-center gap-2 text-[15px] font-bold text-red-800">
+                  <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
+                  {t('biodata', 'submit_failed_title')}
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-6 text-[13.5px] font-medium text-red-700">
+                  {Array.from(new Set(Object.values(errors).map(String))).slice(0, 6).map(m => <li key={m}>{m}</li>)}
+                </ul>
+                <p className="mt-2 text-xs text-red-600/80">{t('biodata', 'submit_failed_hint')}</p>
+              </motion.div>
+            )}
+
             {/* ── Navigation ── */}
-            <div className="mt-2 flex flex-row items-center gap-3 border-t border-slate-200 pt-4">
-              {step > 1 && (
-                <button
-                  type="button"
-                  onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
-                  className="group flex h-[3.25rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 sm:px-6"
-                >
-                  <ArrowLeft size={18} className="transition-transform group-hover:-translate-x-0.5" />
-                  {t('common', 'back')}
-                </button>
-              )}
-              {step === totalSteps && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="sm:w-auto sm:px-6"
-                  onClick={saveDraft}
-                  disabled={savingDraft || processing}
-                >
-                  <Save size={15} className="mr-1.5" />
-                  {savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}
-                </Button>
-              )}
+            <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 sm:flex-nowrap">
               <Button
                 type="submit"
                 size="lg"
                 isLoading={processing}
-                className="group h-[3.25rem] min-w-0 flex-1 whitespace-nowrap rounded-2xl px-3 text-[15px] font-bold hover:shadow-xl hover:shadow-primary-600/30 sm:px-8"
+                className={cn(
+                  'group h-[3.25rem] min-w-0 whitespace-nowrap rounded-2xl px-3 text-[15px] font-bold hover:shadow-xl hover:shadow-primary-600/30 sm:px-8',
+                  step === totalSteps ? 'order-first w-full basis-full sm:order-last sm:basis-0 sm:flex-1' : 'flex-1',
+                )}
                 rightIcon={
                   step !== totalSteps
                     ? <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
@@ -3502,6 +3514,30 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   ? (alreadyCompleted ? t('biodata', 'wizard_update') : t('biodata', 'wizard_complete'))
                   : t('biodata', 'wizard_next')}
               </Button>
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
+                  className={cn(
+                    'group flex h-[3.25rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 sm:px-6',
+                    step === totalSteps ? 'flex-1 sm:order-first sm:flex-none' : 'order-first shrink-0',
+                  )}
+                >
+                  <ArrowLeft size={18} className="transition-transform group-hover:-translate-x-0.5" />
+                  {t('common', 'back')}
+                </button>
+              )}
+              {step === totalSteps && (
+                <button
+                  type="button"
+                  onClick={saveDraft}
+                  disabled={savingDraft || processing}
+                  className="flex h-[3.25rem] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-3 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 disabled:opacity-60 sm:flex-none sm:px-6"
+                >
+                  <Save size={16} />
+                  {savingDraft ? t('common', 'saving') : t('biodata', 'wizard_save_draft')}
+                </button>
+              )}
             </div>
 
           </motion.div>
