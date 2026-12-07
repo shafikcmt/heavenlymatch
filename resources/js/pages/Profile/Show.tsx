@@ -21,7 +21,7 @@ import {
   MoreVertical, Ban, EyeOff, MessageSquare, Share2,
   type LucideIcon,
 } from 'lucide-react'
-import { DetailSection, ScoreRing, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
+import { DetailSection, anyContent, type DetailItem } from '@/components/profile/detail/DetailBlocks'
 import { useState, useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { optionLabel } from '@/lib/optionLabels'
@@ -856,18 +856,31 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <div className="mt-1 flex items-baseline justify-between gap-3">
-                      <p className="font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
-                      {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
-                        <span className={`text-sm font-extrabold tabular-nums ${biodata.completeness_score >= 80 ? 'text-emerald-700' : biodata.completeness_score >= 50 ? 'text-amber-700' : 'text-rose-700'}`}>{biodata.completeness_score}%</span>
-                      )}
-                    </div>
+                    {(() => {
+                      const pct = Math.max(0, Math.min(100, biodata?.completeness_score ?? 0))
+                      const tone = pct >= 80 ? { bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' }
+                        : pct >= 50 ? { bar: 'from-amber-300 to-amber-500', text: 'text-amber-700' }
+                        : { bar: 'from-rose-400 to-rose-600', text: 'text-rose-700' }
+                      return (
+                        <>
+                          <div className="mt-1 flex items-center gap-3">
+                            <p className="shrink-0 font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
+                            {pct > 0 && (
+                              <>
+                                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${t('dashboard', 'profile_complete_bio')}: ${pct}%`}>
+                                  <div className={`h-full rounded-full bg-gradient-to-r ${tone.bar}`} style={{ width: `${pct}%`, transition: 'width 0.9s cubic-bezier(.2,.8,.2,1)' }} />
+                                </div>
+                                <span className={`shrink-0 text-sm font-extrabold tabular-nums ${tone.text}`}>{pct}%</span>
+                              </>
+                            )}
+                          </div>
+                          {pct > 0 && <p className="mt-0.5 text-right text-xs font-semibold text-slate-500">{t('dashboard', 'profile_complete_bio')}</p>}
+                        </>
+                      )
+                    })()}
                   </div>
                 </div>
 
-                {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
-                  <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_bio')} hidePct />
-                )}
 
                 {biodata?.profile_headline && (
                   <p className="text-sm italic leading-snug text-slate-500">&ldquo;{biodata.profile_headline}&rdquo;</p>
