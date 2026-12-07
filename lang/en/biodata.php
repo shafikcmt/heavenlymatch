@@ -782,4 +782,7 @@ return [
     'alive_no' => 'Deceased',
     'family_special_note' => 'Family Special Note',
     'family_special_note_ph' => 'Anything special about your family you want to share (optional)',
+    'dob_d' => 'Day',
+    'dob_m' => 'Month',
+    'dob_y' => 'Year',
 ];
