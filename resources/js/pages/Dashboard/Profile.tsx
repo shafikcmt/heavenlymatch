@@ -478,8 +478,12 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
 
                 {/* Education & Profession */}
                 <Section title={t('dashboard', 'profile_section_education')} step={4}>
-                  <Row label={t('biodata', 'education_system')} value={eduSystemText} />
-                  <Row label={t('biodata', 'highest_qualification')} value={eduHighestText} />
+                  {!(Array.isArray(biodata.education_details) && biodata.education_details.some(r => r.level)) && (
+                    <>
+                      <Row label={t('biodata', 'education_system')} value={eduSystemText} />
+                      <Row label={t('biodata', 'highest_qualification')} value={eduHighestText} />
+                    </>
+                  )}
                   <EducationAll system={biodata.education_medium} records={Array.isArray(biodata.education_details) ? biodata.education_details : []} extra={biodata.education_extra} />
                   <Row label={t('biodata', 'occupation')} value={biodata.occupation} />
                   <Row label={t('biodata', 'occupation_category')} value={occCategoryText} />
