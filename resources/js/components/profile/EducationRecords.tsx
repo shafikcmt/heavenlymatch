@@ -1,3 +1,4 @@
+import { GraduationCap } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { levelLabelKey } from '@/lib/education'
 import { eduText, toBnDigits } from '@/lib/eduOptions'
@@ -19,8 +20,13 @@ export function EducationAll({ system, records, extra, variant = 'plain' }: { sy
     <div className="space-y-3">
       <EducationRecords system={system} records={records} variant={variant} />
       {more.map(x => (
-        <div key={x.system}>
-          <p className="mb-1.5 text-[13px] font-bold text-[#5b2d8e]">{sysName(x.system!)}</p>
+        <div key={x.system} className={variant === 'biodata'
+          ? 'rounded-2xl border border-[#e3d9f2] bg-white p-2.5 shadow-sm'
+          : 'rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm'}>
+          <p className="mb-2 flex items-center gap-2 px-1 text-[14px] font-bold text-[#5b2d8e]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#efe9f8]"><GraduationCap size={14} /></span>
+            {sysName(x.system!)}
+          </p>
           <EducationRecords system={x.system} records={x.records ?? []} variant={variant} />
         </div>
       ))}
