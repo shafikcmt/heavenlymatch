@@ -151,7 +151,7 @@ return [
 
     // ── Profile detail page ───────────────────────────────────────────────────
     'profile_section_general'   => 'সাধারণ তথ্য',
-    'profile_section_religion'  => 'ধর্ম ও অনুশীলন',
+    'profile_section_religion'  => 'ধর্ম ও জীবনধারা',
     'profile_section_education' => 'শিক্ষা ও পেশা',
     'profile_section_family'    => 'পারিবারিক তথ্য',
     'profile_section_partner'   => 'পছন্দের সঙ্গী',
@@ -253,7 +253,7 @@ return [
     'no_biodata_desc'           => 'আপনি এখনো বায়োডাটা পূরণ করেননি। এখনই শুরু করুন এবং আপনার ম্যাচ খুঁজুন।',
     'profile_section_location'  => 'অবস্থান',
     'profile_section_lifestyle' => 'জীবনধারা ও স্বাস্থ্য',
-    'profile_section_marriage'  => 'বিবাহ প্রত্যাশা',
+    'profile_section_marriage'  => 'বিবাহ ও প্রত্যাশা',
     'profile_section_contact'   => 'যোগাযোগ ও অভিভাবক',
     'biodata_status_draft'      => 'খসড়া',
     'biodata_status_pending'    => 'পর্যালোচনায়',

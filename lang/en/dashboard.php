@@ -151,7 +151,7 @@ return [
 
     // ── Profile detail page ───────────────────────────────────────────────────
     'profile_section_general'   => 'General Information',
-    'profile_section_religion'  => 'Religion & Practice',
+    'profile_section_religion'  => 'Religion & Lifestyle',
     'profile_section_education' => 'Education & Profession',
     'profile_section_family'    => 'Family',
     'profile_section_partner'   => 'Partner Preferences',
@@ -253,7 +253,7 @@ return [
     'no_biodata_desc'           => 'You haven\'t filled your biodata yet. Start now to appear in search results and find your match.',
     'profile_section_location'  => 'Location',
     'profile_section_lifestyle' => 'Lifestyle & Health',
-    'profile_section_marriage'  => 'Marriage Preferences',
+    'profile_section_marriage'  => 'Marriage & Expectations',
     'profile_section_contact'   => 'Contact & Guardian',
     'biodata_status_draft'      => 'Draft',
     'biodata_status_pending'    => 'Under Review',
