@@ -950,7 +950,7 @@ function BiodataReview({ data, user, onEdit }: {
                       !(reviewHas(data.current_district) || reviewHas(data.residing_city) || reviewHas(data.current_division))
   const relMissing  = !reviewHas(data.religion) || (isMuslim && !reviewHas(data.prayers_info))
   const eduMissing  = !reviewHas(data.highest_qualification) || !reviewHas(data.occupation)
-  const famMissing  = !reviewHas(data.father_profession) || !reviewHas(data.mother_profession)
+  const famMissing  = !reviewHas(data.father_profession) || !reviewHas(data.mother_profession) || !reviewHas(data.family_assets_details)
   const marMissing  = !reviewHas(data.residence_after_marriage)
   const partMissing = !reviewHas(data.partner_age_min) || !reviewHas(data.partner_age_max) ||
                       !reviewHas(data.partner_education) || !reviewHas(data.partner_division)
@@ -1096,7 +1096,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('sisters')} value={reviewHas(data.sisters) ? String(data.sisters) : undefined} />
           <ReviewRow label={tl('family_financial_status')} value={reviewHas(data.family_financial_status) ? enumLabel('family_financial_status', data.family_financial_status) : undefined} />
           <ReviewRow label={tl('home_ownership')} value={reviewHas(data.home_ownership) ? enumLabel('home_ownership', data.home_ownership) : undefined} />
-          <ReviewRow label={tl('family_details')} value={data.family_details} full />
+          <ReviewRow label={tl('family_assets_details')} value={data.family_assets_details} full required />
         </ReviewBody>
         {(brothers.length > 0 || sisters.length > 0) && (
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2580,7 +2580,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 <SectionLabel>{t('biodata', 'wz_sec_family_bg')}</SectionLabel>
 
                 <WizardTextarea
-                  label={`${t('biodata', 'family_assets_details')} (${t('common', 'optional')})`}
+                  label={t('biodata', 'family_assets_details')}
+                  required
                   value={(data.family_assets_details as string) ?? ''}
                   onChange={v => setData('family_assets_details', v as never)}
                   error={errors.family_assets_details}
