@@ -776,4 +776,8 @@ return [
     'edu_extra_remove' => 'Remove',
     'edu_extra_hint' => 'Studied in more than one system? e.g. General + Alia + Qawmi.',
     'edu_extra_title' => 'Other education',
+    'father_status' => 'Father',
+    'mother_status' => 'Mother',
+    'alive_yes' => 'Alive',
+    'alive_no' => 'Deceased',
 ];
