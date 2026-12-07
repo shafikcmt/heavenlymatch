@@ -525,6 +525,13 @@ const SIBLING_MARITAL_OPTS = [
   { value: 'widowed', label: 'Widowed' },
 ]
 
+const SIBLING_EDU: [string, string][] = [
+  ['Below SSC', 'এসএসসির নিচে'], ['SSC', 'এসএসসি'], ['HSC', 'এইচএসসি'], ['Diploma', 'ডিপ্লোমা'],
+  ['Bachelor / Honours', 'স্নাতক / অনার্স'], ['Masters', 'স্নাতকোত্তর'], ['PhD', 'পিএইচডি'],
+  ['Hafiz', 'হাফেজ'], ['Alim / Fazil', 'আলিম / ফাজিল'], ['Qawmi (Dawra / Takmil)', 'কওমি (দাওরা / তাকমিল)'],
+  ['Currently studying', 'এখনো পড়ছে'], ['Not studying', 'পড়াশোনা করে না'],
+]
+
 function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: {
   sibling: SiblingDetail
   index: number
@@ -546,21 +553,21 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <SearchableSelect label={t('biodata', 'x_position')} value={sibling.position ?? ''}
+      <div className="grid grid-cols-2 gap-3">
+        <SheetSelect label={t('biodata', 'x_position')} value={sibling.position ?? ''}
           onChange={v => upd('position', v)} options={localizeOptions(POSITION_OPTS, locale)} placeholder={t('biodata', 'wz_ph_elder_younger')} />
-        <SearchableSelect label={t('biodata', 'x_marital_status')} value={sibling.marital_status ?? ''}
+        <SheetSelect label={t('biodata', 'x_marital_status')} value={sibling.marital_status ?? ''}
           onChange={v => upd('marital_status', v)} options={localizeOptions(SIBLING_MARITAL_OPTS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
-        <Input label={t('biodata', 'x_education')} value={sibling.education ?? ''}
-          onChange={e => upd('education', e.target.value)} placeholder={t('biodata', 'x_ph_education')} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Input label={t('biodata', 'x_profession')} value={sibling.profession ?? ''}
-          onChange={e => upd('profession', e.target.value)} placeholder={t('biodata', 'x_ph_profession')} />
-        <Input label={t('biodata', 'x_location')} value={sibling.location ?? ''}
-          onChange={e => upd('location', e.target.value)} placeholder={t('biodata', 'x_ph_location')} />
-      </div>
+      <SheetSelect label={t('biodata', 'x_education')} value={sibling.education ?? ''}
+        onChange={v => upd('education', v)} allowFreeText searchAt={99}
+        options={SIBLING_EDU.map(([en, bn]) => ({ value: en, label: locale === 'bn' ? bn : en }))}
+        placeholder={t('biodata', 'wz_ph_select')} />
+
+      <SheetSelect label={t('biodata', 'x_profession')} value={sibling.profession ?? ''}
+        onChange={v => upd('profession', v)} allowFreeText
+        options={localizeOptions(OCCUPATION_OPTIONS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
 
       <Input label={t('biodata', 'x_note_optional')} value={sibling.note ?? ''}
         onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} />
