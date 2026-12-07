@@ -11,7 +11,7 @@ import SuggestChips from '@/components/ui/SuggestChips'
 import SheetSelect from '@/components/ui/SheetSelect'
 import EducationAuto from '@/components/biodata/EducationAuto'
 import EducationExtra, { toExtras, type EduExtra } from '@/components/biodata/EducationExtra'
-import { autoMilestones, pointError } from '@/lib/eduOptions'
+import { autoMilestones, pointError, ALT_SWAP, withAlt } from '@/lib/eduOptions'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
 import { Stepper } from '@/components/biodata/Stepper'
@@ -1414,10 +1414,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     if (step !== 4 || !autoMode) return
     const hasData = (r: EducationRecord) =>
       !!(r.institute || r.subject || r.board_university || r.passing_year || r.result_value)
-    const wanted = new Set(autoLevels)
+    const altLevels = withAlt(eduSystem, autoLevels, eduRecords, eduHighest)
+    const wanted = new Set(altLevels)
     const keep = eduRecords.filter(r => r.level && !wanted.has(r.level) && hasData(r) && isRecordLevelValid(eduSystem, eduHighest, r.level)
       && (rankOf(eduSystem, r.level) ?? 0) >= SSC_EQUIVALENT_RANK && (rankOf(eduSystem, r.level) ?? 0) < 99)
-    const levels = [...autoLevels, ...keep.map(r => r.level as string)]
+    const levels = [...altLevels, ...keep.map(r => r.level as string)]
       .sort((a, b) => (rankOf(eduSystem, b) ?? 0) - (rankOf(eduSystem, a) ?? 0))
     if (levels.join(',') === eduRecords.map(r => r.level ?? '').join(',')) return
     setData('education_details', levels.map(lv =>
@@ -2295,6 +2296,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={updateEdu}
                     onChangeAll={rs => setData('education_details', rs as never)}
                     showErrors={eduTried}
+                    swapLevels={ALT_SWAP[eduSystem]}
+                    onSwap={(i, to) => updateEdu(i, normaliseEdu({ level: to, edu_type: deriveEduMethod(eduSystem) }))}
                   />
                 )}
 

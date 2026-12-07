@@ -22,6 +22,9 @@ interface Props {
   onChangeAll: (recs: EduRec[]) => void
   /** Show validation messages (set after a failed Continue). */
   showErrors?: boolean
+  /** level → alternative level (e.g. hsc ⇄ diploma); shows a small switch on that card. */
+  swapLevels?: Record<string, string>
+  onSwap?: (idx: number, to: string) => void
 }
 
 const isDegreeLike = (l: string) => ['bachelor', 'masters', 'phd', 'diploma', 'fazil', 'kamil'].includes(l)
@@ -32,7 +35,7 @@ const bnDigits = (s: string | number) => String(s).replace(/\d/g, d => '০১�
  * chosen highest qualification. Every answer is a dropdown (no keyboard); a text
  * box appears only when the user picks "Other".
  */
-export default function EducationAuto({ records, levelLabel, locale, onChange, onChangeAll, showErrors }: Props) {
+export default function EducationAuto({ records, levelLabel, locale, onChange, onChangeAll, showErrors, swapLevels, onSwap }: Props) {
   // Years the user typed/picked (or loaded from the saved biodata) are never overwritten.
   const manual = useRef<Set<string>>(new Set(records.filter(r => r.passing_year).map(r => r.level ?? '')))
   const [autoLevels, setAutoLevels] = useState<Set<string>>(new Set())
@@ -105,6 +108,17 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold text-slate-900">{levelLabel(level)}</p>
+                {swapLevels?.[level] && onSwap && !(isHighest && level === 'diploma') && (
+                  <div className="mt-1.5 inline-flex rounded-full bg-white p-0.5 ring-1 ring-slate-200" role="group">
+                    {[level, swapLevels[level]!].sort((a, b) => (a === 'diploma' ? 1 : 0) - (b === 'diploma' ? 1 : 0)).map(lv => (
+                      <button key={lv} type="button" onClick={() => lv !== level && onSwap(idx, lv)}
+                        className={cn('rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                          lv === level ? 'bg-primary-600 text-white' : 'text-slate-500 hover:bg-slate-100')}>
+                        {levelLabel(lv)}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {isHighest && <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-600">{txt('Highest qualification', 'সর্বোচ্চ শিক্ষাগত যোগ্যতা')}</p>}
               </div>
             </div>
