@@ -1841,25 +1841,25 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     Admin can hide/require the whole DOB block via the registry. */}
                 {fcVisible('birth_date') && (
                   <div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-2">
                       <SearchableSelect
-                        label={t('biodata', 'birth_day')}
+                        label={t('biodata', 'dob_d')}
                         value={birthDay}
                         onChange={v => setBirthPart('d', v)}
                         options={birthDayOpts}
-                        placeholder={t('biodata', 'birth_day')}
+                        placeholder={t('biodata', 'dob_d')}
                         required={fcRequired('birth_date')}
                       />
                       <SearchableSelect
-                        label={t('biodata', 'birth_month')}
+                        label={t('biodata', 'dob_m')}
                         value={birthMonth}
                         onChange={v => setBirthPart('m', v)}
                         options={monthOpts}
-                        placeholder={t('biodata', 'birth_month')}
+                        placeholder={t('biodata', 'dob_m')}
                         required={fcRequired('birth_date')}
                       />
                       <SearchableSelect
-                        label={t('biodata', 'birth_year')}
+                        label={t('biodata', 'dob_y')}
                         value={birthYear}
                         onChange={v => setBirthPart('y', v)}
                         options={birthYearOpts}
