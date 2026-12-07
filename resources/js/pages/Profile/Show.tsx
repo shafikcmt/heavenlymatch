@@ -854,14 +854,19 @@ export default function ProfileShow({
               {/* Identity */}
               <div className="space-y-3 p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <p className="mt-1 font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
+                    <div className="mt-1 flex items-baseline justify-between gap-3">
+                      <p className="font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
+                      {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
+                        <span className={`text-sm font-extrabold tabular-nums ${biodata.completeness_score >= 80 ? 'text-emerald-700' : biodata.completeness_score >= 50 ? 'text-amber-700' : 'text-rose-700'}`}>{biodata.completeness_score}%</span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {biodata?.completeness_score != null && biodata.completeness_score > 0 && (
-                  <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_bio')} />
+                  <ScoreRing value={biodata.completeness_score} label={t('dashboard', 'profile_complete_bio')} hidePct />
                 )}
 
                 {biodata?.profile_headline && (
