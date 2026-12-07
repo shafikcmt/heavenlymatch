@@ -546,7 +546,6 @@ export default function ProfileShow({
             { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
             { label: t('biodata', 'family_special_note'), value: biodata.family_special_note, prose: true },
-            { label: t('dashboard', 'profile_section_family'), value: biodata.family_details, prose: true },
           ],
         },
         {
