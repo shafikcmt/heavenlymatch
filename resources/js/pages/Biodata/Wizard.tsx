@@ -259,6 +259,7 @@ interface Props {
   user: { name: string; gender: string; mode: string; can_change_gender?: boolean }
   customFields?: CustomFieldDef[]
   fieldControl?: Record<string, FieldControl>
+  hiddenSteps?: number[]
   photos?: PhotoItem[]
   photoUrls?: string[]
   maxPhotos?: number
@@ -1036,6 +1037,9 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('wali_approval')} value={yesNo(data.wali_approval)} />
           <ReviewRow label={tl('favorite_scholars')} value={data.favorite_scholars} full />
           <ReviewRow label={tl('deen_work_details') ?? ''} value={data.deen_work_details} full />
+          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
+          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
+          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
         </ReviewBody>
       </ReviewSection>
 
@@ -1071,14 +1075,6 @@ function BiodataReview({ data, user, onEdit }: {
         )}
       </ReviewSection>
 
-      {/* 5 — Lifestyle */}
-      <ReviewSection icon={HeartPulse} title={t('biodata', 'step_labels.5')} step={5} onEdit={onEdit}>
-        <ReviewBody>
-          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
-          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
-          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
-        </ReviewBody>
-      </ReviewSection>
 
       {/* 6 — Family Background */}
       <ReviewSection icon={Users} title={t('biodata', 'step_labels.6')} step={6} onEdit={onEdit} missing={famMissing}>
@@ -1117,7 +1113,7 @@ function BiodataReview({ data, user, onEdit }: {
       </ReviewSection>
 
       {/* 7 — Marriage Preferences */}
-      <ReviewSection icon={HeartHandshake} title={t('biodata', 'step_labels.7')} step={7} onEdit={onEdit} missing={marMissing}>
+      <ReviewSection icon={HeartHandshake} title={t('biodata', 'step_labels.7')} step={7} onEdit={onEdit} missing={marMissing || partMissing}>
         <ReviewBody>
           <ReviewRow label={tl('residence_after_marriage')} value={data.residence_after_marriage} required />
           <ReviewRow label={tl('marriage_timeline')} value={data.marriage_timeline} />
@@ -1129,12 +1125,6 @@ function BiodataReview({ data, user, onEdit }: {
           {!isMale && <ReviewRow label={tl('preferred_living')} value={data.preferred_living} />}
           <ReviewRow label={tl('children_count')} value={reviewHas(data.children_count) ? String(data.children_count) : undefined} />
           <ReviewRow label={tl('why_getting_married')} value={data.why_getting_married} full />
-        </ReviewBody>
-      </ReviewSection>
-
-      {/* 8 — Partner Preferences */}
-      <ReviewSection icon={Search} title={t('biodata', 'step_labels.8')} step={8} onEdit={onEdit} missing={partMissing}>
-        <ReviewBody>
           <ReviewRow label={tl('partner_age_range')} value={(reviewHas(data.partner_age_min) || reviewHas(data.partner_age_max)) ? `${data.partner_age_min || '—'} – ${data.partner_age_max || '—'}` : undefined} required />
           <ReviewRow label={tl('partner_height_range')} value={(reviewHas(data.partner_height_cm_min) || reviewHas(data.partner_height_cm_max)) ? `${data.partner_height_cm_min || '—'} – ${data.partner_height_cm_max || '—'} cm` : undefined} />
           <ReviewRow label={tl('partner_education')} value={data.partner_education} required />
@@ -1150,6 +1140,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('partner_expectations')} value={data.partner_expectations} full />
         </ReviewBody>
       </ReviewSection>
+
 
       {/* 9 — Contact & Privacy */}
       <ReviewSection icon={Phone} title={t('biodata', 'step_labels.9')} step={9} onEdit={onEdit} missing={conMissing}>
@@ -1170,8 +1161,12 @@ function BiodataReview({ data, user, onEdit }: {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
+export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, hiddenSteps = [], photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
   const totalSteps = Object.keys(steps).length
+  const visibleSteps = Object.keys(steps).map(Number).filter(n => !hiddenSteps.includes(n))
+  const prevVisible = [...visibleSteps].reverse().find(n => n < step) ?? Math.max(1, step - 1)
+  const mergedWith: Record<number, number[]> = { 3: [5], 7: [8] }
+  const stepGroup = [step, ...(mergedWith[step] ?? [])]
   const { t, locale } = useTranslation()
   const completenessScore = biodata.completeness_score ?? 0
   // Already-submitted biodata → the final button reads "Update" instead of "Submit".
@@ -1326,7 +1321,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   }
 
   // ── Custom field helpers (Phase E3) ──────────────────────────────────────────
-  const customFieldsForStep = customFields.filter(f => f.step === step)
+  const customFieldsForStep = customFields.filter(f => stepGroup.includes(f.step))
   const cfValue = (key: string): unknown => (data.custom_fields ?? {})[key]
   const setCustomField = (key: string, value: unknown) =>
     setData('custom_fields', { ...(data.custom_fields ?? {}), [key]: value } as never)
@@ -1750,6 +1745,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
           icons={STEP_ICONS}
           current={step}
           total={totalSteps}
+          order={visibleSteps}
           onJump={num => router.get(route('biodata.wizard', { step: num }))}
         />
 
@@ -2629,7 +2625,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Step 5: Lifestyle ── */}
-            {step === 5 && (
+            {(step === 5 || step === 3) && (
               <>
                 <SectionLabel>{t('biodata', 'section_lifestyle')}</SectionLabel>
                 {/* Diet & Smoking removed from the form — columns kept in the DB so
@@ -3065,7 +3061,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Step 8: Partner Preferences ── */}
-            {step === 8 && (
+            {(step === 8 || step === 7) && (
               <>
                 <SectionLabel>{t('biodata', 'wz_sec_age_height')}</SectionLabel>
                 <div className="grid grid-cols-2 gap-4">
@@ -3517,7 +3513,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
               {step > 1 && (
                 <button
                   type="button"
-                  onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
+                  onClick={() => router.get(route('biodata.wizard', { step: prevVisible }))}
                   className={cn(
                     'group flex h-[3.25rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 sm:px-6',
                     step === totalSteps ? 'flex-1 sm:order-first sm:flex-none' : 'order-first shrink-0',

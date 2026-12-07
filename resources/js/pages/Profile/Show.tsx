@@ -506,6 +506,10 @@ export default function ProfileShow({
             { label: t('biodata', 'social_media_usage'), value: biodata.social_media_usage, wide: true },
             { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
             { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
+            { label: t('biodata', 'diet'), value: ev(biodata.diet) },
+            { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
+            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
+            { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
           ],
         },
         {
@@ -546,15 +550,6 @@ export default function ProfileShow({
             { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
             { label: t('biodata', 'family_special_note'), value: biodata.family_special_note, prose: true },
-          ],
-        },
-        {
-          id: 'lifestyle', icon: Coffee, title: t('dashboard', 'profile_section_lifestyle'),
-          items: [
-            { label: t('biodata', 'diet'), value: ev(biodata.diet) },
-            { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
-            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
-            { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
           ],
         },
         {
@@ -611,11 +606,6 @@ export default function ProfileShow({
                   { label: t('biodata', 'first_wife_knows'), value: yes(biodata.first_wife_knows) },
                 ]
               : []),
-          ],
-        },
-        {
-          id: 'partner', icon: Heart, title: t('dashboard', 'profile_section_partner'),
-          items: [
             { label: t('dashboard', 'profile_label_age_range'), value: ageRange },
             { label: t('biodata', 'partner_height_range'), value: heightRange(biodata.partner_height_cm_min, biodata.partner_height_cm_max) },
             { label: t('biodata', 'partner_complexion'), value: ev(biodata.partner_complexion) },
@@ -864,17 +854,17 @@ export default function ProfileShow({
                       return (
                         <>
                           <div className="mt-1 flex items-center gap-3">
-                            <p className="shrink-0 font-mono text-sm font-extrabold tracking-wide text-slate-900">{profile.registration_id}</p>
+                            <p className="shrink-0 font-mono text-sm font-extrabold leading-none tracking-wide text-slate-900">{profile.registration_id}</p>
                             {pct > 0 && (
-                              <>
-                                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${t('dashboard', 'profile_complete_bio')}: ${pct}%`}>
+                              <div className="min-w-0 flex-1">
+                                <p className={`text-right text-xs font-extrabold leading-none tabular-nums ${tone.text}`}>{pct}%</p>
+                                <div className="mt-0.5 h-2 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${t('dashboard', 'profile_complete_bio')}: ${pct}%`}>
                                   <div className={`h-full rounded-full bg-gradient-to-r ${tone.bar}`} style={{ width: `${pct}%`, transition: 'width 0.9s cubic-bezier(.2,.8,.2,1)' }} />
                                 </div>
-                                <span className={`shrink-0 text-sm font-extrabold tabular-nums ${tone.text}`}>{pct}%</span>
-                              </>
+                                <p className="mt-0.5 text-right text-xs font-semibold leading-none text-slate-500">{t('dashboard', 'profile_complete_bio')}</p>
+                              </div>
                             )}
                           </div>
-                          {pct > 0 && <p className="mt-0.5 text-right text-xs font-semibold text-slate-500">{t('dashboard', 'profile_complete_bio')}</p>}
                         </>
                       )
                     })()}

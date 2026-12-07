@@ -41,10 +41,26 @@ class BiodataWizardController extends Controller
 
     private const PHOTO_STEP = 10;
 
+    /**
+     * Steps whose questions are shown on another step's page (the 10 completion
+     * sections stay intact; only the form is combined):
+     *   3 Religion + 5 Lifestyle → "Religion & Lifestyle"
+     *   7 Marriage + 8 Partner   → "Marriage & Expectations"
+     */
+    private const MERGED = [3 => [5], 7 => [8]];
+    private const HIDDEN = [5, 8];
+
     public function show(int $step = 1): Response|RedirectResponse
     {
         if (!array_key_exists($step, self::STEPS)) {
             return redirect()->route('biodata.wizard', ['step' => 1]);
+        }
+        if (in_array($step, self::HIDDEN, true)) {
+            foreach (self::MERGED as $parent => $children) {
+                if (in_array($step, $children, true)) {
+                    return redirect()->route('biodata.wizard', ['step' => $parent]);
+                }
+            }
         }
 
         /** @var Registration $user */
@@ -73,6 +89,7 @@ class BiodataWizardController extends Controller
         return Inertia::render('Biodata/Wizard', [
             'step'    => $step,
             'steps'   => self::STEPS,
+            'hiddenSteps' => self::HIDDEN,
             'biodata' => $biodataData,
             'user'    => [
                 'name'   => $user->name,
@@ -86,10 +103,13 @@ class BiodataWizardController extends Controller
             'customFields' => $this->fields->customWizardFields(),
             // Admin field-control overlay for built-in fields on THIS step (active /
             // required / label / placeholder / helper). Empty when registry unseeded.
-            'fieldControl' => $this->fields->controlMapForStep($step, [
-                'gender'        => $user->gender,
-                'platform_mode' => $user->platform_mode,
-            ]),
+            'fieldControl' => array_merge(...array_map(
+                fn (int $st) => $this->fields->controlMapForStep($st, [
+                    'gender'        => $user->gender,
+                    'platform_mode' => $user->platform_mode,
+                ]),
+                [$step, ...(self::MERGED[$step] ?? [])],
+            )),
             ...$photoData,
         ]);
     }
@@ -151,9 +171,13 @@ class BiodataWizardController extends Controller
         $isDraft = $request->boolean('save_draft');
 
         // Draft → lenient (everything optional). Continue / Submit → enforce this step's required fields.
-        $rules = $this->baseRulesForStep($step, $user->gender ?? 'male');
+        $stepGroup = [$step, ...(self::MERGED[$step] ?? [])];
+        $rules = [];
+        foreach ($stepGroup as $st) {
+            $rules = array_merge($rules, $this->baseRulesForStep($st, $user->gender ?? 'male'));
+        }
         if (! $isDraft) {
-            $required = $this->requiredForStep($step);
+            $required = array_merge(...array_map(fn (int $st) => $this->requiredForStep($st), $stepGroup));
 
             // Prayer practice is only relevant (and only shown) for Muslims.
             if ($step === 3) {
@@ -193,10 +217,13 @@ class BiodataWizardController extends Controller
             // admin deactivated/hid is dropped from required (and never blocks save);
             // a field the admin marked required is enforced. Only touches fields this
             // step already handles, and is a no-op when the registry is unseeded.
-            $control = $this->fields->controlMapForStep($step, [
-                'gender'        => $user->gender ?? null,
-                'platform_mode' => $user->platform_mode ?? null,
-            ]);
+            $control = array_merge(...array_map(
+                fn (int $st) => $this->fields->controlMapForStep($st, [
+                    'gender'        => $user->gender ?? null,
+                    'platform_mode' => $user->platform_mode ?? null,
+                ]),
+                $stepGroup,
+            ));
             foreach ($control as $column => $c) {
                 if (! array_key_exists($column, $rules)) {
                     continue; // not a field this step renders/validates — leave alone
@@ -287,7 +314,9 @@ class BiodataWizardController extends Controller
         $biodata->fill($validated);
 
         // Persist admin-defined custom fields for this step into custom_fields JSON.
-        $this->persistCustomFields($request, $biodata, $step, $isDraft);
+        foreach ($stepGroup as $st) {
+            $this->persistCustomFields($request, $biodata, $st, $isDraft);
+        }
 
         // Final submit: enforce that every required content section is complete.
         if ($step === self::PHOTO_STEP && ! $isDraft) {
@@ -316,6 +345,9 @@ class BiodataWizardController extends Controller
         }
 
         $nextStep = $step + 1;
+        while (in_array($nextStep, self::HIDDEN, true)) {
+            $nextStep++;
+        }
 
         if ($nextStep > count(self::STEPS)) {
             return redirect()->route('dashboard')->with('success', __('biodata.submitted'));
