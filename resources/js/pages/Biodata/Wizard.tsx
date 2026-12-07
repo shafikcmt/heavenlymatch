@@ -950,7 +950,7 @@ function BiodataReview({ data, user, onEdit }: {
                       !(reviewHas(data.current_district) || reviewHas(data.residing_city) || reviewHas(data.current_division))
   const relMissing  = !reviewHas(data.religion) || (isMuslim && !reviewHas(data.prayers_info))
   const eduMissing  = !reviewHas(data.highest_qualification) || !reviewHas(data.occupation)
-  const famMissing  = !reviewHas(data.father_profession) || !reviewHas(data.mother_profession) || !reviewHas(data.family_type)
+  const famMissing  = !reviewHas(data.father_profession) || !reviewHas(data.mother_profession)
   const marMissing  = !reviewHas(data.residence_after_marriage)
   const partMissing = !reviewHas(data.partner_age_min) || !reviewHas(data.partner_age_max) ||
                       !reviewHas(data.partner_education) || !reviewHas(data.partner_division)
@@ -1094,7 +1094,6 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('mother_alive')} value={yesNo(data.mother_alive)} />
           <ReviewRow label={tl('brothers')} value={reviewHas(data.brothers) ? String(data.brothers) : undefined} />
           <ReviewRow label={tl('sisters')} value={reviewHas(data.sisters) ? String(data.sisters) : undefined} />
-          <ReviewRow label={tl('family_type')} value={reviewHas(data.family_type) ? enumLabel('family_type', data.family_type) : undefined} required />
           <ReviewRow label={tl('family_financial_status')} value={reviewHas(data.family_financial_status) ? enumLabel('family_financial_status', data.family_financial_status) : undefined} />
           <ReviewRow label={tl('home_ownership')} value={reviewHas(data.home_ownership) ? enumLabel('home_ownership', data.home_ownership) : undefined} />
           <ReviewRow label={tl('family_details')} value={data.family_details} full />
@@ -2579,17 +2578,18 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 )}
 
                 <SectionLabel>{t('biodata', 'wz_sec_family_bg')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {fcVisible('family_type') && (
-                    <SearchableSelect
-                      label={fcLabel('family_type', t('biodata', 'family_type'))}
-                      value={data.family_type ?? ''}
-                      onChange={v => setData('family_type', v as never)}
-                      options={familyTypeOpts}
-                      error={errors.family_type}
-                      required={fcRequired('family_type')}
-                    />
-                  )}
+
+                <WizardTextarea
+                  label={`${t('biodata', 'family_assets_details')} (${t('common', 'optional')})`}
+                  value={(data.family_assets_details as string) ?? ''}
+                  onChange={v => setData('family_assets_details', v as never)}
+                  error={errors.family_assets_details}
+                  placeholder={t('biodata', 'family_assets_details_ph')}
+                  rows={3}
+                  maxLength={1000}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('family_financial_status') && (
                     <SearchableSelect
                       label={fcLabel('family_financial_status', t('biodata', 'family_financial_status'))}
@@ -2608,38 +2608,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     error={errors.home_ownership}
                   />
                 </div>
-
-                <Input
-                  label={`${t('biodata', 'uncle_profession')} (${t('common', 'optional')})`}
-                  value={data.uncle_profession ?? ''}
-                  onChange={e => setData('uncle_profession', e.target.value as never)}
-                  error={errors.uncle_profession}
-                  placeholder={t('biodata', 'uncle_profession_ph')}
-                />
-                <SuggestChips options={PROFESSION_HINTS} value={data.uncle_profession as string} onPick={v => setData('uncle_profession', v as never)} />
-
-                {fcVisible('family_details') && (
-                  <WizardTextarea
-                    label={fcLabel('family_details', t('biodata', 'family_details'))}
-                    required={fcRequired('family_details')}
-                    value={(data.family_details as string) ?? ''}
-                    onChange={v => setData('family_details', v as never)}
-                    error={errors.family_details}
-                    placeholder={t('biodata', 'wz_ph_family_bg')}
-                    rows={3}
-                    assist={{ field: 'family_details', mode: user.mode, gender: user.gender }}
-                  />
-                )}
-
-                <WizardTextarea
-                  label={`${t('biodata', 'family_assets_details')} (${t('common', 'optional')})`}
-                  value={(data.family_assets_details as string) ?? ''}
-                  onChange={v => setData('family_assets_details', v as never)}
-                  error={errors.family_assets_details}
-                  placeholder={t('biodata', 'family_assets_details_ph')}
-                  rows={2}
-                  maxLength={1000}
-                />
               </>
             )}
 

@@ -567,7 +567,7 @@ return [
 
     'uncle_profession'         => 'চাচা / মামার পেশা',
     'uncle_profession_ph'      => 'যেমন: ডাক্তার, ব্যবসায়ী',
-    'family_assets_details'    => 'পারিবারিক সম্পদ',
+    'family_assets_details'    => 'পারিবারিক অর্থনৈতিক বিবরণ',
     'family_assets_details_ph' => 'জমি, বাড়ি, ব্যবসা সংক্ষেপে (ঐচ্ছিক)',
 
     'marriage_thoughts_section'  => 'এই বিবাহ সম্পর্কে',
