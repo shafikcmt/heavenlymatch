@@ -507,8 +507,11 @@ export default function ProfileShow({
         {
           id: 'education', icon: GraduationCap, title: t('dashboard', 'profile_section_education'),
           items: [
-            { label: t('biodata', 'education_system'), value: eduSystemLabel },
-            { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
+            // The table below already tells the story; keep these two only for legacy data without records.
+            ...(eduRecords.some(r => r.level) ? [] : [
+              { label: t('biodata', 'education_system'), value: eduSystemLabel },
+              { label: t('dashboard', 'profile_label_qual'), value: eduLevelLabel(biodata.highest_qualification) },
+            ]),
             // Reference layout: one table, level on the left and points on the right.
             ...(eduRecords.some(r => r.level) || (biodata.education_extra ?? []).length > 0
               ? [{ label: '', wide: true, node: <EducationAll system={biodata.education_medium} records={eduRecords} extra={biodata.education_extra} variant="biodata" /> }]

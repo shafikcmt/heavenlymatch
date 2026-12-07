@@ -62,14 +62,12 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
   const bio = variant === 'biodata'
 
   return (
-    <div className="space-y-2">
+    <div className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
       {rows.map((r, i) => {
         const yr = yearOf(r)
         return (
           <div key={`${r.level}-${i}`}
-            className={bio
-              ? 'rounded-xl border border-[#e3d9f2] border-l-[3px] border-l-[#5b2d8e] bg-[#faf8fd] px-3.5 py-2.5'
-              : 'rounded-xl border border-slate-200 border-l-[3px] border-l-primary-500 bg-slate-50/60 px-3.5 py-2.5'}>
+            className={`px-3.5 py-2.5 ${bio ? 'bg-[#faf8fd]' : 'bg-slate-50/60'}`}>
             <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#5b2d8e]' : 'text-slate-800'}`}>
               {levelName(r.level!)}
               {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}
