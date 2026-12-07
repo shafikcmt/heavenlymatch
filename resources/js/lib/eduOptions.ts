@@ -140,6 +140,21 @@ export function autoMilestones(levels: { value: string; rank: number }[], highes
     .map(l => l.value)
 }
 
+/** Diploma can replace the HSC-equivalent step (SSC → Diploma instead of SSC → HSC). */
+export const ALT_SWAP: Record<string, Record<string, string>> = {
+  general: { hsc: 'diploma', diploma: 'hsc' },
+  english_medium: { a_level: 'diploma', diploma: 'a_level' },
+}
+
+/** Apply the user's HSC↔Diploma choice (a saved non-highest diploma record) to the generated level list. */
+export function withAlt(system: string, wanted: string[], records: { level?: string }[], highest: string): string[] {
+  const swap = ALT_SWAP[system]
+  if (!swap || highest === 'diploma' || wanted.includes('diploma')) return wanted
+  const base = swap.diploma!
+  if (!wanted.includes(base) || !records.some(r => r.level === 'diploma')) return wanted
+  return wanted.map(l => (l === base ? 'diploma' : l))
+}
+
 export function yearOptions(current: boolean): number[] {
   const now = new Date().getFullYear()
   const from = current ? now + 6 : now
