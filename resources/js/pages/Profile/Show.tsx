@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import SiblingCards, { hasSiblings, type SiblingView } from '@/components/profile/SiblingCards'
 import { EducationAll } from '@/components/profile/EducationRecords'
 import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
@@ -128,6 +129,8 @@ interface BiodataDetail {
   mother_profession?: string
   uncle_profession?: string
   family_type?: string
+  brothers_details?: SiblingView[]
+  sisters_details?: SiblingView[]
   brothers?: number
   sisters?: number
   family_financial_status?: string
@@ -537,6 +540,9 @@ export default function ProfileShow({
             { label: t('biodata', 'uncle_profession'), value: ev(biodata.uncle_profession) },
             { label: t('dashboard', 'profile_label_brothers'), value: biodata.brothers ?? null },
             { label: t('dashboard', 'profile_label_sisters'), value: biodata.sisters ?? null },
+            ...(hasSiblings(biodata.brothers_details, biodata.sisters_details)
+              ? [{ label: '', wide: true, node: <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} variant="biodata" /> }]
+              : []),
             { label: t('biodata', 'family_financial_status'), value: ev(biodata.family_financial_status) },
             { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
