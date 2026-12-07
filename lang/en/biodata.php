@@ -575,7 +575,7 @@ return [
     // Step 6 — family extras
     'uncle_profession'         => "Uncle's / Maternal Uncle's Profession",
     'uncle_profession_ph'      => 'e.g. Doctor, Businessman',
-    'family_assets_details'    => 'Family Assets',
+    'family_assets_details'    => 'Family Economic Details',
     'family_assets_details_ph' => 'Briefly describe land, home, business (optional)',
 
     // Step 7 — marriage thoughts + conditionals
