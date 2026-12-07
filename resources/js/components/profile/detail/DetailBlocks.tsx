@@ -121,16 +121,14 @@ export function ScoreRing({ value, label }: { value: number; label: string }) {
       : { bar: 'from-rose-400 to-rose-600', text: 'text-rose-700' }
   return (
     <div className="-mt-1.5 w-full" role="img" aria-label={`${label}: ${pct}%`}>
+      <p className={`mb-0.5 text-right text-sm font-extrabold leading-none tabular-nums ${tone.text}`}>{pct}%</p>
       <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
         <div
           className={`h-full rounded-full bg-gradient-to-r ${tone.bar}`}
           style={{ width: `${pct}%`, transition: 'width 0.9s cubic-bezier(.2,.8,.2,1)' }}
         />
       </div>
-      <div className="mt-1 flex flex-col items-end leading-tight">
-        <span className={`text-sm font-extrabold tabular-nums ${tone.text}`}>{pct}%</span>
-        <span className="text-xs font-semibold text-slate-500">{label}</span>
-      </div>
+      <p className="mt-1 text-right text-xs font-semibold leading-tight text-slate-500">{label}</p>
     </div>
   )
 }
