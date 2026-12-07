@@ -482,7 +482,7 @@ class BiodataWizardController extends Controller
             4  => ['highest_qualification', 'occupation'],
             5  => [], // physical fields enforced in step 1 now; lifestyle is optional
 
-            6  => ['father_profession', 'mother_profession'],
+            6  => ['father_profession', 'mother_profession', 'family_assets_details'],
             7  => ['residence_after_marriage'],
             8  => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
             9  => ['contact_privacy'],
