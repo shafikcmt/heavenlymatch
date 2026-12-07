@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 
@@ -99,7 +100,7 @@ export default function PhoneNumberInput({ label, value, onChange, error, requir
       {/* One bordered box, label inside — same look and height as <Input>. */}
       <div
         className={cn(
-          'flex min-h-[3.25rem] flex-col justify-center rounded-xl border bg-white px-4 py-1.5 shadow-sm transition-colors',
+          'flex min-h-[3.5rem] flex-col justify-center rounded-xl border bg-white px-4 py-1.5 shadow-sm transition-colors',
           'focus-within:ring-2',
           inlineError
             ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-500/20'
@@ -111,17 +112,20 @@ export default function PhoneNumberInput({ label, value, onChange, error, requir
           {required && <span className="ml-0.5 text-primary-500">*</span>}
           {optional && <span className="ml-1">({t('common', 'optional')})</span>}
         </span>
-        <div className="mt-0.5 flex items-center gap-2">
-          <select
-            aria-label="Country code"
-            value={dial}
-            onChange={e => { setDial(e.target.value); emit(e.target.value, local) }}
-            className="shrink-0 cursor-pointer rounded-md border-0 bg-slate-100 py-0.5 pl-1.5 pr-5 text-sm text-slate-900 focus:outline-none focus:ring-0"
-          >
-            {COUNTRIES.map(c => (
-              <option key={c.code} value={c.dial}>{c.flag} {c.dial}</option>
-            ))}
-          </select>
+        <div className="mt-1 flex items-center gap-2.5">
+          <div className="relative shrink-0">
+            <select
+              aria-label="Country code"
+              value={dial}
+              onChange={e => { setDial(e.target.value); emit(e.target.value, local) }}
+              className="h-9 cursor-pointer appearance-none rounded-lg border-0 bg-slate-100 py-0 pl-2.5 pr-7 text-[15px] font-medium text-slate-900 focus:outline-none focus:ring-0"
+            >
+              {COUNTRIES.map(c => (
+                <option key={c.code} value={c.dial}>{c.flag} {c.dial}</option>
+              ))}
+            </select>
+            <ChevronDown size={15} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          </div>
           <input
             type="tel"
             inputMode="numeric"
@@ -130,7 +134,7 @@ export default function PhoneNumberInput({ label, value, onChange, error, requir
             onBlur={() => setTouched(true)}
             placeholder={placeholder}
             aria-invalid={!!inlineError}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
           />
         </div>
       </div>
