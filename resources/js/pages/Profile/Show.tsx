@@ -538,10 +538,8 @@ export default function ProfileShow({
             { label: t('biodata', 'mother_profession'), value: ev(biodata.mother_profession) },
             { label: t('dashboard', 'profile_label_family_type'), value: ev(biodata.family_type) },
             { label: t('biodata', 'uncle_profession'), value: ev(biodata.uncle_profession) },
-            { label: t('dashboard', 'profile_label_brothers'), value: biodata.brothers ?? null },
-            { label: t('dashboard', 'profile_label_sisters'), value: biodata.sisters ?? null },
-            ...(hasSiblings(biodata.brothers_details, biodata.sisters_details)
-              ? [{ label: '', wide: true, node: <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} variant="biodata" /> }]
+            ...(hasSiblings(biodata.brothers_details, biodata.sisters_details, biodata.brothers, biodata.sisters)
+              ? [{ label: '', wide: true, node: <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} brotherCount={biodata.brothers} sisterCount={biodata.sisters} variant="biodata" /> }]
               : []),
             { label: t('biodata', 'family_financial_status'), value: ev(biodata.family_financial_status) },
             { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },

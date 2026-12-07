@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { toBnDigits } from '@/lib/eduOptions'
 
 export interface SiblingView {
   position?: string; marital_status?: string; education?: string; profession?: string; note?: string
@@ -8,8 +9,9 @@ export interface SiblingView {
 const has = (s: SiblingView) => !!(s.position || s.marital_status || s.education || s.profession || s.note)
 
 /** Brothers / sisters as modern cards: "Elder brother · Unmarried", then Education / Profession / Note. */
-export default function SiblingCards({ brothers, sisters, variant = 'plain' }: {
-  brothers?: SiblingView[] | null; sisters?: SiblingView[] | null; variant?: 'plain' | 'biodata'
+export default function SiblingCards({ brothers, sisters, brotherCount, sisterCount, variant = 'plain' }: {
+  brothers?: SiblingView[] | null; sisters?: SiblingView[] | null
+  brotherCount?: number | string | null; sisterCount?: number | string | null; variant?: 'plain' | 'biodata'
 }) {
   const { locale } = useTranslation()
   const bn = locale === 'bn'
@@ -27,15 +29,19 @@ export default function SiblingCards({ brothers, sisters, variant = 'plain' }: {
     return `${male ? lab('Brother', 'ভাই') : lab('Sister', 'বোন')} ${bn ? ['১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'][i] ?? i + 1 : i + 1}`
   }
 
-  const group = (list: SiblingView[] | null | undefined, male: boolean) => {
+  const group = (list: SiblingView[] | null | undefined, male: boolean, countRaw: number | string | null | undefined) => {
     const rows = (Array.isArray(list) ? list : []).filter(has)
-    if (rows.length === 0) return null
+    const known = countRaw !== null && countRaw !== undefined && countRaw !== ''
+    if (!known && rows.length === 0) return null
+    const n = known ? Number(countRaw) || 0 : rows.length
+    const noun = male ? lab(n === 1 ? 'brother' : 'brothers', 'ভাই') : lab(n === 1 ? 'sister' : 'sisters', 'বোন')
+    const tag = n === 0 ? (male ? lab('No brother', 'ভাই নেই') : lab('No sister', 'বোন নেই')) : `${bn ? toBnDigits(n) : n} ${noun}`
     return (
       <div>
         <p className={`mb-1.5 flex items-center gap-1.5 text-[13px] font-bold ${bio ? 'text-[#5b2d8e]' : 'text-slate-700'}`}>
-          <Users size={14} /> {male ? lab('Brothers', 'ভাইদের তথ্য') : lab('Sisters', 'বোনদের তথ্য')}
+          <Users size={14} /> {male ? lab('Brothers', 'ভাইদের তথ্য') : lab('Sisters', 'বোনদের তথ্য')} – {tag}
         </p>
-        <div className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
+        {rows.length > 0 && <div className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
           {rows.map((s, i) => {
             const m = s.marital_status ? (marital[s.marital_status]?.[bn ? 1 : 0] ?? s.marital_status) : ''
             const lines: Array<[string, string]> = ([
@@ -62,15 +68,15 @@ export default function SiblingCards({ brothers, sisters, variant = 'plain' }: {
               </div>
             )
           })}
-        </div>
+        </div>}
       </div>
     )
   }
 
-  const b = group(brothers, true), s = group(sisters, false)
+  const b = group(brothers, true, brotherCount), s = group(sisters, false, sisterCount)
   if (!b && !s) return null
   return <div className="space-y-3">{b}{s}</div>
 }
 
-export const hasSiblings = (a?: SiblingView[] | null, b?: SiblingView[] | null) =>
-  [a, b].some(l => Array.isArray(l) && l.some(has))
+export const hasSiblings = (a?: SiblingView[] | null, b?: SiblingView[] | null, nb?: unknown, ns?: unknown) =>
+  [a, b].some(l => Array.isArray(l) && l.some(has)) || [nb, ns].some(n => n !== null && n !== undefined && n !== '')

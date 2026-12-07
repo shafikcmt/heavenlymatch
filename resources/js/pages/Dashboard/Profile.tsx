@@ -506,13 +506,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <Row label={t('biodata', 'mother_name')} value={biodata.mother_name} />
                   <BoolRow label={t('biodata', 'mother_alive')} value={biodata.mother_alive} />
                   <Row label={t('biodata', 'mother_profession')} value={biodata.mother_profession} />
-                  {!isEmpty(biodata.brothers) && (
-                    <Row label={t('biodata', 'brothers')} value={biodata.brothers} />
-                  )}
-                  {!isEmpty(biodata.sisters) && (
-                    <Row label={t('biodata', 'sisters')} value={biodata.sisters} />
-                  )}
-                  <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} />
+                  <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} brotherCount={biodata.brothers} sisterCount={biodata.sisters} />
                   <Row label={t('biodata', 'family_financial_status')} value={enumT(biodata.family_financial_status, { lower: 'finance_lower', lower_middle: 'finance_lower_middle', middle: 'finance_middle', upper_middle: 'finance_upper_middle', upper: 'finance_upper' })} />
                   <Row label={t('biodata', 'home_ownership')} value={enumT(biodata.home_ownership, { own_house: 'home_own_house', rented: 'home_rented', family_house: 'home_family_house' })} />
                   <Row label={t('biodata', 'family_religious_condition')} value={biodata.family_religious_condition} />
