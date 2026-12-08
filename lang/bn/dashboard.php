@@ -504,4 +504,9 @@ return [
     'contact_hist_empty' => 'এখনো কিছু নেই',
     'contact_hist_mine_empty_desc' => 'যাদের যোগাযোগ আপনি দেখবেন তাদের এখানে দেখা যাবে।',
     'contact_hist_viewers_empty_desc' => 'কেউ আপনার যোগাযোগ দেখলে এখানে দেখতে পাবেন।',
+    'contact_group_self' => 'প্রোফাইল পরিচালনাকারী',
+    'contact_group_guardian' => 'অভিভাবক',
+    'contact_locked' => 'ঝাপসা — প্রোফাইলধারী এটি শেয়ার করেননি',
+    'contact_guardian_whatsapp' => 'অভিভাবকের হোয়াটসঅ্যাপ',
+    'contact_guardian_email' => 'অভিভাবকের ইমেইল',
 ];

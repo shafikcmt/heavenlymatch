@@ -7,7 +7,8 @@ import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/utils'
 
 export interface ContactQuota { limit: number; used: number; unlimited: boolean; remaining: number | null }
-interface Contact { key: string; value: string; kind: 'phone' | 'whatsapp' | 'email' }
+interface Contact { key: string; value: string; kind: 'phone' | 'whatsapp' | 'email'; locked?: boolean }
+interface Group { owner: 'self' | 'guardian'; title: string | null; subtitle: string | null; locked: boolean; contacts: Contact[] }
 
 const csrf = () => decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
 
@@ -21,7 +22,7 @@ export default function ContactButton({
   const { t } = useTranslation()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
-  const [data, setData] = useState<{ name: string; contacts: Contact[]; quota: ContactQuota } | null>(null)
+  const [data, setData] = useState<{ name: string; groups: Group[]; quota: ContactQuota } | null>(null)
 
   const open = async () => {
     if (!quota) { router.visit(route('upgrade.plans')); return }
@@ -62,21 +63,38 @@ export default function ContactButton({
               <button onClick={() => setData(null)} aria-label={t('common', 'close')} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
             </div>
             <p className="mb-3 text-sm font-semibold text-slate-800">{data.name}</p>
-            {data.contacts.length === 0 ? (
+            {data.groups.length === 0 ? (
               <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
             ) : (
-              <ul className="space-y-2">
-                {data.contacts.map(c => (
-                  <li key={c.key} className="flex items-center gap-3 rounded-xl border border-[#cdbfe6] p-3">
-                    <span className="text-[#5b2d8e]">{icon(c.kind)}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[11px] font-medium text-[#5b2d8e]">{t('dashboard', `contact_${c.key}`)}</div>
-                      <a href={href(c)} className="block truncate text-[15px] font-bold text-slate-900">{c.value}</a>
+              <div className="max-h-[60vh] space-y-4 overflow-y-auto">
+                {data.groups.map(g => (
+                  <div key={g.owner}>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                        {t('dashboard', g.owner === 'self' ? 'contact_group_self' : 'contact_group_guardian')}
+                        {g.title && <span className="ml-1 normal-case tracking-normal text-slate-800">· {g.title}{g.subtitle ? ` (${g.subtitle})` : ''}</span>}
+                      </p>
+                      {g.locked && <span className="flex shrink-0 items-center gap-1 text-[11px] text-slate-400"><Lock size={11} />{t('dashboard', 'contact_locked')}</span>}
                     </div>
-                    <button onClick={() => copy(c.value)} aria-label={t('dashboard', 'contact_copy')} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Copy size={16} /></button>
-                  </li>
+                    <ul className="space-y-2">
+                      {g.contacts.map(c => (
+                        <li key={c.key} className={cn('flex items-center gap-3 rounded-xl border p-3', c.locked ? 'border-slate-200 bg-slate-50' : 'border-[#cdbfe6]')}>
+                          <span className={c.locked ? 'text-slate-400' : 'text-[#5b2d8e]'}>{icon(c.kind)}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className={cn('text-[11px] font-medium', c.locked ? 'text-slate-400' : 'text-[#5b2d8e]')}>{t('dashboard', `contact_${c.key}`)}</div>
+                            {c.locked
+                              ? <span className="block select-none truncate text-[15px] font-bold text-slate-500 blur-[5px]" aria-hidden>{c.value}</span>
+                              : <a href={href(c)} className="block truncate text-[15px] font-bold text-slate-900">{c.value}</a>}
+                          </div>
+                          {c.locked
+                            ? <Lock size={16} className="text-slate-400" />
+                            : <button onClick={() => copy(c.value)} aria-label={t('dashboard', 'contact_copy')} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Copy size={16} /></button>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
             <p className={cn('mt-3 text-center text-xs', data.quota.unlimited ? 'text-emerald-600' : 'text-slate-500')}>
               {data.quota.unlimited

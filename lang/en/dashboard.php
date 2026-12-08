@@ -504,4 +504,9 @@ return [
     'contact_hist_empty' => 'Nothing here yet',
     'contact_hist_mine_empty_desc' => 'Profiles whose contact you view will be listed here.',
     'contact_hist_viewers_empty_desc' => 'When someone views your contact details, you will see them here.',
+    'contact_group_self' => 'Profile manager',
+    'contact_group_guardian' => 'Guardian',
+    'contact_locked' => 'Hidden — not shared by the member',
+    'contact_guardian_whatsapp' => 'Guardian WhatsApp',
+    'contact_guardian_email' => 'Guardian email',
 ];

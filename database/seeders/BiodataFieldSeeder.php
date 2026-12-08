@@ -418,7 +418,7 @@ class BiodataFieldSeeder extends Seeder
                         ['value' => 'request_only', 'label' => 'On Request'],
                         ['value' => 'matches_only', 'label' => 'Matches Only'],
                     ]],
-                    ['field_key' => 'contact_person_name', 'model_column' => 'contact_person_name', 'label_en' => 'Contact Person Name', 'label_bn' => 'যোগাযোগকারীর নাম', 'is_private' => true, 'show_in_profile' => false],
+                    ['field_key' => 'contact_person_name', 'model_column' => 'contact_person_name', 'label_en' => 'Profile Manager Name', 'label_bn' => 'প্রোফাইল পরিচালনাকারীর নাম', 'is_private' => true, 'show_in_profile' => false],
                     ['field_key' => 'guardian_name', 'model_column' => 'guardian_name', 'label_en' => 'Guardian Name', 'label_bn' => 'অভিভাবকের নাম', 'is_private' => true, 'show_in_profile' => false],
                     ['field_key' => 'guardian_mobile', 'model_column' => 'guardian_mobile', 'label_en' => 'Guardian Mobile', 'label_bn' => 'অভিভাবকের মোবাইল', 'input_type' => 'phone', 'is_private' => true, 'show_in_profile' => false],
                     ['field_key' => 'guardian_relationship', 'model_column' => 'guardian_relationship', 'label_en' => 'Guardian Relationship', 'label_bn' => 'অভিভাবকের সম্পর্ক', 'show_in_profile' => false],

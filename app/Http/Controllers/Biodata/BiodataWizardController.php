@@ -534,7 +534,7 @@ class BiodataWizardController extends Controller
             6  => ['father_profession', 'mother_profession', 'family_assets_details'],
             7  => ['residence_after_marriage'],
             8  => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
-            9  => ['contact_privacy'],
+            9  => ['contact_with'],
             default => [],
         };
     }
@@ -778,7 +778,7 @@ class BiodataWizardController extends Controller
                 'guardian_email'        => ['nullable', 'email', 'max:100'],
                 'guardian_whatsapp'     => ['nullable', 'string', 'max:20'],
                 'whatsapp_number'       => ['nullable', 'string', 'max:20'],
-                'contact_privacy'       => ['nullable', 'in:private,request_only,matches_only'],
+                'contact_with'          => ['nullable', 'in:self,guardian,both'],
                 'biodata_visibility'    => ['nullable', 'in:public,private,admin_approved_only'],
                 'allow_shortlist'       => ['nullable', 'boolean'],
                 'allow_contact_request' => ['nullable', 'boolean'],
