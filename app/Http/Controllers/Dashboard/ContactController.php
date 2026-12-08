@@ -82,6 +82,7 @@ class ContactController extends Controller
                 'contacts' => array_values(array_filter([
                     $item('phone', $profile->mobile_number, 'phone', $showSelf),
                     $item('whatsapp', $bio?->whatsapp_number, 'whatsapp', $showSelf),
+                    $item('email', $profile->email, 'email', $showSelf),
                 ])),
             ],
             [
@@ -92,7 +93,6 @@ class ContactController extends Controller
                 'contacts' => array_values(array_filter([
                     $item('guardian_phone', $bio?->guardian_mobile, 'phone', $showGuardian),
                     $item('guardian_whatsapp', $bio?->guardian_whatsapp, 'whatsapp', $showGuardian),
-                    $item('guardian_email', $bio?->guardian_email, 'email', $showGuardian),
                 ])),
             ],
         ];

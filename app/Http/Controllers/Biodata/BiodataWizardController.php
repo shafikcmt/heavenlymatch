@@ -534,7 +534,7 @@ class BiodataWizardController extends Controller
             6  => ['father_profession', 'mother_profession', 'family_assets_details'],
             7  => ['residence_after_marriage'],
             8  => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
-            9  => ['contact_with'],
+            9  => ['contact_with', 'contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp'],
             default => [],
         };
     }

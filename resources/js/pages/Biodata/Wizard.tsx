@@ -1151,7 +1151,6 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('guardian_name')} value={data.guardian_name} />
           <ReviewRow label={tl('guardian_relationship')} value={data.guardian_relationship} />
           <ReviewRow label={tl('guardian_mobile')} value={data.guardian_mobile} />
-          <ReviewRow label={tl('guardian_email')} value={data.guardian_email} />
           <ReviewRow label={tl('guardian_whatsapp')} value={data.guardian_whatsapp} />
           <ReviewRow label={tl('whatsapp_number')} value={data.whatsapp_number} />
           <ReviewRow label={tl('contact_with_q')} value={reviewHas(data.contact_with) ? t('biodata', `contact_with_${data.contact_with}`) : undefined} required />
@@ -1177,7 +1176,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   // ── Admin field-control overlay (built-in fields) ────────────────────────────
   // Safe fallbacks: a field absent from the map keeps its hardcoded behaviour.
   const fcVisible  = (col: string) => fieldControl[col]?.visible !== false
-  const fcRequired = (col: string) => fieldControl[col]?.required === true
+  // Contact step: every contact field is mandatory.
+  const CONTACT_REQUIRED = ['contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp']
+  const fcRequired = (col: string) => CONTACT_REQUIRED.includes(col) || fieldControl[col]?.required === true
   const fcLabel    = (col: string, fallback: string) => fieldControl[col]?.label || fallback
   // Label with an "(Optional)" suffix unless the admin marked it required.
   const fcFieldLabel = (col: string, fallback: string) =>
@@ -2970,12 +2971,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 9: Contact & Privacy ── */}
             {step === 9 && (
               <>
-                <div className="rounded-xl bg-primary-50 border border-primary-100 px-4 py-3 text-sm text-primary-700">
-                  {t('biodata', 'contact_intro')}
-                </div>
-
                 <SectionLabel>{t('biodata', 'owner_contact_section')}</SectionLabel>
-                <p className="-mt-2 text-xs text-slate-500">{t('biodata', 'owner_contact_hint')}</p>
                 <div className="grid grid-cols-1 gap-4">
                   {fcVisible('contact_person_name') && (
                     <Input
@@ -3038,17 +3034,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('guardian_email') && (
-                    <Input
-                      label={fcFieldLabel('guardian_email', t('biodata', 'guardian_email'))}
-                      required={fcRequired('guardian_email')}
-                      type="email"
-                      value={data.guardian_email ?? ''}
-                      onChange={e => setData('guardian_email', e.target.value as never)}
-                      error={errors.guardian_email}
-                      placeholder={fieldControl['guardian_email']?.placeholder || 'guardian@example.com'}
-                    />
-                  )}
                   {fcVisible('guardian_whatsapp') && (
                     <PhoneNumberInput
                       label={fcLabel('guardian_whatsapp', t('biodata', 'guardian_whatsapp'))}
@@ -3064,14 +3049,10 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
                 <SectionLabel>{t('biodata', 'contact_with_section')}</SectionLabel>
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-slate-700">{t('biodata', 'contact_with_q')} <span className="text-red-500">*</span></p>
                   {(['self', 'guardian', 'both'] as const).map(v => (
-                    <label key={v} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors', data.contact_with === v ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300')}>
-                      <input type="radio" name="contact_with" value={v} checked={data.contact_with === v} onChange={() => setData('contact_with', v as never)} className="mt-1 h-4 w-4 accent-primary-600" />
-                      <span>
-                        <span className="block text-sm font-semibold text-slate-900">{t('biodata', `contact_with_${v}`)}</span>
-                        <span className="block text-xs text-slate-500">{t('biodata', `contact_with_${v}_desc`)}</span>
-                      </span>
+                    <label key={v} className={cn('flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors', data.contact_with === v ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300')}>
+                      <input type="radio" name="contact_with" value={v} checked={data.contact_with === v} onChange={() => setData('contact_with', v as never)} className="h-4 w-4 accent-primary-600" />
+                      <span className="text-sm font-semibold text-slate-900">{t('biodata', `contact_with_${v}`)}</span>
                     </label>
                   ))}
                   {errors.contact_with && <p className="text-xs text-red-600">{errors.contact_with}</p>}
@@ -3090,7 +3071,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">{t('biodata', 'contact_privacy_note')}</p>
 
                 {(fcVisible('allow_shortlist') || fcVisible('allow_contact_request')) && (
                   <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
