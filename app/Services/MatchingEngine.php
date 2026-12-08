@@ -60,7 +60,7 @@ class MatchingEngine implements MatchingScorerInterface
      * Loads all candidates into PHP memory; fine for ≤ 5 000 profiles.
      * The nightly job uses chunkById to stay within shared-hosting limits.
      */
-    public function topMatches(Biodata $seekerBio, int $limit = 20): Collection
+    public function topMatches(Biodata $seekerBio, int $limit = 20, ?string $mode = null): Collection
     {
         $seekerRegistration = $seekerBio->registration;
         $oppositeGender     = $seekerRegistration?->gender === 'male' ? 'female' : 'male';
@@ -74,6 +74,7 @@ class MatchingEngine implements MatchingScorerInterface
                 $q->where('account_status', 'active')
                   ->whereNull('deactivated_at')
                   ->where('gender', $oppositeGender)
+                  ->when($mode, fn ($m, $v) => $m->where('platform_mode', $v))
             )
             ->get();
 

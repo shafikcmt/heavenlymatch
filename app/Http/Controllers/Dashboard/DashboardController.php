@@ -106,20 +106,22 @@ class DashboardController extends Controller
         // General carousel doubles as the opposite-mode preview for Islamic users
         // (and vice-versa) — mirroring the explicit SearchController@opposite view.
         $modePicks = Cache::remember(
-            "daily_picks_by_mode:{$regId}:" . now()->toDateString(),
+            "daily_picks_by_mode_v2:{$regId}:" . now()->toDateString(),
             (int) now()->diffInSeconds(now()->endOfDay()),
             function () use ($user) {
                 $bio = $user->biodata;
                 if (! $bio) return ['islamic' => [], 'general' => []];
 
                 $split = ['islamic' => [], 'general' => []];
-                foreach ($this->engine->topMatches($bio, 40) as $m) {
-                    $reg = $m['biodata']->registration;
-                    if (! $reg) continue;
-                    $mode = $reg->platform_mode === 'islamic' ? 'islamic' : 'general';
-                    if (count($split[$mode]) >= 5) continue; // same per-carousel limit as daily picks
-                    $card = $this->formatProfile($reg, $m['total_score'], $m['score_breakdown'], $user);
-                    if ($card) $split[$mode][] = $card;
+                // Query each mode separately: a single mixed top-N pool let the larger
+                // mode crowd the other one out, leaving its carousel empty.
+                foreach (['islamic', 'general'] as $mode) {
+                    foreach ($this->engine->topMatches($bio, 5, $mode) as $m) {
+                        $reg = $m['biodata']->registration;
+                        if (! $reg) continue;
+                        $card = $this->formatProfile($reg, $m['total_score'], $m['score_breakdown'], $user);
+                        if ($card) $split[$mode][] = $card;
+                    }
                 }
 
                 return $split;
