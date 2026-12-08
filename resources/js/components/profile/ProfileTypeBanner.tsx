@@ -83,11 +83,11 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
 
   return (
     <div role="img" aria-label={t('biodata', 'profile_type_islamic')} className="relative w-full">
-      <svg viewBox="0 8 320 84" className="block h-auto w-full" aria-hidden>
+      <svg viewBox="0 0 320 94" className="block h-auto w-full" aria-hidden>
         {vine}
         <g transform="translate(320 0) scale(-1 1)">{vine}</g>
       </svg>
-      <p className="-mt-5 pb-1 text-center text-[17px] font-extrabold tracking-wide text-[#0b5d4b]">
+      <p className="-mt-4 pb-1 text-center text-[17px] font-extrabold tracking-wide text-[#0b5d4b]">
         {t('biodata', 'profile_type_islamic')}
       </p>
     </div>
