@@ -31,7 +31,7 @@ export function MobileTabs({ tabs, activeKey }: Props) {
   return (
     <div
       ref={containerRef}
-      className="flex overflow-x-auto scrollbar-none bg-primary-700"
+      className="flex overflow-x-auto scrollbar-none bg-[#D93678]"
       style={{ WebkitOverflowScrolling: 'touch' }}
       role="tablist"
     >
@@ -47,8 +47,8 @@ export function MobileTabs({ tabs, activeKey }: Props) {
             className={cn(
               'flex-none whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wider transition-colors',
               active
-                ? 'border-b-2 border-white text-white'
-                : 'text-white/55 hover:text-white/80',
+                ? 'border-b-2 border-white text-[#FFFFFF]'
+                : 'text-[#FFFFFF]',
             )}
           >
             {tab.label}

@@ -5,6 +5,7 @@ import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
 import { useToast } from '@/components/ui/Toast'
+import { ProfileTypeBanner } from '@/components/profile/ProfileTypeBanner'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
 import { Head, Link, router, usePage } from '@inertiajs/react'
@@ -842,9 +843,6 @@ export default function ProfileShow({
                   </>
                 )}
 
-                {isIslamicProfile && (
-                  <div className="absolute right-3 top-3"><Badge variant="islamic">{t('common', 'islamic')}</Badge></div>
-                )}
               </div>
 
               {/* Identity */}
@@ -852,11 +850,6 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', isIslamicProfile ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200')}>
-                        {isIslamicProfile ? '☪️ ' + t('biodata', 'mode_islamic') : '🌐 ' + t('biodata', 'mode_general')}
-                      </span>
-                    </div>
                     {(() => {
                       const pct = Math.max(0, Math.min(100, biodata?.completeness_score ?? 0))
                       const tone = pct >= 80 ? { bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' }
@@ -940,6 +933,9 @@ export default function ProfileShow({
             )}
 
             <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
+              <div className="flex justify-center bg-[#faf8fd] px-4 pt-4">
+                <ProfileTypeBanner islamic={isIslamicProfile} />
+              </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}
               <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#faf8fd] px-24 py-3">
                 <h2 className="rounded-lg border-2 border-[#5b2d8e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#5b2d8e]">{t('dashboard', 'biodata_title')}</h2>
