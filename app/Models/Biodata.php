@@ -110,6 +110,7 @@ class Biodata extends Model
         'uncle_profession',
         'family_assets_details',
         'family_special_note',
+        'relatives_details',
         'guardian_name',
         'guardian_whatsapp',
 

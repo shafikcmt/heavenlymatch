@@ -149,6 +149,7 @@ interface BiodataData {
   home_ownership?: string
   family_assets_details?: string
   family_special_note?: string
+  relatives_details?: string
   family_details?: string
   health_status?: string
   health_details?: string
@@ -1089,6 +1090,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('family_financial_status')} value={reviewHas(data.family_financial_status) ? enumLabel('family_financial_status', data.family_financial_status) : undefined} />
           <ReviewRow label={tl('home_ownership')} value={reviewHas(data.home_ownership) ? enumLabel('home_ownership', data.home_ownership) : undefined} />
           <ReviewRow label={tl('family_assets_details')} value={data.family_assets_details} full required />
+          <ReviewRow label={tl('relatives_details')} value={data.relatives_details} full />
         </ReviewBody>
         {(brothers.length > 0 || sisters.length > 0) && (
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2599,6 +2601,17 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   error={errors.family_assets_details}
                   placeholder={t('biodata', 'family_assets_details_ph')}
                   rows={3}
+                  maxLength={1000}
+                />
+
+                <SectionLabel>{t('biodata', 'relatives_details')}</SectionLabel>
+                <WizardTextarea
+                  label={`${t('biodata', 'relatives_details')} (${t('common', 'optional')})`}
+                  value={(data.relatives_details as string) ?? ''}
+                  onChange={v => setData('relatives_details', v as never)}
+                  error={errors.relatives_details}
+                  placeholder={t('biodata', 'relatives_details_ph')}
+                  rows={4}
                   maxLength={1000}
                 />
 
