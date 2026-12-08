@@ -687,6 +687,7 @@ class BiodataWizardController extends Controller
                 'home_ownership'           => ['nullable', 'in:own_house,rented,family_house,other'],
                 'family_assets_details'    => ['nullable', 'string', 'max:1000'],
                 'family_special_note'      => ['nullable', 'string', 'max:1000'],
+                'relatives_details'       => ['nullable', 'string', 'max:1000'],
                 'family_details'           => ['nullable', 'string', 'max:1000'],
                 'family_religious_condition' => ['nullable', 'string', 'max:100'],
             ],
