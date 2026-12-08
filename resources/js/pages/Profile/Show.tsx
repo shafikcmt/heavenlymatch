@@ -30,9 +30,7 @@ import { useTranslation } from '@/lib/i18n'
 import { levelLabelKey } from '@/lib/education'
 import type { PageProps } from '@/types'
 import BlurredPhoto from '@/components/islamic/BlurredPhoto'
-import WaliApprovalCard from '@/components/islamic/WaliApprovalCard'
 import PrayerChips, { type PrayerKey } from '@/components/islamic/PrayerChips'
-import GuardianFields from '@/components/islamic/GuardianFields'
 
 /**
  * Derive which of the five daily prayers to light up from the aggregate
@@ -542,10 +540,9 @@ export default function ProfileShow({
         {
           id: 'family', icon: Users, title: t('dashboard', 'profile_section_family'),
           items: [
-            // Parent names live in the Islamic GuardianFields card; non-Islamic profiles list them here.
-            { label: t('biodata', 'father_name'), value: !isIslamicProfile ? biodata.father_name : null },
+            { label: t('biodata', 'father_name'), value: biodata.father_name },
             { label: t('biodata', 'father_profession'), value: ev(biodata.father_profession) },
-            { label: t('biodata', 'mother_name'), value: !isIslamicProfile ? biodata.mother_name : null },
+            { label: t('biodata', 'mother_name'), value: biodata.mother_name },
             { label: t('biodata', 'mother_profession'), value: ev(biodata.mother_profession) },
             { label: t('dashboard', 'profile_label_family_type'), value: ev(biodata.family_type) },
             { label: t('biodata', 'uncle_profession'), value: ev(biodata.uncle_profession) },
@@ -885,16 +882,6 @@ export default function ProfileShow({
               </div>
             </div>
 
-            {showWali && (
-              <WaliApprovalCard
-                waliName={biodata?.guardian_name}
-                relationship={biodata?.guardian_relationship}
-                phone={biodata?.guardian_mobile}
-                verified={biodata?.wali_approval}
-                className="mx-4 mt-3 lg:mx-0 lg:mt-4"
-              />
-            )}
-
             {(trustChips.length > 0 || !isOwnProfile) && <div className="mx-4 mt-3 hidden lg:mx-0 lg:mt-4 lg:block">{trustSafety}</div>}
           </aside>
 
@@ -954,16 +941,6 @@ export default function ProfileShow({
                   <h2 className="mb-2 text-[17px] font-bold text-slate-900">{t('dashboard', 'profile_section_about')}</h2>
                   <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-700">{biodata.about_me}</p>
                 </section>
-              )}
-
-              {isIslamicProfile && biodata && (
-                <div className="border-t border-slate-100 px-4 py-4 sm:px-7">
-                  <GuardianFields
-                    fatherName={biodata.father_name}
-                    motherName={biodata.mother_name}
-                    wali={showWali ? { name: biodata.guardian_name, relationship: biodata.guardian_relationship, phone: biodata.guardian_mobile } : null}
-                  />
-                </div>
               )}
 
               {!biodata ? (
