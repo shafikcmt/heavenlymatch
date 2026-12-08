@@ -480,7 +480,7 @@ return [
 
     // Step 4 — education medium + professional
     'education_medium'        => 'Education Medium',
-    'edu_medium_general'      => 'General / National',
+    'edu_medium_general'      => 'General',
     'edu_medium_qawmi'        => 'Qawmi Madrasa',
     'edu_medium_alia'         => 'Alia Madrasa',
     'edu_medium_english'      => 'English Medium',
@@ -519,7 +519,7 @@ return [
     'lvl_ssc'           => 'SSC',
     'lvl_hsc'           => 'HSC',
     'lvl_diploma'       => 'Diploma',
-    'lvl_bachelor'      => 'Bachelor / Honours',
+    'lvl_bachelor'      => 'Bachelor',
     'lvl_masters'       => 'Masters',
     'lvl_phd'           => 'PhD / Doctorate',
     'lvl_o_level'       => 'O Level',

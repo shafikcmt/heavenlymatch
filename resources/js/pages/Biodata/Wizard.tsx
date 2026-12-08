@@ -528,7 +528,7 @@ const SIBLING_MARITAL_OPTS = [
 
 const SIBLING_EDU: [string, string][] = [
   ['Below SSC', 'এসএসসির নিচে'], ['SSC', 'এসএসসি'], ['HSC', 'এইচএসসি'], ['Diploma', 'ডিপ্লোমা'],
-  ['Bachelor / Honours', 'স্নাতক / অনার্স'], ['Masters', 'স্নাতকোত্তর'], ['PhD', 'পিএইচডি'],
+  ['Bachelor / Honours', 'স্নাতক'], ['Masters', 'স্নাতকোত্তর'], ['PhD', 'পিএইচডি'],
   ['Hafiz', 'হাফেজ'], ['Alim / Fazil', 'আলিম / ফাজিল'], ['Qawmi (Dawra / Takmil)', 'কওমি (দাওরা / তাকমিল)'],
   ['Currently studying', 'এখনো পড়ছে'], ['Not studying', 'পড়াশোনা করে না'],
 ]
@@ -563,7 +563,7 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
 
       <SheetSelect label={t('biodata', 'x_education')} value={sibling.education ?? ''}
         onChange={v => upd('education', v)} allowFreeText searchAt={99}
-        options={SIBLING_EDU.map(([en, bn]) => ({ value: en, label: locale === 'bn' ? bn : en }))}
+        options={SIBLING_EDU.map(([en, bn]) => ({ value: en, label: locale === 'bn' ? bn : en.replace(' / Honours', '') }))}
         placeholder={t('biodata', 'wz_ph_select')} />
 
       <SheetSelect label={t('biodata', 'x_profession')} value={sibling.profession ?? ''}

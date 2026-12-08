@@ -50,27 +50,31 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
   /** Compact entry: "Degree – Year", then Institute / Subject / Result (A+ (5.00)). */
   const lines = (r: EduRecordView): Array<[string, string]> => {
     const inst = [eduText(r.board_university, locale), r.institute ?? ''].filter(Boolean).join(', ')
-    const res = [eduText(r.result_value, locale), r.result_point ? `(${bn ? toBnDigits(r.result_point) : r.result_point})` : ''].filter(Boolean).join(' ')
     return ([
       [lab('Institute', 'প্রতিষ্ঠান'), inst],
       [lab('Subject', 'বিষয়'), eduText(r.subject, locale)],
-      [lab('Result', 'ফলাফল'), r.is_current ? lab('Studying', 'চলমান') : res],
     ] as Array<[string, string]>).filter(([, v]) => v)
   }
   const yearOf = (r: EduRecordView) =>
     r.passing_year ? (bn ? toBnDigits(r.passing_year) : r.passing_year) : ''
+  const resultOf = (r: EduRecordView) => {
+    if (r.is_current) return lab('Studying', 'চলমান')
+    return [eduText(r.result_value, locale), r.result_point ? `(${bn ? toBnDigits(r.result_point) : r.result_point})` : ''].filter(Boolean).join(' ')
+  }
   const bio = variant === 'biodata'
 
   return (
-    <div className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
+    <div style={{ fontFamily: '"Anek Bangla", "Hind Siliguri", Inter, sans-serif' }} className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
       {rows.map((r, i) => {
         const yr = yearOf(r)
+        const rs = resultOf(r)
         return (
           <div key={`${r.level}-${i}`}
             className={`px-3.5 py-2.5 ${bio ? 'bg-[#faf8fd]' : 'bg-slate-50/60'}`}>
             <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#5b2d8e]' : 'text-slate-800'}`}>
               {levelName(r.level!)}
               {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}
+              {rs && <><span className="text-slate-300">/</span><span className={`text-[13px] font-bold ${bio ? 'text-emerald-700' : 'text-emerald-700'}`}>{rs}</span></>}
             </p>
             <dl className="mt-1 space-y-0.5 text-[13.5px] leading-snug">
               {lines(r).map(([k, v]) => (
