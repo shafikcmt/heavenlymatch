@@ -79,8 +79,16 @@ class ContactController extends Controller
         // The owner chooses whose contacts are visible: self / guardian / both. Contacts of
         // the other party are masked on the server so the real values never reach the browser.
         $with = $bio?->contact_with ?: 'guardian';
+        $hasSelf     = $profile->mobile_number || $bio?->whatsapp_number || $profile->email;
+        $hasGuardian = $bio?->guardian_mobile || $bio?->guardian_whatsapp;
         $showSelf     = in_array($with, ['self', 'both'], true);
         $showGuardian = in_array($with, ['guardian', 'both'], true);
+        // Never show an empty popup: if the owner's chosen party has no numbers saved
+        // (older biodata), fall back to whichever party does have contact details.
+        if (($showSelf ? $hasSelf : false) === false && ($showGuardian ? $hasGuardian : false) === false) {
+            $showSelf = (bool) $hasSelf;
+            $showGuardian = (bool) $hasGuardian;
+        }
 
         $mask = fn (string $v) => preg_replace('/[^@.\s+-]/u', '•', $v);
         $item = function (string $key, ?string $value, string $kind, bool $open) use ($mask) {
