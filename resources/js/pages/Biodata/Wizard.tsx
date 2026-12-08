@@ -3072,39 +3072,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   ))}
                   {errors.contact_with && <p className="text-xs text-red-600">{errors.contact_with}</p>}
                 </div>
-
-                <SectionLabel>{t('biodata', 'contact_privacy_section')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('biodata_visibility') && (
-                    <SearchableSelect
-                      label={fcLabel('biodata_visibility', t('biodata', 'biodata_visibility'))}
-                      value={data.biodata_visibility ?? ''}
-                      onChange={v => setData('biodata_visibility', v as never)}
-                      options={biodataVisibilityOpts}
-                      error={errors.biodata_visibility}
-                      required={fcRequired('biodata_visibility')}
-                    />
-                  )}
-                </div>
-
-                {(fcVisible('allow_shortlist') || fcVisible('allow_contact_request')) && (
-                  <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
-                    {fcVisible('allow_shortlist') && (
-                      <WizardToggle
-                        value={data.allow_shortlist !== false}
-                        label={fcLabel('allow_shortlist', t('biodata', 'allow_shortlist'))}
-                        onChange={v => setData('allow_shortlist', v as never)}
-                      />
-                    )}
-                    {fcVisible('allow_contact_request') && (
-                      <WizardToggle
-                        value={data.allow_contact_request !== false}
-                        label={fcLabel('allow_contact_request', t('biodata', 'allow_contact_request'))}
-                        onChange={v => setData('allow_contact_request', v as never)}
-                      />
-                    )}
-                  </div>
-                )}
               </>
             )}
 
