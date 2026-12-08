@@ -1,5 +1,6 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import ChipMulti from '@/components/ui/ChipMulti'
+import PartnerLocation from '@/components/forms/PartnerLocation'
 import { Head, router, useForm } from '@inertiajs/react'
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
@@ -1140,9 +1141,8 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('partner_education')} value={data.partner_education} required />
           <ReviewRow label={tl('partner_marital_status')} value={data.partner_marital_status} />
           <ReviewRow label={tl('partner_complexion')} value={listLabel(data.partner_complexion)} />
-          <ReviewRow label={tl('partner_division')} value={data.partner_division} required />
-          <ReviewRow label={tl('partner_district')} value={data.partner_district} />
-          <ReviewRow label={tl('partner_districts')} value={partnerDistricts.length ? partnerDistricts.join(', ') : undefined} full />
+          <ReviewRow label={tl('partner_division')} value={data.partner_division ? data.partner_division.split(',').join(', ') : undefined} required />
+          <ReviewRow label={tl('partner_districts')} value={partnerDistricts.length ? partnerDistricts.join(', ') : (data.partner_district || undefined)} full />
           <ReviewRow label={tl('partner_deen_practice')} value={data.partner_deen_practice} />
           <ReviewRow label={tl('partner_economic_status')} value={data.partner_economic_status} />
           <ReviewRow label={tl('partner_special_qualities')} value={data.partner_special_qualities} full />
@@ -3237,53 +3237,18 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         <span className="ml-0.5 text-red-500">*</span>
                       )}
                     </SectionLabel>
-                    <BangladeshAddressPicker
-                      value={{
-                        division: (data.partner_division as string) ?? undefined,
-                        district: (data.partner_district as string) ?? undefined,
-                      }}
-                      onChange={val => setData({
+                    <PartnerLocation
+                      divisions={(data.partner_division as string) ?? ''}
+                      districts={partnerDistricts}
+                      onChange={v => setData({
                         ...data,
-                        partner_division: val.division ?? '',
-                        partner_district: val.district ?? '',
+                        partner_division: v.divisions,
+                        partner_districts: v.districts as never,
+                        partner_district: v.districts[0] ?? '',
                       })}
-                      errors={{
-                        division: errors.partner_division as string | undefined,
-                        district: errors.partner_district as string | undefined,
-                      }}
-                      showUpazila={false}
+                      errors={{ division: errors.partner_division as string | undefined }}
                     />
                   </>
-                )}
-
-                {/* Additional preferred districts (multi-select chips) */}
-                {fcVisible('partner_districts') && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    {fcLabel('partner_districts', t('biodata', 'partner_districts'))} {!fcRequired('partner_districts') && <span className="text-slate-400 font-normal">({t('common', 'optional')})</span>}
-                  </label>
-                  <SearchableSelect
-                    label=""
-                    value=""
-                    onChange={v => { if (v) addPartnerDistrict(v) }}
-                    options={BD_CITY_OPTIONS}
-                    allowFreeText
-                    placeholder={t('biodata', 'partner_districts_ph')}
-                  />
-                  {partnerDistricts.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {partnerDistricts.map(d => (
-                        <span key={d} className="inline-flex items-center gap-1 rounded-full bg-primary-50 border border-primary-200 px-3 py-1 text-xs font-medium text-primary-700">
-                          {d}
-                          <button type="button" onClick={() => removePartnerDistrict(d)}
-                            className="text-primary-400 hover:text-red-600 transition-colors">
-                            <X size={12} />
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
                 )}
 
                 <WizardTextarea

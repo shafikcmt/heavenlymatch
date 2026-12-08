@@ -759,8 +759,8 @@ class BiodataWizardController extends Controller
                 'partner_occupation_pref'   => ['nullable', 'string', 'max:100'],
                 'partner_income_min'        => ['nullable', 'integer', 'min:0'],
                 'partner_income_max'        => ['nullable', 'integer', 'min:0'],
-                'partner_division'          => ['nullable', 'string', 'max:60'],
-                'partner_district'          => ['nullable', 'string', 'max:60'],
+                'partner_division'          => ['nullable', 'string', 'max:255'],
+                'partner_district'          => ['nullable', 'string', 'max:255'],
                 // Multi-select districts beside legacy single partner_district (Phase B).
                 'partner_districts'         => ['nullable', 'array'],
                 'partner_districts.*'       => ['nullable', 'string', 'max:60'],
