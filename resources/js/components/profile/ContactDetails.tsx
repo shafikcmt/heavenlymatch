@@ -66,33 +66,35 @@ export default function ContactButton({
             {data.groups.length === 0 ? (
               <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
             ) : (
-              <div className="max-h-[60vh] space-y-4 overflow-y-auto">
+              <div className="max-h-[60vh] space-y-3 overflow-y-auto">
                 {data.groups.map(g => (
-                  <div key={g.owner}>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  <section key={g.owner} className={cn('overflow-hidden rounded-2xl border', g.locked ? 'border-slate-200 bg-slate-50' : 'border-[#cdbfe6] bg-white')}>
+                    {/* Box header: whose contacts these are */}
+                    <header className={cn('flex items-center justify-between gap-2 px-3.5 py-2', g.locked ? 'bg-slate-100' : 'bg-[#f3edfa]')}>
+                      <p className={cn('text-[13px] font-bold', g.locked ? 'text-slate-500' : 'text-[#5b2d8e]')}>
                         {t('dashboard', g.owner === 'self' ? 'contact_group_self' : 'contact_group_guardian')}
-                        {g.title && <span className="ml-1 normal-case tracking-normal text-slate-800">· {g.title}{g.subtitle ? ` (${g.subtitle})` : ''}</span>}
+                        {g.title && <span className="ml-1 font-semibold text-slate-700">· {g.title}{g.subtitle ? ` (${g.subtitle})` : ''}</span>}
                       </p>
                       {g.locked && <span className="flex shrink-0 items-center gap-1 text-[11px] text-slate-400"><Lock size={11} />{t('dashboard', 'contact_locked')}</span>}
-                    </div>
-                    <ul className="space-y-2">
+                    </header>
+                    {/* All of this person's contacts live inside the one box */}
+                    <ul className="divide-y divide-slate-100">
                       {g.contacts.map(c => (
-                        <li key={c.key} className={cn('flex items-center gap-3 rounded-xl border p-3', c.locked ? 'border-slate-200 bg-slate-50' : 'border-[#cdbfe6]')}>
+                        <li key={c.key} className="flex items-center gap-3 px-3.5 py-2.5">
                           <span className={c.locked ? 'text-slate-400' : 'text-[#5b2d8e]'}>{icon(c.kind)}</span>
                           <div className="min-w-0 flex-1">
-                            <div className={cn('text-[11px] font-medium', c.locked ? 'text-slate-400' : 'text-[#5b2d8e]')}>{t('dashboard', `contact_${c.key}`)}</div>
+                            <div className={cn('text-[11px] font-medium', c.locked ? 'text-slate-400' : 'text-slate-500')}>{t('dashboard', `contact_${c.key}`)}</div>
                             {c.locked
                               ? <span className="block select-none truncate text-[15px] font-bold text-slate-500 blur-[5px]" aria-hidden>{c.value}</span>
                               : <a href={href(c)} className="block truncate text-[15px] font-bold text-slate-900">{c.value}</a>}
                           </div>
                           {c.locked
-                            ? <Lock size={16} className="text-slate-400" />
+                            ? <Lock size={15} className="text-slate-400" />
                             : <button onClick={() => copy(c.value)} aria-label={t('dashboard', 'contact_copy')} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><Copy size={16} /></button>}
                         </li>
                       ))}
                     </ul>
-                  </div>
+                  </section>
                 ))}
               </div>
             )}
