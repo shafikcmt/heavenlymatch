@@ -41,10 +41,26 @@ class BiodataWizardController extends Controller
 
     private const PHOTO_STEP = 10;
 
+    /**
+     * Steps whose questions are shown on another step's page (the 10 completion
+     * sections stay intact; only the form is combined):
+     *   3 Religion + 5 Lifestyle → "Religion & Lifestyle"
+     *   7 Marriage + 8 Partner   → "Marriage & Expectations"
+     */
+    private const MERGED = [3 => [5], 7 => [8]];
+    private const HIDDEN = [5, 8];
+
     public function show(int $step = 1): Response|RedirectResponse
     {
         if (!array_key_exists($step, self::STEPS)) {
             return redirect()->route('biodata.wizard', ['step' => 1]);
+        }
+        if (in_array($step, self::HIDDEN, true)) {
+            foreach (self::MERGED as $parent => $children) {
+                if (in_array($step, $children, true)) {
+                    return redirect()->route('biodata.wizard', ['step' => $parent]);
+                }
+            }
         }
 
         /** @var Registration $user */
@@ -73,6 +89,7 @@ class BiodataWizardController extends Controller
         return Inertia::render('Biodata/Wizard', [
             'step'    => $step,
             'steps'   => self::STEPS,
+            'hiddenSteps' => self::HIDDEN,
             'biodata' => $biodataData,
             'user'    => [
                 'name'   => $user->name,
@@ -86,10 +103,13 @@ class BiodataWizardController extends Controller
             'customFields' => $this->fields->customWizardFields(),
             // Admin field-control overlay for built-in fields on THIS step (active /
             // required / label / placeholder / helper). Empty when registry unseeded.
-            'fieldControl' => $this->fields->controlMapForStep($step, [
-                'gender'        => $user->gender,
-                'platform_mode' => $user->platform_mode,
-            ]),
+            'fieldControl' => array_merge(...array_map(
+                fn (int $st) => $this->fields->controlMapForStep($st, [
+                    'gender'        => $user->gender,
+                    'platform_mode' => $user->platform_mode,
+                ]),
+                [$step, ...(self::MERGED[$step] ?? [])],
+            )),
             ...$photoData,
         ]);
     }
@@ -104,6 +124,23 @@ class BiodataWizardController extends Controller
         'hijab_info', 'niqab_since', 'purdah_details',
         'wants_to_work', 'continue_study', 'continue_job', 'preferred_living',
     ];
+
+    /** Switch the profile category (general ⇄ islamic) and send the user to review the related questions. */
+    public function changeMode(Request $request): RedirectResponse
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        $data = $request->validate(['mode' => 'required|in:general,islamic']);
+
+        if ($data['mode'] === $user->platform_mode) {
+            return back();
+        }
+
+        $user->forceFill(['platform_mode' => $data['mode']])->save();
+
+        return redirect()->route('biodata.wizard', ['step' => 3])
+            ->with('info', __('biodata.mode_changed_' . $data['mode']));
+    }
 
     /** Correct a wrongly chosen gender (e.g. registered for a son/daughter) before approval. */
     public function changeGender(Request $request): RedirectResponse
@@ -151,9 +188,13 @@ class BiodataWizardController extends Controller
         $isDraft = $request->boolean('save_draft');
 
         // Draft → lenient (everything optional). Continue / Submit → enforce this step's required fields.
-        $rules = $this->baseRulesForStep($step, $user->gender ?? 'male');
+        $stepGroup = [$step, ...(self::MERGED[$step] ?? [])];
+        $rules = [];
+        foreach ($stepGroup as $st) {
+            $rules = array_merge($rules, $this->baseRulesForStep($st, $user->gender ?? 'male'));
+        }
         if (! $isDraft) {
-            $required = $this->requiredForStep($step);
+            $required = array_merge(...array_map(fn (int $st) => $this->requiredForStep($st), $stepGroup));
 
             // Prayer practice is only relevant (and only shown) for Muslims.
             if ($step === 3) {
@@ -193,10 +234,13 @@ class BiodataWizardController extends Controller
             // admin deactivated/hid is dropped from required (and never blocks save);
             // a field the admin marked required is enforced. Only touches fields this
             // step already handles, and is a no-op when the registry is unseeded.
-            $control = $this->fields->controlMapForStep($step, [
-                'gender'        => $user->gender ?? null,
-                'platform_mode' => $user->platform_mode ?? null,
-            ]);
+            $control = array_merge(...array_map(
+                fn (int $st) => $this->fields->controlMapForStep($st, [
+                    'gender'        => $user->gender ?? null,
+                    'platform_mode' => $user->platform_mode ?? null,
+                ]),
+                $stepGroup,
+            ));
             foreach ($control as $column => $c) {
                 if (! array_key_exists($column, $rules)) {
                     continue; // not a field this step renders/validates — leave alone
@@ -287,7 +331,9 @@ class BiodataWizardController extends Controller
         $biodata->fill($validated);
 
         // Persist admin-defined custom fields for this step into custom_fields JSON.
-        $this->persistCustomFields($request, $biodata, $step, $isDraft);
+        foreach ($stepGroup as $st) {
+            $this->persistCustomFields($request, $biodata, $st, $isDraft);
+        }
 
         // Final submit: enforce that every required content section is complete.
         if ($step === self::PHOTO_STEP && ! $isDraft) {
@@ -316,6 +362,9 @@ class BiodataWizardController extends Controller
         }
 
         $nextStep = $step + 1;
+        while (in_array($nextStep, self::HIDDEN, true)) {
+            $nextStep++;
+        }
 
         if ($nextStep > count(self::STEPS)) {
             return redirect()->route('dashboard')->with('success', __('biodata.submitted'));
@@ -485,7 +534,7 @@ class BiodataWizardController extends Controller
             6  => ['father_profession', 'mother_profession', 'family_assets_details'],
             7  => ['residence_after_marriage'],
             8  => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
-            9  => ['contact_privacy'],
+            9  => ['contact_with', 'contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp'],
             default => [],
         };
     }
@@ -622,7 +671,7 @@ class BiodataWizardController extends Controller
                 // live in step 1; step 5 keeps lifestyle only.
                 'diet'                => ['nullable', 'in:halal_only,vegetarian,no_restriction'],
                 'smoking'             => ['nullable', 'in:never,occasionally,regularly'],
-                'hobbies'             => ['nullable', 'string', 'max:500'],
+                'hobbies'             => ['nullable', 'string', 'max:1000'],
                 'watch_entertainment' => ['nullable', 'string', 'max:50'],
                 'special_category'    => ['nullable', 'string', 'max:100'],
             ],
@@ -655,6 +704,7 @@ class BiodataWizardController extends Controller
                 'home_ownership'           => ['nullable', 'in:own_house,rented,family_house,other'],
                 'family_assets_details'    => ['nullable', 'string', 'max:1000'],
                 'family_special_note'      => ['nullable', 'string', 'max:1000'],
+                'relatives_details'       => ['nullable', 'string', 'max:1000'],
                 'family_details'           => ['nullable', 'string', 'max:1000'],
                 'family_religious_condition' => ['nullable', 'string', 'max:100'],
             ],
@@ -728,7 +778,7 @@ class BiodataWizardController extends Controller
                 'guardian_email'        => ['nullable', 'email', 'max:100'],
                 'guardian_whatsapp'     => ['nullable', 'string', 'max:20'],
                 'whatsapp_number'       => ['nullable', 'string', 'max:20'],
-                'contact_privacy'       => ['nullable', 'in:private,request_only,matches_only'],
+                'contact_with'          => ['nullable', 'in:self,guardian,both'],
                 'biodata_visibility'    => ['nullable', 'in:public,private,admin_approved_only'],
                 'allow_shortlist'       => ['nullable', 'boolean'],
                 'allow_contact_request' => ['nullable', 'boolean'],

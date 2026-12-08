@@ -9,6 +9,8 @@ interface Props {
   icons: Record<number, any>
   current: number
   total: number
+  /** Visible step numbers in order (merged steps are hidden). */
+  order?: number[]
   onJump: (step: number) => void
 }
 
@@ -18,10 +20,13 @@ interface Props {
  * emerald with a solid connector; the active step is rose; upcoming steps are
  * slate with a dashed connector. Only completed steps are clickable.
  */
-export function Stepper({ steps, icons, current, total, onJump }: Props) {
+export function Stepper({ steps, icons, current, total, order, onJump }: Props) {
   const { t } = useTranslation()
-  const nums = Array.from({ length: total }, (_, i) => i + 1)
-  const pct = Math.round((current / total) * 100)
+  const nums = order && order.length ? order : Array.from({ length: total }, (_, i) => i + 1)
+  // A hidden (merged) step counts as its parent page.
+  const cur = nums.includes(current) ? current : [...nums].reverse().find(n => n < current) ?? 1
+  const pos = nums.indexOf(cur) + 1
+  const pct = Math.round((pos / nums.length) * 100)
   const label = (n: number) => steps[n] ?? t('biodata', `step_labels.${n}`)
 
   return (
@@ -29,7 +34,7 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
       {/* Progress bar + percentage */}
       <div className="mb-2 flex items-center justify-between text-xs md:mb-2">
         <span className="font-semibold text-primary-700">
-          {t('biodata', 'wizard_subtitle', { step: String(current), total: String(total) })}
+          {t('biodata', 'wizard_subtitle', { step: String(pos), total: String(nums.length) })}
         </span>
         <span className="font-bold tabular-nums text-slate-700">{pct}%</span>
       </div>
@@ -46,9 +51,9 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
       <div className="hidden items-start md:flex">
         {nums.map((n, i) => {
           const Icon = icons[n] ?? User
-          const done = current > n
-          const active = current === n
-          const clickable = n < current
+          const done = cur > n
+          const active = cur === n
+          const clickable = n < cur
           return (
             <div key={n} className="relative flex flex-1 flex-col items-center">
               {i < nums.length - 1 && (
@@ -94,8 +99,8 @@ export function Stepper({ steps, icons, current, total, onJump }: Props) {
       <div className="md:hidden">
         <div className="flex gap-1.5">
           {nums.map(n => {
-            const done = current > n
-            const active = current === n
+            const done = cur > n
+            const active = cur === n
             return (
               <button
                 key={n}

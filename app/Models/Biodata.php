@@ -110,6 +110,7 @@ class Biodata extends Model
         'uncle_profession',
         'family_assets_details',
         'family_special_note',
+        'relatives_details',
         'guardian_name',
         'guardian_whatsapp',
 
@@ -196,6 +197,7 @@ class Biodata extends Model
         'guardian_email',
         'whatsapp_number',
         'contact_privacy',
+        'contact_with',
         // Contact / privacy extras (Phase A)
         'contact_person_name',
         'biodata_visibility',

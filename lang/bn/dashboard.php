@@ -151,7 +151,7 @@ return [
 
     // ── Profile detail page ───────────────────────────────────────────────────
     'profile_section_general'   => 'সাধারণ তথ্য',
-    'profile_section_religion'  => 'ধর্ম ও অনুশীলন',
+    'profile_section_religion'  => 'ধর্ম ও জীবনধারা',
     'profile_section_education' => 'শিক্ষা ও পেশা',
     'profile_section_family'    => 'পারিবারিক তথ্য',
     'profile_section_partner'   => 'পছন্দের সঙ্গী',
@@ -253,7 +253,7 @@ return [
     'no_biodata_desc'           => 'আপনি এখনো বায়োডাটা পূরণ করেননি। এখনই শুরু করুন এবং আপনার ম্যাচ খুঁজুন।',
     'profile_section_location'  => 'অবস্থান',
     'profile_section_lifestyle' => 'জীবনধারা ও স্বাস্থ্য',
-    'profile_section_marriage'  => 'বিবাহ প্রত্যাশা',
+    'profile_section_marriage'  => 'বিবাহ ও প্রত্যাশা',
     'profile_section_contact'   => 'যোগাযোগ ও অভিভাবক',
     'biodata_status_draft'      => 'খসড়া',
     'biodata_status_pending'    => 'পর্যালোচনায়',
@@ -504,4 +504,9 @@ return [
     'contact_hist_empty' => 'এখনো কিছু নেই',
     'contact_hist_mine_empty_desc' => 'যাদের যোগাযোগ আপনি দেখবেন তাদের এখানে দেখা যাবে।',
     'contact_hist_viewers_empty_desc' => 'কেউ আপনার যোগাযোগ দেখলে এখানে দেখতে পাবেন।',
+    'contact_group_self' => 'প্রোফাইল পরিচালনাকারী',
+    'contact_group_guardian' => 'অভিভাবক',
+    'contact_locked' => 'ঝাপসা — প্রোফাইলধারী এটি শেয়ার করেননি',
+    'contact_guardian_whatsapp' => 'অভিভাবকের হোয়াটসঅ্যাপ',
+    'contact_guardian_email' => 'অভিভাবকের ইমেইল',
 ];

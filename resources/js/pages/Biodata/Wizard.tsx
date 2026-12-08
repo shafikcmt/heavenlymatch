@@ -149,6 +149,7 @@ interface BiodataData {
   home_ownership?: string
   family_assets_details?: string
   family_special_note?: string
+  relatives_details?: string
   family_details?: string
   health_status?: string
   health_details?: string
@@ -194,6 +195,7 @@ interface BiodataData {
   guardian_whatsapp?: string
   whatsapp_number?: string
   contact_privacy?: string
+  contact_with?: string
   biodata_visibility?: string
   allow_shortlist?: boolean
   allow_contact_request?: boolean
@@ -259,6 +261,7 @@ interface Props {
   user: { name: string; gender: string; mode: string; can_change_gender?: boolean }
   customFields?: CustomFieldDef[]
   fieldControl?: Record<string, FieldControl>
+  hiddenSteps?: number[]
   photos?: PhotoItem[]
   photoUrls?: string[]
   maxPhotos?: number
@@ -951,7 +954,7 @@ function BiodataReview({ data, user, onEdit }: {
   const marMissing  = !reviewHas(data.residence_after_marriage)
   const partMissing = !reviewHas(data.partner_age_min) || !reviewHas(data.partner_age_max) ||
                       !reviewHas(data.partner_education) || !reviewHas(data.partner_division)
-  const conMissing  = !reviewHas(data.contact_privacy)
+  const conMissing  = !reviewHas(data.contact_with)
 
   const anyMissing = genMissing || locMissing || relMissing || eduMissing ||
                      famMissing || marMissing || partMissing || conMissing
@@ -1024,7 +1027,6 @@ function BiodataReview({ data, user, onEdit }: {
         <ReviewBody>
           <ReviewRow label={tl('religion')} value={data.religion} required />
           <ReviewRow label={tl('sect')} value={data.sect} />
-          <ReviewRow label={tl('is_practicing')} value={yesNo(data.is_practicing)} />
           <ReviewRow label={tl('prayers_info')} value={reviewHas(data.prayers_info) ? enumLabel('prayers_info', data.prayers_info) : undefined} required={isMuslim} />
           <ReviewRow label={tl('quran_recitation')} value={reviewHas(data.quran_recitation) ? enumLabel('quran_recitation', data.quran_recitation) : undefined} />
           <ReviewRow label={tl('clothing_style')} value={data.clothing_style} />
@@ -1036,6 +1038,9 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('wali_approval')} value={yesNo(data.wali_approval)} />
           <ReviewRow label={tl('favorite_scholars')} value={data.favorite_scholars} full />
           <ReviewRow label={tl('deen_work_details') ?? ''} value={data.deen_work_details} full />
+          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
+          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
+          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
         </ReviewBody>
       </ReviewSection>
 
@@ -1071,14 +1076,6 @@ function BiodataReview({ data, user, onEdit }: {
         )}
       </ReviewSection>
 
-      {/* 5 — Lifestyle */}
-      <ReviewSection icon={HeartPulse} title={t('biodata', 'step_labels.5')} step={5} onEdit={onEdit}>
-        <ReviewBody>
-          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
-          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
-          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
-        </ReviewBody>
-      </ReviewSection>
 
       {/* 6 — Family Background */}
       <ReviewSection icon={Users} title={t('biodata', 'step_labels.6')} step={6} onEdit={onEdit} missing={famMissing}>
@@ -1094,6 +1091,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('family_financial_status')} value={reviewHas(data.family_financial_status) ? enumLabel('family_financial_status', data.family_financial_status) : undefined} />
           <ReviewRow label={tl('home_ownership')} value={reviewHas(data.home_ownership) ? enumLabel('home_ownership', data.home_ownership) : undefined} />
           <ReviewRow label={tl('family_assets_details')} value={data.family_assets_details} full required />
+          <ReviewRow label={tl('relatives_details')} value={data.relatives_details} full />
         </ReviewBody>
         {(brothers.length > 0 || sisters.length > 0) && (
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1117,7 +1115,7 @@ function BiodataReview({ data, user, onEdit }: {
       </ReviewSection>
 
       {/* 7 — Marriage Preferences */}
-      <ReviewSection icon={HeartHandshake} title={t('biodata', 'step_labels.7')} step={7} onEdit={onEdit} missing={marMissing}>
+      <ReviewSection icon={HeartHandshake} title={t('biodata', 'step_labels.7')} step={7} onEdit={onEdit} missing={marMissing || partMissing}>
         <ReviewBody>
           <ReviewRow label={tl('residence_after_marriage')} value={data.residence_after_marriage} required />
           <ReviewRow label={tl('marriage_timeline')} value={data.marriage_timeline} />
@@ -1129,12 +1127,6 @@ function BiodataReview({ data, user, onEdit }: {
           {!isMale && <ReviewRow label={tl('preferred_living')} value={data.preferred_living} />}
           <ReviewRow label={tl('children_count')} value={reviewHas(data.children_count) ? String(data.children_count) : undefined} />
           <ReviewRow label={tl('why_getting_married')} value={data.why_getting_married} full />
-        </ReviewBody>
-      </ReviewSection>
-
-      {/* 8 — Partner Preferences */}
-      <ReviewSection icon={Search} title={t('biodata', 'step_labels.8')} step={8} onEdit={onEdit} missing={partMissing}>
-        <ReviewBody>
           <ReviewRow label={tl('partner_age_range')} value={(reviewHas(data.partner_age_min) || reviewHas(data.partner_age_max)) ? `${data.partner_age_min || '—'} – ${data.partner_age_max || '—'}` : undefined} required />
           <ReviewRow label={tl('partner_height_range')} value={(reviewHas(data.partner_height_cm_min) || reviewHas(data.partner_height_cm_max)) ? `${data.partner_height_cm_min || '—'} – ${data.partner_height_cm_max || '—'} cm` : undefined} />
           <ReviewRow label={tl('partner_education')} value={data.partner_education} required />
@@ -1151,6 +1143,7 @@ function BiodataReview({ data, user, onEdit }: {
         </ReviewBody>
       </ReviewSection>
 
+
       {/* 9 — Contact & Privacy */}
       <ReviewSection icon={Phone} title={t('biodata', 'step_labels.9')} step={9} onEdit={onEdit} missing={conMissing}>
         <ReviewBody>
@@ -1158,10 +1151,9 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('guardian_name')} value={data.guardian_name} />
           <ReviewRow label={tl('guardian_relationship')} value={data.guardian_relationship} />
           <ReviewRow label={tl('guardian_mobile')} value={data.guardian_mobile} />
-          <ReviewRow label={tl('guardian_email')} value={data.guardian_email} />
           <ReviewRow label={tl('guardian_whatsapp')} value={data.guardian_whatsapp} />
           <ReviewRow label={tl('whatsapp_number')} value={data.whatsapp_number} />
-          <ReviewRow label={tl('contact_privacy')} value={reviewHas(data.contact_privacy) ? enumLabel('contact_privacy', data.contact_privacy) : undefined} required />
+          <ReviewRow label={tl('contact_with_q')} value={reviewHas(data.contact_with) ? t('biodata', `contact_with_${data.contact_with}`) : undefined} required />
         </ReviewBody>
       </ReviewSection>
     </div>
@@ -1170,8 +1162,12 @@ function BiodataReview({ data, user, onEdit }: {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
+export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, hiddenSteps = [], photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
   const totalSteps = Object.keys(steps).length
+  const visibleSteps = Object.keys(steps).map(Number).filter(n => !hiddenSteps.includes(n))
+  const prevVisible = [...visibleSteps].reverse().find(n => n < step) ?? Math.max(1, step - 1)
+  const mergedWith: Record<number, number[]> = { 3: [5], 7: [8] }
+  const stepGroup = [step, ...(mergedWith[step] ?? [])]
   const { t, locale } = useTranslation()
   const completenessScore = biodata.completeness_score ?? 0
   // Already-submitted biodata → the final button reads "Update" instead of "Submit".
@@ -1180,7 +1176,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   // ── Admin field-control overlay (built-in fields) ────────────────────────────
   // Safe fallbacks: a field absent from the map keeps its hardcoded behaviour.
   const fcVisible  = (col: string) => fieldControl[col]?.visible !== false
-  const fcRequired = (col: string) => fieldControl[col]?.required === true
+  // Contact step: every contact field is mandatory.
+  const CONTACT_REQUIRED = ['contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp']
+  const fcRequired = (col: string) => CONTACT_REQUIRED.includes(col) || fieldControl[col]?.required === true
   const fcLabel    = (col: string, fallback: string) => fieldControl[col]?.label || fallback
   // Label with an "(Optional)" suffix unless the admin marked it required.
   const fcFieldLabel = (col: string, fallback: string) =>
@@ -1271,6 +1269,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     birth_month: biodata.birth_date ? String(Number(String(biodata.birth_date).slice(5, 7))) : '',
     birth_year:  biodata.birth_date ? String(biodata.birth_date).slice(0, 4) : '',
     contact_privacy: biodata.contact_privacy ?? 'private',
+    contact_with: biodata.contact_with ?? '',
     // Privacy-first default: income hidden from the public profile until changed.
     income_privacy: biodata.income_privacy ?? 'private',
     allow_shortlist: biodata.allow_shortlist ?? true,
@@ -1326,7 +1325,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   }
 
   // ── Custom field helpers (Phase E3) ──────────────────────────────────────────
-  const customFieldsForStep = customFields.filter(f => f.step === step)
+  const customFieldsForStep = customFields.filter(f => stepGroup.includes(f.step))
   const cfValue = (key: string): unknown => (data.custom_fields ?? {})[key]
   const setCustomField = (key: string, value: unknown) =>
     setData('custom_fields', { ...(data.custom_fields ?? {}), [key]: value } as never)
@@ -1646,7 +1645,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     { value: 'healthy',         label: t('biodata', 'health_healthy') },
     { value: 'minor_condition', label: t('biodata', 'health_minor_condition') },
     { value: 'disability',      label: t('biodata', 'health_disability') },
-    { value: 'prefer_not_say',  label: t('biodata', 'health_prefer_not_say') },
   ]
   // diet / smoking option lists removed — fields no longer shown in Step 5
   // (DB columns and any saved values are intentionally preserved).
@@ -1750,6 +1748,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
           icons={STEP_ICONS}
           current={step}
           total={totalSteps}
+          order={visibleSteps}
           onJump={num => router.get(route('biodata.wizard', { step: num }))}
         />
 
@@ -1821,6 +1820,33 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         )}
                       >
                         {g === 'male' ? '👨 ' + t('biodata', 'gender_groom') : '👩 ' + t('biodata', 'gender_bride')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Profile category (General / Islamic) — changeable any time. */}
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-900">{t('biodata', 'mode_card_title')}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{t('biodata', 'mode_card_hint')}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {(['general', 'islamic'] as const).map(m => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          if (m === user.mode) return
+                          if (!confirm(t('biodata', m === 'islamic' ? 'mode_change_confirm_islamic' : 'mode_change_confirm_general'))) return
+                          router.post(route('biodata.mode'), { mode: m })
+                        }}
+                        className={cn(
+                          'rounded-xl border-2 py-2.5 text-sm font-semibold transition-colors',
+                          user.mode === m
+                            ? 'border-primary-600 bg-primary-50 text-primary-700'
+                            : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                        )}
+                      >
+                        {m === 'islamic' ? '☪️ ' + t('biodata', 'mode_islamic') : '🌐 ' + t('biodata', 'mode_general')}
                       </button>
                     ))}
                   </div>
@@ -1995,6 +2021,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     errors={{ country: errors.permanent_country, division: errors.division, district: errors.district, city: errors.district }}
                   />
                 )}
+
+                <Input
+                  label={t('biodata', 'grew_up_in_q')}
+                  value={(data.grew_up_in as string) ?? ''}
+                  onChange={e => setData('grew_up_in', e.target.value as never)}
+                  error={errors.grew_up_in}
+                  placeholder={t('biodata', 'grew_up_in_ph')}
+                  maxLength={60}
+                />
               </>
             )}
 
@@ -2032,13 +2067,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   <>
                     <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
                       <SectionLabel>{t('biodata', 'wz_sec_practice')}</SectionLabel>
-                      {fcVisible('is_practicing') && (
-                        <WizardToggle
-                          value={!!data.is_practicing}
-                          label={fcLabel('is_practicing', t('biodata', 'is_practicing'))}
-                          onChange={v => setData('is_practicing', v as never)}
-                        />
-                      )}
                       {fcVisible('prayers_info') && (
                         <ChoiceChips
                           label={fcLabel('prayers_info', t('biodata', 'prayers_info'))}
@@ -2615,6 +2643,17 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   maxLength={1000}
                 />
 
+                <SectionLabel>{t('biodata', 'relatives_details')}</SectionLabel>
+                <WizardTextarea
+                  label={`${t('biodata', 'relatives_details')} (${t('common', 'optional')})`}
+                  value={(data.relatives_details as string) ?? ''}
+                  onChange={v => setData('relatives_details', v as never)}
+                  error={errors.relatives_details}
+                  placeholder={t('biodata', 'relatives_details_ph')}
+                  rows={4}
+                  maxLength={1000}
+                />
+
                 <SectionLabel>{t('biodata', 'family_special_note')}</SectionLabel>
                 <WizardTextarea
                   label={`${t('biodata', 'family_special_note')} (${t('common', 'optional')})`}
@@ -2629,7 +2668,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Step 5: Lifestyle ── */}
-            {step === 5 && (
+            {(step === 5 || step === 3) && (
               <>
                 <SectionLabel>{t('biodata', 'section_lifestyle')}</SectionLabel>
                 {/* Diet & Smoking removed from the form — columns kept in the DB so
@@ -2642,7 +2681,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={v => setData('hobbies', v as never)}
                     error={errors.hobbies}
                     placeholder={t('biodata', 'wz_ph_hobbies')}
-                    rows={3}
+                    rows={6}
                     assist={{ field: 'hobbies', mode: user.mode, gender: user.gender }}
                   />
                 )}
@@ -2932,15 +2971,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 9: Contact & Privacy ── */}
             {step === 9 && (
               <>
-                <div className="rounded-xl bg-primary-50 border border-primary-100 px-4 py-3 text-sm text-primary-700">
-                  {t('biodata', 'contact_intro')}
-                </div>
-
-                <SectionLabel>{t('biodata', 'guardian_contact_section')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <SectionLabel>{t('biodata', 'owner_contact_section')}</SectionLabel>
+                <div className="grid grid-cols-1 gap-4">
                   {fcVisible('contact_person_name') && (
                     <Input
-                      label={fcFieldLabel('contact_person_name', t('biodata', 'contact_person_name'))}
+                      label={t('biodata', 'contact_person_name')}
                       required={fcRequired('contact_person_name')}
                       value={data.contact_person_name ?? ''}
                       onChange={e => setData('contact_person_name', e.target.value as never)}
@@ -2948,6 +2983,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       placeholder={fieldControl['contact_person_name']?.placeholder || t('biodata', 'contact_person_name_ph')}
                     />
                   )}
+                </div>
+                {fcVisible('whatsapp_number') && (
+                  <PhoneNumberInput
+                    label={fcLabel('whatsapp_number', t('biodata', 'whatsapp_number'))}
+                    optional={!fcRequired('whatsapp_number')}
+                    required={fcRequired('whatsapp_number')}
+                    value={data.whatsapp_number ?? ''}
+                    onChange={v => setData('whatsapp_number', v as never)}
+                    error={errors.whatsapp_number}
+                  />
+                )}
+
+
+                <SectionLabel>{t('biodata', 'guardian_contact_section')}</SectionLabel>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('guardian_name') && (
                     <Input
                       label={fcFieldLabel('guardian_name', t('biodata', 'guardian_name'))}
@@ -2984,17 +3034,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   )}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('guardian_email') && (
-                    <Input
-                      label={fcFieldLabel('guardian_email', t('biodata', 'guardian_email'))}
-                      required={fcRequired('guardian_email')}
-                      type="email"
-                      value={data.guardian_email ?? ''}
-                      onChange={e => setData('guardian_email', e.target.value as never)}
-                      error={errors.guardian_email}
-                      placeholder={fieldControl['guardian_email']?.placeholder || 'guardian@example.com'}
-                    />
-                  )}
                   {fcVisible('guardian_whatsapp') && (
                     <PhoneNumberInput
                       label={fcLabel('guardian_whatsapp', t('biodata', 'guardian_whatsapp'))}
@@ -3007,29 +3046,20 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   )}
                 </div>
 
-                {fcVisible('whatsapp_number') && (
-                  <PhoneNumberInput
-                    label={fcLabel('whatsapp_number', t('biodata', 'whatsapp_number'))}
-                    optional={!fcRequired('whatsapp_number')}
-                    required={fcRequired('whatsapp_number')}
-                    value={data.whatsapp_number ?? ''}
-                    onChange={v => setData('whatsapp_number', v as never)}
-                    error={errors.whatsapp_number}
-                  />
-                )}
+
+                <SectionLabel>{t('biodata', 'contact_with_section')}</SectionLabel>
+                <div className="space-y-2">
+                  {(['self', 'guardian', 'both'] as const).map(v => (
+                    <label key={v} className={cn('flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors', data.contact_with === v ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300')}>
+                      <input type="radio" name="contact_with" value={v} checked={data.contact_with === v} onChange={() => setData('contact_with', v as never)} className="h-4 w-4 accent-primary-600" />
+                      <span className="text-sm font-semibold text-slate-900">{t('biodata', `contact_with_${v}`)}</span>
+                    </label>
+                  ))}
+                  {errors.contact_with && <p className="text-xs text-red-600">{errors.contact_with}</p>}
+                </div>
 
                 <SectionLabel>{t('biodata', 'contact_privacy_section')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('contact_privacy') && (
-                    <SearchableSelect
-                      label={fcLabel('contact_privacy', t('biodata', 'contact_privacy'))}
-                      value={data.contact_privacy ?? 'private'}
-                      onChange={v => setData('contact_privacy', v as never)}
-                      options={contactPrivacyOpts}
-                      error={errors.contact_privacy}
-                      required={fcRequired('contact_privacy')}
-                    />
-                  )}
                   {fcVisible('biodata_visibility') && (
                     <SearchableSelect
                       label={fcLabel('biodata_visibility', t('biodata', 'biodata_visibility'))}
@@ -3041,7 +3071,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">{t('biodata', 'contact_privacy_note')}</p>
 
                 {(fcVisible('allow_shortlist') || fcVisible('allow_contact_request')) && (
                   <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
@@ -3065,7 +3094,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             )}
 
             {/* ── Step 8: Partner Preferences ── */}
-            {step === 8 && (
+            {(step === 8 || step === 7) && (
               <>
                 <SectionLabel>{t('biodata', 'wz_sec_age_height')}</SectionLabel>
                 <div className="grid grid-cols-2 gap-4">
@@ -3280,13 +3309,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 10: Profile Photo & Review ── */}
             {step === 10 && (
               <div className="space-y-5">
-                {/* Full profile-style biodata preview with per-section Edit buttons */}
-                <BiodataReview
-                  data={data}
-                  user={user}
-                  onEdit={(s) => router.get(route('biodata.wizard', { step: s }))}
-                />
-
                 {/* Photos */}
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                   <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/70">
@@ -3396,6 +3418,13 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </p>
                   </div>
                 </div>
+
+                {/* Full profile-style biodata preview with per-section Edit buttons */}
+                <BiodataReview
+                  data={data}
+                  user={user}
+                  onEdit={(s) => router.get(route('biodata.wizard', { step: s }))}
+                />
 
                 {/* Declaration / commitment — all three required to submit */}
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
@@ -3517,7 +3546,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
               {step > 1 && (
                 <button
                   type="button"
-                  onClick={() => router.get(route('biodata.wizard', { step: step - 1 }))}
+                  onClick={() => router.get(route('biodata.wizard', { step: prevVisible }))}
                   className={cn(
                     'group flex h-[3.25rem] items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-4 text-[15px] font-semibold text-slate-700 shadow-sm transition active:scale-95 hover:bg-slate-50 sm:px-6',
                     step === totalSteps ? 'flex-1 sm:order-first sm:flex-none' : 'order-first shrink-0',

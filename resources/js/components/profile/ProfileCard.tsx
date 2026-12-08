@@ -233,6 +233,11 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               ☪ {t('dashboard', 'halal_badge')}
             </div>
           )}
+          {profile.platform_mode !== 'islamic' && (
+            <div className="absolute bottom-2 left-2 rounded-full bg-slate-700/80 backdrop-blur-sm px-2 py-0.5 text-[10px] font-bold text-white">
+              🌐 {t('biodata', 'mode_general')}
+            </div>
+          )}
         </Link>
 
         {/* Card body */}
