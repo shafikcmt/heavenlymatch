@@ -207,6 +207,17 @@ class BiodataWizardController extends Controller
                 }
             }
 
+            // Previously married (divorced / separated / widowed): marriage start & end
+            // dates and the reason are mandatory.
+            if (in_array(7, $stepGroup, true)) {
+                $ms = $request->input('marital_status') ?: ($user->biodata?->marital_status);
+                if ($ms === 'divorced') {
+                    array_push($required, 'previous_marriage_date', 'divorce_date', 'divorce_reason');
+                } elseif ($ms === 'widowed') {
+                    array_push($required, 'previous_marriage_date', 'spouse_death_date', 'spouse_death_reason');
+                }
+            }
+
             // Location: required fields depend on the chosen country, and the
             // permanent block is skipped when "same as present" is checked.
             if ($step === 2) {
