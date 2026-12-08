@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { router } from '@inertiajs/react'
 import { Phone, MessageCircle, Mail, Copy, X, Lock, Check } from 'lucide-react'
@@ -17,14 +17,14 @@ const csrf = () => decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)
  * contact in a window and each new profile uses one of the plan's contact views.
  */
 export default function ContactButton({
-  registrationId, quota, className, children, viewed,
-}: { registrationId: string; quota: ContactQuota | null; className?: string; children?: React.ReactNode; viewed?: boolean }) {
+  registrationId, quota, className, children, viewed, inline,
+}: { registrationId: string; quota: ContactQuota | null; className?: string; children?: React.ReactNode; viewed?: boolean; inline?: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const [data, setData] = useState<{ name: string; groups: Group[]; quota: ContactQuota } | null>(null)
 
-  const open = async () => {
+  const open = async (silent = false) => {
     if (!quota) { router.visit(route('upgrade.plans')); return }
     setBusy(true)
     try {
@@ -41,29 +41,19 @@ export default function ContactButton({
       }
       if (!res.ok) throw new Error(json.message ?? 'Error')
       setData(json)
-      router.reload({ only: ['contactQuota'] })
-    } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) }
+      if (!silent) router.reload({ only: ['contactQuota'] })
+    } catch (e) { if (!silent) toast.error((e as Error).message) } finally { setBusy(false) }
   }
+
+  // Already-viewed profiles: contact details stay open permanently (no click, no quota use).
+  useEffect(() => { if (viewed && quota) open(true) }, [viewed, registrationId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const copy = (v: string) => { navigator.clipboard?.writeText(v); toast.success(t('dashboard', 'contact_copied')) }
   const icon = (k: Contact['kind']) => k === 'email' ? <Mail size={16} /> : k === 'whatsapp' ? <MessageCircle size={16} /> : <Phone size={16} />
   const href = (c: Contact) => c.kind === 'email' ? `mailto:${c.value}` : c.kind === 'whatsapp' ? `https://wa.me/${c.value.replace(/\D/g, '')}` : `tel:${c.value}`
 
-  return (
+  const panelBody = data && (
     <>
-      <button type="button" onClick={open} disabled={busy} className={className}>
-        {children ?? (viewed
-          ? <><Check size={17} />{t('dashboard', 'contact_view_again')}</>
-          : <><Phone size={17} />{t('dashboard', 'contact_now')}</>)}
-      </button>
-
-      {data && createPortal(
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setData(null)}>
-          <div className="w-full rounded-t-2xl bg-white p-4 shadow-2xl sm:max-w-sm sm:rounded-2xl" onClick={e => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
-              <button onClick={() => setData(null)} aria-label={t('common', 'close')} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
-            </div>
             <p className="mb-3 text-sm font-semibold text-slate-800">{data.name}</p>
             {data.groups.length === 0 ? (
               <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
@@ -112,6 +102,36 @@ export default function ContactButton({
                 {t('dashboard', 'contact_credits_left').replace(':n', String(data.quota.credits))}
               </p>
             )}
+    </>
+  )
+
+  if (viewed) {
+    if (!inline) return null
+    if (!data) return null
+    return (
+      <section className="rounded-2xl border border-[#cdbfe6] bg-white p-4 shadow-sm">
+        <h3 className="mb-3 text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
+        {panelBody}
+      </section>
+    )
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => open()} disabled={busy} className={className}>
+        {children ?? (viewed
+          ? <><Check size={17} />{t('dashboard', 'contact_view_again')}</>
+          : <><Phone size={17} />{t('dashboard', 'contact_now')}</>)}
+      </button>
+
+      {data && createPortal(
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setData(null)}>
+          <div className="w-full rounded-t-2xl bg-white p-4 shadow-2xl sm:max-w-sm sm:rounded-2xl" onClick={e => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
+              <button onClick={() => setData(null)} aria-label={t('common', 'close')} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
+            </div>
+            {panelBody}
           </div>
         </div>,
         document.body,
