@@ -509,4 +509,5 @@ return [
     'contact_locked' => 'ঝাপসা — প্রোফাইলধারী এটি শেয়ার করেননি',
     'contact_guardian_whatsapp' => 'অভিভাবকের হোয়াটসঅ্যাপ',
     'contact_guardian_email' => 'অভিভাবকের ইমেইল',
+    'contact_credits_left' => 'প্যাক ক্রেডিট বাকি: :n',
 ];

@@ -23,6 +23,7 @@ const SECTION_KEYS: Record<string, string> = {
   payments: 'nav_payments',
   'payment-gateways': 'nav_payment_gateways',
   'membership-plans': 'nav_membership_plans',
+  'contact-packs': 'nav_contact_packs',
   reports: 'nav_reports',
   settings: 'nav_settings',
 }

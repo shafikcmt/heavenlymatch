@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Biodata;
+use App\Models\ContactCredit;
 use App\Models\MembershipPlan;
 use App\Models\ProfileBlock;
 use App\Models\Registration;
@@ -19,15 +20,16 @@ class ContactController extends Controller
     {
         $plan  = $user->membership_plan_id ? MembershipPlan::find($user->membership_plan_id) : null;
         $limit = (int) ($plan?->contact_view_limit ?? 0);
-        $used  = DB::table('contact_views')->where('viewer_id', $user->registration_id)
+        $used  = DB::table('contact_views')->where('viewer_id', $user->registration_id)->where('source', 'plan')
             ->when($user->membership_started_at, fn ($q, $d) => $q->where('created_at', '>=', $d))
             ->count();
 
         return [
+            'credits'   => ContactCredit::remaining($user->registration_id),
             'limit'     => $limit,
             'used'      => $used,
-            'unlimited' => $limit === 0,
-            'remaining' => $limit === 0 ? null : max(0, $limit - $used),
+            'unlimited' => $limit === 0 && ($plan !== null || $user->hasActiveMembership()),
+            'remaining' => ($limit === 0 && ($plan !== null || $user->hasActiveMembership())) ? null : max(0, $limit - $used),
         ];
     }
 
@@ -37,10 +39,6 @@ class ContactController extends Controller
         $user = Auth::user();
         $me   = $user->registration_id;
 
-        // Free users are sent to the plans page.
-        if (!$user->hasActiveMembership()) {
-            return response()->json(['upgrade' => true, 'url' => route('upgrade.plans')], 402);
-        }
         if ($registrationId === $me || ProfileBlock::blockedBetween($me, $registrationId)) {
             return response()->json(['message' => __('common.error')], 403);
         }
@@ -50,12 +48,28 @@ class ContactController extends Controller
 
         $already = DB::table('contact_views')->where('viewer_id', $me)->where('profile_id', $registrationId)->exists();
         $q = self::quota($user);
-        if (!$already && !$q['unlimited'] && $q['remaining'] <= 0) {
-            return response()->json(['limit_reached' => true, 'url' => route('upgrade.plans'), 'quota' => $q], 402);
-        }
 
         if (!$already) {
-            DB::table('contact_views')->insert(['viewer_id' => $me, 'profile_id' => $registrationId, 'created_at' => now(), 'updated_at' => now()]);
+            // A reveal is paid either from the membership quota or from a pay-per-profile pack credit.
+            $member    = $user->hasActiveMembership();
+            $planOk    = $member && ($q['unlimited'] || $q['remaining'] > 0);
+            $source    = $planOk ? 'plan' : null;
+
+            if (! $planOk) {
+                $paid = DB::transaction(fn () => ContactCredit::consume($me));
+                $source = $paid ? 'pack' : null;
+            }
+
+            if ($source === null) {
+                // No membership and no credits → plans; member over limit → plans too.
+                return response()->json(
+                    $member ? ['limit_reached' => true, 'url' => route('upgrade.plans'), 'quota' => $q]
+                            : ['upgrade' => true, 'url' => route('upgrade.plans')],
+                    402,
+                );
+            }
+
+            DB::table('contact_views')->insert(['viewer_id' => $me, 'profile_id' => $registrationId, 'source' => $source, 'created_at' => now(), 'updated_at' => now()]);
             $q = self::quota($user);
         }
 

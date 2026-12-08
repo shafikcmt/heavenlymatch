@@ -103,4 +103,6 @@ return [
     'email_action_view_matches'        => 'ম্যাচ দেখুন',
     'email_action_login'               => 'এখনই লগইন করুন',
 
+    'pack_activated_title' => 'প্রোফাইল প্যাক সক্রিয় হয়েছে',
+    'pack_activated_body' => ':plan — আপনার ক্রেডিট যোগ হয়েছে। এখন প্রোফাইলে গিয়ে যোগাযোগ তথ্য দেখুন।',
 ];

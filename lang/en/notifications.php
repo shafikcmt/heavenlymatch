@@ -107,4 +107,6 @@ return [
     'email_action_view_matches'         => 'View Matches',
     'email_action_login'                => 'Log In Now',
 
+    'pack_activated_title' => 'Profile pack activated',
+    'pack_activated_body' => ':plan — credits added. Open a profile to view its contact details.',
 ];

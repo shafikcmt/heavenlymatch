@@ -14,6 +14,7 @@ class PaymentTransaction extends Model
     protected $fillable = [
         'registration_id',
         'membership_plan_id',
+        'contact_pack_id',
         'payment_gateway_id',
         'transaction_no',
         'external_transaction_id',

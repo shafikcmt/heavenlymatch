@@ -6,7 +6,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/utils'
 
-export interface ContactQuota { limit: number; used: number; unlimited: boolean; remaining: number | null }
+export interface ContactQuota { credits?: number; limit: number; used: number; unlimited: boolean; remaining: number | null }
 interface Contact { key: string; value: string; kind: 'phone' | 'whatsapp' | 'email'; locked?: boolean }
 interface Group { owner: 'self' | 'guardian'; title: string | null; subtitle: string | null; locked: boolean; contacts: Contact[] }
 
@@ -96,11 +96,18 @@ export default function ContactButton({
                 ))}
               </div>
             )}
-            <p className={cn('mt-3 text-center text-xs', data.quota.unlimited ? 'text-emerald-600' : 'text-slate-500')}>
-              {data.quota.unlimited
-                ? t('dashboard', 'contact_unlimited')
-                : t('dashboard', 'contact_left').replace(':n', String(data.quota.remaining)).replace(':limit', String(data.quota.limit))}
-            </p>
+            {data.quota.unlimited ? (
+              <p className="mt-3 text-center text-xs text-emerald-600">{t('dashboard', 'contact_unlimited')}</p>
+            ) : data.quota.limit > 0 && (
+              <p className="mt-3 text-center text-xs text-slate-500">
+                {t('dashboard', 'contact_left').replace(':n', String(data.quota.remaining)).replace(':limit', String(data.quota.limit))}
+              </p>
+            )}
+            {(data.quota.credits ?? 0) > 0 && (
+              <p className="mt-1 text-center text-xs font-semibold text-emerald-700">
+                {t('dashboard', 'contact_credits_left').replace(':n', String(data.quota.credits))}
+              </p>
+            )}
           </div>
         </div>,
         document.body,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Payment;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContactPack;
 use App\Models\MembershipPlan;
 use App\Models\PaymentGateway;
 use App\Models\PaymentTransaction;
@@ -35,6 +36,9 @@ class PaymentController extends Controller
                 'profile_boost_hours',
             ]);
 
+        $packs = ContactPack::where('is_active', true)->orderBy('sort_order')->orderBy('profile_count')
+            ->get(['id', 'name', 'profile_count', 'price', 'currency', 'description', 'is_popular']);
+
         $gateways = PaymentGateway::where('is_active', true)
             ->orderBy('sort_order')
             ->get(['id', 'name', 'slug', 'type', 'merchant_id', 'instructions']);
@@ -46,6 +50,8 @@ class PaymentController extends Controller
 
         return Inertia::render('Upgrade/Plans', [
             'plans'             => $plans,
+            'packs'             => $packs,
+            'contactCredits'    => \App\Models\ContactCredit::remaining($user->registration_id),
             'gateways'          => $gateways,
             'paymentsEnabled'   => SystemSetting::bool('system.enable_membership_payment', true),
             'currentPlan'       => $user->membership_plan_name,
@@ -70,7 +76,8 @@ class PaymentController extends Controller
         }
 
         $validated = $request->validate([
-            'plan_id'    => ['required', 'integer', 'exists:membership_plans,id'],
+            'plan_id'    => ['required_without:pack_id', 'nullable', 'integer', 'exists:membership_plans,id'],
+            'pack_id'    => ['required_without:plan_id', 'nullable', 'integer', 'exists:contact_packs,id'],
             'gateway_id' => ['required', 'integer', 'exists:payment_gateways,id'],
         ]);
 
@@ -87,8 +94,33 @@ class PaymentController extends Controller
                 ->with('info', __('pricing.payment_pending'));
         }
 
-        $plan    = MembershipPlan::findOrFail($validated['plan_id']);
         $gateway = PaymentGateway::findOrFail($validated['gateway_id']);
+
+        // Pay-per-profile contact pack (no membership time period).
+        if (! empty($validated['pack_id'])) {
+            $pack  = ContactPack::where('is_active', true)->findOrFail($validated['pack_id']);
+            $label = $pack->name . ' — ' . $pack->profile_count . ' ' . ($pack->profile_count === 1 ? 'profile' : 'profiles');
+
+            $txn = PaymentTransaction::create([
+                'registration_id'    => $user->registration_id,
+                'contact_pack_id'    => $pack->id,
+                'payment_gateway_id' => $gateway->id,
+                'transaction_no'     => 'HMT' . date('YmdHis') . strtoupper(Str::random(4)),
+                'plan_name'          => $label,
+                'gateway_name'       => $gateway->name,
+                'duration_months'    => 0,
+                'amount'             => $pack->price,
+                'currency'           => $pack->currency ?? 'BDT',
+                'status'             => 'pending',
+                'customer_name'      => $user->name,
+                'customer_email'     => $user->email,
+                'customer_phone'     => $user->mobile_number,
+            ]);
+
+            return redirect()->route('upgrade.manual', $txn->transaction_no);
+        }
+
+        $plan = MembershipPlan::findOrFail($validated['plan_id']);
 
         $months    = (int) $plan->duration_months;
         $planLabel = $plan->name . ' — ' . $months . ($months === 1 ? ' month' : ' months');

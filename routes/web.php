@@ -304,6 +304,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/payment-gateways/{id}/toggle', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'toggleActive'])->name('payment-gateways.toggle')->whereNumber('id');
     Route::delete('/payment-gateways/{id}',       [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'destroy'])->name('payment-gateways.destroy')->whereNumber('id');
 
+    // Contact packs (pay-per-profile)
+    Route::get('/contact-packs',               [\App\Http\Controllers\Admin\AdminContactPackController::class, 'index'])->name('contact-packs.index');
+    Route::post('/contact-packs',              [\App\Http\Controllers\Admin\AdminContactPackController::class, 'store'])->name('contact-packs.store');
+    Route::put('/contact-packs/{id}',          [\App\Http\Controllers\Admin\AdminContactPackController::class, 'update'])->name('contact-packs.update')->whereNumber('id');
+    Route::patch('/contact-packs/{id}/toggle', [\App\Http\Controllers\Admin\AdminContactPackController::class, 'toggle'])->name('contact-packs.toggle')->whereNumber('id');
+    Route::delete('/contact-packs/{id}',       [\App\Http\Controllers\Admin\AdminContactPackController::class, 'destroy'])->name('contact-packs.destroy')->whereNumber('id');
+
     // Membership Plans — dedicated CRUD
     Route::get('/membership-plans',                [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'index'])->name('membership-plans.index');
     Route::get('/membership-plans/create',         [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'create'])->name('membership-plans.create');

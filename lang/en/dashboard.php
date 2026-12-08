@@ -509,4 +509,5 @@ return [
     'contact_locked' => 'Hidden — not shared by the member',
     'contact_guardian_whatsapp' => 'Guardian WhatsApp',
     'contact_guardian_email' => 'Guardian email',
+    'contact_credits_left' => 'Pack credits left: :n',
 ];

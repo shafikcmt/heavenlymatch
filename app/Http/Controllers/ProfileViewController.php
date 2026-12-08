@@ -164,7 +164,7 @@ class ProfileViewController extends Controller
             'isOwnProfile'       => $viewerId === $registrationId,
             'isAlreadyReported'  => $isAlreadyReported,
             'photoAccessStatus'  => $photoAccessStatus,
-            'contactQuota'       => $viewer->hasActiveMembership() ? \App\Http\Controllers\Dashboard\ContactController::quota($viewer) : null,
+            'contactQuota'       => \App\Http\Controllers\Dashboard\ContactController::quota($viewer),
             'profileTrust'       => [
                 'isEmailVerified'    => $profile->is_email_verified,
                 'isIdentityVerified' => $profile->identity_verification_status === 'verified',
