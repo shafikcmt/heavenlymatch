@@ -60,7 +60,7 @@ export function DashboardBento({
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:grid-flow-row-dense">
-      <MembershipWidget membership={membership} stats={stats} index={0} />
+      <MembershipWidget membership={membership} index={0} />
       <ModeMatchesWidget matches={islamicPicks} title={t('common', 'islamic_profiles')} seeAllHref={islamicHref} index={1} />
       <ModeMatchesWidget matches={generalPicks} title={t('common', 'general_profiles')} seeAllHref={generalHref} index={2} />
       <ProfileCompletionWidget completion={completion} fallbackPct={completeness} index={3} />

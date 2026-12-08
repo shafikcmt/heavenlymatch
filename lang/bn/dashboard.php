@@ -510,4 +510,11 @@ return [
     'contact_guardian_whatsapp' => 'অভিভাবকের হোয়াটসঅ্যাপ',
     'contact_guardian_email' => 'অভিভাবকের ইমেইল',
     'contact_credits_left' => 'প্যাক ক্রেডিট বাকি: :n',
+    'bento_prem_active' => 'সক্রিয়',
+    'bento_prem_days_left' => 'দিন বাকি',
+    'bento_prem_of_total' => 'মোট :n দিনের মধ্যে',
+    'bento_prem_valid_till' => 'মেয়াদ: :d পর্যন্ত',
+    'bento_prem_contacts_left' => 'যোগাযোগ দেখা বাকি',
+    'bento_prem_contacts_of' => ':used / :limit ব্যবহৃত',
+    'bento_prem_contacts_unlimited' => 'যোগাযোগ দেখা: সীমাহীন',
 ];

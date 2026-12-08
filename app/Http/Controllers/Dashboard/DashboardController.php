@@ -170,6 +170,8 @@ class DashboardController extends Controller
                 'status'     => $user->membership_status,
                 'is_active'  => $user->hasActiveMembership(),
                 'expires_at' => $user->membership_expires_at?->toISOString(),
+                'started_at' => $user->membership_started_at?->toISOString(),
+                'contacts'   => $user->hasActiveMembership() ? ContactController::quota($user) : null,
             ],
             'recent_conversations'=> $this->recentConversations($regId),
             'recent_shortlist'    => $this->recentShortlist($regId),
