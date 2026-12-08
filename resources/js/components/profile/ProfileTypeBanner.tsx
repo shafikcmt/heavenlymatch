@@ -15,7 +15,7 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
     const step = size * 0.72
     const tiles: { x: number; y: number; c: string; o: number }[] = []
     let n = 0
-    for (let col = 0; col < 12; col++) {
+    for (let col = 0; col < 18; col++) {
       for (let row = 0; row < 4; row++) {
         const x = col * step + (row % 2 ? step / 2 : 0) - 6
         const y = row * step * 0.62 - 2
@@ -23,8 +23,8 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
       }
     }
     return (
-      <div role="img" aria-label={t('biodata', 'profile_type_general')} className="relative h-[74px] w-[300px] max-w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-sky-200">
-        <svg viewBox="0 0 300 74" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <div role="img" aria-label={t('biodata', 'profile_type_general')} className="relative h-[56px] w-full overflow-hidden">
+        <svg viewBox="0 0 400 56" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
           <defs>
             <linearGradient id="gpb-bg" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#e6f6fb" />
@@ -32,7 +32,7 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
               <stop offset="1" stopColor="#fff3c4" />
             </linearGradient>
           </defs>
-          <rect width="300" height="74" fill="url(#gpb-bg)" />
+          <rect width="400" height="56" fill="url(#gpb-bg)" />
           {tiles.map((tl, i) => (
             <g key={i} transform={`translate(${tl.x} ${tl.y}) rotate(45 ${size / 2} ${size / 2})`} opacity={tl.o}>
               <rect width={size} height={size} fill={tl.c} />
@@ -41,7 +41,7 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
           ))}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="rounded-full bg-white/80 px-5 py-1.5 text-[16px] font-extrabold tracking-wide text-[#0f3d5e] shadow-sm backdrop-blur-[2px]">
+          <span className="rounded-full bg-white/75 px-4 py-0.5 text-[15px] font-extrabold tracking-wide text-[#0f3d5e] shadow-sm backdrop-blur-[2px]">
             {t('biodata', 'profile_type_general')}
           </span>
         </div>
@@ -82,12 +82,12 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
   )
 
   return (
-    <div role="img" aria-label={t('biodata', 'profile_type_islamic')} className="relative w-[300px] max-w-full">
-      <svg viewBox="0 0 320 100" className="block h-auto w-full" aria-hidden>
+    <div role="img" aria-label={t('biodata', 'profile_type_islamic')} className="relative w-full">
+      <svg viewBox="0 8 320 84" className="block h-auto w-full" aria-hidden>
         {vine}
         <g transform="translate(320 0) scale(-1 1)">{vine}</g>
       </svg>
-      <p className="-mt-3 text-center text-[17px] font-extrabold tracking-wide text-[#0b5d4b]">
+      <p className="-mt-5 pb-1 text-center text-[17px] font-extrabold tracking-wide text-[#0b5d4b]">
         {t('biodata', 'profile_type_islamic')}
       </p>
     </div>

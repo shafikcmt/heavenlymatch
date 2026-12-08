@@ -923,7 +923,7 @@ export default function ProfileShow({
             )}
 
             <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
-              <div className="flex justify-center bg-[#faf8fd] px-4 pt-4">
+              <div className="bg-[#faf8fd]">
                 <ProfileTypeBanner islamic={isIslamicProfile} />
               </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}
