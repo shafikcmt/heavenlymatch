@@ -139,4 +139,6 @@ return [
     'pack_buy' => 'Buy this pack',
     'pack_selected' => 'Selected',
     'pack_credits_banner' => 'You have :n profile contact credit(s).',
+    'carryover_active' => 'You still have :n profile view(s) left on your current plan. Renew now and they are added to your new plan — none are lost!',
+    'carryover_expired' => 'You had :n profile view(s) left on your previous plan. Renew your plan and they will be added to your new plan.',
 ];

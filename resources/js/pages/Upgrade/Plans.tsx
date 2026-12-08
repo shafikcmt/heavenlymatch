@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n'
-import { CheckCircle, AlertCircle, Clock, Star, Check, X } from 'lucide-react'
+import { CheckCircle, AlertCircle, Clock, Star, Check, X, Gift } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface Plan {
@@ -42,7 +42,10 @@ interface PendingPayment {
 
 interface Pack { id: number; name: string; profile_count: number; price: number; currency: string | null; description: string | null; is_popular: boolean }
 
+interface Carryover { enabled: boolean; count: number; is_active: boolean }
+
 interface Props {
+  carryover?: Carryover
   packs?: Pack[]
   contactCredits?: number
   plans: Plan[]
@@ -75,7 +78,7 @@ function getCtaLabel(
 }
 
 export default function Plans({
-  packs = [], contactCredits = 0, plans, gateways, paymentsEnabled, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
+  carryover, packs = [], contactCredits = 0, plans, gateways, paymentsEnabled, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
 }: Props) {
   const { t } = useTranslation()
 
@@ -126,6 +129,16 @@ export default function Plans({
             <AlertCircle size={20} className="text-slate-500 shrink-0" />
             <p className="text-sm font-medium text-slate-700">
               {t('dashboard', 'membership_payment_disabled')}
+            </p>
+          </div>
+        )}
+
+        {/* Carry-over: unused contact views are added to the renewed plan */}
+        {carryover?.enabled && carryover.count > 0 && (
+          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4">
+            <Gift size={22} className="mt-0.5 shrink-0 text-amber-600" />
+            <p className="text-sm font-semibold leading-relaxed text-amber-900">
+              {t('pricing', carryover.is_active ? 'carryover_active' : 'carryover_expired').replace(':n', String(carryover.count))}
             </p>
           </div>
         )}

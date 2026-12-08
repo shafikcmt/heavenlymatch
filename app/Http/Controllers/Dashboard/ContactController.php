@@ -20,6 +20,9 @@ class ContactController extends Controller
     {
         $plan  = $user->membership_plan_id ? MembershipPlan::find($user->membership_plan_id) : null;
         $limit = (int) ($plan?->contact_view_limit ?? 0);
+        if ($limit > 0) {
+            $limit += (int) $user->contact_bonus; // views carried over from the previous plan
+        }
         $used  = DB::table('contact_views')->where('viewer_id', $user->registration_id)->where('source', 'plan')
             ->when($user->membership_started_at, fn ($q, $d) => $q->where('created_at', '>=', $d))
             ->count();

@@ -746,4 +746,13 @@ return [
     'pack_outstanding' => 'Unused credits held by members: :n',
     'pack_none' => 'No packs yet.',
     'pack_confirm_delete' => 'Delete this pack?',
+    'carryover_saved' => 'Carry-over settings saved.',
+    'carryover_title' => 'Carry over unused profile views',
+    'carryover_desc' => 'Contact views left unused when a plan ends (or is renewed early) are added to the member\'s next plan. Switch it on/off here; every plan also has its own switch.',
+    'carryover_window' => 'Renew within how many days (0 = unlimited)',
+    'carryover_window_hint' => 'Leftover views are kept this many days after expiry.',
+    'carryover_cap' => 'Max views carried over (0 = unlimited)',
+    'carryover_cap_hint' => 'At most this many views are added to the new plan.',
+    'plan_field_carryover' => 'Accepts carry-over',
+    'plan_field_carryover_hint' => 'When on, a member\'s leftover views from the previous plan are added to this plan.',
 ];

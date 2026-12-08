@@ -33,7 +33,7 @@ class PaymentController extends Controller
                 'id', 'name', 'slug', 'duration_months', 'price', 'currency',
                 'features', 'badge', 'color_hex', 'is_popular',
                 'contact_view_limit', 'message_limit', 'priority_placement', 'family_support',
-                'profile_boost_hours',
+                'profile_boost_hours', 'allow_carryover',
             ]);
 
         $packs = ContactPack::where('is_active', true)->orderBy('sort_order')->orderBy('profile_count')
@@ -52,6 +52,11 @@ class PaymentController extends Controller
             'plans'             => $plans,
             'packs'             => $packs,
             'contactCredits'    => \App\Models\ContactCredit::remaining($user->registration_id),
+            'carryover'         => [
+                'enabled'   => \App\Services\MembershipService::carryoverEnabled(),
+                'count'     => app(\App\Services\MembershipService::class)->carryoverAvailable($user),
+                'is_active' => $user->hasActiveMembership(),
+            ],
             'gateways'          => $gateways,
             'paymentsEnabled'   => SystemSetting::bool('system.enable_membership_payment', true),
             'currentPlan'       => $user->membership_plan_name,

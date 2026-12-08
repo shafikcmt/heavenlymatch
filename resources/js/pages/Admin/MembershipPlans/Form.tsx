@@ -24,6 +24,7 @@ interface Plan {
   can_send_interest: boolean
   priority_placement: boolean
   family_support: boolean
+  allow_carryover: boolean
   badge: string | null
   color_hex: string | null
   is_popular: boolean
@@ -63,6 +64,7 @@ export default function MembershipPlanForm({ plan }: Props) {
     can_send_interest:   plan?.can_send_interest ?? true,
     priority_placement:  plan?.priority_placement ?? false,
     family_support:      plan?.family_support ?? false,
+    allow_carryover:     plan?.allow_carryover ?? true,
     badge:               plan?.badge ?? '',
     color_hex:           plan?.color_hex ?? '#4F46E5',
     is_popular:          plan?.is_popular ?? false,
@@ -208,6 +210,7 @@ export default function MembershipPlanForm({ plan }: Props) {
               <ToggleRow label={t('admin', 'plan_field_can_send_interest')} on={data.can_send_interest} onToggle={() => setData('can_send_interest', !data.can_send_interest)} />
               <ToggleRow label={t('admin', 'plan_field_priority')} on={data.priority_placement} onToggle={() => setData('priority_placement', !data.priority_placement)} />
               <ToggleRow label={t('admin', 'plan_field_family_support')} on={data.family_support} onToggle={() => setData('family_support', !data.family_support)} />
+              <ToggleRow label={t('admin', 'plan_field_carryover')} hint={t('admin', 'plan_field_carryover_hint')} on={data.allow_carryover} onToggle={() => setData('allow_carryover', !data.allow_carryover)} />
             </div>
           </Section>
 

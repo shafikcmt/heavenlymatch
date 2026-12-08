@@ -312,6 +312,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/contact-packs/{id}',       [\App\Http\Controllers\Admin\AdminContactPackController::class, 'destroy'])->name('contact-packs.destroy')->whereNumber('id');
 
     // Membership Plans — dedicated CRUD
+    Route::post('/membership-plans/carryover',     [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'saveCarryover'])->name('membership-plans.carryover');
     Route::get('/membership-plans',                [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'index'])->name('membership-plans.index');
     Route::get('/membership-plans/create',         [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'create'])->name('membership-plans.create');
     Route::post('/membership-plans',               [\App\Http\Controllers\Admin\AdminMembershipPlanController::class, 'store'])->name('membership-plans.store');

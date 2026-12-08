@@ -41,7 +41,49 @@ function durationLabel(months: number, t: T): string {
   return t('admin', 'plan_months').replace(':n', String(months))
 }
 
-export default function MembershipPlansIndex({ groups }: { groups: Group[] }) {
+interface Carryover { enabled: boolean; window_days: number; cap: number }
+
+function CarryoverCard({ initial }: { initial: Carryover }) {
+  const { t } = useTranslation()
+  const [v, setV] = useState(initial)
+  const [saving, setSaving] = useState(false)
+  const save = (next: Carryover) => {
+    setV(next)
+    setSaving(true)
+    router.post(route('admin.membership-plans.carryover'), { ...next }, { preserveScroll: true, preserveState: true, onFinish: () => setSaving(false) })
+  }
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-bold text-slate-900">{t('admin', 'carryover_title')}</p>
+          <p className="mt-0.5 text-xs text-slate-500">{t('admin', 'carryover_desc')}</p>
+        </div>
+        <button type="button" role="switch" aria-checked={v.enabled} onClick={() => save({ ...v, enabled: !v.enabled })}
+          className={cn('relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors', v.enabled ? 'bg-emerald-500' : 'bg-slate-300')}>
+          <span className={cn('inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform', v.enabled ? 'translate-x-6' : 'translate-x-1')} />
+        </button>
+      </div>
+      {v.enabled && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="text-xs font-semibold text-slate-600">{t('admin', 'carryover_window')}
+            <input type="number" min={0} value={v.window_days} onChange={e => setV({ ...v, window_days: Number(e.target.value) })} onBlur={() => save(v)}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <span className="font-normal text-slate-400">{t('admin', 'carryover_window_hint')}</span>
+          </label>
+          <label className="text-xs font-semibold text-slate-600">{t('admin', 'carryover_cap')}
+            <input type="number" min={0} value={v.cap} onChange={e => setV({ ...v, cap: Number(e.target.value) })} onBlur={() => save(v)}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <span className="font-normal text-slate-400">{t('admin', 'carryover_cap_hint')}</span>
+          </label>
+        </div>
+      )}
+      {saving && <p className="mt-2 text-xs text-slate-400">…</p>}
+    </div>
+  )
+}
+
+export default function MembershipPlansIndex({ groups, carryover }: { groups: Group[]; carryover: Carryover }) {
   const { t } = useTranslation()
   const [list, setList] = useState<Group[]>(groups)
   const [confirmDel, setConfirmDel] = useState<Plan | null>(null)
@@ -92,6 +134,8 @@ export default function MembershipPlansIndex({ groups }: { groups: Group[] }) {
             <Button size="sm"><Plus size={15} /> {t('admin', 'plan_add')}</Button>
           </Link>
         </div>
+
+        <CarryoverCard initial={carryover} />
 
         {list.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-16 text-center">
