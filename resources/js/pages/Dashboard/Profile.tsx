@@ -129,6 +129,7 @@ interface BiodataData {
 interface UserData {
   name: string
   gender: string
+  platform_mode?: string
   registration_id: string
   account_status: string
   is_email_verified: boolean
@@ -461,35 +462,6 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <TextBlock label={t('biodata', 'permanent_address')} value={biodata.permanent_address} />
                 </Section>
 
-                {/* Religion */}
-                <Section title={t('dashboard', 'profile_section_religion')} step={3}>
-                  <Row label={t('biodata', 'religion')} value={biodata.religion} />
-                  <Row label={t('biodata', 'sect')} value={biodata.sect} />
-                  <Row label={t('biodata', 'fiqh')} value={biodata.fiqh} />
-                  <BoolRow label={t('biodata', 'is_practicing')} value={biodata.is_practicing} />
-                  <Row label={t('biodata', 'prayers_info')} value={biodata.prayers_info} />
-                  <Row label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
-                  <Row label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
-                  {user.gender === 'male'
-                    ? <Row label={t('biodata', 'beard_info')} value={biodata.beard_info} />
-                    : <Row label={t('biodata', 'hijab_info')} value={biodata.hijab_info} />
-                  }
-                  <BoolRow label={t('biodata', 'is_islamically_educated')} value={biodata.is_islamically_educated} />
-                  {!isEmpty(biodata.sunni_scale) && (
-                    <Row label={t('biodata', 'sunni_scale')} value={`${biodata.sunni_scale} / 10`} />
-                  )}
-                  <BoolRow label={t('biodata', 'wali_approval')} value={biodata.wali_approval} />
-                  <TextBlock label={t('biodata', 'beliefs_on_mazar')} value={biodata.beliefs_on_mazar} />
-                  <TextBlock label={t('biodata', 'favorite_scholars')} value={biodata.favorite_scholars} />
-                  <Row label={t('biodata', 'health_status')} value={biodata.health_status} />
-                  <Row label={t('biodata', 'diet')} value={biodata.diet} />
-                  <Row label={t('biodata', 'smoking')} value={biodata.smoking} />
-                  <Row label={t('biodata', 'watch_entertainment')} value={biodata.watch_entertainment} />
-                  <Row label={t('biodata', 'special_category')} value={biodata.special_category} />
-                  <TextBlock label={t('biodata', 'health_details')} value={biodata.health_details} />
-                  <TextBlock label={t('biodata', 'hobbies')} value={biodata.hobbies} />
-                </Section>
-
                 {/* Education & Profession */}
                 <Section title={t('dashboard', 'profile_section_education')} step={4}>
                   {!(Array.isArray(biodata.education_details) && biodata.education_details.some(r => r.level)) && (
@@ -524,6 +496,39 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <TextBlock label={t('biodata', 'family_special_note')} value={biodata.family_special_note} />
                 </Section>
 
+
+                {/* Religion */}
+                <Section title={t('dashboard', 'profile_section_religion')} step={3}>
+                  <Row label={t('biodata', 'religion')} value={biodata.religion} />
+                  <Row label={t('biodata', 'sect')} value={biodata.sect} />
+                  <Row label={t('biodata', 'fiqh')} value={biodata.fiqh} />
+                  <BoolRow label={t('biodata', 'is_practicing')} value={biodata.is_practicing} />
+                  <Row label={t('biodata', 'prayers_info')} value={biodata.prayers_info} />
+                  {user.platform_mode === 'islamic' && (
+                    <>
+                  <Row label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
+                  <Row label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
+                  {user.gender === 'male'
+                    ? <Row label={t('biodata', 'beard_info')} value={biodata.beard_info} />
+                    : <Row label={t('biodata', 'hijab_info')} value={biodata.hijab_info} />
+                  }
+                  <BoolRow label={t('biodata', 'is_islamically_educated')} value={biodata.is_islamically_educated} />
+                  {!isEmpty(biodata.sunni_scale) && (
+                    <Row label={t('biodata', 'sunni_scale')} value={`${biodata.sunni_scale} / 10`} />
+                  )}
+                  <BoolRow label={t('biodata', 'wali_approval')} value={biodata.wali_approval} />
+                  <TextBlock label={t('biodata', 'beliefs_on_mazar')} value={biodata.beliefs_on_mazar} />
+                  <TextBlock label={t('biodata', 'favorite_scholars')} value={biodata.favorite_scholars} />
+                    </>
+                  )}
+                  <Row label={t('biodata', 'health_status')} value={biodata.health_status} />
+                  <Row label={t('biodata', 'diet')} value={biodata.diet} />
+                  <Row label={t('biodata', 'smoking')} value={biodata.smoking} />
+                  <Row label={t('biodata', 'watch_entertainment')} value={biodata.watch_entertainment} />
+                  <Row label={t('biodata', 'special_category')} value={biodata.special_category} />
+                  <TextBlock label={t('biodata', 'health_details')} value={biodata.health_details} />
+                  <TextBlock label={t('biodata', 'hobbies')} value={biodata.hobbies} />
+                </Section>
 
                 {/* Marriage */}
                 <Section title={t('dashboard', 'profile_section_marriage')} step={7}>

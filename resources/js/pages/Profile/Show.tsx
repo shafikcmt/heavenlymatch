@@ -356,7 +356,7 @@ export default function ProfileShow({
   // five sections render at once now, so this only drives the active icon.
   useEffect(() => {
     if (!biodata) return
-    const keys = ['basics', 'religion', 'education', 'family', 'lifestyle', 'marriage', 'partner']
+    const keys = ['basics', 'education', 'family', 'religion', 'lifestyle', 'marriage', 'partner']
     const observer = new IntersectionObserver(
       entries => {
         const inView = entries
@@ -480,43 +480,6 @@ export default function ProfileShow({
           ],
         },
         {
-          id: 'religion', icon: BookOpen, title: t('dashboard', 'profile_section_religion'),
-          items: [
-            { label: t('dashboard', 'profile_label_religion'), value: ev(biodata.religion) },
-            { label: t('dashboard', 'profile_label_sect'), value: ev(biodata.sect) },
-            { label: t('biodata', 'fiqh'), value: ev(biodata.fiqh) },
-            { label: t('dashboard', 'profile_label_prayers'), value: ev(biodata.prayers_info) },
-            ...(prayerChips ? [{ label: '', wide: true, node: <PrayerChips active={prayerChips} size="sm" /> }] : []),
-            { label: t('biodata', 'quran_recitation'), value: ev(biodata.quran_recitation) },
-            { label: t('biodata', 'clothing_style'), value: ev(biodata.clothing_style) },
-            { label: t('dashboard', 'profile_label_islam_edu'), value: yes(biodata.is_islamically_educated) },
-            { label: t('dashboard', 'profile_label_wali'), value: yes(biodata.wali_approval) },
-            { label: t('biodata', 'sunni_scale'), value: biodata.sunni_scale != null ? `${biodata.sunni_scale} / 10` : null },
-            ...(male
-              ? [
-                  { label: t('biodata', 'beard_info'), value: ev(biodata.beard_info) },
-                  { label: t('biodata', 'beard_since'), value: biodata.beard_since },
-                  { label: t('biodata', 'pants_above_ankle'), value: yes(biodata.pants_above_ankle) },
-                ]
-              : [
-                  { label: t('biodata', 'hijab_info'), value: ev(biodata.hijab_info) },
-                  { label: t('biodata', 'niqab_since'), value: biodata.niqab_since },
-                ]),
-            { label: t('biodata', 'prayer_start_age'), value: biodata.prayer_start_age },
-            { label: t('biodata', 'weekly_missed_prayers'), value: biodata.weekly_missed_prayers },
-            { label: t('biodata', 'mahram_practice'), value: ev(biodata.mahram_practice) },
-            { label: t('biodata', 'islamic_books_read'), value: biodata.islamic_books_read, wide: true },
-            { label: t('biodata', 'deen_work_details'), value: biodata.deen_work_details, wide: true },
-            { label: t('biodata', 'social_media_usage'), value: biodata.social_media_usage, wide: true },
-            { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
-            { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
-            { label: t('biodata', 'diet'), value: ev(biodata.diet) },
-            { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
-            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
-            { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
-          ],
-        },
-        {
           id: 'education', icon: GraduationCap, title: t('dashboard', 'profile_section_education'),
           items: [
             // The table below already tells the story; keep these two only for legacy data without records.
@@ -554,6 +517,46 @@ export default function ProfileShow({
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
             { label: t('biodata', 'relatives_details'), value: biodata.relatives_details, prose: true },
             { label: t('biodata', 'family_special_note'), value: biodata.family_special_note, prose: true },
+          ],
+        },
+        {
+          id: 'religion', icon: BookOpen, title: t('dashboard', 'profile_section_religion'),
+          items: [
+            { label: t('dashboard', 'profile_label_religion'), value: ev(biodata.religion) },
+            { label: t('dashboard', 'profile_label_sect'), value: ev(biodata.sect) },
+            { label: t('biodata', 'fiqh'), value: ev(biodata.fiqh) },
+            { label: t('dashboard', 'profile_label_prayers'), value: ev(biodata.prayers_info) },
+            ...(prayerChips ? [{ label: '', wide: true, node: <PrayerChips active={prayerChips} size="sm" /> }] : []),
+            // Strict practice details are shown for Islamic profiles only.
+            ...(isIslamicProfile ? [
+            { label: t('biodata', 'quran_recitation'), value: ev(biodata.quran_recitation) },
+            { label: t('biodata', 'clothing_style'), value: ev(biodata.clothing_style) },
+            { label: t('dashboard', 'profile_label_islam_edu'), value: yes(biodata.is_islamically_educated) },
+            { label: t('dashboard', 'profile_label_wali'), value: yes(biodata.wali_approval) },
+            { label: t('biodata', 'sunni_scale'), value: biodata.sunni_scale != null ? `${biodata.sunni_scale} / 10` : null },
+            ...(male
+              ? [
+                  { label: t('biodata', 'beard_info'), value: ev(biodata.beard_info) },
+                  { label: t('biodata', 'beard_since'), value: biodata.beard_since },
+                  { label: t('biodata', 'pants_above_ankle'), value: yes(biodata.pants_above_ankle) },
+                ]
+              : [
+                  { label: t('biodata', 'hijab_info'), value: ev(biodata.hijab_info) },
+                  { label: t('biodata', 'niqab_since'), value: biodata.niqab_since },
+                ]),
+            { label: t('biodata', 'prayer_start_age'), value: biodata.prayer_start_age },
+            { label: t('biodata', 'weekly_missed_prayers'), value: biodata.weekly_missed_prayers },
+            { label: t('biodata', 'mahram_practice'), value: ev(biodata.mahram_practice) },
+            { label: t('biodata', 'islamic_books_read'), value: biodata.islamic_books_read, wide: true },
+            { label: t('biodata', 'deen_work_details'), value: biodata.deen_work_details, wide: true },
+            { label: t('biodata', 'social_media_usage'), value: biodata.social_media_usage, wide: true },
+            { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
+            { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
+            ] : []),
+            { label: t('biodata', 'diet'), value: ev(biodata.diet) },
+            { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
+            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
+            { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
           ],
         },
         {
@@ -920,7 +923,7 @@ export default function ProfileShow({
             )}
 
             <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
-              <div className="flex justify-center bg-[#faf8fd] px-4 pt-4">
+              <div className="bg-[#faf8fd]">
                 <ProfileTypeBanner islamic={isIslamicProfile} />
               </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}

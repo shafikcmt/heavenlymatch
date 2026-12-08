@@ -23,7 +23,7 @@ import { useTranslation } from '@/lib/i18n'
 import {
   Briefcase, CheckCircle, Save, Plus, Trash2, Camera, Upload, X, Star,
   User, MapPin, Moon, GraduationCap, HeartPulse, Users, HeartHandshake,
-  Search, Phone, ClipboardCheck, AlertTriangle, Pencil, ArrowLeft, ArrowRight,
+  Search, Phone, ClipboardCheck, AlertTriangle, Pencil, ArrowLeft, ArrowRight, ChevronDown,
 } from 'lucide-react'
 import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
 import PhoneNumberInput from '@/components/forms/PhoneNumberInput'
@@ -262,6 +262,7 @@ interface Props {
   customFields?: CustomFieldDef[]
   fieldControl?: Record<string, FieldControl>
   hiddenSteps?: number[]
+  stepOrder?: number[]
   photos?: PhotoItem[]
   photoUrls?: string[]
   maxPhotos?: number
@@ -1022,28 +1023,6 @@ function BiodataReview({ data, user, onEdit }: {
         </ReviewBody>
       </ReviewSection>
 
-      {/* 3 — Religion & Practice */}
-      <ReviewSection icon={Moon} title={t('biodata', 'step_labels.3')} step={3} onEdit={onEdit} missing={relMissing}>
-        <ReviewBody>
-          <ReviewRow label={tl('religion')} value={data.religion} required />
-          <ReviewRow label={tl('sect')} value={data.sect} />
-          <ReviewRow label={tl('prayers_info')} value={reviewHas(data.prayers_info) ? enumLabel('prayers_info', data.prayers_info) : undefined} required={isMuslim} />
-          <ReviewRow label={tl('quran_recitation')} value={reviewHas(data.quran_recitation) ? enumLabel('quran_recitation', data.quran_recitation) : undefined} />
-          <ReviewRow label={tl('clothing_style')} value={data.clothing_style} />
-          {isMale
-            ? <ReviewRow label={tl('beard_info')} value={data.beard_info} />
-            : <ReviewRow label={tl('hijab_info')} value={data.hijab_info} />}
-          <ReviewRow label={tl('sunni_scale')} value={reviewHas(data.sunni_scale) ? String(data.sunni_scale) : undefined} />
-          <ReviewRow label={tl('is_islamically_educated')} value={yesNo(data.is_islamically_educated)} />
-          <ReviewRow label={tl('wali_approval')} value={yesNo(data.wali_approval)} />
-          <ReviewRow label={tl('favorite_scholars')} value={data.favorite_scholars} full />
-          <ReviewRow label={tl('deen_work_details') ?? ''} value={data.deen_work_details} full />
-          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
-          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
-          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
-        </ReviewBody>
-      </ReviewSection>
-
       {/* 4 — Education & Career */}
       <ReviewSection icon={GraduationCap} title={t('biodata', 'step_labels.4')} step={4} onEdit={onEdit} missing={eduMissing}>
         <ReviewBody>
@@ -1114,6 +1093,32 @@ function BiodataReview({ data, user, onEdit }: {
         )}
       </ReviewSection>
 
+      {/* 3 — Religion & Practice */}
+      <ReviewSection icon={Moon} title={t('biodata', 'step_labels.3')} step={3} onEdit={onEdit} missing={relMissing}>
+        <ReviewBody>
+          <ReviewRow label={tl('religion')} value={data.religion} required />
+          <ReviewRow label={tl('sect')} value={data.sect} />
+          <ReviewRow label={tl('prayers_info')} value={reviewHas(data.prayers_info) ? enumLabel('prayers_info', data.prayers_info) : undefined} required={isMuslim} />
+          {user.mode === 'islamic' && (
+            <>
+              <ReviewRow label={tl('quran_recitation')} value={reviewHas(data.quran_recitation) ? enumLabel('quran_recitation', data.quran_recitation) : undefined} />
+              <ReviewRow label={tl('clothing_style')} value={data.clothing_style} />
+              {isMale
+                ? <ReviewRow label={tl('beard_info')} value={data.beard_info} />
+                : <ReviewRow label={tl('hijab_info')} value={data.hijab_info} />}
+              <ReviewRow label={tl('sunni_scale')} value={reviewHas(data.sunni_scale) ? String(data.sunni_scale) : undefined} />
+              <ReviewRow label={tl('is_islamically_educated')} value={yesNo(data.is_islamically_educated)} />
+              <ReviewRow label={tl('wali_approval')} value={yesNo(data.wali_approval)} />
+              <ReviewRow label={tl('favorite_scholars')} value={data.favorite_scholars} full />
+              <ReviewRow label={tl('deen_work_details') ?? ''} value={data.deen_work_details} full />
+            </>
+          )}
+          <ReviewRow label={tl('diet')} value={reviewHas(data.diet) ? enumLabel('diet', data.diet) : undefined} />
+          <ReviewRow label={tl('smoking')} value={reviewHas(data.smoking) ? enumLabel('smoking', data.smoking) : undefined} />
+          <ReviewRow label={tl('hobbies')} value={data.hobbies} full />
+        </ReviewBody>
+      </ReviewSection>
+
       {/* 7 — Marriage Preferences */}
       <ReviewSection icon={HeartHandshake} title={t('biodata', 'step_labels.7')} step={7} onEdit={onEdit} missing={marMissing || partMissing}>
         <ReviewBody>
@@ -1121,7 +1126,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('marriage_timeline')} value={data.marriage_timeline} />
           <ReviewRow label={tl('post_marriage_plan')} value={data.post_marriage_plan} />
           <ReviewRow label={tl('guardian_agree')} value={yesNo(data.guardian_agree)} />
-          {isMale && <ReviewRow label={tl('wife_in_veil')} value={yesNo(data.wife_in_veil)} />}
+          {isMale && user.mode === 'islamic' && <ReviewRow label={tl('wife_in_veil')} value={yesNo(data.wife_in_veil)} />}
           {isMale && <ReviewRow label={tl('wife_study_allowed')} value={yesNo(data.wife_study_allowed)} />}
           {isMale && <ReviewRow label={tl('wife_job_allowed')} value={yesNo(data.wife_job_allowed)} />}
           {!isMale && <ReviewRow label={tl('preferred_living')} value={data.preferred_living} />}
@@ -1162,10 +1167,10 @@ function BiodataReview({ data, user, onEdit }: {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, hiddenSteps = [], photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
+export default function BiodataWizard({ step, steps, biodata, user, customFields = [], fieldControl = {}, hiddenSteps = [], stepOrder, photos = [], photoUrls = [], maxPhotos = 6 }: Props) {
   const totalSteps = Object.keys(steps).length
-  const visibleSteps = Object.keys(steps).map(Number).filter(n => !hiddenSteps.includes(n))
-  const prevVisible = [...visibleSteps].reverse().find(n => n < step) ?? Math.max(1, step - 1)
+  const visibleSteps = stepOrder && stepOrder.length ? stepOrder : Object.keys(steps).map(Number).filter(n => !hiddenSteps.includes(n))
+  const prevVisible = visibleSteps[visibleSteps.indexOf(step) - 1] ?? Math.max(1, step - 1)
   const mergedWith: Record<number, number[]> = { 3: [5], 7: [8] }
   const stepGroup = [step, ...(mergedWith[step] ?? [])]
   const { t, locale } = useTranslation()
@@ -1533,6 +1538,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
   // ── Derived state ────────────────────────────────────────────────────────────
   const isIslam = !data.religion || data.religion === 'Islam'
+  // Strict practice questions (dress, beard/hijab, Quran, deen detail…) are for Islamic profiles only;
+  // General profiles get just the simple everyday ones (religion, sect, prayer).
+  const hardIslamic = user.mode === 'islamic'
   const isPreviouslyMarried = data.marital_status && data.marital_status !== 'never_married'
 
   // ── Location: permanent-same-as-present toggle copies present → permanent ────
@@ -2077,7 +2085,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                           required={fcRequired('prayers_info')}
                         />
                       )}
-                      {fcVisible('quran_recitation') && (
+                      {hardIslamic && fcVisible('quran_recitation') && (
                         <SearchableSelect
                           label={fcLabel('quran_recitation', t('biodata', 'quran_recitation'))}
                           value={data.quran_recitation ?? ''}
@@ -2089,6 +2097,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       )}
                     </div>
 
+                    {hardIslamic && (
+                    <>
                     <div className="space-y-4">
                       <SectionLabel>{t('biodata', 'wz_sec_appearance')}</SectionLabel>
                       {user.gender === 'female' ? (
@@ -2164,7 +2174,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     >
                       <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-700">
                         {t('biodata', 'deen_detail_section')}
-                        <span className="text-xs font-normal text-primary-700 group-open:hidden">{t('common', 'optional')} · {t('common', 'show')}</span>
+                        <ChevronDown size={18} className="text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
                       </summary>
                       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input
@@ -2242,6 +2252,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                           </div>
                         </div>
                       </IslamicHighlightCard>
+                    )}
+                    </>
                     )}
                   </>
                 )}
@@ -2739,7 +2751,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 {user.gender === 'male' && (
                   <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
                     <SectionLabel>{t('biodata', 'after_marriage_section')}</SectionLabel>
-                    {fcVisible('wife_in_veil') && (
+                    {hardIslamic && fcVisible('wife_in_veil') && (
                       <WizardToggle value={!!data.wife_in_veil} label={fcLabel('wife_in_veil', t('biodata', 'wife_in_veil'))}
                         onChange={v => setData('wife_in_veil', v as never)} />
                     )}

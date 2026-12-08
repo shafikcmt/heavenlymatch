@@ -49,6 +49,8 @@ class BiodataWizardController extends Controller
      */
     private const MERGED = [3 => [5], 7 => [8]];
     private const HIDDEN = [5, 8];
+    /** Page order shown to the user (internal step numbers are unchanged). */
+    private const ORDER = [1, 2, 4, 6, 3, 7, 9, 10];
 
     public function show(int $step = 1): Response|RedirectResponse
     {
@@ -90,6 +92,7 @@ class BiodataWizardController extends Controller
             'step'    => $step,
             'steps'   => self::STEPS,
             'hiddenSteps' => self::HIDDEN,
+            'stepOrder'   => self::ORDER,
             'biodata' => $biodataData,
             'user'    => [
                 'name'   => $user->name,
@@ -361,12 +364,10 @@ class BiodataWizardController extends Controller
                 ->with('success', __('biodata.draft_saved'));
         }
 
-        $nextStep = $step + 1;
-        while (in_array($nextStep, self::HIDDEN, true)) {
-            $nextStep++;
-        }
+        $pos      = array_search($step, self::ORDER, true);
+        $nextStep = $pos === false ? null : (self::ORDER[$pos + 1] ?? null);
 
-        if ($nextStep > count(self::STEPS)) {
+        if ($nextStep === null) {
             return redirect()->route('dashboard')->with('success', __('biodata.submitted'));
         }
 
