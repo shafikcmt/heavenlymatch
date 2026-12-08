@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Send, Paperclip, Smile } from 'lucide-react'
+import { Send, Gift, Smile } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { useAutoResizeTextarea } from '@/hooks/useAutoResizeTextarea'
 
 const EMOJIS = ['🙂', '😊', '🤲', '❤️', '👍', '😅', '🌸', '☪️', '✨', '🕌', '🙏', '💐']
-const GREETING_KEYS = ['greeting_1', 'greeting_2', 'greeting_3', 'greeting_4'] as const
+// Same suggestions as the profile message popup (dashboard.sug_1..5) so both entry points match.
+const GREETING_KEYS = ['sug_1', 'sug_2', 'sug_3', 'sug_4', 'sug_5'] as const
 
 interface Props {
   onSend: (text: string) => void
@@ -13,9 +14,11 @@ interface Props {
   islamic?: boolean
   /** Show suggested greetings (e.g. when the thread is empty). */
   showGreetings?: boolean
+  /** Opens the same gift picker used from the profile message button. */
+  onGift?: () => void
 }
 
-export function ChatInput({ onSend, sending, islamic, showGreetings }: Props) {
+export function ChatInput({ onSend, sending, islamic, showGreetings, onGift }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [emojiOpen, setEmojiOpen] = useState(false)
@@ -46,7 +49,7 @@ export function ChatInput({ onSend, sending, islamic, showGreetings }: Props) {
       {showPrompts && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {GREETING_KEYS.map(k => {
-            const g = t('inbox', k)
+            const g = t('dashboard', k)
             return (
               <button
                 key={k}
@@ -62,14 +65,17 @@ export function ChatInput({ onSend, sending, islamic, showGreetings }: Props) {
       )}
 
       <div className="flex items-end gap-2">
-        {/* Attachment (UI affordance) */}
-        <button
-          type="button"
-          aria-label={t('inbox', 'attach')}
-          className="mb-1 shrink-0 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
-        >
-          <Paperclip size={18} />
-        </button>
+        {/* Send a gift (same picker as the profile message button) */}
+        {onGift && (
+          <button
+            type="button"
+            onClick={onGift}
+            aria-label={t('dashboard', 'compose_gift')}
+            className="mb-1 shrink-0 rounded-full bg-amber-50 p-2 text-amber-600 transition-colors hover:bg-amber-100"
+          >
+            <Gift size={18} />
+          </button>
+        )}
 
         {/* Textarea + emoji */}
         <div className="relative flex-1">

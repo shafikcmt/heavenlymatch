@@ -10,6 +10,7 @@ import { ChatAvatar } from './ChatAvatar'
 import { MessageBubble } from './MessageBubble'
 import { TypingIndicator } from './TypingIndicator'
 import { ChatInput } from './ChatInput'
+import { openCompose } from './ComposeModal'
 import { isIslamic, type ChatMessage, type OtherUser } from './types'
 
 interface Props {
@@ -180,7 +181,7 @@ export function MessageThread({ conversation, initialMessages, other, myId }: Pr
       {sendError && <p className="border-t border-slate-100 px-4 pt-2 text-xs text-rose-600">{sendError}</p>}
 
       {/* Input */}
-      <ChatInput onSend={handleSend} sending={sending} islamic={islamic} showGreetings={messages.length === 0} />
+      <ChatInput onSend={handleSend} sending={sending} islamic={islamic} showGreetings={messages.length === 0} onGift={() => openCompose(other.registration_id, other.name)} />
     </div>
   )
 }
