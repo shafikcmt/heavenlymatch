@@ -1025,7 +1025,6 @@ function BiodataReview({ data, user, onEdit }: {
         <ReviewBody>
           <ReviewRow label={tl('religion')} value={data.religion} required />
           <ReviewRow label={tl('sect')} value={data.sect} />
-          <ReviewRow label={tl('is_practicing')} value={yesNo(data.is_practicing)} />
           <ReviewRow label={tl('prayers_info')} value={reviewHas(data.prayers_info) ? enumLabel('prayers_info', data.prayers_info) : undefined} required={isMuslim} />
           <ReviewRow label={tl('quran_recitation')} value={reviewHas(data.quran_recitation) ? enumLabel('quran_recitation', data.quran_recitation) : undefined} />
           <ReviewRow label={tl('clothing_style')} value={data.clothing_style} />
@@ -1641,7 +1640,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     { value: 'healthy',         label: t('biodata', 'health_healthy') },
     { value: 'minor_condition', label: t('biodata', 'health_minor_condition') },
     { value: 'disability',      label: t('biodata', 'health_disability') },
-    { value: 'prefer_not_say',  label: t('biodata', 'health_prefer_not_say') },
   ]
   // diet / smoking option lists removed — fields no longer shown in Step 5
   // (DB columns and any saved values are intentionally preserved).
@@ -2028,13 +2026,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   <>
                     <div className="rounded-xl bg-slate-50 border border-slate-100 p-4 space-y-3">
                       <SectionLabel>{t('biodata', 'wz_sec_practice')}</SectionLabel>
-                      {fcVisible('is_practicing') && (
-                        <WizardToggle
-                          value={!!data.is_practicing}
-                          label={fcLabel('is_practicing', t('biodata', 'is_practicing'))}
-                          onChange={v => setData('is_practicing', v as never)}
-                        />
-                      )}
                       {fcVisible('prayers_info') && (
                         <ChoiceChips
                           label={fcLabel('prayers_info', t('biodata', 'prayers_info'))}
@@ -2638,7 +2629,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     onChange={v => setData('hobbies', v as never)}
                     error={errors.hobbies}
                     placeholder={t('biodata', 'wz_ph_hobbies')}
-                    rows={3}
+                    rows={6}
                     assist={{ field: 'hobbies', mode: user.mode, gender: user.gender }}
                   />
                 )}

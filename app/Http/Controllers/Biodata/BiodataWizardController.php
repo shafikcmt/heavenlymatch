@@ -654,7 +654,7 @@ class BiodataWizardController extends Controller
                 // live in step 1; step 5 keeps lifestyle only.
                 'diet'                => ['nullable', 'in:halal_only,vegetarian,no_restriction'],
                 'smoking'             => ['nullable', 'in:never,occasionally,regularly'],
-                'hobbies'             => ['nullable', 'string', 'max:500'],
+                'hobbies'             => ['nullable', 'string', 'max:1000'],
                 'watch_entertainment' => ['nullable', 'string', 'max:50'],
                 'special_category'    => ['nullable', 'string', 'max:100'],
             ],
