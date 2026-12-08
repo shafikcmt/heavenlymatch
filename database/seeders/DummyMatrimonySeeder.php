@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 
 class DummyMatrimonySeeder extends Seeder
 {
-    private string $password = 'password123';
+    protected string $password = 'password123';
+    protected string $mode = 'general';
 
     public function setPassword(string $password): static
     {
@@ -29,7 +30,7 @@ class DummyMatrimonySeeder extends Seeder
         }
 
         foreach ($this->profiles() as $index => $profile) {
-            $registrationId = 'HM9' . str_pad((string) ($index + 1), 5, '0', STR_PAD_LEFT);
+            $registrationId = $this->registrationId($index);
             $email          = $profile['email'];
             $gender         = $profile['gender'];
             $isMale         = $gender === 'male';
@@ -40,10 +41,10 @@ class DummyMatrimonySeeder extends Seeder
                 'gender'               => $gender,
                 'profile_created_for'  => $profile['profile_created_for'],
                 'looking_for'          => $isMale ? 'bride' : 'groom',
-                'platform_mode'        => 'general',
+                'platform_mode'        => $this->mode,
                 'preferred_language'   => 'bn',
                 // Public so the demo placeholder photos render unblurred in listings.
-                'photo_visibility'     => 'public',
+                'photo_visibility'     => $this->mode === 'islamic' ? 'blurred' : 'public',
                 'email'                => $email,
                 'is_email_verified'    => true,
                 'is_mobile_verified'   => true,
@@ -150,7 +151,12 @@ class DummyMatrimonySeeder extends Seeder
      * null if no image could be fetched (serve then falls back to a default
      * avatar). Idempotent: reuses an already-downloaded file on re-seed.
      */
-    private function resolveDummyPhoto(string $registrationId, string $gender, string $name): ?array
+    protected function registrationId(int $index): string
+    {
+        return 'HM9' . str_pad((string) ($index + 1), 5, '0', STR_PAD_LEFT);
+    }
+
+    protected function resolveDummyPhoto(string $registrationId, string $gender, string $name): ?array
     {
         $path = 'photos/' . $registrationId . '/avatar.jpg';
 
@@ -209,7 +215,7 @@ class DummyMatrimonySeeder extends Seeder
         return null;
     }
 
-    private function onlyExistingColumns(string $table, array $data): array
+    protected function onlyExistingColumns(string $table, array $data): array
     {
         $columns = Schema::getColumnListing($table);
 
@@ -218,7 +224,7 @@ class DummyMatrimonySeeder extends Seeder
             ->all();
     }
 
-    private function baseBiodata(array $profile): array
+    protected function baseBiodata(array $profile): array
     {
         $isMale = $profile['gender'] === 'male';
 
@@ -386,7 +392,7 @@ class DummyMatrimonySeeder extends Seeder
 
     // ── Profile data ──────────────────────────────────────────────────────────
 
-    private function profiles(): array
+    protected function profiles(): array
     {
         return [
             [
