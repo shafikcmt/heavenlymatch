@@ -1,4 +1,3 @@
-import { Globe } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 
 /**
@@ -10,12 +9,42 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
   const { t } = useTranslation()
 
   if (!islamic) {
+    // Overlapping translucent diamonds in blue / teal / yellow, title centred on top.
+    const palette = ['#bfe3ee', '#8fd0f5', '#5bb8d6', '#a7e0e8', '#fde9a2', '#ffd24d', '#c9e6d8', '#86cfc4', '#e8f4fb', '#7ec8e3', '#f6e27a', '#9ad9e6']
+    const size = 34
+    const step = size * 0.72
+    const tiles: { x: number; y: number; c: string; o: number }[] = []
+    let n = 0
+    for (let col = 0; col < 12; col++) {
+      for (let row = 0; row < 4; row++) {
+        const x = col * step + (row % 2 ? step / 2 : 0) - 6
+        const y = row * step * 0.62 - 2
+        tiles.push({ x, y, c: palette[(col * 5 + row * 3 + n++) % palette.length] as string, o: 0.55 + ((col + row) % 3) * 0.15 })
+      }
+    }
     return (
-      <div className="relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-slate-700 via-indigo-700 to-slate-700 px-6 py-2 text-white shadow-md ring-2 ring-indigo-200 ring-offset-2 ring-offset-[#faf8fd]">
-        <span className="absolute inset-y-1.5 left-1.5 w-px bg-white/30" aria-hidden />
-        <span className="absolute inset-y-1.5 right-1.5 w-px bg-white/30" aria-hidden />
-        <Globe size={17} className="text-indigo-200" aria-hidden />
-        <span className="text-[15px] font-extrabold tracking-wide">{t('biodata', 'profile_type_general')}</span>
+      <div role="img" aria-label={t('biodata', 'profile_type_general')} className="relative h-[74px] w-[300px] max-w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-sky-200">
+        <svg viewBox="0 0 300 74" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+          <defs>
+            <linearGradient id="gpb-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#e6f6fb" />
+              <stop offset="0.55" stopColor="#d8efe8" />
+              <stop offset="1" stopColor="#fff3c4" />
+            </linearGradient>
+          </defs>
+          <rect width="300" height="74" fill="url(#gpb-bg)" />
+          {tiles.map((tl, i) => (
+            <g key={i} transform={`translate(${tl.x} ${tl.y}) rotate(45 ${size / 2} ${size / 2})`} opacity={tl.o}>
+              <rect width={size} height={size} fill={tl.c} />
+              <path d={`M0 ${size} A${size} ${size} 0 0 1 ${size} 0 L${size} ${size} Z`} fill="#ffffff" opacity="0.22" />
+            </g>
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="rounded-full bg-white/80 px-5 py-1.5 text-[16px] font-extrabold tracking-wide text-[#0f3d5e] shadow-sm backdrop-blur-[2px]">
+            {t('biodata', 'profile_type_general')}
+          </span>
+        </div>
       </div>
     )
   }
