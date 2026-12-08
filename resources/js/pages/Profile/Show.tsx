@@ -968,6 +968,7 @@ export default function ProfileShow({
                 registrationId={profile.registration_id}
                 quota={contactQuota ?? null}
                 viewed={contactViewed}
+                inline
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#5b2d8e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
               />
             )}
