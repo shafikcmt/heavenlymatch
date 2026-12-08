@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import LabeledNotes from '@/components/profile/LabeledNotes'
 import SiblingCards, { hasSiblings, type SiblingView } from '@/components/profile/SiblingCards'
 import { EducationAll } from '@/components/profile/EducationRecords'
 import { eduText, toBnDigits } from '@/lib/eduOptions'
@@ -555,7 +556,7 @@ export default function ProfileShow({
             ] : []),
             { label: t('biodata', 'diet'), value: ev(biodata.diet) },
             { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
-            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
+            { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true, node: <LabeledNotes value={biodata.hobbies} /> },
             { label: t('biodata', 'watch_entertainment'), value: biodata.watch_entertainment, wide: true },
           ],
         },
