@@ -510,4 +510,11 @@ return [
     'contact_guardian_whatsapp' => 'Guardian WhatsApp',
     'contact_guardian_email' => 'Guardian email',
     'contact_credits_left' => 'Pack credits left: :n',
+    'bento_prem_active' => 'Active',
+    'bento_prem_days_left' => 'days left',
+    'bento_prem_of_total' => 'of :n days total',
+    'bento_prem_valid_till' => 'Valid until :d',
+    'bento_prem_contacts_left' => 'contact views left',
+    'bento_prem_contacts_of' => ':used / :limit used',
+    'bento_prem_contacts_unlimited' => 'Contact views: unlimited',
 ];

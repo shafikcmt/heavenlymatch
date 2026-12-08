@@ -14,6 +14,8 @@ export interface Membership {
   status: string | null
   is_active: boolean
   expires_at: string | null
+  started_at?: string | null
+  contacts?: { limit: number; used: number; remaining: number | null; unlimited: boolean; credits?: number } | null
 }
 
 export interface RecentConvo {
