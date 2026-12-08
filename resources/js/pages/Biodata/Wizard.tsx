@@ -2883,14 +2883,16 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     <p className="text-xs text-amber-700">{t('biodata', 'sensitive_note')}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <Input
-                        label={`${t('biodata', 'previous_marriage_date')} (${t('common', 'optional')})`}
+                        required
+                        label={`${t('biodata', 'previous_marriage_date')}`}
                         type="date"
                         value={data.previous_marriage_date ?? ''}
                         onChange={e => setData('previous_marriage_date', e.target.value as never)}
                         error={errors.previous_marriage_date}
                       />
                       <Input
-                        label={`${t('biodata', 'divorce_date')} (${t('common', 'optional')})`}
+                        required
+                        label={`${t('biodata', 'divorce_date')}`}
                         type="date"
                         value={data.divorce_date ?? ''}
                         onChange={e => setData('divorce_date', e.target.value as never)}
@@ -2898,7 +2900,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       />
                     </div>
                     <WizardTextarea
-                      label={`${t('biodata', 'divorce_reason')} (${t('common', 'optional')})`}
+                      label={`${t('biodata', 'divorce_reason')}`}
+                      required
                       value={(data.divorce_reason as string) ?? ''}
                       onChange={v => setData('divorce_reason', v as never)}
                       error={errors.divorce_reason}
@@ -2915,14 +2918,24 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     <SectionLabel>{t('biodata', 'widowed_section')}</SectionLabel>
                     <p className="text-xs text-slate-500">{t('biodata', 'sensitive_note')}</p>
                     <Input
-                      label={`${t('biodata', 'spouse_death_date')} (${t('common', 'optional')})`}
+                      required
+                      label={`${t('biodata', 'previous_marriage_date')}`}
+                      type="date"
+                      value={data.previous_marriage_date ?? ''}
+                      onChange={e => setData('previous_marriage_date', e.target.value as never)}
+                      error={errors.previous_marriage_date}
+                    />
+                    <Input
+                      required
+                      label={`${t('biodata', 'spouse_death_date')}`}
                       type="date"
                       value={data.spouse_death_date ?? ''}
                       onChange={e => setData('spouse_death_date', e.target.value as never)}
                       error={errors.spouse_death_date}
                     />
                     <WizardTextarea
-                      label={`${t('biodata', 'spouse_death_reason')} (${t('common', 'optional')})`}
+                      label={`${t('biodata', 'spouse_death_reason')}`}
+                      required
                       value={(data.spouse_death_reason as string) ?? ''}
                       onChange={v => setData('spouse_death_reason', v as never)}
                       error={errors.spouse_death_reason}
@@ -2931,7 +2944,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       maxLength={1000}
                     />
                     <WizardTextarea
-                      label={`${t('biodata', 'child_acceptance_expectation')} (${t('common', 'optional')})`}
+                      label={`${t('biodata', 'child_acceptance_expectation')}`}
                       value={(data.child_acceptance_expectation as string) ?? ''}
                       onChange={v => setData('child_acceptance_expectation', v as never)}
                       error={errors.child_acceptance_expectation}

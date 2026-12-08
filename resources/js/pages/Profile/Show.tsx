@@ -601,6 +601,7 @@ export default function ProfileShow({
               : []),
             ...(biodata.marital_status === 'widowed'
               ? [
+                  { label: t('biodata', 'previous_marriage_date'), value: biodata.previous_marriage_date?.slice(0, 10) },
                   { label: t('biodata', 'spouse_death_date'), value: biodata.spouse_death_date?.slice(0, 10) },
                   { label: t('biodata', 'spouse_death_reason'), value: biodata.spouse_death_reason, prose: true },
                   { label: t('biodata', 'child_acceptance_expectation'), value: biodata.child_acceptance_expectation, prose: true },
