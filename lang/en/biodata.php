@@ -435,7 +435,7 @@ return [
     'review_education_records' => 'Education Records',
     'review_brothers'          => 'Brothers',
     'review_sisters'           => 'Sisters',
-    'wizard_update'            => 'Update Biodata',
+    'wizard_update'            => 'Submit Biodata',
     'wizard_submit'            => 'Submit Biodata',
 
     // ── Phase C: extended fields ──────────────────────────────────────────────

@@ -3309,13 +3309,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 10: Profile Photo & Review ── */}
             {step === 10 && (
               <div className="space-y-5">
-                {/* Full profile-style biodata preview with per-section Edit buttons */}
-                <BiodataReview
-                  data={data}
-                  user={user}
-                  onEdit={(s) => router.get(route('biodata.wizard', { step: s }))}
-                />
-
                 {/* Photos */}
                 <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                   <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-100 bg-slate-50/70">
@@ -3425,6 +3418,13 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </p>
                   </div>
                 </div>
+
+                {/* Full profile-style biodata preview with per-section Edit buttons */}
+                <BiodataReview
+                  data={data}
+                  user={user}
+                  onEdit={(s) => router.get(route('biodata.wizard', { step: s }))}
+                />
 
                 {/* Declaration / commitment — all three required to submit */}
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">

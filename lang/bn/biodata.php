@@ -429,7 +429,7 @@ return [
     'review_education_records' => 'শিক্ষাগত রেকর্ড',
     'review_brothers'          => 'ভাই',
     'review_sisters'           => 'বোন',
-    'wizard_update'            => 'বায়োডাটা আপডেট করুন',
+    'wizard_update'            => 'বায়োডাটা জমা দিন',
     'wizard_submit'            => 'বায়োডাটা জমা দিন',
 
     'special_category' => 'বিশেষ বিভাগ',
