@@ -1,4 +1,3 @@
-import { Globe } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 
 /**
@@ -10,71 +9,87 @@ export function ProfileTypeBanner({ islamic }: { islamic: boolean }) {
   const { t } = useTranslation()
 
   if (!islamic) {
+    // Overlapping translucent diamonds in blue / teal / yellow, title centred on top.
+    const palette = ['#bfe3ee', '#8fd0f5', '#5bb8d6', '#a7e0e8', '#fde9a2', '#ffd24d', '#c9e6d8', '#86cfc4', '#e8f4fb', '#7ec8e3', '#f6e27a', '#9ad9e6']
+    const size = 34
+    const step = size * 0.72
+    const tiles: { x: number; y: number; c: string; o: number }[] = []
+    let n = 0
+    for (let col = 0; col < 12; col++) {
+      for (let row = 0; row < 4; row++) {
+        const x = col * step + (row % 2 ? step / 2 : 0) - 6
+        const y = row * step * 0.62 - 2
+        tiles.push({ x, y, c: palette[(col * 5 + row * 3 + n++) % palette.length] as string, o: 0.55 + ((col + row) % 3) * 0.15 })
+      }
+    }
     return (
-      <div className="relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-slate-700 via-indigo-700 to-slate-700 px-6 py-2 text-white shadow-md ring-2 ring-indigo-200 ring-offset-2 ring-offset-[#faf8fd]">
-        <span className="absolute inset-y-1.5 left-1.5 w-px bg-white/30" aria-hidden />
-        <span className="absolute inset-y-1.5 right-1.5 w-px bg-white/30" aria-hidden />
-        <Globe size={17} className="text-indigo-200" aria-hidden />
-        <span className="text-[15px] font-extrabold tracking-wide">{t('biodata', 'profile_type_general')}</span>
+      <div role="img" aria-label={t('biodata', 'profile_type_general')} className="relative h-[74px] w-[300px] max-w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-sky-200">
+        <svg viewBox="0 0 300 74" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
+          <defs>
+            <linearGradient id="gpb-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#e6f6fb" />
+              <stop offset="0.55" stopColor="#d8efe8" />
+              <stop offset="1" stopColor="#fff3c4" />
+            </linearGradient>
+          </defs>
+          <rect width="300" height="74" fill="url(#gpb-bg)" />
+          {tiles.map((tl, i) => (
+            <g key={i} transform={`translate(${tl.x} ${tl.y}) rotate(45 ${size / 2} ${size / 2})`} opacity={tl.o}>
+              <rect width={size} height={size} fill={tl.c} />
+              <path d={`M0 ${size} A${size} ${size} 0 0 1 ${size} 0 L${size} ${size} Z`} fill="#ffffff" opacity="0.22" />
+            </g>
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="rounded-full bg-white/80 px-5 py-1.5 text-[16px] font-extrabold tracking-wide text-[#0f3d5e] shadow-sm backdrop-blur-[2px]">
+            {t('biodata', 'profile_type_general')}
+          </span>
+        </div>
       </div>
     )
   }
 
-  // Mughal-style panel: cream plaque with a floral border, arabesque scrollwork in the
-  // corners and a pointed (ogee) mihrab arch crowned with a lotus.
-  const scroll = (
-    <g fill="none" strokeLinecap="round">
-      <path d="M14 14 C44 6 74 14 70 40 C68 56 46 56 48 42 C50 32 62 34 60 42" stroke="#5f7f8c" strokeWidth="1.3" />
-      <path d="M14 34 C30 30 40 44 34 58 C30 66 18 62 22 54" stroke="#5f7f8c" strokeWidth="1.1" />
-      <path d="M52 14 C62 8 80 6 100 10" stroke="#5f7f8c" strokeWidth="1.1" />
-      <ellipse cx="46" cy="22" rx="7" ry="3" fill="#a07f2c" transform="rotate(-35 46 22)" stroke="none" />
-      <ellipse cx="72" cy="26" rx="6" ry="2.6" fill="#a07f2c" transform="rotate(40 72 26)" stroke="none" />
-      <ellipse cx="28" cy="48" rx="5.5" ry="2.4" fill="#a07f2c" transform="rotate(-60 28 48)" stroke="none" />
-      <ellipse cx="88" cy="12" rx="5" ry="2.2" fill="#a07f2c" transform="rotate(15 88 12)" stroke="none" />
-      <circle cx="60" cy="41" r="2.2" fill="#b4472f" stroke="none" />
+  // Arabesque vine arch only (no dome, border or calligraphy): symmetric scrolling
+  // vines rise from both sides to a pointed peak, with the title beneath.
+  const leaf = (x: number, y: number, r: number, k = 1, fill = '#9a7a2a') => (
+    <path d="M0 0 C4 -5 11 -5 15 0 C11 5 4 5 0 0 Z" fill={fill} transform={`translate(${x} ${y}) rotate(${r}) scale(${k})`} />
+  )
+  const vine = (
+    <g fill="none" stroke="#5f7f8c" strokeWidth="1.3" strokeLinecap="round">
+      {/* main rising stem */}
+      <path d="M6 98 C14 66 40 52 74 52 C104 52 122 38 142 18 C148 12 154 10 160 6" strokeWidth="1.6" />
+      {/* curls and branches */}
+      <path d="M26 74 C22 56 44 46 56 58 C64 68 50 78 44 70 C40 64 48 60 51 64" />
+      <path d="M74 52 C70 34 90 22 104 32 C112 40 102 50 95 44 C91 40 97 35 100 38" />
+      <path d="M112 44 C112 28 128 20 138 28 C145 35 137 42 131 38" />
+      <path d="M12 92 C28 94 38 86 40 80" strokeWidth="1" />
+      <path d="M44 70 C58 74 68 66 74 52" strokeWidth="1" />
+      <path d="M138 28 C146 22 150 16 152 8" strokeWidth="1" />
+      {/* tendril dots */}
+      <circle cx="51" cy="64" r="1.6" fill="#b4472f" stroke="none" />
+      <circle cx="100" cy="38" r="1.6" fill="#b4472f" stroke="none" />
+      <circle cx="131" cy="38" r="1.5" fill="#b4472f" stroke="none" />
+      {leaf(16, 76, -55, 1.1)}
+      {leaf(30, 60, -120, 0.9)}
+      {leaf(60, 44, -80, 1.1)}
+      {leaf(88, 36, -140, 0.9)}
+      {leaf(104, 52, 30, 1)}
+      {leaf(120, 32, -70, 1)}
+      {leaf(146, 20, -60, 0.9)}
+      {leaf(36, 90, 20, 0.9, '#6f8a4a')}
+      {leaf(84, 56, 25, 0.9, '#6f8a4a')}
     </g>
   )
 
   return (
-    <div role="img" aria-label={t('biodata', 'profile_type_islamic')} className="relative w-[320px] max-w-full drop-shadow-sm">
-      <svg viewBox="0 0 300 132" className="block h-auto w-full" aria-hidden>
-        <defs>
-          <pattern id="ptb-border" width="8" height="8" patternUnits="userSpaceOnUse">
-            <circle cx="4" cy="4" r="2.2" fill="#c2693f" />
-            <circle cx="4" cy="4" r="0.9" fill="#f6e7b8" />
-            <circle cx="0" cy="0" r="1.2" fill="#6f8a4a" />
-            <circle cx="8" cy="8" r="1.2" fill="#6f8a4a" />
-            <circle cx="8" cy="0" r="1.2" fill="#6f8a4a" />
-            <circle cx="0" cy="8" r="1.2" fill="#6f8a4a" />
-          </pattern>
-          <linearGradient id="ptb-arch" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#efe5c4" />
-            <stop offset="1" stopColor="#e4d6a8" />
-          </linearGradient>
-        </defs>
-        {/* floral border band */}
-        <rect x="1.5" y="1.5" width="297" height="129" rx="5" fill="#fbf6e6" stroke="#7a4b24" strokeWidth="1.5" />
-        <rect x="5" y="5" width="290" height="122" rx="3" fill="url(#ptb-border)" />
-        <rect x="13" y="13" width="274" height="106" rx="2" fill="#fbf6e6" stroke="#7a4b24" strokeWidth="1" />
-        {/* arabesque corners */}
-        {scroll}
-        <g transform="translate(300 0) scale(-1 1)">{scroll}</g>
-        {/* mihrab arch */}
-        <path d="M90 119 V84 C90 64 110 58 124 46 C136 36 143 30 150 18 C157 30 164 36 176 46 C190 58 210 64 210 84 V119 Z" fill="url(#ptb-arch)" stroke="#6b4423" strokeWidth="2" />
-        <path d="M97 119 V85 C97 68 114 63 128 51 C138 43 145 37 150 28 C155 37 162 43 172 51 C186 63 203 68 203 85 V119" fill="none" stroke="#a07f2c" strokeWidth="0.9" strokeDasharray="1.5 2.5" strokeLinecap="round" />
-        {/* lotus finial */}
-        <g>
-          <ellipse cx="150" cy="15" rx="3.2" ry="6" fill="#e86f93" />
-          <ellipse cx="144" cy="17" rx="2.8" ry="5.2" fill="#f08aa8" transform="rotate(-35 144 17)" />
-          <ellipse cx="156" cy="17" rx="2.8" ry="5.2" fill="#f08aa8" transform="rotate(35 156 17)" />
-          <path d="M146 22 Q150 25 154 22" stroke="#3e7d4a" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-        </g>
-        {/* Bismillah calligraphy */}
-        <text x="150" y="82" textAnchor="middle" fontSize="30" fill="#7a4b24" style={{ fontFamily: "'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif" }}>﷽</text>
+    <div role="img" aria-label={t('biodata', 'profile_type_islamic')} className="relative w-[300px] max-w-full">
+      <svg viewBox="0 0 320 100" className="block h-auto w-full" aria-hidden>
+        {vine}
+        <g transform="translate(320 0) scale(-1 1)">{vine}</g>
       </svg>
-      <span className="pointer-events-none absolute inset-x-0 bottom-[11%] text-center text-[14px] font-extrabold tracking-wide text-[#0b5d4b]">
+      <p className="-mt-3 text-center text-[17px] font-extrabold tracking-wide text-[#0b5d4b]">
         {t('biodata', 'profile_type_islamic')}
-      </span>
+      </p>
     </div>
   )
 }
