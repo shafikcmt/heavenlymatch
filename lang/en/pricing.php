@@ -129,4 +129,16 @@ return [
     'error_txn_id_min'         => 'Transaction ID must be at least 8 characters.',
     'error_txn_duplicate'      => 'This transaction ID has already been submitted. Please double-check your payment details.',
 
+    'packs_title' => 'Or buy specific profiles',
+    'packs_subtitle' => 'No membership needed — pay once to see the contact details of only the profiles you want.',
+    'pack_profiles_label' => ':n profiles',
+    'pack_one_profile' => '1 profile',
+    'pack_per_profile' => '৳:p per profile',
+    'pack_contact_all' => 'Phone & WhatsApp numbers',
+    'pack_no_expiry' => 'No expiry — use whenever you like',
+    'pack_buy' => 'Buy this pack',
+    'pack_selected' => 'Selected',
+    'pack_credits_banner' => 'You have :n profile contact credit(s).',
+    'carryover_active' => 'You still have :n profile view(s) left on your current plan. Renew now and they are added to your new plan — none are lost!',
+    'carryover_expired' => 'You had :n profile view(s) left on your previous plan. Renew your plan and they will be added to your new plan.',
 ];

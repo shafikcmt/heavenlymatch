@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import LabeledNotes from '@/components/profile/LabeledNotes'
 import React, { useState } from 'react'
 import { Head, Link, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
@@ -527,7 +528,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <Row label={t('biodata', 'watch_entertainment')} value={biodata.watch_entertainment} />
                   <Row label={t('biodata', 'special_category')} value={biodata.special_category} />
                   <TextBlock label={t('biodata', 'health_details')} value={biodata.health_details} />
-                  <TextBlock label={t('biodata', 'hobbies')} value={biodata.hobbies} />
+                  {biodata.hobbies && (<div className="py-1 text-sm space-y-1"><p className="text-slate-500">{t('biodata', 'hobbies')}</p><LabeledNotes value={biodata.hobbies} tone="slate" /></div>)}
                 </Section>
 
                 {/* Marriage */}

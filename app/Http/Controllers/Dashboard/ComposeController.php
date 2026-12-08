@@ -108,6 +108,7 @@ class ComposeController extends Controller
                 $recipient->registration_id, 'message',
                 trans('notifications.message_received_title', ['name' => $user->name], $lang),
                 trans('notifications.message_received_body', ['name' => $user->name], $lang),
+                ['from' => $user->registration_id],
             );
         }
 

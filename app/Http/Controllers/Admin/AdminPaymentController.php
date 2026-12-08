@@ -97,6 +97,30 @@ class AdminPaymentController extends Controller
             'reviewed_at' => now(),
         ])->save();
 
+        // Contact pack: grant profile credits instead of a membership period.
+        if ($txn->contact_pack_id) {
+            $pack = \App\Models\ContactPack::find($txn->contact_pack_id);
+            \App\Models\ContactCredit::create([
+                'registration_id'        => $txn->registration_id,
+                'contact_pack_id'        => $txn->contact_pack_id,
+                'payment_transaction_id' => $txn->id,
+                'total'                  => (int) ($pack?->profile_count ?? 1),
+            ]);
+            $txn->forceFill(['status' => 'paid', 'paid_at' => now()])->save();
+
+            if ($txn->registration) {
+                UserNotification::send(
+                    $txn->registration->registration_id,
+                    'payment',
+                    __('notifications.pack_activated_title'),
+                    __('notifications.pack_activated_body', ['plan' => $txn->plan_name]),
+                    ['transaction_no' => $txn->transaction_no],
+                );
+            }
+
+            return back()->with('success', __('admin.payment_approved'));
+        }
+
         $this->membership->activate($txn->registration, $txn);
 
         if ($txn->registration) {

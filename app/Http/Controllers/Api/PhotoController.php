@@ -12,6 +12,7 @@ use App\Models\UserNotification;
 use App\Notifications\HeavenlyMatchNotification;
 use App\Services\PhotoPrivacyService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -84,12 +85,12 @@ class PhotoController extends Controller
      * POST /api/photo/request-access/{registrationId}
      * Islamic mode: viewer requests permission to see blurred photos.
      */
-    public function requestAccess(Request $request, string $registrationId): JsonResponse
+    public function requestAccess(Request $request, string $registrationId): JsonResponse|RedirectResponse
     {
         $viewer = $request->user();
 
         if ($viewer->registration_id === $registrationId) {
-            return response()->json(['message' => 'Cannot request access to own photos.'], 422);
+            return $this->reply($request, ['message' => 'Cannot request access to own photos.'], 422);
         }
 
         $existing = PhotoAccessRequest::where('requester_id', $viewer->registration_id)
@@ -97,7 +98,7 @@ class PhotoController extends Controller
             ->first();
 
         if ($existing) {
-            return response()->json([
+            return $this->reply($request, [
                 'message' => 'Request already ' . $existing->status . '.',
                 'status'  => $existing->status,
             ], 422);
@@ -121,6 +122,7 @@ class PhotoController extends Controller
                 'photo_access',
                 trans('notifications.photo_requested_title', ['name' => $viewer->name], $lang),
                 trans('notifications.photo_requested_body', ['name' => $viewer->name], $lang),
+                ['from' => $viewer->registration_id],
             );
 
             $owner->notify(new HeavenlyMatchNotification(
@@ -134,14 +136,14 @@ class PhotoController extends Controller
             ));
         }
 
-        return response()->json(['message' => 'Photo access request sent.'], 201);
+        return $this->reply($request, ['message' => 'Photo access request sent.'], 201);
     }
 
     /**
      * POST /api/photo/respond-access/{requestId}
      * Profile owner grants or denies a photo access request.
      */
-    public function respondAccess(Request $request, int $requestId): JsonResponse
+    public function respondAccess(Request $request, int $requestId): JsonResponse|RedirectResponse
     {
         $request->validate(['action' => 'required|in:grant,deny']);
 
@@ -170,6 +172,7 @@ class PhotoController extends Controller
                     'photo_access',
                     trans('notifications.photo_granted_title', ['name' => $owner->name], $lang),
                     trans('notifications.photo_granted_body', ['name' => $owner->name], $lang),
+                    ['from' => $owner->registration_id],
                 );
 
                 $requester->notify(new HeavenlyMatchNotification(
@@ -187,6 +190,7 @@ class PhotoController extends Controller
                     'photo_access',
                     trans('notifications.photo_denied_title', [], $lang),
                     trans('notifications.photo_denied_body', ['name' => $owner->name], $lang),
+                    ['from' => $owner->registration_id],
                 );
 
                 $requester->notify(new HeavenlyMatchNotification(
@@ -199,7 +203,7 @@ class PhotoController extends Controller
             }
         }
 
-        return response()->json(['message' => 'Response recorded.']);
+        return $this->reply($request, ['message' => 'Response recorded.'], 200);
     }
 
     /**
@@ -207,6 +211,16 @@ class PhotoController extends Controller
      * Issues a short-lived HMAC token for embedding in photo URLs.
      * Valid for 15 minutes.
      */
+    /** JSON for API clients; a flash-message redirect back for Inertia (web) requests. */
+    private function reply(Request $request, array $payload, int $status): JsonResponse|RedirectResponse
+    {
+        if ($request->header('X-Inertia')) {
+            return back()->with($status >= 400 ? 'error' : 'success', $payload['message']);
+        }
+
+        return response()->json($payload, $status);
+    }
+
     public function issueToken(Request $request): JsonResponse
     {
         $request->validate(['profile_id' => 'required|string']);

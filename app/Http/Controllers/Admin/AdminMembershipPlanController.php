@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\MembershipPlan;
 use App\Models\Registration;
+use App\Models\SystemSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -46,6 +47,11 @@ class AdminMembershipPlanController extends Controller
 
         return Inertia::render('Admin/MembershipPlans/Index', [
             'groups' => $groups,
+            'carryover' => [
+                'enabled'     => SystemSetting::bool('membership.carryover_enabled', true),
+                'window_days' => (int) SystemSetting::get('membership.carryover_window_days', 0),
+                'cap'         => (int) SystemSetting::get('membership.carryover_cap', 0),
+            ],
         ]);
     }
 
@@ -103,6 +109,21 @@ class AdminMembershipPlanController extends Controller
             ->with('success', __('admin.plan_updated'));
     }
 
+    /** Global carry-over switch + limits (dynamic, no code change needed). */
+    public function saveCarryover(Request $request): RedirectResponse
+    {
+        $d = $request->validate([
+            'enabled'     => ['required', 'boolean'],
+            'window_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
+            'cap'         => ['nullable', 'integer', 'min:0', 'max:100000'],
+        ]);
+        SystemSetting::setValue('membership.carryover_enabled', $d['enabled'] ? '1' : '0', 'boolean');
+        SystemSetting::setValue('membership.carryover_window_days', (string) ($d['window_days'] ?? 0), 'integer');
+        SystemSetting::setValue('membership.carryover_cap', (string) ($d['cap'] ?? 0), 'integer');
+
+        return back()->with('success', __('admin.carryover_saved'));
+    }
+
     /** Quick enable/disable from the list page switch. */
     public function toggleActive(int $id): RedirectResponse
     {
@@ -148,6 +169,7 @@ class AdminMembershipPlanController extends Controller
             'profile_boost_hours' => $p->profile_boost_hours,
             'priority_placement'  => (bool) $p->priority_placement,
             'family_support'      => (bool) $p->family_support,
+            'allow_carryover'     => (bool) $p->allow_carryover,
             'payments_count'      => $p->payments_count,
             'subscribers_count'   => $subscribers,
         ];
@@ -172,6 +194,7 @@ class AdminMembershipPlanController extends Controller
             'can_send_interest'   => (bool) $p->can_send_interest,
             'priority_placement'  => (bool) $p->priority_placement,
             'family_support'      => (bool) $p->family_support,
+            'allow_carryover'     => (bool) $p->allow_carryover,
             'badge'               => $p->badge,
             'color_hex'           => $p->color_hex ?? '#4F46E5',
             'is_popular'          => (bool) $p->is_popular,
@@ -204,6 +227,7 @@ class AdminMembershipPlanController extends Controller
             'can_send_interest'   => ['boolean'],
             'priority_placement'  => ['boolean'],
             'family_support'      => ['boolean'],
+            'allow_carryover'     => ['boolean'],
             'is_popular'          => ['boolean'],
             'is_active'           => ['boolean'],
             'badge'            => ['nullable', 'string', 'max:50'],
@@ -236,6 +260,7 @@ class AdminMembershipPlanController extends Controller
             'can_send_interest'   => $data['can_send_interest'] ?? false,
             'priority_placement'  => $data['priority_placement'] ?? false,
             'family_support'      => $data['family_support'] ?? false,
+            'allow_carryover'     => $data['allow_carryover'] ?? false,
             'badge'               => $data['badge'] ?? null,
             'color_hex'           => $data['color_hex'] ?: '#4F46E5',
             'is_popular'          => $data['is_popular'] ?? false,

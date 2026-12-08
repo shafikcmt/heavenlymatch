@@ -229,6 +229,7 @@ class InterestController extends Controller
                     'interest',
                     trans('notifications.interest_accepted_title', ['name' => $user->name], $lang),
                     trans('notifications.interest_accepted_body', ['name' => $user->name], $lang),
+                    ['from' => $user->registration_id],
                 );
 
                 $sender->notify(new HeavenlyMatchNotification(
@@ -246,6 +247,7 @@ class InterestController extends Controller
                     'interest',
                     trans('notifications.interest_declined_title', ['name' => $user->name], $lang),
                     trans('notifications.interest_declined_body', ['name' => $user->name], $lang),
+                    ['from' => $user->registration_id],
                 );
 
                 $sender->notify(new HeavenlyMatchNotification(

@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
 import { useTranslation } from '@/lib/i18n'
-import { CheckCircle, AlertCircle, Clock, Star, Check, X } from 'lucide-react'
+import { CheckCircle, AlertCircle, Clock, Star, Check, X, Gift } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface Plan {
@@ -40,7 +40,14 @@ interface PendingPayment {
   is_submitted: boolean
 }
 
+interface Pack { id: number; name: string; profile_count: number; price: number; currency: string | null; description: string | null; is_popular: boolean }
+
+interface Carryover { enabled: boolean; count: number; is_active: boolean }
+
 interface Props {
+  carryover?: Carryover
+  packs?: Pack[]
+  contactCredits?: number
   plans: Plan[]
   gateways: Gateway[]
   paymentsEnabled: boolean
@@ -71,7 +78,7 @@ function getCtaLabel(
 }
 
 export default function Plans({
-  plans, gateways, paymentsEnabled, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
+  carryover, packs = [], contactCredits = 0, plans, gateways, paymentsEnabled, currentPlan, currentPlanId, membershipStatus, membershipExpires, pendingPayment,
 }: Props) {
   const { t } = useTranslation()
 
@@ -122,6 +129,16 @@ export default function Plans({
             <AlertCircle size={20} className="text-slate-500 shrink-0" />
             <p className="text-sm font-medium text-slate-700">
               {t('dashboard', 'membership_payment_disabled')}
+            </p>
+          </div>
+        )}
+
+        {/* Carry-over: unused contact views are added to the renewed plan */}
+        {carryover?.enabled && carryover.count > 0 && (
+          <div className="mb-8 flex items-start gap-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-5 py-4">
+            <Gift size={22} className="mt-0.5 shrink-0 text-amber-600" />
+            <p className="text-sm font-semibold leading-relaxed text-amber-900">
+              {t('pricing', carryover.is_active ? 'carryover_active' : 'carryover_expired').replace(':n', String(carryover.count))}
             </p>
           </div>
         )}
@@ -439,8 +456,84 @@ export default function Plans({
             </div>
           </>
         )}
+        <PackSection packs={packs} credits={contactCredits} gateways={gateways} paymentsEnabled={paymentsEnabled} />
       </div>
     </AppLayout>
+  )
+}
+
+/** Pay-per-profile packs: buy 1 / 5 / 10 … profile contact views without a membership. */
+function PackSection({ packs, credits, gateways, paymentsEnabled }: { packs: Pack[]; credits: number; gateways: Gateway[]; paymentsEnabled: boolean }) {
+  const { t } = useTranslation()
+  const [sel, setSel] = useState<Pack | null>(null)
+  const [gw, setGw] = useState<Gateway | null>(gateways.length === 1 ? gateways[0]! : null)
+  const [busy, setBusy] = useState(false)
+  if (packs.length === 0 && credits === 0) return null
+
+  const buy = () => {
+    if (!sel || !gw || busy || !paymentsEnabled) return
+    setBusy(true)
+    router.post(route('upgrade.checkout'), { pack_id: sel.id, gateway_id: gw.id }, { onError: () => setBusy(false) })
+  }
+
+  return (
+    <section className="mt-14 border-t border-slate-200 pt-10">
+      <div className="mb-6 text-center">
+        <h2 className="text-xl font-extrabold text-slate-900">{t('pricing', 'packs_title')}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t('pricing', 'packs_subtitle')}</p>
+      </div>
+      {credits > 0 && (
+        <p className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-center text-sm font-semibold text-emerald-800">
+          {t('pricing', 'pack_credits_banner').replace(':n', String(credits))}
+        </p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {packs.map(p => {
+          const on = sel?.id === p.id
+          return (
+            <button key={p.id} type="button" onClick={() => setSel(on ? null : p)}
+              className={cn('relative rounded-2xl border-2 bg-white p-5 text-left transition',
+                on ? 'border-primary-600 shadow-lg ring-2 ring-primary-100' : p.is_popular ? 'border-amber-300' : 'border-slate-200 hover:border-slate-300')}>
+              {p.is_popular && <span className="absolute -top-3 left-4 rounded-full bg-amber-500 px-3 py-0.5 text-[11px] font-bold text-white">★</span>}
+              <p className="text-sm font-bold text-slate-500">{p.name}</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                {p.profile_count === 1 ? t('pricing', 'pack_one_profile') : t('pricing', 'pack_profiles_label').replace(':n', String(p.profile_count))}
+              </p>
+              <p className="mt-2 text-3xl font-extrabold text-primary-700">৳{p.price.toLocaleString('en-BD')}</p>
+              {p.profile_count > 1 && (
+                <p className="text-xs text-slate-400">{t('pricing', 'pack_per_profile').replace(':p', String(Math.round(p.price / p.profile_count)))}</p>
+              )}
+              <ul className="mt-3 space-y-1 text-[13px] text-slate-600">
+                <li className="flex items-center gap-1.5"><Check size={14} className="text-emerald-500" />{t('pricing', 'pack_contact_all')}</li>
+                <li className="flex items-center gap-1.5"><Check size={14} className="text-emerald-500" />{t('pricing', 'pack_no_expiry')}</li>
+                {p.description && <li className="text-slate-500">{p.description}</li>}
+              </ul>
+              <p className={cn('mt-4 rounded-lg py-2 text-center text-sm font-bold', on ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-700')}>
+                {on ? t('pricing', 'pack_selected') : t('pricing', 'pack_buy')}
+              </p>
+            </button>
+          )
+        })}
+      </div>
+      {sel && (
+        <div className="mt-6 flex flex-col items-center gap-3">
+          {gateways.length > 1 && (
+            <div className="flex flex-wrap justify-center gap-3">
+              {gateways.map(g => (
+                <button key={g.id} type="button" onClick={() => setGw(g)}
+                  className={cn('rounded-xl border-2 px-4 py-2.5 text-sm font-medium transition-colors',
+                    gw?.id === g.id ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-slate-200 text-slate-600 hover:border-slate-300')}>
+                  {g.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <Button size="lg" variant="premium" disabled={!gw || busy || !paymentsEnabled} isLoading={busy} onClick={buy} className="min-w-56">
+            {t('pricing', 'pack_buy')}{' — ৳'}{sel.price.toLocaleString('en-BD')}
+          </Button>
+        </div>
+      )}
+    </section>
   )
 }
 

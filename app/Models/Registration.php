@@ -128,8 +128,11 @@ class Registration extends Authenticatable implements MustVerifyEmail
 
         // Integers
         'profile_views_count' => 'integer',
+        'contact_bonus'       => 'integer',
+        'carryover_contacts'  => 'integer',
 
         // Datetimes
+        'carryover_expired_at'       => 'datetime',
         'email_verified_at'          => 'datetime',
         'email_verification_sent_at' => 'datetime',
         'mobile_verified_at'         => 'datetime',

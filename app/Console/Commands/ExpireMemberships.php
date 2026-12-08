@@ -47,7 +47,7 @@ class ExpireMemberships extends Command
         Registration::query()
             ->where('membership_status', 'active')
             ->where('membership_expires_at', '<=', now())
-            ->select(['id', 'registration_id', 'name', 'email', 'preferred_language', 'membership_plan_name', 'membership_expires_at'])
+            ->select(['id', 'registration_id', 'name', 'email', 'preferred_language', 'membership_plan_id', 'membership_plan_name', 'membership_started_at', 'membership_expires_at', 'contact_bonus'])
             ->chunkById(100, function ($users) use ($dryRun, &$expired, &$failed): void {
                 foreach ($users as $user) {
                     $label = "{$user->registration_id} (plan: {$user->membership_plan_name}, expired: {$user->membership_expires_at})";
@@ -64,12 +64,14 @@ class ExpireMemberships extends Command
                         $this->membership->expire($user);
 
                         $lang = $user->preferred_language ?? 'bn';
+                        $carry = (int) $user->carryover_contacts;
+                        $carryNote = $carry > 0 ? ' ' . trans('notifications.membership_expired_carry', ['n' => $carry], $lang) : '';
 
                         UserNotification::send(
                             $user->registration_id,
                             'membership_expired',
                             trans('notifications.membership_expired_title', [], $lang),
-                            trans('notifications.membership_expired_body', ['plan' => $planName], $lang),
+                            trans('notifications.membership_expired_body', ['plan' => $planName], $lang) . $carryNote,
                         );
 
                         $user->notify(new HeavenlyMatchNotification(
@@ -77,7 +79,7 @@ class ExpireMemberships extends Command
                             greeting: trans('notifications.email_greeting', ['name' => $user->name], $lang),
                             introLines: [
                                 trans('notifications.membership_expired_title', [], $lang),
-                                trans('notifications.membership_expired_body', ['plan' => $planName], $lang),
+                                trans('notifications.membership_expired_body', ['plan' => $planName], $lang) . $carryNote,
                             ],
                             actionUrl: url('/upgrade'),
                             actionText: trans('notifications.email_action_renew', [], $lang),

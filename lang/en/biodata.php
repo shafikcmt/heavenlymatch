@@ -270,7 +270,7 @@ return [
     'diet'               => 'Diet',
     'smoking'            => 'Smoking',
     'watch_entertainment'=> 'Entertainment Preferences',
-    'hobbies'            => 'Hobbies, Dreams & Tastes',
+    'hobbies'            => 'Hobbies, Likes, Dislikes, Taste & Dreams',
     'health_status'      => 'Health Status',
     'health_details'     => 'Health Details',
     'special_category'   => 'Special Category',
@@ -712,7 +712,11 @@ return [
     'wz_ph_father_name' => 'Abdul Karim',
     'wz_ph_mother_name' => 'Fatema Begum',
     'wz_ph_family_bg' => 'Brief description of your family background...',
-    'wz_ph_hobbies' => "Hobbies: reading, cooking, travelling\nDreams: a happy family, performing Hajj\nLikes: simple living, punctuality\nDislikes: lying, wastefulness\nSense of style: simple and elegant clothing",
+    'wz_ph_hobbies' => "Hobbies: reading, cooking, travelling
+Likes: simple living, punctuality
+Dislikes: lying, wastefulness
+Taste: simple and elegant clothing
+Dreams: a happy family, performing Hajj",
     'wz_ph_location_pref' => 'Dhaka / Abroad / Flexible',
     'wz_ph_stay_abroad' => 'Stay in BD / Move abroad',
     'wz_ph_children' => 'Brief info about your children...',
