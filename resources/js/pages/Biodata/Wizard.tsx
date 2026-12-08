@@ -2986,7 +2986,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 9: Contact & Privacy ── */}
             {step === 9 && (
               <>
-                <SectionLabel>{t('biodata', 'owner_contact_section')}</SectionLabel>
+                <div className="overflow-hidden rounded-2xl border border-[#d9cdee] bg-white">
+                  <div className="border-b border-[#e6dcf4] bg-[#f3edfa] px-4 py-2.5 text-[13px] font-bold text-[#5b2d8e]">{t('biodata', 'owner_contact_section')}</div>
+                  <div className="space-y-4 p-4">
                 <div className="grid grid-cols-1 gap-4">
                   {fcVisible('contact_person_name') && (
                     <Input
@@ -3011,7 +3013,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 )}
 
 
-                <SectionLabel>{t('biodata', 'guardian_contact_section')}</SectionLabel>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-[#d9cdee] bg-white">
+                  <div className="border-b border-[#e6dcf4] bg-[#f3edfa] px-4 py-2.5 text-[13px] font-bold text-[#5b2d8e]">{t('biodata', 'guardian_contact_section')}</div>
+                  <div className="space-y-4 p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('guardian_name') && (
                     <Input
@@ -3060,7 +3067,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
-
+                  </div>
+                </div>
 
                 <SectionLabel>{t('biodata', 'contact_with_section')}</SectionLabel>
                 <div className="space-y-2">

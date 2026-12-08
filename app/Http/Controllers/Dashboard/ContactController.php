@@ -116,7 +116,8 @@ class ContactController extends Controller
 
         return response()->json([
             'name'     => $profile->name,
-            'groups'   => array_values(array_filter($groups, fn ($g) => count($g['contacts']) > 0)),
+            // Only the boxes the owner allowed are sent at all (nothing masked/locked for the rest).
+            'groups'   => array_values(array_filter($groups, fn ($g) => ! $g['locked'] && count($g['contacts']) > 0)),
             'quota'    => $q,
         ]);
     }
