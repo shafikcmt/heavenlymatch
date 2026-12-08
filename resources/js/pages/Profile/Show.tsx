@@ -207,6 +207,7 @@ interface ProfileData {
   name: string
   gender: string
   platform_mode: string
+  profile_created_for?: string
   email_verified_at?: string
 }
 
@@ -474,6 +475,7 @@ export default function ProfileShow({
             { label: t('biodata', 'is_nrb'), value: yes(biodata.is_nrb) },
             { label: t('biodata', 'present_address'), value: presentAddr || null, wide: true },
             { label: t('biodata', 'permanent_address'), value: permanentAddr || null, wide: true },
+            { label: t('biodata', 'grew_up_in_q'), value: biodata.grew_up_in, wide: true },
           ],
         },
         {
@@ -848,6 +850,19 @@ export default function ProfileShow({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{profile.name}</h1>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', isIslamicProfile ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200')}>
+                        {isIslamicProfile ? '☪️ ' + t('biodata', 'mode_islamic') : '🌐 ' + t('biodata', 'mode_general')}
+                      </span>
+                      <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700 ring-1 ring-primary-200">
+                        {profile.gender === 'male' ? t('biodata', 'gender_groom') : t('biodata', 'gender_bride')}
+                      </span>
+                      {profile.profile_created_for && (
+                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+                          {t('auth', `for_${profile.profile_created_for}`)}
+                        </span>
+                      )}
+                    </div>
                     {(() => {
                       const pct = Math.max(0, Math.min(100, biodata?.completeness_score ?? 0))
                       const tone = pct >= 80 ? { bar: 'from-emerald-400 to-emerald-600', text: 'text-emerald-700' }

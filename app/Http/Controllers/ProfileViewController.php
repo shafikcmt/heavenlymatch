@@ -147,6 +147,7 @@ class ProfileViewController extends Controller
                 'name'            => $profile->name,
                 'gender'          => $profile->gender,
                 'platform_mode'   => $profile->platform_mode,
+                'profile_created_for' => $profile->profile_created_for,
             ],
             'biodata'            => $biodataData,
             // Admin-defined custom fields (Phase E3), respecting privacy/visibility.

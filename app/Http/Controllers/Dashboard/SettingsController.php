@@ -122,6 +122,8 @@ class SettingsController extends Controller
             'preferred_language' => ['required', 'in:en,bn'],
         ]);
 
+        $modeChanged = $user->platform_mode !== $validated['platform_mode'];
+
         $user->update([
             'name'               => $validated['name'],
             'mobile_number'      => $validated['mobile'] ?? null,
@@ -131,6 +133,11 @@ class SettingsController extends Controller
         ]);
 
         $request->session()->put('locale', $validated['preferred_language']);
+
+        if ($modeChanged) {
+            return redirect()->route('biodata.wizard', ['step' => 3])
+                ->with('info', __('biodata.mode_changed_' . $validated['platform_mode']));
+        }
 
         return back()->with('success', __('settings.account_saved'));
     }
