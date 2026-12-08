@@ -1822,6 +1822,33 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   </div>
                 </div>
 
+                {/* Profile category (General / Islamic) — changeable any time. */}
+                <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-900">{t('biodata', 'mode_card_title')}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{t('biodata', 'mode_card_hint')}</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    {(['general', 'islamic'] as const).map(m => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          if (m === user.mode) return
+                          if (!confirm(t('biodata', m === 'islamic' ? 'mode_change_confirm_islamic' : 'mode_change_confirm_general'))) return
+                          router.post(route('biodata.mode'), { mode: m })
+                        }}
+                        className={cn(
+                          'rounded-xl border-2 py-2.5 text-sm font-semibold transition-colors',
+                          user.mode === m
+                            ? 'border-primary-600 bg-primary-50 text-primary-700'
+                            : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                        )}
+                      >
+                        {m === 'islamic' ? '☪️ ' + t('biodata', 'mode_islamic') : '🌐 ' + t('biodata', 'mode_general')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {fcVisible('marital_status') && (
                   <SearchableSelect
                     label={fcLabel('marital_status', t('biodata', 'marital_status'))}
@@ -1991,6 +2018,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     errors={{ country: errors.permanent_country, division: errors.division, district: errors.district, city: errors.district }}
                   />
                 )}
+
+                <Input
+                  label={t('biodata', 'grew_up_in_q')}
+                  value={(data.grew_up_in as string) ?? ''}
+                  onChange={e => setData('grew_up_in', e.target.value as never)}
+                  error={errors.grew_up_in}
+                  placeholder={t('biodata', 'grew_up_in_ph')}
+                  maxLength={60}
+                />
               </>
             )}
 

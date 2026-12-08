@@ -125,6 +125,23 @@ class BiodataWizardController extends Controller
         'wants_to_work', 'continue_study', 'continue_job', 'preferred_living',
     ];
 
+    /** Switch the profile category (general ⇄ islamic) and send the user to review the related questions. */
+    public function changeMode(Request $request): RedirectResponse
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        $data = $request->validate(['mode' => 'required|in:general,islamic']);
+
+        if ($data['mode'] === $user->platform_mode) {
+            return back();
+        }
+
+        $user->forceFill(['platform_mode' => $data['mode']])->save();
+
+        return redirect()->route('biodata.wizard', ['step' => 3])
+            ->with('info', __('biodata.mode_changed_' . $data['mode']));
+    }
+
     /** Correct a wrongly chosen gender (e.g. registered for a son/daughter) before approval. */
     public function changeGender(Request $request): RedirectResponse
     {
