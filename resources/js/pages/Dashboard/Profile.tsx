@@ -129,6 +129,7 @@ interface BiodataData {
 interface UserData {
   name: string
   gender: string
+  platform_mode?: string
   registration_id: string
   account_status: string
   is_email_verified: boolean
@@ -468,6 +469,8 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <Row label={t('biodata', 'fiqh')} value={biodata.fiqh} />
                   <BoolRow label={t('biodata', 'is_practicing')} value={biodata.is_practicing} />
                   <Row label={t('biodata', 'prayers_info')} value={biodata.prayers_info} />
+                  {user.platform_mode === 'islamic' && (
+                    <>
                   <Row label={t('biodata', 'quran_recitation')} value={biodata.quran_recitation} />
                   <Row label={t('biodata', 'clothing_style')} value={biodata.clothing_style} />
                   {user.gender === 'male'
@@ -481,6 +484,8 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                   <BoolRow label={t('biodata', 'wali_approval')} value={biodata.wali_approval} />
                   <TextBlock label={t('biodata', 'beliefs_on_mazar')} value={biodata.beliefs_on_mazar} />
                   <TextBlock label={t('biodata', 'favorite_scholars')} value={biodata.favorite_scholars} />
+                    </>
+                  )}
                   <Row label={t('biodata', 'health_status')} value={biodata.health_status} />
                   <Row label={t('biodata', 'diet')} value={biodata.diet} />
                   <Row label={t('biodata', 'smoking')} value={biodata.smoking} />

@@ -203,6 +203,7 @@ class ProfileViewController extends Controller
             'user'    => [
                 'name'                         => $user->name,
                 'gender'                       => $user->gender,
+                'platform_mode'                => $user->platform_mode,
                 'registration_id'              => $user->registration_id,
                 'account_status'               => $user->account_status,
                 'is_email_verified'            => $user->is_email_verified,

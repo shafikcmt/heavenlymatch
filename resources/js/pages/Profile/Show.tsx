@@ -487,6 +487,8 @@ export default function ProfileShow({
             { label: t('biodata', 'fiqh'), value: ev(biodata.fiqh) },
             { label: t('dashboard', 'profile_label_prayers'), value: ev(biodata.prayers_info) },
             ...(prayerChips ? [{ label: '', wide: true, node: <PrayerChips active={prayerChips} size="sm" /> }] : []),
+            // Strict practice details are shown for Islamic profiles only.
+            ...(isIslamicProfile ? [
             { label: t('biodata', 'quran_recitation'), value: ev(biodata.quran_recitation) },
             { label: t('biodata', 'clothing_style'), value: ev(biodata.clothing_style) },
             { label: t('dashboard', 'profile_label_islam_edu'), value: yes(biodata.is_islamically_educated) },
@@ -510,6 +512,7 @@ export default function ProfileShow({
             { label: t('biodata', 'social_media_usage'), value: biodata.social_media_usage, wide: true },
             { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
             { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
+            ] : []),
             { label: t('biodata', 'diet'), value: ev(biodata.diet) },
             { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
             { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true },
