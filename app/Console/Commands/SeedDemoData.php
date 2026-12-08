@@ -7,6 +7,7 @@ use App\Models\Registration;
 use Database\Seeders\AdminUserSeeder;
 use Database\Seeders\BiodataFieldSeeder;
 use Database\Seeders\DummyMatrimonySeeder;
+use Database\Seeders\IslamicDemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
  */
 class SeedDemoData extends Command
 {
-    protected $signature = 'demo:seed {--password= : Password for demo accounts (random if omitted)} {--purge : Delete demo members instead} {--once : Deploy mode: run only the first time, password from ADMIN_PASSWORD env}';
+    protected $signature = 'demo:seed {--password= : Password for demo accounts (random if omitted)} {--purge : Delete demo members instead} {--islamic : Seed only the Islamic-mode demo members} {--once : Deploy mode: run only the first time, password from ADMIN_PASSWORD env}';
 
     protected $description = 'Seed demo members and an admin account (random password), or purge the demo members.';
 
@@ -33,8 +34,24 @@ class SeedDemoData extends Command
             return self::SUCCESS;
         }
 
+        if ($this->option('islamic')) {
+            $pw = $this->option('password') ?: 'password123';
+            (new IslamicDemoSeeder())->setPassword($pw)->setCommand($this)->setContainer(app())->run();
+            return self::SUCCESS;
+        }
+
         if ($this->option('once')) {
             if (\App\Models\SystemSetting::bool('demo.seeded', false)) {
+                // Main demo set already exists — add the Islamic demo members once.
+                if (! \App\Models\SystemSetting::bool('demo.islamic_seeded', false)) {
+                    $pw = (string) getenv('ADMIN_PASSWORD');
+                    if (strlen($pw) >= 10) {
+                        (new IslamicDemoSeeder())->setPassword($pw)->setCommand($this)->setContainer(app())->run();
+                        \App\Models\SystemSetting::setValue('demo.islamic_seeded', '1', 'boolean');
+                        $this->info('Islamic demo members added.');
+                        return self::SUCCESS;
+                    }
+                }
                 $this->line('Demo data already bootstrapped; skipping.');
                 return self::SUCCESS;
             }
@@ -56,7 +73,9 @@ class SeedDemoData extends Command
         $demo->setPassword($password)->setCommand($this)->setContainer(app())->run();
 
         if ($this->option('once')) {
+            (new IslamicDemoSeeder())->setPassword($password)->setCommand($this)->setContainer(app())->run();
             \App\Models\SystemSetting::setValue('demo.seeded', '1', 'boolean');
+            \App\Models\SystemSetting::setValue('demo.islamic_seeded', '1', 'boolean');
             $this->info('Demo bootstrap done.');
             return self::SUCCESS;
         }
