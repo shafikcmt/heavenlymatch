@@ -122,6 +122,7 @@ class PhotoController extends Controller
                 'photo_access',
                 trans('notifications.photo_requested_title', ['name' => $viewer->name], $lang),
                 trans('notifications.photo_requested_body', ['name' => $viewer->name], $lang),
+                ['from' => $viewer->registration_id],
             );
 
             $owner->notify(new HeavenlyMatchNotification(
@@ -171,6 +172,7 @@ class PhotoController extends Controller
                     'photo_access',
                     trans('notifications.photo_granted_title', ['name' => $owner->name], $lang),
                     trans('notifications.photo_granted_body', ['name' => $owner->name], $lang),
+                    ['from' => $owner->registration_id],
                 );
 
                 $requester->notify(new HeavenlyMatchNotification(
@@ -188,6 +190,7 @@ class PhotoController extends Controller
                     'photo_access',
                     trans('notifications.photo_denied_title', [], $lang),
                     trans('notifications.photo_denied_body', ['name' => $owner->name], $lang),
+                    ['from' => $owner->registration_id],
                 );
 
                 $requester->notify(new HeavenlyMatchNotification(

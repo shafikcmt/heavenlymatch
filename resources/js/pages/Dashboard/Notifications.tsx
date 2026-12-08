@@ -103,7 +103,12 @@ export default function Notifications({ notifications, unreadCount }: Props) {
                           {n.body}
                         </p>
                       )}
-                      <p className="text-xs text-slate-400 mt-1">{relativeTime(n.created_at)}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-slate-400">
+                        <span>{relativeTime(n.created_at)}</span>
+                        {n.data?.from && (
+                          <span className="font-semibold text-[#5b2d8e]">{t('dashboard', 'view_profile')} →</span>
+                        )}
+                      </p>
                     </div>
                     {!n.read_at && (
                       <div className="h-2 w-2 rounded-full bg-primary-600 shrink-0 mt-1.5" />
