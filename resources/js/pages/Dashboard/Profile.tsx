@@ -559,7 +559,7 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                       value={`${biodata.partner_height_cm_min ?? '?'} – ${biodata.partner_height_cm_max ?? '?'} cm`}
                     />
                   )}
-                  <Row label={t('biodata', 'partner_complexion')} value={biodata.partner_complexion} />
+                  <Row label={t('biodata', 'partner_complexion')} value={biodata.partner_complexion ? biodata.partner_complexion.split(',').map(x => t('biodata', x.trim())).join(', ') : undefined} />
                   <Row label={t('biodata', 'partner_marital_status')} value={biodata.partner_marital_status} />
                   <Row label={t('biodata', 'partner_education')} value={biodata.partner_education} />
                   <Row label={t('biodata', 'partner_occupation_pref')} value={biodata.partner_occupation_pref} />
