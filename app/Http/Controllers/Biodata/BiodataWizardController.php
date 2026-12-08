@@ -753,7 +753,7 @@ class BiodataWizardController extends Controller
                 'partner_age_max'           => ['nullable', 'integer', 'min:18', 'max:80'],
                 'partner_height_cm_min'     => ['nullable', 'integer', 'min:100', 'max:250'],
                 'partner_height_cm_max'     => ['nullable', 'integer', 'min:100', 'max:250'],
-                'partner_complexion'        => ['nullable', 'string', 'max:30'],
+                'partner_complexion'        => ['nullable', 'string', 'max:120'],
                 'partner_marital_status'    => ['nullable', 'string', 'max:30'],
                 'partner_education'         => ['nullable', 'string', 'max:60'],
                 'partner_occupation_pref'   => ['nullable', 'string', 'max:100'],

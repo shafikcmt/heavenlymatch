@@ -803,4 +803,5 @@ return [
     'contact_with_guardian_desc' => 'শুধু অভিভাবকের যোগাযোগ দেখা যাবে, নিজের তথ্য ঝাপসা থাকবে।',
     'contact_with_both' => 'দুইজনের সাথেই',
     'contact_with_both_desc' => 'নিজের ও অভিভাবকের সব যোগাযোগের তথ্য দেখা যাবে।',
+    'multi_select_hint' => 'একাধিক বেছে নিতে পারবেন',
 ];

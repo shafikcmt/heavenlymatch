@@ -616,7 +616,7 @@ export default function ProfileShow({
               : []),
             { label: t('dashboard', 'profile_label_age_range'), value: ageRange },
             { label: t('biodata', 'partner_height_range'), value: heightRange(biodata.partner_height_cm_min, biodata.partner_height_cm_max) },
-            { label: t('biodata', 'partner_complexion'), value: ev(biodata.partner_complexion) },
+            { label: t('biodata', 'partner_complexion'), value: biodata.partner_complexion ? biodata.partner_complexion.split(',').map(x => ev(x.trim())).filter(Boolean).join(', ') : null },
             { label: t('biodata', 'partner_marital_status'), value: ev(biodata.partner_marital_status) },
             { label: t('biodata', 'partner_education'), value: ev(biodata.partner_education) },
             { label: t('biodata', 'partner_economic_status'), value: ev(biodata.partner_economic_status) },

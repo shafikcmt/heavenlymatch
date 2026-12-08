@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import ChipMulti from '@/components/ui/ChipMulti'
 import { Head, router, useForm } from '@inertiajs/react'
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
@@ -902,6 +903,8 @@ function BiodataReview({ data, user, onEdit }: {
 }) {
   const { t } = useTranslation()
   const tl = (k: string) => t('biodata', k)
+  // Comma-separated enum codes (multi-select) → translated, readable list
+  const listLabel = (v?: string | null) => (v ? v.split(',').map(x => t('biodata', x.trim())).join(', ') : v)
 
   // Localised value for a known enum, else a humanised fallback.
   const enumLabel = (field: string, value: unknown): string => {
@@ -1136,7 +1139,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('partner_height_range')} value={(reviewHas(data.partner_height_cm_min) || reviewHas(data.partner_height_cm_max)) ? `${data.partner_height_cm_min || '—'} – ${data.partner_height_cm_max || '—'} cm` : undefined} />
           <ReviewRow label={tl('partner_education')} value={data.partner_education} required />
           <ReviewRow label={tl('partner_marital_status')} value={data.partner_marital_status} />
-          <ReviewRow label={tl('partner_complexion')} value={data.partner_complexion} />
+          <ReviewRow label={tl('partner_complexion')} value={listLabel(data.partner_complexion)} />
           <ReviewRow label={tl('partner_division')} value={data.partner_division} required />
           <ReviewRow label={tl('partner_district')} value={data.partner_district} />
           <ReviewRow label={tl('partner_districts')} value={partnerDistricts.length ? partnerDistricts.join(', ') : undefined} full />
@@ -3179,13 +3182,16 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       required={fcRequired('partner_marital_status')}
                     />
                   )}
-                  <SearchableSelect
-                    label={t('biodata', 'partner_complexion') || 'Partner Complexion'}
-                    value={data.partner_complexion ?? ''}
-                    onChange={v => setData('partner_complexion', v as never)}
-                    options={complexionOpts}
-                    error={errors.partner_complexion}
-                  />
+                  <div className="sm:col-span-2">
+                    <ChipMulti
+                      label={t('biodata', 'partner_complexion') || 'Partner Complexion'}
+                      value={data.partner_complexion ?? ''}
+                      onChange={v => setData('partner_complexion', v as never)}
+                      options={complexionOpts}
+                      error={errors.partner_complexion}
+                      hint={t('biodata', 'multi_select_hint')}
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('partner_education') && (

@@ -815,4 +815,5 @@ Dreams: a happy family, performing Hajj",
     'contact_with_guardian_desc' => 'Only the guardian\'s contact is shown; your own details stay blurred.',
     'contact_with_both' => 'Both',
     'contact_with_both_desc' => 'Both your and your guardian\'s contact details are shown.',
+    'multi_select_hint' => 'You can select more than one',
 ];
