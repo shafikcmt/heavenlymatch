@@ -223,6 +223,7 @@ interface Props {
   biodata?: BiodataDetail
   photos: Array<{ url: string; is_primary: boolean; blurred: boolean }>
   contactQuota?: ContactQuota | null
+  contactViewed?: boolean
   interestSent: boolean
   interestReceived: boolean
   isConnected: boolean
@@ -245,7 +246,7 @@ interface CustomFieldValue {
 
 export default function ProfileShow({
   profile, biodata, photos,
-  interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota,
+  interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota, contactViewed,
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -655,7 +656,7 @@ export default function ProfileShow({
     }
     const primaryCls = 'flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition active:scale-[0.98]'
     const primary = (
-      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} className={cn(primaryCls, 'bg-[#5b2d8e] text-white hover:bg-[#4a2374]')} />
+      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} viewed={contactViewed} className={cn(primaryCls, 'bg-[#5b2d8e] text-white hover:bg-[#4a2374]')} />
     )
     const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#cdbfe6] bg-[#faf8fd] text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'
     const menuItem = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50'
@@ -966,6 +967,7 @@ export default function ProfileShow({
               <ContactButton
                 registrationId={profile.registration_id}
                 quota={contactQuota ?? null}
+                viewed={contactViewed}
                 className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#5b2d8e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
               />
             )}
