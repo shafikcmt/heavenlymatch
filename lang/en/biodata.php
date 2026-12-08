@@ -404,7 +404,7 @@ return [
     'section_physical'        => 'Physical Attributes',
 
     // ── Step 9: Contact & Privacy ─────────────────────────────────────────────
-    'contact_intro'           => 'Add contact details for your guardian. These stay private and follow your privacy preference below.',
+    'contact_intro'           => 'Give contact details for the person managing the profile and for the guardian separately. They stay private — choose below whose details premium members can see.',
     'whatsapp_number'         => 'WhatsApp Number',
     'whatsapp_hint'           => 'Never shown publicly. Select country code, then enter the number.',
     'whatsapp_invalid'        => 'Please enter a valid Bangladeshi mobile number. Example: 018XXXXXXXX, or select +880 and enter 18XXXXXXXX.',
@@ -416,7 +416,7 @@ return [
     'contact_privacy_private' => 'Private — only admin can see',
     'contact_privacy_request' => 'Request only — shown after you approve a request',
     'contact_privacy_matches' => 'Approved matches only',
-    'contact_privacy_note'    => 'Your WhatsApp and guardian contact are never shown on your public profile.',
+    'contact_privacy_note'    => 'These details are never shown on the public profile. Premium members only see them, as you choose, after tapping "Contact".',
 
     // ── Step 8 / Step 10 misc ─────────────────────────────────────────────────
     'partner_location_required' => 'Preferred Location (Bangladesh)',
@@ -629,8 +629,8 @@ return [
     'partner_deal_breakers_ph'   => 'Things you cannot accept (optional)',
 
     // Step 9 — contact extras
-    'contact_person_name'        => 'Contact Person Name',
-    'contact_person_name_ph'     => 'Who should be contacted',
+    'contact_person_name'        => 'Profile Manager Name',
+    'contact_person_name_ph'     => 'Name of the person managing this profile',
     'guardian_name'              => 'Guardian Name',
     'guardian_name_ph'           => "Guardian's full name",
     'guardian_whatsapp'          => 'Guardian WhatsApp',
@@ -799,4 +799,14 @@ return [
     'dob_y' => 'Year',
     'submit_failed_title' => 'Could not save — please fix this first',
     'submit_failed_hint' => 'Fill in the highlighted items and try again.',
+    'owner_contact_section' => 'Profile Manager Contact',
+    'owner_contact_hint' => 'Your account mobile number is taken from registration.',
+    'contact_with_section' => 'Contact Preference',
+    'contact_with_q' => 'Who should be contacted directly',
+    'contact_with_self' => 'Myself',
+    'contact_with_self_desc' => 'Only the profile manager\'s contact is shown; guardian details stay blurred.',
+    'contact_with_guardian' => 'My guardian',
+    'contact_with_guardian_desc' => 'Only the guardian\'s contact is shown; your own details stay blurred.',
+    'contact_with_both' => 'Both',
+    'contact_with_both_desc' => 'Both your and your guardian\'s contact details are shown.',
 ];

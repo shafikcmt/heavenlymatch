@@ -59,16 +59,47 @@ class ContactController extends Controller
             $q = self::quota($user);
         }
 
-        // Family/guardian contact is the proposal contact; personal numbers only when the owner allows it.
-        $personal = ($bio?->contact_privacy ?? 'private') !== 'private';
+        // The owner chooses whose contacts are visible: self / guardian / both. Contacts of
+        // the other party are masked on the server so the real values never reach the browser.
+        $with = $bio?->contact_with ?: 'guardian';
+        $showSelf     = in_array($with, ['self', 'both'], true);
+        $showGuardian = in_array($with, ['guardian', 'both'], true);
+
+        $mask = fn (string $v) => preg_replace('/[^@.\s+-]/u', '•', $v);
+        $item = function (string $key, ?string $value, string $kind, bool $open) use ($mask) {
+            if (! $value) {
+                return null;
+            }
+            return ['key' => $key, 'value' => $open ? $value : $mask($value), 'kind' => $kind, 'locked' => ! $open];
+        };
+
+        $groups = [
+            [
+                'owner'    => 'self',
+                'title'    => $bio?->contact_person_name ?: $profile->name,
+                'subtitle' => null,
+                'locked'   => ! $showSelf,
+                'contacts' => array_values(array_filter([
+                    $item('phone', $profile->mobile_number, 'phone', $showSelf),
+                    $item('whatsapp', $bio?->whatsapp_number, 'whatsapp', $showSelf),
+                ])),
+            ],
+            [
+                'owner'    => 'guardian',
+                'title'    => $bio?->guardian_name ?: null,
+                'subtitle' => $bio?->guardian_relationship ?: null,
+                'locked'   => ! $showGuardian,
+                'contacts' => array_values(array_filter([
+                    $item('guardian_phone', $bio?->guardian_mobile, 'phone', $showGuardian),
+                    $item('guardian_whatsapp', $bio?->guardian_whatsapp, 'whatsapp', $showGuardian),
+                    $item('guardian_email', $bio?->guardian_email, 'email', $showGuardian),
+                ])),
+            ],
+        ];
+
         return response()->json([
             'name'     => $profile->name,
-            'contacts' => array_values(array_filter([
-                $bio?->guardian_mobile ? ['key' => 'guardian_phone', 'value' => $bio->guardian_mobile, 'kind' => 'phone'] : null,
-                $personal && $bio?->whatsapp_number ? ['key' => 'whatsapp', 'value' => $bio->whatsapp_number, 'kind' => 'whatsapp'] : null,
-                $personal && $profile->mobile_number ? ['key' => 'phone', 'value' => $profile->mobile_number, 'kind' => 'phone'] : null,
-                $personal && $bio?->guardian_email ? ['key' => 'email', 'value' => $bio->guardian_email, 'kind' => 'email'] : null,
-            ])),
+            'groups'   => array_values(array_filter($groups, fn ($g) => count($g['contacts']) > 0)),
             'quota'    => $q,
         ]);
     }

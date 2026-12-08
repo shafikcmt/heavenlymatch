@@ -195,6 +195,7 @@ interface BiodataData {
   guardian_whatsapp?: string
   whatsapp_number?: string
   contact_privacy?: string
+  contact_with?: string
   biodata_visibility?: string
   allow_shortlist?: boolean
   allow_contact_request?: boolean
@@ -953,7 +954,7 @@ function BiodataReview({ data, user, onEdit }: {
   const marMissing  = !reviewHas(data.residence_after_marriage)
   const partMissing = !reviewHas(data.partner_age_min) || !reviewHas(data.partner_age_max) ||
                       !reviewHas(data.partner_education) || !reviewHas(data.partner_division)
-  const conMissing  = !reviewHas(data.contact_privacy)
+  const conMissing  = !reviewHas(data.contact_with)
 
   const anyMissing = genMissing || locMissing || relMissing || eduMissing ||
                      famMissing || marMissing || partMissing || conMissing
@@ -1153,7 +1154,7 @@ function BiodataReview({ data, user, onEdit }: {
           <ReviewRow label={tl('guardian_email')} value={data.guardian_email} />
           <ReviewRow label={tl('guardian_whatsapp')} value={data.guardian_whatsapp} />
           <ReviewRow label={tl('whatsapp_number')} value={data.whatsapp_number} />
-          <ReviewRow label={tl('contact_privacy')} value={reviewHas(data.contact_privacy) ? enumLabel('contact_privacy', data.contact_privacy) : undefined} required />
+          <ReviewRow label={tl('contact_with_q')} value={reviewHas(data.contact_with) ? t('biodata', `contact_with_${data.contact_with}`) : undefined} required />
         </ReviewBody>
       </ReviewSection>
     </div>
@@ -1267,6 +1268,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     birth_month: biodata.birth_date ? String(Number(String(biodata.birth_date).slice(5, 7))) : '',
     birth_year:  biodata.birth_date ? String(biodata.birth_date).slice(0, 4) : '',
     contact_privacy: biodata.contact_privacy ?? 'private',
+    contact_with: biodata.contact_with ?? '',
     // Privacy-first default: income hidden from the public profile until changed.
     income_privacy: biodata.income_privacy ?? 'private',
     allow_shortlist: biodata.allow_shortlist ?? true,
@@ -2972,11 +2974,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   {t('biodata', 'contact_intro')}
                 </div>
 
-                <SectionLabel>{t('biodata', 'guardian_contact_section')}</SectionLabel>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <SectionLabel>{t('biodata', 'owner_contact_section')}</SectionLabel>
+                <p className="-mt-2 text-xs text-slate-500">{t('biodata', 'owner_contact_hint')}</p>
+                <div className="grid grid-cols-1 gap-4">
                   {fcVisible('contact_person_name') && (
                     <Input
-                      label={fcFieldLabel('contact_person_name', t('biodata', 'contact_person_name'))}
+                      label={t('biodata', 'contact_person_name')}
                       required={fcRequired('contact_person_name')}
                       value={data.contact_person_name ?? ''}
                       onChange={e => setData('contact_person_name', e.target.value as never)}
@@ -2984,6 +2987,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       placeholder={fieldControl['contact_person_name']?.placeholder || t('biodata', 'contact_person_name_ph')}
                     />
                   )}
+                </div>
+                {fcVisible('whatsapp_number') && (
+                  <PhoneNumberInput
+                    label={fcLabel('whatsapp_number', t('biodata', 'whatsapp_number'))}
+                    optional={!fcRequired('whatsapp_number')}
+                    required={fcRequired('whatsapp_number')}
+                    value={data.whatsapp_number ?? ''}
+                    onChange={v => setData('whatsapp_number', v as never)}
+                    error={errors.whatsapp_number}
+                  />
+                )}
+
+
+                <SectionLabel>{t('biodata', 'guardian_contact_section')}</SectionLabel>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('guardian_name') && (
                     <Input
                       label={fcFieldLabel('guardian_name', t('biodata', 'guardian_name'))}
@@ -3043,29 +3061,24 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   )}
                 </div>
 
-                {fcVisible('whatsapp_number') && (
-                  <PhoneNumberInput
-                    label={fcLabel('whatsapp_number', t('biodata', 'whatsapp_number'))}
-                    optional={!fcRequired('whatsapp_number')}
-                    required={fcRequired('whatsapp_number')}
-                    value={data.whatsapp_number ?? ''}
-                    onChange={v => setData('whatsapp_number', v as never)}
-                    error={errors.whatsapp_number}
-                  />
-                )}
+
+                <SectionLabel>{t('biodata', 'contact_with_section')}</SectionLabel>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-slate-700">{t('biodata', 'contact_with_q')} <span className="text-red-500">*</span></p>
+                  {(['self', 'guardian', 'both'] as const).map(v => (
+                    <label key={v} className={cn('flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors', data.contact_with === v ? 'border-primary-500 bg-primary-50' : 'border-slate-200 bg-white hover:border-slate-300')}>
+                      <input type="radio" name="contact_with" value={v} checked={data.contact_with === v} onChange={() => setData('contact_with', v as never)} className="mt-1 h-4 w-4 accent-primary-600" />
+                      <span>
+                        <span className="block text-sm font-semibold text-slate-900">{t('biodata', `contact_with_${v}`)}</span>
+                        <span className="block text-xs text-slate-500">{t('biodata', `contact_with_${v}_desc`)}</span>
+                      </span>
+                    </label>
+                  ))}
+                  {errors.contact_with && <p className="text-xs text-red-600">{errors.contact_with}</p>}
+                </div>
 
                 <SectionLabel>{t('biodata', 'contact_privacy_section')}</SectionLabel>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {fcVisible('contact_privacy') && (
-                    <SearchableSelect
-                      label={fcLabel('contact_privacy', t('biodata', 'contact_privacy'))}
-                      value={data.contact_privacy ?? 'private'}
-                      onChange={v => setData('contact_privacy', v as never)}
-                      options={contactPrivacyOpts}
-                      error={errors.contact_privacy}
-                      required={fcRequired('contact_privacy')}
-                    />
-                  )}
                   {fcVisible('biodata_visibility') && (
                     <SearchableSelect
                       label={fcLabel('biodata_visibility', t('biodata', 'biodata_visibility'))}

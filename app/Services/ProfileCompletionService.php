@@ -39,7 +39,7 @@ class ProfileCompletionService
         'family'    => ['father_profession', 'mother_profession', 'family_assets_details'],
         'marriage'  => ['residence_after_marriage'],
         'partner'   => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
-        'contact'   => ['contact_privacy'],
+        'contact'   => ['contact_with'],
     ];
 
     /**
