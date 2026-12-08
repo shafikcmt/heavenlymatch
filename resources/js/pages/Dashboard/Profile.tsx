@@ -569,8 +569,8 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                       value={`৳ ${biodata.partner_income_min ?? 0} – ৳ ${biodata.partner_income_max ?? '?'}`}
                     />
                   )}
-                  <Row label={t('biodata', 'partner_division')} value={biodata.partner_division} />
-                  <Row label={t('biodata', 'partner_district')} value={biodata.partner_district} />
+                  <Row label={t('biodata', 'partner_division')} value={biodata.partner_division ? biodata.partner_division.split(',').join(', ') : undefined} />
+                  <Row label={t('biodata', 'partner_district')} value={Array.isArray((biodata as { partner_districts?: string[] }).partner_districts) && (biodata as { partner_districts?: string[] }).partner_districts!.length ? (biodata as { partner_districts?: string[] }).partner_districts!.join(', ') : biodata.partner_district} />
                   <Row label={t('biodata', 'partner_family_type')} value={biodata.partner_family_type} />
                   <TextBlock label={t('biodata', 'partner_expectations')} value={biodata.partner_expectations} />
                 </Section>

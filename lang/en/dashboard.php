@@ -517,4 +517,5 @@ return [
     'bento_prem_contacts_left' => 'contact views left',
     'bento_prem_contacts_of' => ':used / :limit used',
     'bento_prem_contacts_unlimited' => 'Contact views: unlimited',
+    'contact_view_again' => 'View Contact',
 ];

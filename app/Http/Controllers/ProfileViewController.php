@@ -164,6 +164,8 @@ class ProfileViewController extends Controller
             'isOwnProfile'       => $viewerId === $registrationId,
             'isAlreadyReported'  => $isAlreadyReported,
             'photoAccessStatus'  => $photoAccessStatus,
+            'contactViewed'      => $viewerId && $viewerId !== $registrationId
+                && \Illuminate\Support\Facades\DB::table('contact_views')->where('viewer_id', $viewerId)->where('profile_id', $registrationId)->exists(),
             'contactQuota'       => \App\Http\Controllers\Dashboard\ContactController::quota($viewer),
             'profileTrust'       => [
                 'isEmailVerified'    => $profile->is_email_verified,

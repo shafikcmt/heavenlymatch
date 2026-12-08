@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { router } from '@inertiajs/react'
-import { Phone, MessageCircle, Mail, Copy, X, Lock } from 'lucide-react'
+import { Phone, MessageCircle, Mail, Copy, X, Lock, Check } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/utils'
@@ -17,8 +17,8 @@ const csrf = () => decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)
  * contact in a window and each new profile uses one of the plan's contact views.
  */
 export default function ContactButton({
-  registrationId, quota, className, children,
-}: { registrationId: string; quota: ContactQuota | null; className?: string; children?: React.ReactNode }) {
+  registrationId, quota, className, children, viewed,
+}: { registrationId: string; quota: ContactQuota | null; className?: string; children?: React.ReactNode; viewed?: boolean }) {
   const { t } = useTranslation()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
@@ -52,7 +52,9 @@ export default function ContactButton({
   return (
     <>
       <button type="button" onClick={open} disabled={busy} className={className}>
-        {children ?? <><Phone size={17} />{t('dashboard', 'contact_now')}</>}
+        {children ?? (viewed
+          ? <><Check size={17} />{t('dashboard', 'contact_view_again')}</>
+          : <><Phone size={17} />{t('dashboard', 'contact_now')}</>)}
       </button>
 
       {data && createPortal(

@@ -141,7 +141,8 @@ class MatchingEngine implements MatchingScorerInterface
 
         // Same division in Bangladesh
         if ($seeker->partner_division) {
-            $score += $candidate->division === $seeker->partner_division ? 35 : 0;
+            $wanted = array_map('trim', explode(',', (string) $seeker->partner_division));
+            $score += in_array($candidate->division, $wanted, true) ? 35 : 0;
         } else {
             $score += 25;
         }
