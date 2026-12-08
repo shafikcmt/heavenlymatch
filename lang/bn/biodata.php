@@ -474,7 +474,7 @@ return [
     'purdah_details_ph'          => 'সংক্ষেপে পর্দার চর্চা লিখুন',
 
     'education_medium'        => 'শিক্ষার মাধ্যম',
-    'edu_medium_general'      => 'সাধারণ / জাতীয়',
+    'edu_medium_general'      => 'সাধারণ',
     'edu_medium_qawmi'        => 'কওমি মাদ্রাসা',
     'edu_medium_alia'         => 'আলিয়া মাদ্রাসা',
     'edu_medium_english'      => 'ইংরেজি মাধ্যম',
@@ -512,7 +512,7 @@ return [
     'lvl_ssc'           => 'এসএসসি',
     'lvl_hsc'           => 'এইচএসসি',
     'lvl_diploma'       => 'ডিপ্লোমা',
-    'lvl_bachelor'      => 'স্নাতক / অনার্স',
+    'lvl_bachelor'      => 'স্নাতক',
     'lvl_masters'       => 'স্নাতকোত্তর',
     'lvl_phd'           => 'পিএইচডি / ডক্টরেট',
     'lvl_o_level'       => 'ও লেভেল',
