@@ -16,10 +16,10 @@ class ProfileCompletionService
     public const SECTION_STEP = [
         'general'   => 1,
         'location'  => 2,
-        'religion'  => 3,
         'education' => 4,
-        'lifestyle' => 5,
         'family'    => 6,
+        'religion'  => 3,
+        'lifestyle' => 5,
         'marriage'  => 7,
         'partner'   => 8,
         'contact'   => 9,
