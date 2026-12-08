@@ -790,6 +790,8 @@ return [
     'mode_changed_islamic' => 'Your profile is now "Islamic". Please review and fill the Religion & Lifestyle questions.',
     'mode_changed_general' => 'Your profile is now "General". Please review the Religion & Lifestyle questions.',
     'created_for_label' => 'Profile created for',
+    'profile_type_islamic' => 'Islamic Profile',
+    'profile_type_general' => 'General Profile',
     'relatives_details' => 'Uncles & Relatives Details',
     'relatives_details_ph' => 'Write about your paternal/maternal uncles and close relatives — their occupation and where they live (optional)',
     'family_special_note' => 'Family Special Note',
