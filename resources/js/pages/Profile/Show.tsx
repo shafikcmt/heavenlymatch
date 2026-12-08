@@ -463,6 +463,8 @@ export default function ProfileShow({
         {
           id: 'basics', icon: User, title: t('dashboard', 'profile_section_general'),
           items: [
+            { label: t('common', 'gender'), value: profile.gender === 'male' ? t('biodata', 'gender_groom') : t('biodata', 'gender_bride') },
+            { label: t('biodata', 'created_for_label'), value: profile.profile_created_for ? t('auth', `for_${profile.profile_created_for}`) : null },
             { label: t('dashboard', 'profile_label_marital'), value: ev(biodata.marital_status) },
             { label: t('dashboard', 'profile_label_age'), value: age ? `${age} ${yrs}` : null },
             { label: t('dashboard', 'profile_label_height'), value: biodata.height_cm ? cmToFeetInches(biodata.height_cm) : null },
@@ -854,14 +856,6 @@ export default function ProfileShow({
                       <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', isIslamicProfile ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200')}>
                         {isIslamicProfile ? '☪️ ' + t('biodata', 'mode_islamic') : '🌐 ' + t('biodata', 'mode_general')}
                       </span>
-                      <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700 ring-1 ring-primary-200">
-                        {profile.gender === 'male' ? t('biodata', 'gender_groom') : t('biodata', 'gender_bride')}
-                      </span>
-                      {profile.profile_created_for && (
-                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                          {t('auth', `for_${profile.profile_created_for}`)}
-                        </span>
-                      )}
                     </div>
                     {(() => {
                       const pct = Math.max(0, Math.min(100, biodata?.completeness_score ?? 0))
