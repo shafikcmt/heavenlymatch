@@ -358,6 +358,59 @@ function WizardToggle({ value, label, onChange }: {
   )
 }
 
+// Guided questions for the free-text "hobbies / likes / dislikes / taste / dreams" column.
+// Stored as "Key: answer" lines (one per question) so the profile page can show labelled paragraphs.
+const HOBBY_QS = [
+  { id: 'hobby',   bn: 'শখ',      en: 'Hobbies',  q: 'hq_hobby' },
+  { id: 'like',    bn: 'পছন্দ',   en: 'Likes',    q: 'hq_like' },
+  { id: 'dislike', bn: 'অপছন্দ',  en: 'Dislikes', q: 'hq_dislike' },
+  { id: 'taste',   bn: 'রুচিবোধ', en: 'Taste',    q: 'hq_taste' },
+  { id: 'dream',   bn: 'স্বপ্ন',  en: 'Dreams',   q: 'hq_dream' },
+] as const
+
+function HobbiesQA({ value, label, required, onChange, error }: {
+  value: string; label: string; required?: boolean; onChange: (v: string) => void; error?: string
+}) {
+  const { t, locale } = useTranslation()
+  const parse = (text: string): Record<string, string> => {
+    const out: Record<string, string> = {}
+    let cur: string | null = null
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim()
+      if (!line) continue
+      const m = line.match(/^([^:：\n]{1,24}?)\s*[:：]\s*(.*)$/)
+      const hit = m ? HOBBY_QS.find(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === m[1]!.trim().toLowerCase()) : undefined
+      if (hit && m) { cur = hit.id; out[cur] = m[2]!.trim() }
+      else { cur = cur ?? 'hobby'; out[cur] = `${out[cur] ?? ''}\n${line}`.trim() }
+    }
+    return out
+  }
+  const vals = parse(value)
+  const set = (id: string, v: string) => {
+    const next = { ...vals, [id]: v }
+    onChange(HOBBY_QS.filter(h => (next[h.id] ?? '').trim())
+      .map(h => `${locale === 'bn' ? h.bn : h.en}: ${(next[h.id] ?? '').trim()}`).join('\n'))
+  }
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium text-slate-700">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</p>
+      {HOBBY_QS.map(h => (
+        <div key={h.id}>
+          <label className="mb-1 block text-[13px] font-semibold text-[#5b2d8e]">{t('biodata', h.q)}</label>
+          <textarea
+            rows={2}
+            value={vals[h.id] ?? ''}
+            onChange={e => set(h.id, e.target.value)}
+            placeholder={t('biodata', `${h.q}_ph`)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] text-slate-800 outline-none focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15"
+          />
+        </div>
+      ))}
+      {error && <p className="text-xs text-red-500">{error}</p>}
+    </div>
+  )
+}
+
 function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, onChange, error, assist, required }: {
   value: string; label: string; placeholder?: string
   rows?: number; maxLength?: number; onChange: (v: string) => void; error?: string
@@ -2231,31 +2284,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       onChange={v => setData('is_islamically_educated', v as never)}
                     />
 
-                    {user.mode === 'islamic' && (
-                      <IslamicHighlightCard icon={HeartHandshake} title={t('biodata', 'x_islamic_mode')}>
-                        <WizardToggle
-                          value={!!data.wali_approval}
-                          label={t('biodata', 'wali_approval')}
-                          onChange={v => setData('wali_approval', v as never)}
-                        />
-                        <div>
-                          <label className="block text-sm font-medium text-slate-700 mb-2">
-                            {t('biodata', 'sunni_scale')}
-                          </label>
-                          <input
-                            type="range" min={1} max={10}
-                            value={(data.sunni_scale as number) ?? 5}
-                            onChange={e => setData('sunni_scale', parseInt(e.target.value) as never)}
-                            className="w-full accent-primary-600"
-                          />
-                          <div className="flex justify-between text-xs text-slate-400 mt-1">
-                            <span>{t('biodata', 'practicing_scale_min')}</span>
-                            <span className="font-bold text-primary-600 text-sm">{data.sunni_scale ?? 5}</span>
-                            <span>{t('biodata', 'practicing_scale_max')}</span>
-                          </div>
-                        </div>
-                      </IslamicHighlightCard>
-                    )}
                     </>
                     )}
                   </>
@@ -2689,15 +2717,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 {/* Diet & Smoking removed from the form — columns kept in the DB so
                     existing values are preserved and re-saved untouched. */}
                 {fcVisible('hobbies') && (
-                  <WizardTextarea
+                  <HobbiesQA
                     label={fcLabel('hobbies', t('biodata', 'hobbies'))}
                     required={fcRequired('hobbies')}
                     value={(data.hobbies as string) ?? ''}
                     onChange={v => setData('hobbies', v as never)}
                     error={errors.hobbies}
-                    placeholder={t('biodata', 'wz_ph_hobbies')}
-                    rows={6}
-                    assist={{ field: 'hobbies', mode: user.mode, gender: user.gender }}
                   />
                 )}
               </>

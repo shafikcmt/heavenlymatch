@@ -712,6 +712,16 @@ return [
     'wz_ph_father_name' => 'Abdul Karim',
     'wz_ph_mother_name' => 'Fatema Begum',
     'wz_ph_family_bg' => 'Brief description of your family background...',
+    'hq_hobby' => 'What are your hobbies?',
+    'hq_hobby_ph' => 'e.g. reading, cooking, travelling',
+    'hq_like' => 'What do you like?',
+    'hq_like_ph' => 'e.g. simple living, punctuality',
+    'hq_dislike' => 'What do you dislike?',
+    'hq_dislike_ph' => 'e.g. lying, wastefulness',
+    'hq_taste' => 'What is your taste like? (clothing, manners, lifestyle)',
+    'hq_taste_ph' => 'e.g. simple and elegant clothing',
+    'hq_dream' => 'What are your dreams in life?',
+    'hq_dream_ph' => 'e.g. a happy family, performing Hajj',
     'wz_ph_hobbies' => "Hobbies: reading, cooking, travelling
 Likes: simple living, punctuality
 Dislikes: lying, wastefulness
