@@ -1755,7 +1755,8 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     { value: 'alia',           label: t('biodata', 'edu_medium_alia') },
     { value: 'english_medium', label: t('biodata', 'edu_medium_english') },
     { value: 'vocational',     label: t('biodata', 'edu_medium_vocational') },
-    { value: 'other',          label: t('biodata', 'edu_medium_other') },
+    // "Other" is no longer offered; kept only for members who already saved it so their value isn't blanked.
+    ...(data.education_medium === 'other' ? [{ value: 'other', label: t('biodata', 'edu_medium_other') }] : []),
   ]
   const incomeTypeOpts = [
     { value: 'monthly',   label: t('biodata', 'income_type_monthly') },
