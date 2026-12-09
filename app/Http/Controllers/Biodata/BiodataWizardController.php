@@ -647,6 +647,7 @@ class BiodataWizardController extends Controller
                 'education_details.*.result_point'        => ['nullable', 'numeric', 'min:0', 'max:5'],
                 'education_details.*.is_current'          => ['nullable', 'boolean'],
                 'education_details.*.note'                => ['nullable', 'string', 'max:300'],
+                'other_education'                         => ['nullable', 'string', 'max:1500'],
                 // Short courses / trainings (name, institute, duration, year).
                 'training_courses'                        => ['nullable', 'array', 'max:15'],
                 'training_courses.*'                      => ['nullable', 'array'],

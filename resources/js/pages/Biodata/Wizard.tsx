@@ -128,6 +128,7 @@ interface BiodataData {
   education_details?: EducationRecord[]
   education_extra?: EduExtra[]
   training_courses?: Course[]
+  other_education?: string
   occupation?: string
   occupation_category?: string
   profession_details?: string
@@ -2423,6 +2424,19 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 {/* (d3) Short courses & trainings (computer, IELTS, graphics, diploma …). */}
                 {fcVisible('education_details') && (
                   <TrainingCourses value={toCourses(data.training_courses)} onChange={v => setData('training_courses', v as never)} />
+                )}
+
+                {/* (d4) Free-text: anything else (other mediums, deeni study, hifz, honours year …). */}
+                {fcVisible('education_details') && (
+                  <WizardTextarea
+                    label={t('biodata', 'other_education')}
+                    value={(data.other_education as string) ?? ''}
+                    onChange={v => setData('other_education', v as never)}
+                    error={errors.other_education}
+                    placeholder={t('biodata', 'other_education_ph')}
+                    rows={4}
+                    maxLength={1500}
+                  />
                 )}
 
                 {/* (e) Free-text `other` system keeps the manual record cards. */}

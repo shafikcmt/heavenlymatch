@@ -80,6 +80,7 @@ class Biodata extends Model
         'education_details',
         'education_extra',
         'training_courses',
+        'other_education',
         'occupation',
         'occupation_category',
         'profession_details',

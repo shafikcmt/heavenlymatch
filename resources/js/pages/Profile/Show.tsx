@@ -111,6 +111,7 @@ interface BiodataDetail {
   education_medium?: string
   highest_qualification?: string
   education_details?: EduRecordView[]
+  other_education?: string
   training_courses?: { name?: string; institute?: string; duration?: string; year?: string }[]
   education_extra?: { system?: string; highest?: string; records?: EduRecordView[] }[]
   occupation?: string
@@ -508,6 +509,7 @@ export default function ProfileShow({
                   </ul>
                 ) }]
               : []),
+            ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
