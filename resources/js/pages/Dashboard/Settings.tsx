@@ -16,7 +16,7 @@ interface UserSettings {
   email: string
   mobile?: string
   platform_mode: 'general' | 'islamic'
-  photo_visibility: 'public' | 'members_only' | 'blurred'
+  photo_visibility: 'public' | 'members_only' | 'blurred' | null
   account_status: string
   registration_id: string
   preferred_language: 'en' | 'bn'
@@ -235,6 +235,12 @@ export default function Settings({ user, section, blocked, ignored }: Props) {
             <p className="text-sm text-slate-500">{t('settings', 'privacy_desc')}</p>
             {/* Photo privacy */}
             <Section title={t('settings', 'section_photo')}>
+              {!profileForm.data.photo_visibility && (
+                <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2.5 mb-2" role="alert">
+                  <Shield size={15} className="text-red-600 mt-0.5 shrink-0" />
+                  <p className="text-xs font-medium text-red-700">{t('settings', 'photo_visibility_unchosen')}</p>
+                </div>
+              )}
               <div className="flex flex-col gap-2">
                 {([
                   { value: 'public',       label: t('settings', 'photo_vis_public'),   desc: t('settings', 'photo_vis_public_desc') },
@@ -252,6 +258,10 @@ export default function Settings({ user, section, blocked, ignored }: Props) {
                   />
                 ))}
               </div>
+
+              {profileForm.errors.photo_visibility && (
+                <p className="mt-2 text-xs font-medium text-red-600" role="alert">{t('settings', 'photo_visibility_unchosen')}</p>
+              )}
 
               {profileForm.data.platform_mode === 'islamic' && (
                 <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 mt-2">

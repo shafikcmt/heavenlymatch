@@ -123,4 +123,5 @@ return [
     'menu_subtitle_password' => 'Update your password',
     'menu_subtitle_visibility' => 'Pause your profile temporarily',
     'menu_subtitle_delete' => 'Permanently remove your data',
+    'photo_visibility_unchosen' => 'You have not chosen your photo visibility yet. Pick one below and save. Until then your photo stays restricted for safety.',
 ];

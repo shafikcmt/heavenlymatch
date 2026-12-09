@@ -128,7 +128,7 @@ class RegisterController extends Controller
             'is_mobile_verified'  => $mobileVerified,
             'mobile_verified_at'  => $mobileVerified ? now() : null,
             'platform_mode'       => $validated['platform_mode'],
-            'photo_visibility'    => $validated['platform_mode'] === 'islamic' ? 'blurred' : 'members_only',
+            'photo_visibility'    => null, // member must choose explicitly
             'terms_accepted_at'   => now(),
             // account_status and role intentionally omitted — migration defaults apply:
             // account_status = 'active',  role = 'user'

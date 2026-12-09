@@ -115,7 +115,7 @@ class SocialLoginController extends Controller
             'is_email_verified'   => true,
             'email_verified_at'   => now(),
             'profile_created_for' => 'self',
-            'photo_visibility'    => 'members_only',
+            'photo_visibility'    => null, // member must choose explicitly
             'platform_mode'       => 'general',
             'terms_accepted_at'   => now(),
         ]);

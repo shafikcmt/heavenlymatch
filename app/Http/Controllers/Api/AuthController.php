@@ -38,7 +38,7 @@ class AuthController extends Controller
             'gender'        => $request->gender,
             'looking_for'   => $request->gender === 'male' ? 'bride' : 'groom',
             'platform_mode' => $request->platform_mode,
-            'photo_visibility' => $request->platform_mode === 'islamic' ? 'blurred' : 'members_only',
+            'photo_visibility' => null, // member must choose explicitly
             'mobile_number' => $request->mobile_number,
             'country_code'  => $request->country_code ?? '+880',
             // account_status and role omitted — migration defaults: 'active' / 'user'
