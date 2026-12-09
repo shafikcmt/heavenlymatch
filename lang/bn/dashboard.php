@@ -518,4 +518,5 @@ return [
     'bento_prem_contacts_of' => ':used / :limit ব্যবহৃত',
     'bento_prem_contacts_unlimited' => 'যোগাযোগ দেখা: সীমাহীন',
     'contact_view_again' => 'যোগাযোগ দেখুন',
+    'contact_done' => 'যোগাযোগ হয়েছে',
 ];

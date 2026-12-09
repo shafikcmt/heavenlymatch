@@ -106,10 +106,18 @@ export default function ContactButton({
   )
 
   if (viewed) {
-    if (!inline) return null
+    if (!inline) {
+      // Action-bar button keeps its place: shows "contacted" and jumps to the open details.
+      return (
+        <button type="button" className={className}
+          onClick={() => document.getElementById('contact-details-open')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
+          <Check size={17} />{t('dashboard', 'contact_done')}
+        </button>
+      )
+    }
     if (!data) return null
     return (
-      <section className="rounded-2xl border border-[#cdbfe6] bg-white p-4 shadow-sm">
+      <section id="contact-details-open" className="rounded-2xl border border-[#cdbfe6] bg-white p-4 shadow-sm">
         <h3 className="mb-3 text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
         {panelBody}
       </section>
