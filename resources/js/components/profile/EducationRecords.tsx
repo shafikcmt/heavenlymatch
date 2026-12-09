@@ -64,7 +64,7 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
   const bio = variant === 'biodata'
 
   return (
-    <div style={{ fontFamily: '"Anek Bangla", "Hind Siliguri", Inter, sans-serif' }} className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
+    <div style={{ fontFamily: '"BnDigits", "Anek Bangla", "Hind Siliguri", Inter, sans-serif' }} className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
       {rows.map((r, i) => {
         const yr = yearOf(r)
         const rs = resultOf(r)
