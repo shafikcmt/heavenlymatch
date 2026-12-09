@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { createPortal } from 'react-dom'
 import LabeledNotes from '@/components/profile/LabeledNotes'
 import SiblingCards, { hasSiblings, type SiblingView } from '@/components/profile/SiblingCards'
 import { EducationAll } from '@/components/profile/EducationRecords'
@@ -776,8 +777,8 @@ export default function ProfileShow({
 
       {/* Completion guard modal */}
       {showGuard && completion && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setShowGuard(false)}>
-          <div className="w-full max-w-sm rounded-t-3xl bg-white p-6 shadow-xl sm:rounded-2xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 pb-24 sm:pb-4" onClick={() => setShowGuard(false)}>
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl sm:rounded-2xl" onClick={e => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-bold text-slate-900">{t('dashboard', 'interest_block_title')}</h3>
               <button onClick={() => setShowGuard(false)} className="text-slate-400"><X size={18} /></button>
@@ -997,9 +998,10 @@ export default function ProfileShow({
       </div>
 
       {/* ── Report modal ── */}
-      {reportOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-end justify-center z-50 p-4 sm:items-center">
-          <div className="bg-white rounded-t-3xl sm:rounded-2xl p-6 max-w-sm w-full shadow-xl">
+      {reportOpen && createPortal(
+        // Portalled above the bottom nav and centred, so the buttons are never covered.
+        <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4 pb-24 sm:pb-4">
+          <div className="max-h-full w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 shadow-xl sm:rounded-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-slate-900 flex items-center gap-2">
                 <Flag size={16} className="text-red-500" />
@@ -1071,7 +1073,8 @@ export default function ProfileShow({
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </AppLayout>
   )
