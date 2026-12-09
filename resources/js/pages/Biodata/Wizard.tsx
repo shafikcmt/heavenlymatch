@@ -378,6 +378,10 @@ function HobbiesQA({ value, label, required, onChange, error }: {
   const { locale } = useTranslation()
   // One main question, one box: the member answers under each heading on its own line.
   const template = HOBBY_QS.map(h => `${locale === 'bn' ? h.bn : h.en}: `).join('\n')
+  const hasHeading = (text: string) => text.split(/\r?\n/).some(l => {
+    const m = l.trim().match(/^([^:：\n]{1,24}?)\s*[:：]/)
+    return !!m && HOBBY_QS.some(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === m[1]!.trim().toLowerCase())
+  })
   const onlyHeadings = (text: string) =>
     HOBBY_QS.every(h => !text.split(/\r?\n/).some(l => {
       const m = l.match(/^\s*[^:：\n]{1,24}?\s*[:：]\s*(.*)$/)
@@ -389,12 +393,20 @@ function HobbiesQA({ value, label, required, onChange, error }: {
       <textarea
         rows={8}
         value={value}
-        onFocus={() => { if (!value.trim()) onChange(template) }}
+        onFocus={() => {
+          if (!value.trim()) { onChange(template); return }
+          // Older free-text answers have no headings — keep the text under the first one.
+          if (!hasHeading(value)) {
+            const [first, ...rest] = template.split('\n')
+            onChange([`${first}${value.trim()}`, ...rest].join('\n'))
+          }
+        }}
         onBlur={() => { if (value.trim() && onlyHeadings(value)) onChange('') }}
         onChange={e => onChange(e.target.value)}
         placeholder={template}
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15"
       />
+      <p className="mt-1 text-xs text-slate-500">{locale === 'bn' ? 'প্রতিটি শিরোনামের কোলনের (:) পরে নিজের উত্তর লিখুন, প্রতিটি নতুন লাইনে।' : 'Write your answer after the colon (:) of each heading, one per line.'}</p>
       {error && <p data-field-error="1" className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   )
