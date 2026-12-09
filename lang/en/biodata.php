@@ -849,4 +849,5 @@ Dreams: a happy family, performing Hajj",
     'contact_needs_approval' => 'Ask my permission before contact',
     'contact_needs_approval_hint' => 'When on, nobody can view your contact details directly. A request (with name and profession) comes to you first, and they can see the details only after you allow it.',
     'photo_visibility_unchosen' => 'You have not chosen your photo visibility yet. You always see your own photo clearly, but what others see depends on your choice. Pick one below. Until then your photo stays restricted for safety.',
+    'hobbies_q' => 'Tell us about your hobbies, likes-dislikes, taste and dreams',
 ];
