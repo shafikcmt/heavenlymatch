@@ -255,8 +255,12 @@ class BiodataWizardController extends Controller
                 ]),
                 $stepGroup,
             ));
+            // Columns the wizard no longer renders: never enforce them, whatever the admin registry says,
+            // or members hit an error for a field they cannot see.
+            $notRendered = ['family_type', 'contact_privacy'];
+            $required = array_values(array_filter($required, fn ($f) => ! in_array($f, $notRendered, true)));
             foreach ($control as $column => $c) {
-                if (! array_key_exists($column, $rules)) {
+                if (! array_key_exists($column, $rules) || in_array($column, $notRendered, true)) {
                     continue; // not a field this step renders/validates — leave alone
                 }
                 if (! $c['visible']) {
