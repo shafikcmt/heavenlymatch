@@ -101,10 +101,10 @@ return [
     'widowed'       => 'বিধবা/বিপত্নীক',
 
     // Complexion options
-    'very_fair'  => 'অতি ফর্সা',
+    'very_fair'  => 'উজ্জ্বল ফর্সা',
     'fair'       => 'ফর্সা',
-    'wheatish'   => 'শ্যামলা',
-    'medium'     => 'মাঝারি',
+    'wheatish'   => 'উজ্জ্বল শ্যামলা',
+    'medium'     => 'শ্যামলা',
     'dark'       => 'কালো',
 
     // Profile created for options
