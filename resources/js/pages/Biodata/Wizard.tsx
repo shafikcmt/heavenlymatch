@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import TrainingCourses, { toCourses, type Course } from '@/components/biodata/TrainingCourses'
 import ChipMulti from '@/components/ui/ChipMulti'
 import PartnerLocation from '@/components/forms/PartnerLocation'
 import { Head, router, useForm } from '@inertiajs/react'
@@ -126,6 +127,8 @@ interface BiodataData {
   highest_qualification?: string
   education_details?: EducationRecord[]
   education_extra?: EduExtra[]
+  training_courses?: Course[]
+  other_education?: string
   occupation?: string
   occupation_category?: string
   profession_details?: string
@@ -1321,6 +1324,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     ...biodata,
     education_details: toEduList(biodata.education_details),
     education_extra: toExtras(biodata.education_extra),
+    training_courses: toCourses(biodata.training_courses),
     brothers_details: toSiblingList(biodata.brothers_details),
     sisters_details: toSiblingList(biodata.sisters_details),
     partner_districts: Array.isArray(biodata.partner_districts) ? biodata.partner_districts : [],
@@ -2414,6 +2418,24 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     locale={locale}
                     showErrors={eduTried}
                     onChange={n => setData('education_extra', n as never)}
+                  />
+                )}
+
+                {/* (d3) Short courses & trainings (computer, IELTS, graphics, diploma …). */}
+                {fcVisible('education_details') && (
+                  <TrainingCourses value={toCourses(data.training_courses)} onChange={v => setData('training_courses', v as never)} />
+                )}
+
+                {/* (d4) Free-text: anything else (other mediums, deeni study, hifz, honours year …). */}
+                {fcVisible('education_details') && (
+                  <WizardTextarea
+                    label={t('biodata', 'other_education')}
+                    value={(data.other_education as string) ?? ''}
+                    onChange={v => setData('other_education', v as never)}
+                    error={errors.other_education}
+                    placeholder={t('biodata', 'other_education_ph')}
+                    rows={4}
+                    maxLength={1500}
                   />
                 )}
 
