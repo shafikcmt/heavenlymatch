@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import SheetSelect from '@/components/ui/SheetSelect'
 import { useTranslation } from '@/lib/i18n'
 import {
   loadDivisions, loadDistricts, loadUpazilas,
@@ -48,6 +49,8 @@ function LevelSelect({
   locale: string
   loading?: boolean
 }) {
+  // Touch devices: keyboard-safe bottom sheet (sits above the on-screen keyboard).
+  const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none), (max-width: 767px)').matches)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [pos, setPos] = useState<{ left: number; width: number; top?: number; bottom?: number; maxHeight: number } | null>(null)
@@ -134,6 +137,22 @@ function LevelSelect({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') { setOpen(false); setQuery('') }
     if (e.key === 'Enter' && filtered.length > 0) handleSelect(filtered[0]!)
+  }
+
+  if (touch) {
+    return (
+      <SheetSelect
+        label={label || placeholder}
+        value={value}
+        options={options.map(o => ({ value: o.name, label: locale === 'bn' ? o.bn_name : o.name }))}
+        onChange={onChange}
+        placeholder={loading ? (locale === 'bn' ? 'লোড হচ্ছে…' : 'Loading…') : placeholder}
+        disabled={disabled || loading}
+        error={error}
+        searchAt={8}
+        searchPlaceholder={locale === 'bn' ? 'খুঁজুন…' : 'Type to search…'}
+      />
+    )
   }
 
   return (
