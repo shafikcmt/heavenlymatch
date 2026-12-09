@@ -32,7 +32,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           )}
           {...props}
         />
-        {error && <p className="text-xs text-primary-600">{error}</p>}
+        {error && <p data-field-error="1" className="text-xs text-primary-600">{error}</p>}
         {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
       </div>
     )

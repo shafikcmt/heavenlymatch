@@ -51,7 +51,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
         </div>
-        {error && <p className="text-xs text-primary-600">{error}</p>}
+        {error && <p data-field-error="1" className="text-xs text-primary-600">{error}</p>}
         {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
       </div>
     )

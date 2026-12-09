@@ -55,7 +55,7 @@ export function ChoiceChips({ label, value, onChange, options, required, error }
           )
         })}
       </div>
-      {error && <p className="mt-1.5 text-sm text-rose-600">{error}</p>}
+      {error && <p data-field-error="1" className="mt-1.5 text-sm text-rose-600">{error}</p>}
     </div>
   )
 }
@@ -107,7 +107,7 @@ export function ChoiceCards({
           )
         })}
       </div>
-      {error && <p className="mt-1.5 text-sm text-rose-600">{error}</p>}
+      {error && <p data-field-error="1" className="mt-1.5 text-sm text-rose-600">{error}</p>}
     </div>
   )
 }
