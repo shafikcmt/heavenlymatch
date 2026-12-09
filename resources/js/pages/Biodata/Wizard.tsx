@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import TrainingCourses, { toCourses, type Course } from '@/components/biodata/TrainingCourses'
 import ChipMulti from '@/components/ui/ChipMulti'
 import PartnerLocation from '@/components/forms/PartnerLocation'
 import { Head, router, useForm } from '@inertiajs/react'
@@ -126,6 +127,7 @@ interface BiodataData {
   highest_qualification?: string
   education_details?: EducationRecord[]
   education_extra?: EduExtra[]
+  training_courses?: Course[]
   occupation?: string
   occupation_category?: string
   profession_details?: string
@@ -1321,6 +1323,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     ...biodata,
     education_details: toEduList(biodata.education_details),
     education_extra: toExtras(biodata.education_extra),
+    training_courses: toCourses(biodata.training_courses),
     brothers_details: toSiblingList(biodata.brothers_details),
     sisters_details: toSiblingList(biodata.sisters_details),
     partner_districts: Array.isArray(biodata.partner_districts) ? biodata.partner_districts : [],
@@ -2415,6 +2418,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     showErrors={eduTried}
                     onChange={n => setData('education_extra', n as never)}
                   />
+                )}
+
+                {/* (d3) Short courses & trainings (computer, IELTS, graphics, diploma …). */}
+                {fcVisible('education_details') && (
+                  <TrainingCourses value={toCourses(data.training_courses)} onChange={v => setData('training_courses', v as never)} />
                 )}
 
                 {/* (e) Free-text `other` system keeps the manual record cards. */}

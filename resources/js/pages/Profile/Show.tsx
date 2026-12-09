@@ -111,6 +111,7 @@ interface BiodataDetail {
   education_medium?: string
   highest_qualification?: string
   education_details?: EduRecordView[]
+  training_courses?: { name?: string; institute?: string; duration?: string; year?: string }[]
   education_extra?: { system?: string; highest?: string; records?: EduRecordView[] }[]
   occupation?: string
   occupation_category?: string
@@ -492,6 +493,20 @@ export default function ProfileShow({
             // Reference layout: one table, level on the left and points on the right.
             ...(eduRecords.some(r => r.level) || (biodata.education_extra ?? []).length > 0
               ? [{ label: '', wide: true, node: <EducationAll system={biodata.education_medium} records={eduRecords} extra={biodata.education_extra} variant="biodata" /> }]
+              : []),
+            ...((biodata.training_courses ?? []).some(c => c?.name)
+              ? [{ label: t('biodata', 'tc_title'), wide: true, node: (
+                  <ul className="space-y-1.5">
+                    {(biodata.training_courses ?? []).filter(c => c?.name).map((c, i) => (
+                      <li key={i} className="text-[14.5px] leading-snug text-slate-800">
+                        <span className="font-semibold">{c.name}</span>
+                        {[c.institute, c.duration, c.year].filter(Boolean).length > 0 && (
+                          <span className="text-slate-500"> — {[c.institute, c.duration, c.year].filter(Boolean).join(' · ')}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) }]
               : []),
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
