@@ -409,7 +409,7 @@ function HobbiesQA({ value, label, required, onChange, error }: {
           />
         </div>
       ))}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p data-field-error="1" className="text-xs text-red-500">{error}</p>}
     </div>
   )
 }
@@ -453,7 +453,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
         placeholder={placeholder}
         className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 resize-none transition-colors"
       />
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p data-field-error="1" className="mt-1 text-xs text-red-600">{error}</p>}
       {assist && !error && (
         value.trim().length > 0 ? (
           // Has content → offer to improve the user's own text.
@@ -1374,8 +1374,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     }
     post(route('biodata.save', { step }), {
       preserveScroll: 'errors',
-      onError: () => requestAnimationFrame(() =>
-        document.getElementById('wizard-error-summary')?.scrollIntoView({ behavior: 'smooth', block: 'center' })),
     })
   }
 
@@ -1629,7 +1627,15 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   const errorKey = Object.keys(errors).join(',')
   const formRef = useRef<HTMLFormElement>(null)
   useEffect(() => {
-    if (errorKey) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (!errorKey) return
+    // Jump straight to the first field that failed (not the top of the form) so the
+    // user sees exactly what blocked them.
+    const id = window.setTimeout(() => {
+      const first = Array.from(formRef.current?.querySelectorAll<HTMLElement>('[data-field-error], [data-edu-error="1"]') ?? [])
+        .find(el => !el.closest('#wizard-error-summary'))
+      ;(first ?? document.getElementById('wizard-error-summary'))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 80)
+    return () => window.clearTimeout(id)
   }, [errorKey])
 
   const [savedToast, setSavedToast] = useState(false)
@@ -3138,7 +3144,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       <span className="text-sm font-semibold text-slate-900">{t('biodata', `contact_with_${v}`)}</span>
                     </label>
                   ))}
-                  {errors.contact_with && <p className="text-xs text-red-600">{errors.contact_with}</p>}
+                  {errors.contact_with && <p data-field-error="1" className="text-xs text-red-600">{errors.contact_with}</p>}
                 </div>
               </>
             )}

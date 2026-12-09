@@ -74,7 +74,7 @@ export default function SheetSelect({ label, value, options, onChange, placehold
         </span>
         <ChevronDown size={18} className="shrink-0 text-slate-400" />
       </button>
-      {error ? <p className="text-xs text-red-600">{error}</p> : helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+      {error ? <p data-field-error="1" className="text-xs text-red-600">{error}</p> : helperText && <p className="text-xs text-slate-500">{helperText}</p>}
 
       {createPortal(
         <AnimatePresence>

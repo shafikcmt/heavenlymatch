@@ -29,7 +29,7 @@ export default function ChipMulti({
         })}
       </div>
       {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p data-field-error="1" className="mt-1 text-xs text-red-600">{error}</p>}
     </div>
   )
 }
