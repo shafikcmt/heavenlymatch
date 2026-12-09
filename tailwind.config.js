@@ -11,10 +11,10 @@ const config = {
     extend: {
       fontFamily: {
         // Body — Inter (latin) + Hind Siliguri (Bangla), both self-hosted via @fontsource
-        sans: ['Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['BnDigits', 'Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         // Display — same family as body. Playfair has no Bangla glyphs, so a serif
         // heading made Bangla/English pages look mismatched. One calm sans everywhere.
-        display: ['Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['BnDigits', 'Inter', '"Hind Siliguri"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       // ── Fluid display type ── clamp() so headings scale with the viewport.
       fontSize: {
