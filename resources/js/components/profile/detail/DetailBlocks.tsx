@@ -75,10 +75,18 @@ export function DetailSection({
               >
                 {/* Biodata style: "Question : Answer", answer left-aligned after the colon. */}
                 {item.label && (
-                  <dt className={cn('text-[13px] font-semibold text-[#5b2d8e]', !long && 'w-[40%] max-w-[190px] shrink-0')}>
-                    {item.label}
-                    {!long && <span className="float-right pr-0.5 font-semibold text-[#5b2d8e]">:</span>}
-                    {long && <span className="ml-1 font-semibold text-[#5b2d8e]">:</span>}
+                  <dt
+                    className={cn(
+                      'text-[13px] font-semibold text-[#5b2d8e]',
+                      !long && 'flex w-[42%] max-w-[200px] shrink-0 items-start justify-between gap-1',
+                    )}
+                  >
+                    <span className="min-w-0">
+                      {item.label}
+                      {/* non-breaking space keeps the colon glued to the last word when long labels wrap */}
+                      {long && <span className="font-semibold text-[#5b2d8e]">{'\u00A0:'}</span>}
+                    </span>
+                    {!long && <span className="shrink-0 font-semibold text-[#5b2d8e]">:</span>}
                   </dt>
                 )}
                 <dd
