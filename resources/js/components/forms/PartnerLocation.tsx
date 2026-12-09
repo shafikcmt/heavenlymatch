@@ -50,6 +50,8 @@ export default function PartnerLocation({
           options={divs.map(d => ({ value: d.name, label: bn ? d.bn_name : d.name }))}
           error={errors?.division}
           hint={t('biodata', 'multi_select_hint')}
+          anyLabel={t('biodata', 'pl_any_division')}
+          compact
         />
       </div>
       <div>
@@ -61,7 +63,8 @@ export default function PartnerLocation({
           value={districts}
           onChange={v => onChange({ divisions, districts: v })}
           options={allOptions}
-          placeholder={t('biodata', 'partner_districts_ph')}
+          placeholder={t('biodata', 'pl_any_district')}
+          anyLabel={t('biodata', 'pl_any_district')}
         />
         {districts.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">

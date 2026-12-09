@@ -827,6 +827,8 @@ return [
     'contact_with_both' => 'দুইজনের সাথেই',
     'contact_with_both_desc' => 'নিজের ও অভিভাবকের সব যোগাযোগের তথ্য দেখা যাবে।',
     'pl_selected_n' => ':n টি জেলা বাছা হয়েছে',
+    'pl_any_division' => 'যে কোনো বিভাগ',
+    'pl_any_district' => 'যে কোনো জেলা',
     'pl_done' => 'সম্পন্ন',
     'pl_select_all' => 'সব বেছে নিন',
     'pl_clear_all' => 'সব বাদ দিন',

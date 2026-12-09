@@ -11,8 +11,8 @@ interface Opt { value: string; label: string }
  * Multi-select list popup: same list look as the single-select sheet, but every row has a
  * check box and the popup stays open so several items can be ticked in one go.
  */
-export default function MultiSheetSelect({ value, options, onChange, placeholder, title }: {
-  value: string[]; options: Opt[]; onChange: (v: string[]) => void; placeholder: string; title: string
+export default function MultiSheetSelect({ value, options, onChange, placeholder, title, anyLabel }: {
+  value: string[]; options: Opt[]; onChange: (v: string[]) => void; placeholder: string; title: string; anyLabel?: string
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -58,6 +58,17 @@ export default function MultiSheetSelect({ value, options, onChange, placeholder
                   </div>
                 </div>
                 <ul className="overflow-y-auto overscroll-contain px-3 pb-2 pt-1">
+                  {anyLabel && !q.trim() && (
+                    <li>
+                      <button type="button" onClick={() => onChange([])} role="checkbox" aria-checked={value.length === 0}
+                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] font-semibold active:bg-slate-100', value.length === 0 ? 'bg-primary-50 text-primary-800' : 'text-slate-800')}>
+                        <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition', value.length === 0 ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-300 bg-white')}>
+                          {value.length === 0 && <Check size={14} strokeWidth={3} />}
+                        </span>
+                        {anyLabel}
+                      </button>
+                    </li>
+                  )}
                   {shown.map(o => {
                     const on = value.includes(o.value)
                     return (
