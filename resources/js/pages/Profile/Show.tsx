@@ -532,7 +532,6 @@ export default function ProfileShow({
               ? [{ label: '', wide: true, node: <SiblingCards brothers={biodata.brothers_details} sisters={biodata.sisters_details} brotherCount={biodata.brothers} sisterCount={biodata.sisters} variant="biodata" /> }]
               : []),
             { label: t('biodata', 'family_financial_status'), value: ev(biodata.family_financial_status) },
-            { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'family_assets_details'), value: biodata.family_assets_details, prose: true },
             { label: t('biodata', 'relatives_details'), value: biodata.relatives_details, prose: true },
             { label: t('biodata', 'family_special_note'), value: biodata.family_special_note, prose: true },
@@ -563,6 +562,7 @@ export default function ProfileShow({
                   { label: t('biodata', 'hijab_info'), value: ev(biodata.hijab_info) },
                   { label: t('biodata', 'niqab_since'), value: biodata.niqab_since },
                 ]),
+            { label: t('biodata', 'family_religious_condition'), value: ev(biodata.family_religious_condition), wide: true },
             { label: t('biodata', 'prayer_start_age'), value: biodata.prayer_start_age },
             { label: t('biodata', 'weekly_missed_prayers'), value: biodata.weekly_missed_prayers },
             { label: t('biodata', 'mahram_practice'), value: ev(biodata.mahram_practice) },
