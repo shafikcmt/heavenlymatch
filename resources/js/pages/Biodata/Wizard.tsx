@@ -375,46 +375,27 @@ const HOBBY_QS = [
 function HobbiesQA({ value, label, required, onChange, error }: {
   value: string; label: string; required?: boolean; onChange: (v: string) => void; error?: string
 }) {
-  const { t, locale } = useTranslation()
-  const parse = (text: string): Record<string, string> => {
-    const out: Record<string, string> = {}
-    let cur: string | null = null
-    for (const raw of text.split(/\r?\n/)) {
-      const line = raw.trim()
-      if (!line) continue
-      const m = line.match(/^([^:：\n]{1,24}?)\s*[:：]\s*(.*)$/)
-      const key = m ? m[1]!.trim().toLowerCase() : ''
-      // Old data had separate "পছন্দ" / "অপছন্দ" lines — fold both into the one combined question.
-      const hit = m ? (['পছন্দ', 'অপছন্দ', 'likes', 'dislikes'].includes(key)
-        ? HOBBY_QS.find(h => h.id === 'like')
-        : HOBBY_QS.find(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === key)) : undefined
-      if (hit && m) { cur = hit.id; out[cur] = out[cur] ? `${out[cur]}; ${m[2]!.trim()}` : m[2]!.trim() }
-      else { cur = cur ?? 'hobby'; out[cur] = `${out[cur] ?? ''}\n${line}`.trim() }
-    }
-    return out
-  }
-  const vals = parse(value)
-  const set = (id: string, v: string) => {
-    const next = { ...vals, [id]: v }
-    onChange(HOBBY_QS.filter(h => (next[h.id] ?? '').trim())
-      .map(h => `${locale === 'bn' ? h.bn : h.en}: ${(next[h.id] ?? '').trim()}`).join('\n'))
-  }
+  const { locale } = useTranslation()
+  // One main question, one box: the member answers under each heading on its own line.
+  const template = HOBBY_QS.map(h => `${locale === 'bn' ? h.bn : h.en}: `).join('\n')
+  const onlyHeadings = (text: string) =>
+    HOBBY_QS.every(h => !text.split(/\r?\n/).some(l => {
+      const m = l.match(/^\s*[^:：\n]{1,24}?\s*[:：]\s*(.*)$/)
+      return m ? m[1]!.trim() !== '' : l.trim() !== ''
+    }))
   return (
-    <div className="space-y-3">
-      <p className="text-sm font-medium text-slate-700">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</p>
-      {HOBBY_QS.map(h => (
-        <div key={h.id}>
-          <label className="mb-1 block text-[13px] font-semibold text-[#5b2d8e]">{t('biodata', h.q)}</label>
-          <textarea
-            rows={2}
-            value={vals[h.id] ?? ''}
-            onChange={e => set(h.id, e.target.value)}
-            placeholder={t('biodata', `${h.q}_ph`)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] text-slate-800 outline-none focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15"
-          />
-        </div>
-      ))}
-      {error && <p data-field-error="1" className="text-xs text-red-500">{error}</p>}
+    <div>
+      <label className="mb-1.5 block text-sm font-semibold text-[#5b2d8e]">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</label>
+      <textarea
+        rows={8}
+        value={value}
+        onFocus={() => { if (!value.trim()) onChange(template) }}
+        onBlur={() => { if (value.trim() && onlyHeadings(value)) onChange('') }}
+        onChange={e => onChange(e.target.value)}
+        placeholder={template}
+        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15"
+      />
+      {error && <p data-field-error="1" className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   )
 }
@@ -2763,7 +2744,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     existing values are preserved and re-saved untouched. */}
                 {fcVisible('hobbies') && (
                   <HobbiesQA
-                    label={fcLabel('hobbies', t('biodata', 'hobbies_q'))}
+                    label={t('biodata', 'hobbies_q')}
                     required={fcRequired('hobbies')}
                     value={(data.hobbies as string) ?? ''}
                     onChange={v => setData('hobbies', v as never)}
