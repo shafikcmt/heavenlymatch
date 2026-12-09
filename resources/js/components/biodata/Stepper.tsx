@@ -26,6 +26,8 @@ export function Stepper({ steps, icons, current, total, order, onJump }: Props) 
   // A hidden (merged) step counts as its parent page.
   const cur = nums.includes(current) ? current : [...nums].reverse().find(n => n < current) ?? 1
   const pos = nums.indexOf(cur) + 1
+  // Compare by display POSITION, not step number: the order is not numeric (e.g. 1,2,4,6,3,7,9,10).
+  const idxOf = (n: number) => nums.indexOf(n)
   const pct = Math.round((pos / nums.length) * 100)
   const label = (n: number) => steps[n] ?? t('biodata', `step_labels.${n}`)
 
@@ -51,9 +53,9 @@ export function Stepper({ steps, icons, current, total, order, onJump }: Props) 
       <div className="hidden items-start md:flex">
         {nums.map((n, i) => {
           const Icon = icons[n] ?? User
-          const done = cur > n
+          const done = idxOf(n) < pos - 1
           const active = cur === n
-          const clickable = n < cur
+          const clickable = done
           return (
             <div key={n} className="relative flex flex-1 flex-col items-center">
               {i < nums.length - 1 && (
@@ -99,7 +101,7 @@ export function Stepper({ steps, icons, current, total, order, onJump }: Props) 
       <div className="md:hidden">
         <div className="flex gap-1.5">
           {nums.map(n => {
-            const done = cur > n
+            const done = idxOf(n) < pos - 1
             const active = cur === n
             return (
               <button
