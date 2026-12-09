@@ -2247,15 +2247,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </div>
 
                     {/* Deeper deen practice detail (all optional) */}
-                    <details
-                      className="group rounded-xl border border-slate-100 bg-slate-50 p-4"
-                      open={[data.prayer_start_age, data.weekly_missed_prayers, data.mahram_practice, data.islamic_books_read, data.deen_work_details, data.social_media_usage].some(v => !!v)}
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-700">
-                        {t('biodata', 'deen_detail_section')}
-                        <ChevronDown size={18} className="text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
-                      </summary>
-                      <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-4">
+                      <p className="text-sm font-semibold text-slate-700">{t('biodata', 'deen_detail_section')}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <Input
                           label={`${t('biodata', 'prayer_start_age')} (${t('common', 'optional')})`}
                           value={data.prayer_start_age ?? ''}
@@ -2299,17 +2293,12 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         error={errors.social_media_usage}
                         placeholder={t('biodata', 'social_media_usage_ph')}
                       />
-                    </details>
-
-                    <WizardToggle
-                      value={!!data.is_islamically_educated}
-                      label={t('biodata', 'is_islamically_educated')}
-                      onChange={v => setData('is_islamically_educated', v as never)}
-                    />
+                    </div>
 
                     {user.mode === 'islamic' && (
+                      <div>
+                      <p className="mb-1.5 text-[13px] font-semibold text-[#5b2d8e]">{t('biodata', 'family_religious_condition_q')} <span className="font-normal text-slate-400">({t('common', 'optional')})</span></p>
                       <SearchableSelect
-                        label={`${t('biodata', 'family_religious_condition_q')} (${t('common', 'optional')})`}
                         value={(data.family_religious_condition as string) ?? ''}
                         onChange={v => setData('family_religious_condition', v as never)}
                         options={(locale === 'bn'
@@ -2320,6 +2309,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                         allowFreeText
                         placeholder={t('biodata', 'wz_ph_select')}
                       />
+                      </div>
                     )}
 
                     </>
@@ -2769,12 +2759,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {/* ── Step 5: Lifestyle ── */}
             {(step === 5 || step === 3) && (
               <>
-                <SectionLabel>{t('biodata', 'section_lifestyle')}</SectionLabel>
                 {/* Diet & Smoking removed from the form — columns kept in the DB so
                     existing values are preserved and re-saved untouched. */}
                 {fcVisible('hobbies') && (
                   <HobbiesQA
-                    label={fcLabel('hobbies', t('biodata', 'hobbies'))}
+                    label={fcLabel('hobbies', t('biodata', 'hobbies_q'))}
                     required={fcRequired('hobbies')}
                     value={(data.hobbies as string) ?? ''}
                     onChange={v => setData('hobbies', v as never)}
