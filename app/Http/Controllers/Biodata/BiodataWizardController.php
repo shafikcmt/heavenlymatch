@@ -614,6 +614,7 @@ class BiodataWizardController extends Controller
                 'visa_status'       => ['nullable', 'in:citizen,permanent_resident,work_visa,student_visa'],
             ],
             3 => [
+                'family_religious_condition' => ['nullable', 'string', 'max:100'],
                 'religion'                 => ['nullable', 'string', 'max:30'],
                 'sect'                     => ['nullable', 'string', 'max:50'],
                 'is_practicing'            => ['boolean'],
@@ -745,7 +746,6 @@ class BiodataWizardController extends Controller
                 'family_special_note'      => ['nullable', 'string', 'max:1000'],
                 'relatives_details'       => ['nullable', 'string', 'max:1000'],
                 'family_details'           => ['nullable', 'string', 'max:1000'],
-                'family_religious_condition' => ['nullable', 'string', 'max:100'],
             ],
             7 => [
                 'guardian_agree'           => ['nullable', 'boolean'],

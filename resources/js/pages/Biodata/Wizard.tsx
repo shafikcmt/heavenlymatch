@@ -120,6 +120,7 @@ interface BiodataData {
   favorite_scholars?: string
   social_media_usage?: string
   is_islamically_educated?: boolean
+  family_religious_condition?: string
   wali_approval?: boolean
   sunni_scale?: number | ''
   education_method?: string
@@ -366,8 +367,7 @@ function WizardToggle({ value, label, onChange }: {
 // Stored as "Key: answer" lines (one per question) so the profile page can show labelled paragraphs.
 const HOBBY_QS = [
   { id: 'hobby',   bn: 'শখ',      en: 'Hobbies',  q: 'hq_hobby' },
-  { id: 'like',    bn: 'পছন্দ',   en: 'Likes',    q: 'hq_like' },
-  { id: 'dislike', bn: 'অপছন্দ',  en: 'Dislikes', q: 'hq_dislike' },
+  { id: 'like',    bn: 'পছন্দ-অপছন্দ', en: 'Likes-Dislikes', q: 'hq_like' },
   { id: 'taste',   bn: 'রুচিবোধ', en: 'Taste',    q: 'hq_taste' },
   { id: 'dream',   bn: 'স্বপ্ন',  en: 'Dreams',   q: 'hq_dream' },
 ] as const
@@ -383,8 +383,12 @@ function HobbiesQA({ value, label, required, onChange, error }: {
       const line = raw.trim()
       if (!line) continue
       const m = line.match(/^([^:：\n]{1,24}?)\s*[:：]\s*(.*)$/)
-      const hit = m ? HOBBY_QS.find(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === m[1]!.trim().toLowerCase()) : undefined
-      if (hit && m) { cur = hit.id; out[cur] = m[2]!.trim() }
+      const key = m ? m[1]!.trim().toLowerCase() : ''
+      // Old data had separate "পছন্দ" / "অপছন্দ" lines — fold both into the one combined question.
+      const hit = m ? (['পছন্দ', 'অপছন্দ', 'likes', 'dislikes'].includes(key)
+        ? HOBBY_QS.find(h => h.id === 'like')
+        : HOBBY_QS.find(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === key)) : undefined
+      if (hit && m) { cur = hit.id; out[cur] = out[cur] ? `${out[cur]}; ${m[2]!.trim()}` : m[2]!.trim() }
       else { cur = cur ?? 'hobby'; out[cur] = `${out[cur] ?? ''}\n${line}`.trim() }
     }
     return out
@@ -2302,6 +2306,21 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       label={t('biodata', 'is_islamically_educated')}
                       onChange={v => setData('is_islamically_educated', v as never)}
                     />
+
+                    {user.mode === 'islamic' && (
+                      <SearchableSelect
+                        label={`${t('biodata', 'family_religious_condition_q')} (${t('common', 'optional')})`}
+                        value={(data.family_religious_condition as string) ?? ''}
+                        onChange={v => setData('family_religious_condition', v as never)}
+                        options={(locale === 'bn'
+                          ? ['অত্যন্ত দ্বীনদার পরিবার', 'দ্বীনদার পরিবার', 'ধর্মীয় অনুশাসন মেনে চলার চেষ্টা করেন', 'মোটামুটি ধার্মিক', 'সাধারণ পরিবার']
+                          : ['Very religious family', 'Religious family', 'Try to follow religious rules', 'Moderately religious', 'Ordinary family']
+                        ).map(v => ({ value: v, label: v }))}
+                        error={errors.family_religious_condition}
+                        allowFreeText
+                        placeholder={t('biodata', 'wz_ph_select')}
+                      />
+                    )}
 
                     </>
                     )}
