@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/lib/i18n'
 
 interface Opt { value: string; label: string }
 
@@ -28,7 +29,9 @@ interface Props {
 }
 
 /** Tap-to-open popup selector (bottom sheet on phones, centered modal on desktop). Keyboard-free. */
-export default function SheetSelect({ label, value, options, onChange, placeholder = 'Select', required, error, helperText, searchAt = 12, searchPlaceholder = 'Search', allowFreeText, clearLabel = 'Clear', addLabel = 'Use my own', disabled }: Props) {
+export default function SheetSelect({ label, value, options, onChange, placeholder = 'Select', required, error, helperText, searchAt = 12, searchPlaceholder = 'Search', allowFreeText, clearLabel = 'Clear', addLabel, disabled }: Props) {
+  const { t: tr } = useTranslation()
+  addLabel = addLabel ?? tr('common', 'use_my_own')
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
   // While typing, the on-screen keyboard covers the bottom of the screen: pin the sheet to the
@@ -110,7 +113,7 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                         className="w-full border-0 bg-transparent p-0 text-[15px] text-slate-900 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0" />
                       {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="text-slate-400"><X size={16} /></button>}
                       {canAdd && (
-                        <button type="button" onClick={() => { onChange(q.trim()); close() }} aria-label={addLabel}
+                        <button type="button" onPointerDown={e => { e.preventDefault(); onChange(q.trim()); close() }} onClick={() => { onChange(q.trim()); close() }} aria-label={addLabel}
                           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
                           <TickIcon size={18} strokeWidth={3} />
                         </button>
@@ -121,9 +124,9 @@ export default function SheetSelect({ label, value, options, onChange, placehold
                 <ul className="overflow-y-auto overscroll-contain px-3 pb-5 pt-1">
                   {canAdd && (
                     <li className="px-1 pb-2">
-                      <button type="button" onClick={() => { onChange(q.trim()); close() }}
+                      <button type="button" onPointerDown={e => { e.preventDefault(); onChange(q.trim()); close() }} onClick={() => { onChange(q.trim()); close() }}
                         className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary-300 bg-primary-50 px-4 py-3.5 text-left active:scale-[0.99]">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-lg font-bold leading-none text-white">+</span>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white"><TickIcon size={18} strokeWidth={3} /></span>
                         <span className="min-w-0">
                           <span className="block text-xs font-medium text-primary-700">{addLabel}</span>
                           <span className="block truncate text-[15px] font-bold text-slate-900">{q.trim()}</span>

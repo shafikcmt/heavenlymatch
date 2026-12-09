@@ -209,6 +209,7 @@ return [
     'reconnecting'     => 'Reconnecting…',
 
     'type_to_search' => 'Type to search...',
+    'use_my_own' => 'Use this',
     'no_options' => 'No options found',
     'show' => 'Show',
     'islamic' => 'Islamic',
