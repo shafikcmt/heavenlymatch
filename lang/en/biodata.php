@@ -845,4 +845,6 @@ Dreams: a happy family, performing Hajj",
     'pl_select_all' => 'Select all',
     'pl_clear_all' => 'Clear all',
     'multi_select_hint' => 'You can select more than one',
+    'contact_needs_approval' => 'Ask my permission before contact',
+    'contact_needs_approval_hint' => 'When on, nobody can view your contact details directly. A request (with name and profession) comes to you first, and they can see the details only after you allow it.',
 ];

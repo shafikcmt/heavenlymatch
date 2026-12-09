@@ -201,6 +201,7 @@ interface BiodataData {
   whatsapp_number?: string
   contact_privacy?: string
   contact_with?: string
+  contact_needs_approval?: boolean
   biodata_visibility?: string
   allow_shortlist?: boolean
   allow_contact_request?: boolean
@@ -1240,9 +1241,16 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
   // ── Admin field-control overlay (built-in fields) ────────────────────────────
   // Safe fallbacks: a field absent from the map keeps its hardcoded behaviour.
   const fcVisible  = (col: string) => fieldControl[col]?.visible !== false
-  // Contact step: every contact field is mandatory.
-  const CONTACT_REQUIRED = ['contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp']
-  const fcRequired = (col: string) => CONTACT_REQUIRED.includes(col) || fieldControl[col]?.required === true
+  // Contact step: what is mandatory depends on whom the member allows contact with
+  // (self → own details, guardian → guardian details, both → everything).
+  const SELF_CONTACT = ['contact_person_name', 'whatsapp_number']
+  const GUARDIAN_CONTACT = ['guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp']
+  const fcRequired = (col: string) => {
+    const w = (data as { contact_with?: string }).contact_with
+    if (SELF_CONTACT.includes(col)) return w === 'self' || w === 'both'
+    if (GUARDIAN_CONTACT.includes(col)) return w === 'guardian' || w === 'both'
+    return fieldControl[col]?.required === true
+  }
   const fcLabel    = (col: string, fallback: string) => fieldControl[col]?.label || fallback
   // Label with an "(Optional)" suffix unless the admin marked it required.
   const fcFieldLabel = (col: string, fallback: string) =>
@@ -1335,6 +1343,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
     birth_year:  biodata.birth_date ? String(biodata.birth_date).slice(0, 4) : '',
     contact_privacy: biodata.contact_privacy ?? 'private',
     contact_with: biodata.contact_with ?? '',
+    contact_needs_approval: !!biodata.contact_needs_approval,
     // Privacy-first default: income hidden from the public profile until changed.
     income_privacy: biodata.income_privacy ?? 'private',
     allow_shortlist: biodata.allow_shortlist ?? true,
@@ -3145,6 +3154,14 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     </label>
                   ))}
                   {errors.contact_with && <p data-field-error="1" className="text-xs text-red-600">{errors.contact_with}</p>}
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <WizardToggle
+                    value={!!data.contact_needs_approval}
+                    label={t('biodata', 'contact_needs_approval')}
+                    onChange={v => setData('contact_needs_approval', v as never)}
+                  />
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">{t('biodata', 'contact_needs_approval_hint')}</p>
                 </div>
               </>
             )}

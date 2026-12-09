@@ -110,4 +110,13 @@ return [
     'pack_activated_title' => 'Profile pack activated',
     'pack_activated_body' => ':plan — credits added. Open a profile to view its contact details.',
     'membership_expired_carry' => 'You had :n profile view(s) left — renew now and they will be added to your new plan.',
+    'contact_request_title' => ':name wants to contact you',
+    'contact_request_body' => ':name, profession :job — would like to contact you. Please review the request and respond.',
+    'contact_request_body_nojob' => ':name would like to contact you. Please review the request and respond.',
+    'contact_approved_title' => ':name allowed contact',
+    'contact_approved_body' => ':name has allowed you to view their contact details. Open the profile to see them now.',
+    'contact_rejected_title' => 'Contact request not accepted',
+    'contact_rejected_body' => ':name is not accepting contact requests right now. You can browse other profiles.',
+    'contact_warning_title' => 'A special note about contact requests',
+    'contact_warning_body' => 'You have declined many (:n) contact requests. On behalf of HeavenlyMatch we kindly ask you to be sincere about contact, and to decline only those you are genuinely not interested in.',
 ];

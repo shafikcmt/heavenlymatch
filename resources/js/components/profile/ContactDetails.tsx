@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { router } from '@inertiajs/react'
-import { Phone, MessageCircle, Mail, Copy, X, Lock, Check } from 'lucide-react'
+import { Phone, MessageCircle, Mail, Copy, X, Lock, Check, Clock } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/utils'
@@ -22,7 +22,7 @@ export default function ContactButton({
   const { t } = useTranslation()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
-  const [data, setData] = useState<{ name: string; groups: Group[]; quota: ContactQuota } | null>(null)
+  const [data, setData] = useState<{ name: string; groups: Group[]; quota: ContactQuota; notice?: string; request?: string } | null>(null)
 
   const open = async (silent = false) => {
     if (!quota) { router.visit(route('upgrade.plans')); return }
@@ -41,7 +41,7 @@ export default function ContactButton({
       }
       if (!res.ok) throw new Error(json.message ?? 'Error')
       setData(json)
-      if (!silent) router.reload({ only: ['contactQuota'] })
+      if (!silent && !json.request) router.reload({ only: ['contactQuota'] })
     } catch (e) { if (!silent) toast.error((e as Error).message) } finally { setBusy(false) }
   }
 
@@ -55,7 +55,9 @@ export default function ContactButton({
   const panelBody = data && (
     <>
             <p className="mb-3 text-sm font-semibold text-slate-800">{data.name}</p>
-            {data.groups.length === 0 ? (
+            {data.notice ? (
+              <p className="flex items-start gap-2 rounded-xl border border-[#cdbfe6] bg-[#faf8fd] p-3.5 text-[14px] leading-relaxed text-slate-700"><Clock size={16} className="mt-0.5 shrink-0 text-[#5b2d8e]" />{data.notice}</p>
+            ) : data.groups.length === 0 ? (
               <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
             ) : (
               <div className="max-h-[60vh] space-y-3 overflow-y-auto">
@@ -90,14 +92,14 @@ export default function ContactButton({
                 ))}
               </div>
             )}
-            {data.quota.unlimited ? (
+            {data.notice ? null : data.quota.unlimited ? (
               <p className="mt-3 text-center text-xs text-emerald-600">{t('dashboard', 'contact_unlimited')}</p>
             ) : data.quota.limit > 0 && (
               <p className="mt-3 text-center text-xs text-slate-500">
                 {t('dashboard', 'contact_left').replace(':n', String(data.quota.remaining)).replace(':limit', String(data.quota.limit))}
               </p>
             )}
-            {(data.quota.credits ?? 0) > 0 && (
+            {!data.notice && (data.quota.credits ?? 0) > 0 && (
               <p className="mt-1 text-center text-xs font-semibold text-emerald-700">
                 {t('dashboard', 'contact_credits_left').replace(':n', String(data.quota.credits))}
               </p>
