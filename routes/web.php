@@ -200,6 +200,8 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
 
         // Profile pages
         Route::get('/dashboard/profile',        [ProfileViewController::class, 'myProfile'])->name('dashboard.profile');
+        Route::get('/contact-requests', [\App\Http\Controllers\Dashboard\ContactRequestController::class, 'index'])->name('contact-requests.index');
+        Route::post('/contact-requests/{id}/respond', [\App\Http\Controllers\Dashboard\ContactRequestController::class, 'respond'])->name('contact-requests.respond')->whereNumber('id');
         Route::post('/profile/{registrationId}/contact', [\App\Http\Controllers\Dashboard\ContactController::class, 'reveal'])->name('profile.contact');
         Route::get('/profile/{registrationId}', [ProfileViewController::class, 'show'])->name('profile.show');
         Route::get('/who-viewed',               [ProfileViewController::class, 'whoViewed'])->name('profile.who-viewed');
@@ -303,6 +305,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/payment-gateways/{id}',          [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'update'])->name('payment-gateways.update')->whereNumber('id');
     Route::patch('/payment-gateways/{id}/toggle', [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'toggleActive'])->name('payment-gateways.toggle')->whereNumber('id');
     Route::delete('/payment-gateways/{id}',       [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'destroy'])->name('payment-gateways.destroy')->whereNumber('id');
+
+    // Members who repeatedly reject contact requests
+    Route::get('/contact-requests', [\App\Http\Controllers\Admin\AdminContactRequestController::class, 'index'])->name('contact-requests.index');
+    Route::post('/contact-requests/{ownerId}/note', [\App\Http\Controllers\Admin\AdminContactRequestController::class, 'note'])->name('contact-requests.note');
 
     // Contact packs (pay-per-profile)
     Route::get('/contact-packs',               [\App\Http\Controllers\Admin\AdminContactPackController::class, 'index'])->name('contact-packs.index');

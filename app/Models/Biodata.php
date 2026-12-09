@@ -200,6 +200,7 @@ class Biodata extends Model
         'whatsapp_number',
         'contact_privacy',
         'contact_with',
+        'contact_needs_approval',
         // Contact / privacy extras (Phase A)
         'contact_person_name',
         'biodata_visibility',
@@ -231,6 +232,7 @@ class Biodata extends Model
     protected $casts = [
         // Booleans
         'is_completed'            => 'boolean',
+        'contact_needs_approval'  => 'boolean',
         'is_featured'             => 'boolean',
         'photo_verified'          => 'boolean',
         'is_practicing'           => 'boolean',

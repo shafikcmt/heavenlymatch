@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Biodata;
 use App\Models\ContactCredit;
+use App\Models\ContactRequest;
+use App\Models\UserNotification;
 use App\Models\MembershipPlan;
 use App\Models\ProfileBlock;
 use App\Models\Registration;
@@ -51,6 +53,31 @@ class ContactController extends Controller
 
         $already = DB::table('contact_views')->where('viewer_id', $me)->where('profile_id', $registrationId)->exists();
         $q = self::quota($user);
+
+        // Private profiles: contact details are shown only after the owner approves a request.
+        if (! $already && $bio?->contact_needs_approval) {
+            $last = ContactRequest::where('requester_id', $me)->where('owner_id', $registrationId)->latest('id')->first();
+            $status = null;
+            if ($last?->status === 'pending') {
+                $status = 'pending';
+            } elseif ($last?->status === 'rejected' && $last->responded_at?->gt(now()->subDays((int) config('contact.retry_days', 7)))) {
+                $status = 'rejected';
+            } elseif ($last?->status !== 'approved') {
+                ContactRequest::create(['requester_id' => $me, 'owner_id' => $registrationId, 'status' => 'pending']);
+                $status = 'sent';
+                $this->notifyOwner($user, $profile);
+            }
+
+            if ($status !== null) {
+                return response()->json([
+                    'request' => $status,
+                    'notice'  => __('dashboard.contact_request_' . $status),
+                    'name'    => $profile->name,
+                    'groups'  => [],
+                    'quota'   => $q,
+                ]);
+            }
+        }
 
         if (!$already) {
             // A reveal is paid either from the membership quota or from a pay-per-profile pack credit.
@@ -128,5 +155,35 @@ class ContactController extends Controller
             'groups'   => array_values(array_filter($groups, fn ($g) => ! $g['locked'] && count($g['contacts']) > 0)),
             'quota'    => $q,
         ]);
+    }
+
+    /** Tell the profile owner who wants to contact them (name + profession) and where to answer. */
+    private function notifyOwner(Registration $requester, Registration $owner): void
+    {
+        $lang = $owner->preferred_language ?? 'bn';
+        $occ  = Biodata::where('registration_id', $requester->registration_id)->value('occupation');
+        $job  = $occ ? self::label((string) $occ, $lang) : null;
+        $key  = $job ? 'contact_request_body' : 'contact_request_body_nojob';
+
+        UserNotification::send(
+            $owner->registration_id,
+            'contact_request',
+            trans('notifications.contact_request_title', ['name' => $requester->name], $lang),
+            trans('notifications.' . $key, ['name' => $requester->name, 'job' => $job], $lang),
+            ['from' => $requester->registration_id, 'action_url' => '/contact-requests'],
+        );
+    }
+
+    /** Human label for a stored option value (falls back to a prettified string). */
+    public static function label(string $v, string $lang): string
+    {
+        foreach (['biodata', 'common'] as $ns) {
+            $r = trans("$ns.$v", [], $lang);
+            if ($r !== "$ns.$v") {
+                return is_string($r) ? $r : $v;
+            }
+        }
+
+        return str_replace('_', ' ', $v);
     }
 }

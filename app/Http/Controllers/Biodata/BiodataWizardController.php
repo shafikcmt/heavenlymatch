@@ -218,6 +218,18 @@ class BiodataWizardController extends Controller
                 }
             }
 
+            // Contact step: the required details follow the owner's choice — self / guardian / both.
+            // Details of the party not chosen stay optional (no red notice).
+            if (in_array(9, $stepGroup, true)) {
+                $with = $request->input('contact_with');
+                if (in_array($with, ['self', 'both'], true)) {
+                    array_push($required, 'contact_person_name', 'whatsapp_number');
+                }
+                if (in_array($with, ['guardian', 'both'], true)) {
+                    array_push($required, 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp');
+                }
+            }
+
             // Location: required fields depend on the chosen country, and the
             // permanent block is skipped when "same as present" is checked.
             if ($step === 2) {
@@ -258,7 +270,10 @@ class BiodataWizardController extends Controller
             // Columns the wizard no longer renders: never enforce them, whatever the admin registry says,
             // or members hit an error for a field they cannot see.
             $notRendered = ['family_type', 'contact_privacy'];
+            // Contact details are governed by contact_with above, not by the admin registry.
+            $contactCols = ['contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp'];
             $required = array_values(array_filter($required, fn ($f) => ! in_array($f, $notRendered, true)));
+            $notRendered = array_merge($notRendered, $contactCols);
             foreach ($control as $column => $c) {
                 if (! array_key_exists($column, $rules) || in_array($column, $notRendered, true)) {
                     continue; // not a field this step renders/validates — leave alone
@@ -550,7 +565,7 @@ class BiodataWizardController extends Controller
             6  => ['father_profession', 'mother_profession', 'family_assets_details'],
             7  => ['residence_after_marriage'],
             8  => ['partner_age_min', 'partner_age_max', 'partner_education', 'partner_division'],
-            9  => ['contact_with', 'contact_person_name', 'whatsapp_number', 'guardian_name', 'guardian_mobile', 'guardian_relationship', 'guardian_whatsapp'],
+            9  => ['contact_with'], // the rest depends on contact_with (see save())
             default => [],
         };
     }
@@ -803,6 +818,7 @@ class BiodataWizardController extends Controller
                 'guardian_whatsapp'     => ['nullable', 'string', 'max:20'],
                 'whatsapp_number'       => ['nullable', 'string', 'max:20'],
                 'contact_with'          => ['nullable', 'in:self,guardian,both'],
+                'contact_needs_approval' => ['nullable', 'boolean'],
                 'biodata_visibility'    => ['nullable', 'in:public,private,admin_approved_only'],
                 'allow_shortlist'       => ['nullable', 'boolean'],
                 'allow_contact_request' => ['nullable', 'boolean'],

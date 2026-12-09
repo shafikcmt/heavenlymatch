@@ -1,7 +1,7 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link } from '@inertiajs/react'
 import {
-  LayoutDashboard, Users, FileText, CreditCard, Wallet, Gem, Ticket,
+  LayoutDashboard, ShieldAlert, Users, FileText, CreditCard, Wallet, Gem, Ticket,
   Flag, Settings, Gift, UserX, SlidersHorizontal, Crown, X, ChevronsLeft, ChevronsRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -27,6 +27,7 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
     { label: t('admin', 'nav_payment_gateways'), href: route('admin.payment-gateways.index'),match: '/admin/payment-gateways', icon: Wallet },
     { label: t('admin', 'nav_membership_plans'), href: route('admin.membership-plans.index'),match: '/admin/membership-plans', icon: Gem },
     { label: t('admin', 'nav_contact_packs'),    href: route('admin.contact-packs.index'),  match: '/admin/contact-packs', icon: Ticket },
+    { label: t('admin', 'nav_contact_requests'), href: route('admin.contact-requests.index'), match: '/admin/contact-requests', icon: ShieldAlert },
     { label: t('admin', 'nav_gifts'),            href: route('admin.gifts.index'),          match: '/admin/gifts',          icon: Gift },
     { label: t('admin', 'nav_deletions'),        href: route('admin.deletion-requests.index'), match: '/admin/deletion-requests', icon: UserX },
     { label: t('admin', 'nav_reports'),          href: route('admin.reports.index'),         match: '/admin/reports',        icon: Flag },
