@@ -25,7 +25,7 @@ interface IncomingRequest {
 interface Props {
   photos: Photo[]
   photoUrls: string[]
-  photoVisibility: 'public' | 'members_only' | 'blurred'
+  photoVisibility: 'public' | 'members_only' | 'blurred' | null
   maxPhotos: number
   hasBiodata: boolean
   incomingRequests: IncomingRequest[]
@@ -268,6 +268,13 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
           </h2>
           <p className="text-xs text-slate-500 mb-4">{t('biodata', 'photo_visibility_hint')}</p>
 
+          {!photoVisibility && (
+            <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2.5 mb-3" role="alert">
+              <AlertCircle size={15} className="text-red-600 mt-0.5 shrink-0" />
+              <p className="text-xs font-medium text-red-700">{t('biodata', 'photo_visibility_unchosen')}</p>
+            </div>
+          )}
+
           <div className="flex flex-col gap-2">
             {([
               { value: 'public',       label: t('biodata', 'photo_public'),   desc: t('biodata', 'photo_vis_public_desc') },
@@ -299,7 +306,7 @@ export default function Photos({ photos, photoUrls, photoVisibility, maxPhotos, 
             ))}
           </div>
 
-          {isIslamic && photoVisibility !== 'blurred' && (
+          {isIslamic && photoVisibility && photoVisibility !== 'blurred' && (
             <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 mt-3">
               <Shield size={14} className="text-emerald-600 mt-0.5 shrink-0" />
               <p className="text-xs text-emerald-800">{t('biodata', 'photo_privacy_islamic_notice')}</p>

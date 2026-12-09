@@ -36,7 +36,7 @@ class PhotoPrivacyService
             return false;
         }
 
-        $visibility = $profile->photo_visibility;
+        $visibility = $profile->photo_visibility ?? 'members_only'; // not chosen yet → stay private
 
         if ($visibility === 'blurred') {
             return true;

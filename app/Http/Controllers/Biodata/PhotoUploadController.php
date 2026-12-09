@@ -58,7 +58,7 @@ class PhotoUploadController extends Controller
         return Inertia::render('Profile/Photos', [
             'photos'           => array_values($photos),
             'photoUrls'        => array_values($photoUrls),
-            'photoVisibility'  => $user->photo_visibility ?? 'members_only',
+            'photoVisibility'  => $user->photo_visibility,
             'maxPhotos'        => self::MAX_PHOTOS,
             'hasBiodata'       => $biodata !== null,
             'incomingRequests' => $incomingRequests,
