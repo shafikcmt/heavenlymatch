@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle2, GraduationCap } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, GraduationCap } from 'lucide-react'
 import SheetSelect from '@/components/ui/SheetSelect'
 import { Input } from '@/components/ui/Input'
 import { cn } from '@/lib/utils'
@@ -39,6 +39,8 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
   // Years the user typed/picked (or loaded from the saved biodata) are never overwritten.
   const manual = useRef<Set<string>>(new Set(records.filter(r => r.passing_year).map(r => r.level ?? '')))
   const [autoLevels, setAutoLevels] = useState<Set<string>>(new Set())
+  // Records whose point field was left (blur) — their range error is shown immediately.
+  const [touchedPts, setTouchedPts] = useState<Set<number>>(new Set())
 
   const changeYear = (idx: number, year: string) => {
     const anchor = records[idx]
@@ -161,17 +163,18 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                 const isC = rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA'))
                 const range = cfg.results.find(x => x.v[0] === rec.result_value)?.range
                 // Show the range error as soon as a value is typed (not only after Continue).
-                const err = showErrors || (rec.result_point ?? '').length >= 3 ? pointError(rec, locale) : null
+                const err = showErrors || touchedPts.has(idx) || (rec.result_point ?? '').length >= 3 ? pointError(rec, locale) : null
+                const nearest = err && range && rec.result_point ? (parseFloat(rec.result_point) < range[0] ? range[0] : range[1]) : null
                 return (
                   <div data-edu-error={err ? '1' : undefined} className="relative">
                   <Input
                     required
-                    className="pr-14"
+                    onBlur={() => setTouchedPts(prev => new Set(prev).add(idx))}
+                    className={cn('pr-14', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
                     label={isC ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')}
                     inputMode="decimal"
                     placeholder={range ? `${range[0].toFixed(2)} – ${range[1].toFixed(2)}` : (isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫'))}
                     value={rec.result_point ?? ''}
-                    error={err ?? undefined}
                     helperText={err ? undefined : `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
                     onChange={e => {
                       const max = isC ? 4 : 5
@@ -188,6 +191,22 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                       className="absolute right-2 top-[1.625rem] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
                       <CheckCircle2 size={20} />
                     </button>
+                  )}
+                  {err && (
+                    <motion.div role="alert" data-field-error="1"
+                      initial={{ x: 0, opacity: 0 }} animate={{ x: [0, -8, 8, -6, 6, 0], opacity: 1 }} transition={{ duration: 0.45 }}
+                      className="mt-2 flex items-start gap-2.5 rounded-xl border-2 border-red-500 bg-red-50 px-3.5 py-3 text-red-700 shadow-sm">
+                      <AlertTriangle size={22} className="mt-0.5 shrink-0 text-red-600" aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[15px] font-bold leading-snug">{err}</p>
+                        {nearest != null && (
+                          <button type="button" onClick={() => set({ result_point: nearest.toFixed(2) })}
+                            className="mt-2 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white active:scale-95">
+                            {txt(`Set to ${nearest.toFixed(2)}`, `${bnDigits(nearest.toFixed(2))} করে দিন`)}
+                          </button>
+                        )}
+                      </div>
+                    </motion.div>
                   )}
                   </div>
                 )
