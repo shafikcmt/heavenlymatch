@@ -753,6 +753,7 @@ return [
     'x_result_type' => 'ফলাফলের ধরন',
     'x_result' => 'ফলাফল',
     'x_ph_result' => 'যেমন: ৫.০০, প্রথম বিভাগ',
+    'sib_note_ph' => 'উদাহরণ: তার দুই ছেলে ও এক মেয়ে আছে',
     'x_note_optional' => 'নোট (ঐচ্ছিক)',
     'x_remove' => 'সরান',
     'x_position' => 'ক্রম',
