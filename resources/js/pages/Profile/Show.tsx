@@ -584,12 +584,10 @@ export default function ProfileShow({
         {
           id: 'marriage', icon: HeartHandshake, title: t('dashboard', 'profile_section_marriage'),
           items: [
-            { label: t('biodata', 'why_getting_married'), value: biodata.why_getting_married, prose: true },
             { label: t('biodata', 'marriage_thoughts'), value: biodata.marriage_thoughts, prose: true },
             { label: t('biodata', 'marriage_timeline'), value: ev(biodata.marriage_timeline) },
             { label: t('biodata', 'guardian_agree'), value: yes(biodata.guardian_agree) },
             { label: t('biodata', 'residence_after_marriage'), value: ev(biodata.residence_after_marriage) },
-            { label: t('biodata', 'post_marriage_plan'), value: ev(biodata.post_marriage_plan) },
             ...(male
               ? [
                   { label: t('biodata', 'wife_in_veil'), value: yes(biodata.wife_in_veil) },

@@ -1186,14 +1186,12 @@ function BiodataReview({ data, user, onEdit }: {
         <ReviewBody>
           <ReviewRow label={tl('residence_after_marriage')} value={data.residence_after_marriage} required />
           <ReviewRow label={tl('marriage_timeline')} value={data.marriage_timeline} />
-          <ReviewRow label={tl('post_marriage_plan')} value={data.post_marriage_plan} />
           <ReviewRow label={tl('guardian_agree')} value={yesNo(data.guardian_agree)} />
           {isMale && user.mode === 'islamic' && <ReviewRow label={tl('wife_in_veil')} value={yesNo(data.wife_in_veil)} />}
           {isMale && <ReviewRow label={tl('wife_study_allowed')} value={yesNo(data.wife_study_allowed)} />}
           {isMale && <ReviewRow label={tl('wife_job_allowed')} value={yesNo(data.wife_job_allowed)} />}
           {!isMale && <ReviewRow label={tl('preferred_living')} value={data.preferred_living} />}
           <ReviewRow label={tl('children_count')} value={reviewHas(data.children_count) ? String(data.children_count) : undefined} />
-          <ReviewRow label={tl('why_getting_married')} value={data.why_getting_married} full />
           <ReviewRow label={tl('partner_age_range')} value={(reviewHas(data.partner_age_min) || reviewHas(data.partner_age_max)) ? `${data.partner_age_min || '—'} – ${data.partner_age_max || '—'}` : undefined} required />
           <ReviewRow label={tl('partner_height_range')} value={(reviewHas(data.partner_height_cm_min) || reviewHas(data.partner_height_cm_max)) ? `${data.partner_height_cm_min || '—'} – ${data.partner_height_cm_max || '—'} cm` : undefined} />
           <ReviewRow label={tl('partner_education')} value={data.partner_education} required />
@@ -2789,19 +2787,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 )}
 
                 <SectionLabel>{t('biodata', 'marriage_thoughts_section')}</SectionLabel>
-                {fcVisible('why_getting_married') && (
-                  <WizardTextarea
-                    label={fcFieldLabel('why_getting_married', t('biodata', 'why_getting_married'))}
-                    required={fcRequired('why_getting_married')}
-                    value={(data.why_getting_married as string) ?? ''}
-                    onChange={v => setData('why_getting_married', v as never)}
-                    error={errors.why_getting_married}
-                    placeholder={t('biodata', 'why_getting_married_ph')}
-                    rows={3}
-                    maxLength={1000}
-                    assist={{ field: 'why_getting_married', mode: user.mode, gender: user.gender }}
-                  />
-                )}
                 {fcVisible('marriage_thoughts') && (
                   <WizardTextarea
                     label={fcFieldLabel('marriage_thoughts', t('biodata', 'marriage_thoughts'))}
@@ -2896,15 +2881,6 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       placeholder={t('biodata', 'wz_ph_location_pref')}
                     />
                   )}
-                  <SearchableSelect
-                    label={t('biodata', 'post_marriage_plan')}
-                    value={data.post_marriage_plan ?? ''}
-                    onChange={v => setData('post_marriage_plan', v as never)}
-                    options={localizeOptions(POST_MARRIAGE_OPTIONS, locale)}
-                    error={errors.post_marriage_plan}
-                    allowFreeText
-                    placeholder={t('biodata', 'wz_ph_stay_abroad')}
-                  />
                 </div>
 
                 {/* Children — only for previously married */}

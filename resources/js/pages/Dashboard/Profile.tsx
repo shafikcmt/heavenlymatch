@@ -543,7 +543,6 @@ export default function MyProfile({ biodata, photos, user, trust }: Props) {
                     </>
                   )}
                   <Row label={t('biodata', 'residence_after_marriage')} value={biodata.residence_after_marriage} />
-                  <Row label={t('biodata', 'post_marriage_plan')} value={biodata.post_marriage_plan} />
                   {!isEmpty(biodata.children_count) && (
                     <Row label={t('biodata', 'children_count')} value={biodata.children_count} />
                   )}
