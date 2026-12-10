@@ -948,8 +948,8 @@ export default function ProfileShow({
                 <ProfileTypeBanner islamic={isIslamicProfile} />
               </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}
-              <div className="relative flex items-center justify-center border-b border-[#d3e1f8] bg-[#f5f8ff] px-24 py-1.5">
-                <h2 className="rounded-md border-[1.5px] border-[#02359e] bg-white px-5 py-0 text-center text-[14px] font-extrabold tracking-wide text-[#02359e]">{t('dashboard', 'biodata_title')}</h2>
+              <div className="relative flex items-center justify-center border-b border-[#d3e1f8] bg-[#f5f8ff] px-24 pb-3 pt-1.5">
+                <h2 className="rounded-lg border-2 border-[#02359e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#02359e]">{t('dashboard', 'biodata_title')}</h2>
                 <button
                   type="button"
                   onClick={shareProfile}
