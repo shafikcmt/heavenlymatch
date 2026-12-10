@@ -170,7 +170,7 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                           <Input
                             required
                             onBlur={() => setTouchedPts(prev => new Set(prev).add(idx))}
-                            className={cn('pr-9', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
+                            className={cn('!h-[3.5rem] !px-4 !pb-1 !pt-[1.55rem] !text-[15px]', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
                             label={isC ? txt('CGPA', 'সিজিপিএ') : txt('GPA', 'জিপিএ')}
                             inputMode="decimal"
                             placeholder={isC ? '3.85' : '4.85'}
@@ -183,28 +183,32 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                               if (parseFloat(v) > max) return
                               set({ result_point: v })
                             }} />
-                          {(rec.result_point ?? '').length > 0 && (
-                            <button type="button" aria-label={txt('Done', 'ঠিক আছে')}
-                              onMouseDown={e => e.preventDefault()}
-                              onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
-                              className="absolute right-1.5 top-[1.75rem] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
-                              <CheckCircle2 size={16} />
-                            </button>
-                          )}
                         </div>
                       )}
                     </div>
-                    {err ? (
-                      <p role="alert" data-field-error="1" className="flex items-center gap-1.5 text-[15px] font-bold text-red-600">
-                        <AlertTriangle size={17} className="shrink-0" aria-hidden />
-                        <span>{err}</span>
-                      </p>
-                    ) : (hasPoint || autoFilled) && (
-                      <p className="text-xs text-slate-500">
-                        {hasPoint && `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
-                        {hasPoint && autoFilled && ' · '}
-                        {autoFilled && txt('Year auto-filled — tap to change', 'সন নিজে থেকে ভরা — বদলাতে ট্যাপ করুন')}
-                      </p>
+                    {(err || hasPoint || autoFilled) && (
+                      <div className="flex items-center justify-between gap-2">
+                        {err ? (
+                          <p role="alert" data-field-error="1" className="flex min-w-0 items-center gap-1.5 text-[15px] font-bold text-red-600">
+                            <AlertTriangle size={17} className="shrink-0" aria-hidden />
+                            <span>{err}</span>
+                          </p>
+                        ) : (
+                          <p className="min-w-0 text-xs text-slate-500">
+                            {hasPoint && `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
+                            {hasPoint && autoFilled && ' · '}
+                            {autoFilled && txt('Year auto-filled — tap to change', 'সন নিজে থেকে ভরা — বদলাতে ট্যাপ করুন')}
+                          </p>
+                        )}
+                        {hasPoint && (rec.result_point ?? '').length > 0 && (
+                          <button type="button" aria-label={txt('Done', 'ঠিক আছে')}
+                            onMouseDown={e => e.preventDefault()}
+                            onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+                            className="flex shrink-0 items-center gap-1 rounded-full bg-primary-600 px-3 py-1 text-xs font-semibold text-white shadow active:scale-95">
+                            <CheckCircle2 size={14} /> {txt('Done', 'ঠিক আছে')}
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 )
