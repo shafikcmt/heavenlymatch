@@ -140,62 +140,72 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                   onChange={v => set({ board_university: v })} options={toOpts(boardOpts)} />
               )}
 
-              <div className={cn('grid gap-3', rec.is_current ? 'grid-cols-1' : 'grid-cols-[8.5rem_1fr]')}>
-                <SheetSelect {...sp} searchAt={999} label={rec.is_current ? txt('Expected year', 'শেষ হওয়ার বছর (প্রত্যাশিত)') : txt('Passing year', 'পাসের সন')}
-                  value={rec.passing_year ?? ''} onChange={v => changeYear(idx, v)}
-                  options={years.map(y => ({ value: String(y), label: bn ? bnDigits(y) : String(y) }))}
-                  helperText={autoLevels.has(level) ? txt('Auto-filled — tap to change', 'নিজে থেকে ভরা — বদলাতে ট্যাপ করুন') : undefined} />
-                {!rec.is_current && (
-                  <SheetSelect {...sp} searchAt={999} label={txt('Result', 'ফলাফল')} value={rec.result_value ?? ''}
-                    onChange={v => {
-                      const m = cfg.results.find(r => r.v[0] === v)
-                      const [lo, hi] = m?.range ?? [0, 0]
-                      const cur = parseFloat(rec.result_point ?? '')
-                      const point = m?.range
-                        ? (lo === hi ? lo.toFixed(2) : (Number.isNaN(cur) || cur < lo || cur > hi ? '' : rec.result_point ?? ''))
-                        : ''
-                      set({ result_value: v, result_type: m?.type ?? rec.result_type ?? '', result_point: point })
-                    }} options={toOpts(resultOpts)} />
-                )}
-              </div>
-
-              {!rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA'))) && (() => {
+              {(() => {
+                const hasPoint = !rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA')))
                 const isC = rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA'))
                 // Show the range error as soon as a value is typed (not only after Continue).
-                const err = showErrors || touchedPts.has(idx) || (rec.result_point ?? '').length >= 3 ? pointError(rec, locale) : null
+                const err = hasPoint && (showErrors || touchedPts.has(idx) || (rec.result_point ?? '').length >= 3) ? pointError(rec, locale) : null
+                const autoFilled = autoLevels.has(level)
                 return (
-                  <div data-edu-error={err ? '1' : undefined} className="relative">
-                  <Input
-                    required
-                    onBlur={() => setTouchedPts(prev => new Set(prev).add(idx))}
-                    className={cn('pr-14', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
-                    label={isC ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')}
-                    inputMode="decimal"
-                    placeholder={isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫')}
-                    value={rec.result_point ?? ''}
-                    helperText={err ? undefined : `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
-                    onChange={e => {
-                      const max = isC ? 4 : 5
-                      let v = e.target.value.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1')
-                      if (v.split('.').length > 2) v = v.slice(0, v.lastIndexOf('.'))
-                      // Only refuse impossible values (above the scale); everything else is typed freely.
-                      if (parseFloat(v) > max) return
-                      set({ result_point: v })
-                    }} />
-                  {(rec.result_point ?? '').length > 0 && (
-                    <button type="button" aria-label={txt('Done', 'ঠিক আছে')}
-                      onMouseDown={e => e.preventDefault()}
-                      onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
-                      className="absolute right-2 top-[1.625rem] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
-                      <CheckCircle2 size={20} />
-                    </button>
-                  )}
-                  {err && (
-                    <p role="alert" data-field-error="1" className="mt-1.5 flex items-center gap-1.5 text-[15px] font-bold text-red-600">
-                      <AlertTriangle size={17} className="shrink-0" aria-hidden />
-                      <span>{err}</span>
-                    </p>
-                  )}
+                  <div data-edu-error={err ? '1' : undefined} className="space-y-1.5">
+                    {/* Passing year · result · point share ONE row (like the birth-date row) to keep the form short. */}
+                    <div className={cn('grid gap-2', rec.is_current ? 'grid-cols-1' : hasPoint ? 'grid-cols-3' : 'grid-cols-2')}>
+                      <SheetSelect {...sp} searchAt={999} label={rec.is_current ? txt('Expected year', 'শেষ হওয়ার বছর (প্রত্যাশিত)') : txt('Year', 'পাসের সন')}
+                        placeholder="—" value={rec.passing_year ?? ''} onChange={v => changeYear(idx, v)}
+                        options={years.map(y => ({ value: String(y), label: bn ? bnDigits(y) : String(y) }))} />
+                      {!rec.is_current && (
+                        <SheetSelect {...sp} searchAt={999} placeholder="—" label={txt('Result', 'ফলাফল')} value={rec.result_value ?? ''}
+                          onChange={v => {
+                            const m = cfg.results.find(r => r.v[0] === v)
+                            const [lo, hi] = m?.range ?? [0, 0]
+                            const cur = parseFloat(rec.result_point ?? '')
+                            const point = m?.range
+                              ? (lo === hi ? lo.toFixed(2) : (Number.isNaN(cur) || cur < lo || cur > hi ? '' : rec.result_point ?? ''))
+                              : ''
+                            set({ result_value: v, result_type: m?.type ?? rec.result_type ?? '', result_point: point })
+                          }} options={toOpts(resultOpts)} />
+                      )}
+                      {hasPoint && (
+                        <div className="relative min-w-0">
+                          <Input
+                            required
+                            onBlur={() => setTouchedPts(prev => new Set(prev).add(idx))}
+                            className={cn('pr-9', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
+                            label={isC ? txt('CGPA', 'সিজিপিএ') : txt('GPA', 'জিপিএ')}
+                            inputMode="decimal"
+                            placeholder={isC ? '3.85' : '4.85'}
+                            value={rec.result_point ?? ''}
+                            onChange={e => {
+                              const max = isC ? 4 : 5
+                              let v = e.target.value.replace(/[^0-9.]/g, '').replace(/^(\d*\.\d{0,2}).*$/, '$1')
+                              if (v.split('.').length > 2) v = v.slice(0, v.lastIndexOf('.'))
+                              // Only refuse impossible values (above the scale); everything else is typed freely.
+                              if (parseFloat(v) > max) return
+                              set({ result_point: v })
+                            }} />
+                          {(rec.result_point ?? '').length > 0 && (
+                            <button type="button" aria-label={txt('Done', 'ঠিক আছে')}
+                              onMouseDown={e => e.preventDefault()}
+                              onClick={() => (document.activeElement as HTMLElement | null)?.blur()}
+                              className="absolute right-1.5 top-[1.75rem] flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white shadow active:scale-90">
+                              <CheckCircle2 size={16} />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {err ? (
+                      <p role="alert" data-field-error="1" className="flex items-center gap-1.5 text-[15px] font-bold text-red-600">
+                        <AlertTriangle size={17} className="shrink-0" aria-hidden />
+                        <span>{err}</span>
+                      </p>
+                    ) : (hasPoint || autoFilled) && (
+                      <p className="text-xs text-slate-500">
+                        {hasPoint && `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
+                        {hasPoint && autoFilled && ' · '}
+                        {autoFilled && txt('Year auto-filled — tap to change', 'সন নিজে থেকে ভরা — বদলাতে ট্যাপ করুন')}
+                      </p>
+                    )}
                   </div>
                 )
               })()}
