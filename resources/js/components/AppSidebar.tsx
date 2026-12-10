@@ -1,4 +1,5 @@
 /// <reference path="../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link, router, usePage } from '@inertiajs/react'
 import {
   Home, Search, Heart, HeartHandshake, MessageCircle, Star, Sparkles, Crown,
@@ -111,12 +112,10 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         {/* Logo / brand */}
         <div className="flex h-16 items-center gap-2 border-b border-slate-100 px-4">
           <Link href="/dashboard" onClick={onCloseMobile} className="flex items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-600 shadow-sm shadow-primary-600/30">
-              <Crown size={16} className="text-white" />
-            </span>
-            <span className={cn('font-bold tracking-tight text-slate-900', collapsed && 'lg:hidden')}>
-              HeavenlyMatch
-            </span>
+            <BrandMark
+              boxClass="h-8 w-8 rounded-xl bg-primary-600 shadow-sm shadow-primary-600/30"
+              textClass={cn('font-bold tracking-tight text-slate-900', collapsed && 'lg:hidden')}
+            />
           </Link>
           {/* Mobile drawer close */}
           <button

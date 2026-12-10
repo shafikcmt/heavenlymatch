@@ -1,7 +1,8 @@
 /// <reference path="../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link, usePage } from '@inertiajs/react'
 import { useEffect, useRef, useState } from 'react'
-import { Search, Bell, Crown } from 'lucide-react'
+import { Search, Bell } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import type { PageProps } from '@/types'
@@ -71,10 +72,7 @@ export default function SmartHeader({ onOpenSidebar, onOpenSearch, sidebarOpen, 
     >
       {/* Logo — mobile only (desktop logo lives in the sidebar) */}
       <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600">
-          <Crown size={16} className="text-white" />
-        </span>
-        <span className="font-bold tracking-tight text-slate-900 sm:inline">HeavenlyMatch</span>
+        <BrandMark textClass="font-bold tracking-tight text-slate-900 sm:inline" />
       </Link>
 
       {/* Greeting — desktop only (fills the empty left slot beside the sidebar) */}

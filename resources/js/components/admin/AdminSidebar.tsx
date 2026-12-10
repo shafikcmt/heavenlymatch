@@ -1,8 +1,9 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link } from '@inertiajs/react'
 import {
   LayoutDashboard, ShieldAlert, Users, FileText, CreditCard, Wallet, Gem, Ticket,
-  Flag, Settings, Gift, UserX, SlidersHorizontal, Crown, X, ChevronsLeft, ChevronsRight,
+  Flag, Settings, Gift, UserX, SlidersHorizontal, X, ChevronsLeft, ChevronsRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -50,10 +51,14 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
       >
         {/* Logo */}
         <div className="flex h-14 items-center gap-3 border-b border-slate-800 px-4">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500">
-            <Crown size={14} className="text-white" />
-          </div>
-          {!collapsed && <span className="text-sm font-bold text-white">HM Admin</span>}
+          <BrandMark
+            boxClass="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500"
+            iconSize={14}
+            name="HM Admin"
+            textClass="text-sm font-bold text-white"
+            logoClass="h-7 rounded bg-white/95 px-1.5 py-0.5"
+            hideText={collapsed}
+          />
           <button className="ml-auto text-slate-400 lg:hidden" onClick={onCloseMobile} aria-label="Close">
             <X size={16} />
           </button>

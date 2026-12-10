@@ -1,6 +1,6 @@
 /// <reference path="../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link } from '@inertiajs/react'
-import { Crown } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import GetAppButton from '@/components/pwa/GetAppButton'
@@ -19,10 +19,7 @@ export default function MarketingLayout({ children }: Props) {
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div className="max-w-6xl mx-auto px-4 h-16 w-full flex items-center justify-between gap-3">
           <Link href={route('home')} className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 flex-shrink-0 rounded-xl bg-primary-600 flex items-center justify-center">
-              <Crown size={16} className="text-white" />
-            </div>
-            <span className="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate">HeavenlyMatch</span>
+            <BrandMark textClass="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate" />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
