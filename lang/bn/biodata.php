@@ -841,4 +841,6 @@ return [
     'tc_result' => 'ফলাফল / স্কোর',
     'tc_result_ph' => 'ফলাফল / স্কোর, যেমন IELTS 7.0, A+',
     'occupation_type_ph' => 'পেশা লিখুন',
+    'father_profession_details' => 'পিতার পেশার বিস্তারিত বিবরণ',
+    'father_profession_details_ph' => 'পিতা কী কাজ করেন, কোথায় কর্মরত বা কী ধরনের ব্যবসা, বর্তমানে কেমন আছেন — সংক্ষেপে লিখুন',
 ];

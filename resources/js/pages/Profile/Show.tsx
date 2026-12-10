@@ -127,6 +127,7 @@ interface BiodataDetail {
   father_name?: string
   father_alive?: boolean
   father_profession?: string
+  father_profession_details?: string
   mother_name?: string
   mother_alive?: boolean
   mother_profession?: string
@@ -525,6 +526,7 @@ export default function ProfileShow({
           items: [
             { label: t('biodata', 'father_name'), value: biodata.father_name },
             { label: t('biodata', 'father_profession'), value: ev(biodata.father_profession) },
+            { label: t('biodata', 'father_profession_details'), value: biodata.father_profession_details, prose: true },
             { label: t('biodata', 'mother_name'), value: biodata.mother_name },
             { label: t('biodata', 'mother_profession'), value: ev(biodata.mother_profession) },
             { label: t('dashboard', 'profile_label_family_type'), value: ev(biodata.family_type) },

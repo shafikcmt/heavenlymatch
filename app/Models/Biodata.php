@@ -96,6 +96,7 @@ class Biodata extends Model
         'father_name',
         'father_alive',
         'father_profession',
+        'father_profession_details',
         'mother_name',
         'mother_alive',
         'mother_profession',
