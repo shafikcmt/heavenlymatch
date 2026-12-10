@@ -113,7 +113,7 @@ interface BiodataDetail {
   highest_qualification?: string
   education_details?: EduRecordView[]
   other_education?: string
-  training_courses?: { name?: string; institute?: string; duration?: string; year?: string }[]
+  training_courses?: { name?: string; result?: string; institute?: string; duration?: string; year?: string }[]
   education_extra?: { system?: string; highest?: string; records?: EduRecordView[] }[]
   occupation?: string
   occupation_category?: string
@@ -502,8 +502,8 @@ export default function ProfileShow({
                     {(biodata.training_courses ?? []).filter(c => c?.name).map((c, i) => (
                       <li key={i} className="text-[14.5px] leading-snug text-slate-800">
                         <span className="font-semibold">{c.name}</span>
-                        {[c.institute, c.duration, c.year].filter(Boolean).length > 0 && (
-                          <span className="text-slate-500"> — {[c.institute, c.duration, c.year].filter(Boolean).join(' · ')}</span>
+                        {[c.result, c.institute, c.duration, c.year].filter(Boolean).length > 0 && (
+                          <span className="text-slate-500"> — {[c.result, c.institute, c.duration, c.year].filter(Boolean).join(' · ')}</span>
                         )}
                       </li>
                     ))}

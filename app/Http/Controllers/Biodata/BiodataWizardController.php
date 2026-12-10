@@ -673,6 +673,7 @@ class BiodataWizardController extends Controller
                 'training_courses.*'                      => ['nullable', 'array'],
                 'training_courses.*.name'                 => ['nullable', 'string', 'max:150'],
                 'training_courses.*.institute'            => ['nullable', 'string', 'max:150'],
+                'training_courses.*.result'               => ['nullable', 'string', 'max:100'],
                 'training_courses.*.duration'             => ['nullable', 'string', 'max:60'],
                 'training_courses.*.year'                 => ['nullable', 'string', 'max:10'],
                 // Additional education systems (each: system + highest + its own records).

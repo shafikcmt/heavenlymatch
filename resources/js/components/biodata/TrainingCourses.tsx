@@ -1,7 +1,8 @@
 import { Plus, Trash2, BookOpen } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 
-export interface Course { name: string; institute?: string; duration?: string; year?: string }
+// `institute` is no longer asked for; it stays on older saved entries and is still shown on the profile.
+export interface Course { name: string; result?: string; institute?: string; duration?: string; year?: string }
 
 export const toCourses = (v: unknown): Course[] =>
   Array.isArray(v) ? (v as Course[]).filter(c => c && typeof c === 'object') : []
@@ -38,8 +39,8 @@ export default function TrainingCourses({ value, onChange }: { value: Course[]; 
             <button type="button" onClick={() => onChange(value.filter((_, idx) => idx !== i))}
               aria-label={t('biodata', 'edu_extra_remove')} className="shrink-0 rounded-lg p-2 text-red-500 hover:bg-red-50"><Trash2 size={16} /></button>
           </div>
-          <input value={c.institute ?? ''} onChange={e => upd(i, { institute: e.target.value })} maxLength={150}
-            placeholder={t('biodata', 'tc_institute_ph')} className={inputCls} aria-label={t('biodata', 'tc_institute')} />
+          <input value={c.result ?? ''} onChange={e => upd(i, { result: e.target.value })} maxLength={100}
+            placeholder={t('biodata', 'tc_result_ph')} className={inputCls} aria-label={t('biodata', 'tc_result')} />
           <div className="grid grid-cols-2 gap-2">
             <input value={c.duration ?? ''} onChange={e => upd(i, { duration: e.target.value })} maxLength={60}
               placeholder={t('biodata', 'tc_duration_ph')} className={inputCls} aria-label={t('biodata', 'tc_duration')} />
