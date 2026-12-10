@@ -53,6 +53,7 @@ export interface AccessState {
 
 export interface PageProps {
   auth: { user: AuthUser | null }
+  branding?: { logo_url: string | null }
   flash: Flash
   ziggy: { location: string; url: string; port: number | null; defaults: Record<string, unknown>; routes: Record<string, unknown> }
   locale: 'en' | 'bn'

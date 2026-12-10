@@ -78,6 +78,16 @@ class HandleInertiaRequests extends Middleware
                     'photo_url'         => $this->ownPrimaryPhotoUrl($user),
                 ] : null,
             ],
+            'branding' => fn () => [
+                'logo_url' => (function () {
+                    try {
+                        $path = (string) \App\Models\SystemSetting::get('branding.logo_path', '');
+                        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+                    } catch (\Throwable) {
+                        return null;
+                    }
+                })(),
+            ],
             'favoriteIds' => fn () => $user
                 ? \Illuminate\Support\Facades\DB::table('favorites')->where('user_id', $user->registration_id)->pluck('favorite_id')
                 : [],

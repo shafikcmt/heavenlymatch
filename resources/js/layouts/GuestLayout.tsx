@@ -1,6 +1,6 @@
 /// <reference path="../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link } from '@inertiajs/react'
-import { Crown } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 
@@ -18,10 +18,7 @@ export default function GuestLayout({ children, title, panel }: Props) {
       {/* Header */}
       <header className="flex h-16 items-center gap-2 px-4 sm:px-6 border-b border-white/60 bg-white/70 backdrop-blur-sm">
         <Link href="/" className="flex min-w-0 items-center gap-2">
-          <div className="h-8 w-8 rounded-xl bg-primary-600 flex items-center justify-center">
-            <Crown size={16} className="text-white" />
-          </div>
-          <span className="truncate font-bold text-slate-900 tracking-tight text-base sm:text-lg">HeavenlyMatch</span>
+          <BrandMark textClass="truncate font-bold text-slate-900 tracking-tight text-base sm:text-lg" />
         </Link>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">

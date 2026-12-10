@@ -16,10 +16,11 @@ interface Props {
   gatewayCount: number
   mediaUrls: Record<string, string | null>
   appIcon: { url: string; is_custom: boolean }
+  logo: string | null
   section: string
 }
 
-export default function Settings({ settings, mail, gatewayCount, mediaUrls, appIcon, section }: Props) {
+export default function Settings({ settings, mail, gatewayCount, mediaUrls, appIcon, logo, section }: Props) {
   const { t } = useTranslation()
   const show = (k: string) => section === k
   const NAV = ['general', 'verification', 'email', 'approval', 'payment', 'branding']
@@ -30,6 +31,7 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
   const successRef = useRef<HTMLInputElement>(null)
   const testimonialRef = useRef<HTMLInputElement>(null)
   const appIconRef = useRef<HTMLInputElement>(null)
+  const logoRef = useRef<HTMLInputElement>(null)
 
   const inputRefs: Record<string, React.RefObject<HTMLInputElement | null>> = {
     hero: heroRef,
@@ -58,6 +60,26 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
     router.delete(route('admin.settings.media.remove', { key }), {
       onFinish: () => setUploadBusy(null),
     })
+  }
+
+  const uploadLogo = () => {
+    const file = logoRef.current?.files?.[0]
+    if (!file) return
+    setUploadBusy('logo')
+    const fd = new FormData()
+    fd.append('image', file)
+    router.post(route('admin.settings.logo.upload'), fd, {
+      onFinish: () => {
+        setUploadBusy(null)
+        if (logoRef.current) logoRef.current.value = ''
+      },
+    })
+  }
+
+  const removeLogo = () => {
+    if (!confirm(t('admin', 'image_remove_btn') + '?')) return
+    setUploadBusy('logo')
+    router.delete(route('admin.settings.logo.remove'), { onFinish: () => setUploadBusy(null) })
   }
 
   const uploadAppIcon = () => {
@@ -496,6 +518,41 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+        )}
+
+        {/* Site logo — shown in headers, sidebars, login and footer */}
+        {show('branding') && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 mt-6">
+          <h2 className="text-sm font-semibold text-slate-900 mb-1">{t('admin', 'settings_group_logo')}</h2>
+          <p className="text-xs text-slate-400 mb-4">{t('admin', 'settings_logo_hint')}</p>
+          <div className="flex items-start gap-3">
+            <div className="flex h-16 w-32 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2">
+              {logo ? <img src={logo} alt="" className="max-h-full max-w-full object-contain" /> : <span className="text-[10px] text-slate-400">—</span>}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={logoRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="block text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-slate-200 file:text-xs file:font-medium file:bg-slate-50 hover:file:bg-slate-100 file:cursor-pointer"
+              />
+              <button
+                type="button"
+                disabled={uploadBusy === 'logo'}
+                onClick={uploadLogo}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-primary-600 hover:bg-primary-700 rounded-lg px-3 py-1.5 transition-colors disabled:opacity-50"
+              >
+                <Upload size={13} />
+                {uploadBusy === 'logo' ? '…' : t('admin', 'image_upload_btn')}
+              </button>
+              {logo && (
+                <button type="button" disabled={uploadBusy === 'logo'} onClick={removeLogo} className="text-xs font-semibold text-red-600 hover:underline">
+                  {t('admin', 'image_remove_btn')}
+                </button>
+              )}
+            </div>
           </div>
         </section>
         )}

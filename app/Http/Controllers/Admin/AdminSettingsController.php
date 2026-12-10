@@ -84,6 +84,7 @@ class AdminSettingsController extends Controller
             ],
             'gatewayCount' => $gatewayCount,
             'mediaUrls'    => $mediaUrls,
+            'logo'         => $this->logoUrl(),
             'appIcon'      => [
                 'url'       => '/icons/icon-512.png?v=' . $iconVersion,
                 'is_custom' => (bool) SystemSetting::get('branding.app_icon_path', ''),
@@ -189,5 +190,40 @@ class AdminSettingsController extends Controller
         SystemSetting::setValue('branding.app_icon_updated_at', now()->toDateTimeString(), 'string');
 
         return back()->with('success', __('admin.app_icon_updated'));
+    }
+
+    private function logoUrl(): ?string
+    {
+        $path = (string) SystemSetting::get('branding.logo_path', '');
+        return $path && Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
+    }
+
+    /** Upload the site logo shown in headers, sidebars, login and footer. */
+    public function uploadLogo(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'image' => ['required', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+        ]);
+
+        $old = (string) SystemSetting::get('branding.logo_path', '');
+        if ($old && Storage::disk('public')->exists($old)) {
+            Storage::disk('public')->delete($old);
+        }
+
+        $stored = $request->file('image')->store('branding', 'public');
+        SystemSetting::setValue('branding.logo_path', $stored, 'string');
+
+        return back()->with('success', __('admin.logo_updated'));
+    }
+
+    public function removeLogo(): RedirectResponse
+    {
+        $old = (string) SystemSetting::get('branding.logo_path', '');
+        if ($old && Storage::disk('public')->exists($old)) {
+            Storage::disk('public')->delete($old);
+        }
+        SystemSetting::setValue('branding.logo_path', '', 'string');
+
+        return back()->with('success', __('admin.logo_removed'));
     }
 }

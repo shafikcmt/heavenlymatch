@@ -1,7 +1,8 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Link } from '@inertiajs/react'
 import { useState } from 'react'
-import { Crown, Facebook, Instagram, Youtube, Mail, MapPin, ArrowRight, Check } from 'lucide-react'
+import { Facebook, Instagram, Youtube, Mail, MapPin, ArrowRight, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 
@@ -38,10 +39,7 @@ export default function Footer() {
           {/* ── Brand ── */}
           <div className="col-span-2 lg:col-span-1">
             <Link href={route('home')} className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-600">
-                <Crown size={16} className="text-white" />
-              </span>
-              <span className="text-lg font-bold tracking-tight text-white">HeavenlyMatch</span>
+              <BrandMark textClass="text-lg font-bold tracking-tight text-white" logoClass="h-9 rounded bg-white/95 px-2 py-1" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">
               {t('marketing', 'footer_tagline')}
