@@ -22,6 +22,8 @@ interface Props {
   required?: boolean
   helperText?: string
   emptyText?: string
+  /** Text inside the search box of the phone sheet (default: "type to search"). */
+  searchPlaceholder?: string
 }
 
 interface MenuPos {
@@ -44,6 +46,7 @@ export function SearchableSelect({
   required = false,
   helperText,
   emptyText,
+  searchPlaceholder,
 }: Props) {
   const { t: tr } = useTranslation()
   // Touch devices: open a keyboard-free popup sheet instead of the inline menu.
@@ -158,7 +161,7 @@ export function SearchableSelect({
       <SheetSelect
         label={label} value={value} options={options} onChange={onChange}
         placeholder={placeholder || tr('biodata', 'wz_ph_select')} required={required} error={error} helperText={helperText}
-        allowFreeText={allowFreeText} disabled={disabled} searchPlaceholder={tr('common', 'type_to_search')}
+        allowFreeText={allowFreeText} disabled={disabled} searchPlaceholder={searchPlaceholder ?? tr('common', 'type_to_search')}
       />
     )
   }
