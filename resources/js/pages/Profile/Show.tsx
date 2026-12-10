@@ -584,12 +584,10 @@ export default function ProfileShow({
         {
           id: 'marriage', icon: HeartHandshake, title: t('dashboard', 'profile_section_marriage'),
           items: [
-            { label: t('biodata', 'why_getting_married'), value: biodata.why_getting_married, prose: true },
             { label: t('biodata', 'marriage_thoughts'), value: biodata.marriage_thoughts, prose: true },
             { label: t('biodata', 'marriage_timeline'), value: ev(biodata.marriage_timeline) },
             { label: t('biodata', 'guardian_agree'), value: yes(biodata.guardian_agree) },
             { label: t('biodata', 'residence_after_marriage'), value: ev(biodata.residence_after_marriage) },
-            { label: t('biodata', 'post_marriage_plan'), value: ev(biodata.post_marriage_plan) },
             ...(male
               ? [
                   { label: t('biodata', 'wife_in_veil'), value: yes(biodata.wife_in_veil) },
@@ -675,11 +673,11 @@ export default function ProfileShow({
         </Link>
       )
     }
-    const primaryCls = 'flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition active:scale-[0.98]'
+    const primaryCls = 'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition active:scale-[0.98]'
     const primary = (
-      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} viewed={contactViewed} className={cn(primaryCls, 'bg-[#02359e] text-white hover:bg-[#4a2374]')} />
+      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} viewed={contactViewed} className={cn(primaryCls, 'bg-[#02359e] text-white hover:bg-[#022a7d]')} />
     )
-    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#b4cbf2] bg-[#f5f8ff] text-[#02359e] transition hover:bg-[#e4edfd] active:scale-95'
+    const iconBtn = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#b4cbf2] bg-[#f5f8ff] text-[#02359e] transition hover:bg-[#e4edfd] active:scale-95'
     const menuItem = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50'
     return (
       <div className="flex items-center gap-2">
@@ -915,7 +913,7 @@ export default function ProfileShow({
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
             {/* Phone actions — inline, right above the biodata category tabs */}
             {!isOwnProfile && (
-              <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#b4cbf2] bg-white/95 p-2.5 shadow-lg shadow-purple-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
+              <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#b4cbf2] bg-white/95 p-1.5 shadow-lg shadow-primary-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
             )}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
@@ -950,8 +948,8 @@ export default function ProfileShow({
                 <ProfileTypeBanner islamic={isIslamicProfile} />
               </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}
-              <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#f5f8ff] px-24 py-3">
-                <h2 className="rounded-lg border-2 border-[#02359e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#02359e]">{t('dashboard', 'biodata_title')}</h2>
+              <div className="relative flex items-center justify-center border-b border-[#d3e1f8] bg-[#f5f8ff] px-24 py-1.5">
+                <h2 className="rounded-md border-[1.5px] border-[#02359e] bg-white px-5 py-0 text-center text-[14px] font-extrabold tracking-wide text-[#02359e]">{t('dashboard', 'biodata_title')}</h2>
                 <button
                   type="button"
                   onClick={shareProfile}
@@ -990,7 +988,7 @@ export default function ProfileShow({
                 quota={contactQuota ?? null}
                 viewed={contactViewed}
                 inline
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#02359e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#02359e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#022a7d] active:scale-[0.99]"
               />
             )}
 
