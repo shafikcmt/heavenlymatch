@@ -631,7 +631,7 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
         options={localizeOptions(OCCUPATION_OPTIONS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
 
       <Input label={t('biodata', 'x_note_optional')} value={sibling.note ?? ''}
-        onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} />
+        onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} helperText={t('biodata', 'sib_note_ph')} />
     </div>
   )
 }
