@@ -18,11 +18,11 @@ export default function GuestLayout({ children, title, panel }: Props) {
       {/* Header */}
       <header className="flex h-16 items-center gap-2 px-4 sm:px-6 border-b border-white/60 bg-white/70 backdrop-blur-sm">
         <Link href="/" className="flex min-w-0 items-center gap-2">
-          <BrandMark textClass="truncate font-bold text-slate-900 tracking-tight text-base sm:text-lg" />
+          <BrandMark logoClass="h-8 min-[400px]:h-9 sm:h-11" />
         </Link>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <LanguageSwitcher />
+          <LanguageSwitcher compact />
           <Link href={route('login')} className="whitespace-nowrap text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
             {t('marketing', 'nav_sign_in')}
           </Link>

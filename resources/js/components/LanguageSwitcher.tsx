@@ -7,6 +7,7 @@ interface Props {
   className?: string
   dark?: boolean
   inverted?: boolean  // for use on dark/green backgrounds
+  compact?: boolean   // phone widths: globe icon + short code only
 }
 
 const LOCALES = [
@@ -14,7 +15,7 @@ const LOCALES = [
   { code: 'en', label: 'English' },
 ] as const
 
-export default function LanguageSwitcher({ className = '', dark = false, inverted = false }: Props) {
+export default function LanguageSwitcher({ className = '', dark = false, inverted = false, compact = false }: Props) {
   const { locale } = useTranslation()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -61,11 +62,11 @@ export default function LanguageSwitcher({ className = '', dark = false, inverte
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Change language"
-        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 h-9 text-sm font-semibold transition-colors ${triggerTone}`}
+        className={`inline-flex items-center gap-1.5 rounded-xl border ${compact ? 'px-2.5 sm:px-3' : 'px-3'} h-9 text-sm font-semibold transition-colors ${triggerTone}`}
       >
         <Globe size={15} className="shrink-0 opacity-80" />
-        <span>{currentLabel}</span>
-        <ChevronDown size={14} className={`shrink-0 opacity-70 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className={compact ? 'hidden sm:inline' : ''}>{currentLabel}</span>
+        <ChevronDown size={14} className={`${compact ? 'hidden sm:block ' : ''}shrink-0 opacity-70 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (

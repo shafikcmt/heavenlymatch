@@ -1,5 +1,6 @@
+import BrandMark from '@/components/BrandMark'
 import { Head, useForm, usePage } from '@inertiajs/react'
-import { Crown, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import type { PageProps } from '@/types'
 
@@ -28,10 +29,8 @@ export default function AdminLogin({ status }: Props) {
         <div className="w-full max-w-sm">
           {/* Logo */}
           <div className="flex flex-col items-center mb-8">
-            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-3 shadow-lg">
-              <Crown size={22} className="text-white" />
-            </div>
-            <h1 className="text-xl font-bold text-white">HeavenlyMatch Admin</h1>
+            <div className="mb-3 rounded-2xl bg-white p-3 shadow-lg"><BrandMark variant="stacked" logoClass="h-24" /></div>
+            <h1 className="text-xl font-bold text-white">Admin</h1>
             <p className="text-sm text-slate-400 mt-1">Sign in to the admin panel</p>
           </div>
 

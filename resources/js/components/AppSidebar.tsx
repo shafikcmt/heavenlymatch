@@ -112,10 +112,7 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         {/* Logo / brand */}
         <div className="flex h-16 items-center gap-2 border-b border-slate-100 px-4">
           <Link href="/dashboard" onClick={onCloseMobile} className="flex items-center gap-2">
-            <BrandMark
-              boxClass="h-8 w-8 rounded-xl bg-primary-600 shadow-sm shadow-primary-600/30"
-              textClass={cn('font-bold tracking-tight text-slate-900', collapsed && 'lg:hidden')}
-            />
+            <BrandMark logoClass={cn('h-9', collapsed && 'lg:max-w-[40px] lg:object-cover lg:object-left')} />
           </Link>
           {/* Mobile drawer close */}
           <button
