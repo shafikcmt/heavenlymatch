@@ -192,7 +192,8 @@ export function pointError(rec: { level?: string; is_current?: boolean; result_t
   if (!rec.result_point || Number.isNaN(pt)) return bn ? 'পয়েন্ট লেখা বাধ্যতামূলক' : 'Point is required'
   const range = cfg.results.find(x => x.v[0] === rec.result_value)?.range
   if (range && (pt < range[0] || pt > range[1])) {
-    return bn ? 'পয়েন্ট ভুল, গ্রেডের সাথে মিলছে না' : 'Wrong point — does not match the grade'
+    const f = (n: number) => n.toFixed(2)
+    return bn ? `${rec.result_value} গ্রেডে ${f(range[0])}–${f(range[1])} হতে হবে` : `Grade ${rec.result_value} needs ${f(range[0])}–${f(range[1])}`
   }
   return null
 }
