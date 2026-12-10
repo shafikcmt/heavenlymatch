@@ -633,6 +633,15 @@ return [
     'no_image_uploaded'          => 'No image uploaded — using default placeholder.',
 
     // ── App icon (PWA) ───────────────────────────────────────────────────────
+    'trk_title' => 'Analytics & SEO tools',
+    'trk_intro' => 'Paste IDs from Google, Facebook, Microsoft etc. here — no code changes needed. Empty fields stay off. Connected',
+    'trk_master' => 'Tracking enabled',
+    'trk_master_hint' => 'Turning this off disables all scripts (verification tags stay). Admin pages are never tracked.',
+    'trk_id_label' => 'ID / code',
+    'trk_invalid' => 'Wrong format — paste only the ID/code as shown in the guide.',
+    'trk_save' => 'Save',
+    'trk_privacy_note' => 'Privacy: when tracking is on, mention Google Analytics / Facebook Pixel in your privacy policy. No names, phone numbers or biodata are sent to trackers — only page views and registration events.',
+    'settings_nav_tracking' => 'Analytics & SEO',
     'settings_group_logo'        => 'Site logo',
     'settings_logo_hint'         => 'Shown in the header, sidebar, login and footer. PNG/SVG/WebP, max 2MB. Without a logo the default crown icon and name are shown.',
     'logo_updated'               => 'Logo updated.',

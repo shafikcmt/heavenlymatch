@@ -32,6 +32,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
+    @include('partials.tracking-head')
+
     {{-- Scripts & Styles (Vite) --}}
     @routes
     @viteReactRefresh
@@ -56,6 +58,7 @@
     </script>
 </head>
 <body class="h-full font-sans antialiased bg-slate-50 text-slate-800">
+    @include('partials.tracking-body')
     @inertia
 </body>
 </html>

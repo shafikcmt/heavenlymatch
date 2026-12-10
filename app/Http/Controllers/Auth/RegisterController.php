@@ -152,6 +152,7 @@ class RegisterController extends Controller
         // Email is already OTP-verified (or verification is off) — go straight to
         // onboarding. The legacy verify-email link flow is no longer used here.
         return redirect()->route('dashboard')
-            ->with('success', trans('auth.register_success'));
+            ->with('success', trans('auth.register_success'))
+            ->with('track', 'sign_up');
     }
 }

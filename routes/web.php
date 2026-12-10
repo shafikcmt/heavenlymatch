@@ -287,6 +287,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/mail/test',          [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'test'])->name('settings.mail.test');
     Route::post('/settings/media/{key}',        [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadMedia'])->name('settings.media.upload');
     Route::delete('/settings/media/{key}',      [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeMedia'])->name('settings.media.remove');
+    Route::get('/tracking',                     [\App\Http\Controllers\Admin\AdminTrackingController::class, 'index'])->name('tracking.index');
+    Route::put('/tracking',                     [\App\Http\Controllers\Admin\AdminTrackingController::class, 'update'])->name('tracking.update');
     Route::post('/settings/logo',               [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
     Route::delete('/settings/logo',             [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeLogo'])->name('settings.logo.remove');
     Route::post('/settings/app-icon',           [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadAppIcon'])->name('settings.app-icon.upload');

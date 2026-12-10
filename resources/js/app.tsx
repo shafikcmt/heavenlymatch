@@ -33,6 +33,7 @@ import { createRoot } from 'react-dom/client'
 import { route } from 'ziggy-js'
 import { IslamicModeProvider } from '@/contexts/IslamicModeContext'
 import { ToastProvider, FlashToaster } from '@/components/ui/Toast'
+import { initTracking } from '@/lib/tracking'
 import { OfflineIndicator } from '@/components/ui/OfflineIndicator'
 
 const appName = (window as unknown as Record<string, unknown>)['appName'] as string || 'HeavenlyMatch'
@@ -50,6 +51,8 @@ createInertiaApp({
     // Seed Ziggy with the server-provided route config so route() works globally.
     // HandleInertiaRequests shares the full route table as props.ziggy on every request.
     ;(window as any).Ziggy = (props.initialPage.props as any).ziggy
+
+    initTracking(router as never)
 
     // Keep Ziggy's location in sync on each Inertia SPA navigation.
     router.on('navigate', (event) => {
