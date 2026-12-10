@@ -417,7 +417,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
   rows?: number; maxLength?: number; onChange: (v: string) => void; error?: string
   required?: boolean
   /** When set, shows a small AI writing-assistant button for this long-text field. */
-  assist?: { field: string; mode?: string | null; gender?: string | null }
+  assist?: { field: string; mode?: string | null; gender?: string | null; occupation?: string | null }
 }) {
   const { t } = useTranslation()
   return (
@@ -438,6 +438,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
               value={value}
               mode={assist.mode}
               gender={assist.gender}
+              occupation={assist.occupation}
               onApply={onChange}
             />
           )}
@@ -463,6 +464,7 @@ function WizardTextarea({ value, label, placeholder = '', rows = 4, maxLength, o
               value={value}
               mode={assist.mode}
               gender={assist.gender}
+              occupation={assist.occupation}
               maxLength={maxLength}
               onApply={onChange}
             />
@@ -2511,7 +2513,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   error={errors.profession_details}
                   placeholder={t('biodata', 'profession_details_ph')}
                   rows={3}
-                  assist={{ field: 'profession_details', mode: user.mode, gender: user.gender }}
+                  assist={{ field: 'profession_details', mode: user.mode, gender: user.gender, occupation: localizeOptions(OCCUPATION_OPTIONS, locale).find(o => o.value === data.occupation)?.label ?? (data.occupation as string) ?? '' }}
                 />
 
                 {/* Income — all optional, privacy-first defaults */}

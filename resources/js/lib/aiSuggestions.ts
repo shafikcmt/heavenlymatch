@@ -20,6 +20,8 @@ export interface SuggestionContext {
   gender?: string | null
   /** 'en' | 'bn' — defaults to English when unknown. */
   locale?: string | null
+  /** The member's chosen occupation title (shown in their language) — makes profession_details suggestions role-specific. */
+  occupation?: string | null
 }
 
 type Tone = 'islamic' | 'general'
@@ -298,6 +300,84 @@ const TEMPLATES: Record<string, LangBank> = {
   },
 }
 
+
+// ─── Occupation-specific "about my work" descriptions ────────────────────────
+// profession_details is the DESCRIPTION of the occupation chosen above it (e.g. what the job
+// involves), so its suggestions follow that occupation instead of generic career talk.
+type OccCat = { test: RegExp; en: string[]; bn: string[] }
+const OCC_CATS: OccCat[] = [
+  { test: /software|সফটওয়্যার|developer|programmer/i,
+    en: ['I work as a software professional, building and maintaining applications. My work is mostly desk-based with regular hours.', 'I develop software for a company and keep learning new technologies to grow in my field.'],
+    bn: ['আমি সফটওয়্যার সেক্টরে কাজ করি, অ্যাপ্লিকেশন তৈরি ও রক্ষণাবেক্ষণ করাই আমার দায়িত্ব। কাজের সময় মোটামুটি নির্দিষ্ট।', 'আমি একটি প্রতিষ্ঠানে সফটওয়্যার ডেভেলপমেন্টের কাজ করি এবং নতুন প্রযুক্তি শিখে নিজেকে এগিয়ে নিই।'] },
+  { test: /engineer|ইঞ্জিনিয়ার/i,
+    en: ['I work as an engineer, handling the technical planning and execution of projects in my organisation.', 'My job involves design, supervision and problem-solving on technical projects, with regular working hours.'],
+    bn: ['আমি ইঞ্জিনিয়ার হিসেবে কর্মরত, প্রতিষ্ঠানের প্রকল্পের কারিগরি পরিকল্পনা ও বাস্তবায়নের দায়িত্ব পালন করি।', 'আমার কাজ হলো নকশা, তত্ত্বাবধান ও কারিগরি সমস্যা সমাধান করা; কাজের সময় মোটামুটি নির্দিষ্ট।'] },
+  { test: /doctor|ডাক্তার|physician|medical/i,
+    en: ['I am a medical doctor. I treat patients and take responsibility for their care at my workplace.', 'I serve patients as a doctor, and my duty hours can sometimes be irregular because of the nature of the work.'],
+    bn: ['আমি একজন চিকিৎসক। কর্মস্থলে রোগীদের চিকিৎসা ও সেবার দায়িত্ব পালন করি।', 'আমি ডাক্তার হিসেবে রোগীদের সেবা দিই; কাজের ধরনের কারণে ডিউটির সময় মাঝে মাঝে অনিয়মিত হয়।'] },
+  { test: /nurse|নার্স/i,
+    en: ['I work as a nurse, caring for patients and assisting doctors at my hospital or clinic.'],
+    bn: ['আমি নার্স হিসেবে হাসপাতাল/ক্লিনিকে রোগীদের সেবা ও চিকিৎসকদের সহায়তার কাজ করি।'] },
+  { test: /pharmac|ফার্মাসিস্ট/i,
+    en: ['I work as a pharmacist, dispensing and advising on medicines in a pharmacy or healthcare setting.'],
+    bn: ['আমি ফার্মাসিস্ট হিসেবে ওষুধ বিতরণ ও ওষুধ সম্পর্কিত পরামর্শের কাজ করি।'] },
+  { test: /teacher|lecturer|professor|শিক্ষক|প্রভাষক|অধ্যাপক/i,
+    en: ['I work as a teacher/lecturer, teaching students and preparing lessons at my institution.', 'Teaching is my profession; I enjoy guiding students and my working hours are mostly fixed.'],
+    bn: ['আমি শিক্ষক/প্রভাষক হিসেবে প্রতিষ্ঠানে শিক্ষার্থীদের পাঠদান করি।', 'শিক্ষকতা আমার পেশা; শিক্ষার্থীদের পথ দেখাতে ভালোবাসি এবং কাজের সময় মোটামুটি নির্দিষ্ট।'] },
+  { test: /army|police|defen|military|সেনা|পুলিশ|প্রতিরক্ষা|বিজিবি|আনসার/i,
+    en: ['I serve in the defence/law-enforcement services. The job involves discipline, duty postings and a structured routine.'],
+    bn: ['আমি প্রতিরক্ষা/আইনশৃঙ্খলা বাহিনীতে কর্মরত। কাজে শৃঙ্খলা, কর্মস্থল পরিবর্তন ও নির্দিষ্ট রুটিন মানতে হয়।'] },
+  { test: /student|শিক্ষার্থী|ছাত্র/i,
+    en: ['I am currently a student and focused on completing my studies and building my career afterwards.'],
+    bn: ['আমি বর্তমানে শিক্ষার্থী; পড়াশোনা শেষ করে ক্যারিয়ার গড়ার দিকে মনোযোগী।'] },
+  { test: /housewife|homemaker|গৃহিণী|গৃহবধূ/i,
+    en: ['I am a homemaker and manage the household and family responsibilities.'],
+    bn: ['আমি গৃহিণী; সংসার ও পরিবারের দায়িত্ব সামলাই।'] },
+  { test: /scholar|imam|ইমাম|আলেম|মাওলানা|হাফেজ|মুফতি/i,
+    en: ['I serve in religious education/service, teaching and guiding people in matters of the deen.'],
+    bn: ['আমি দ্বীনি শিক্ষা ও খেদমতের সাথে যুক্ত; মানুষকে দ্বীনের বিষয়ে শিক্ষা ও দিকনির্দেশনা দিই।'] },
+  { test: /accountant|হিসাব/i,
+    en: ['I work as an accountant, handling accounts, records and financial reports for my organisation.'],
+    bn: ['আমি হিসাবরক্ষক হিসেবে প্রতিষ্ঠানের হিসাব, রেকর্ড ও আর্থিক প্রতিবেদনের কাজ করি।'] },
+  { test: /bank|ব্যাংক/i,
+    en: ['I work in a bank, serving customers and handling day-to-day banking operations during regular office hours.'],
+    bn: ['আমি ব্যাংকে কর্মরত; গ্রাহকসেবা ও দৈনন্দিন ব্যাংকিং কার্যক্রম সামলাই, অফিস সময় নির্দিষ্ট।'] },
+  { test: /lawyer|advocate|আইনজীবী|উকিল/i,
+    en: ['I practise law as a lawyer, representing clients and handling legal matters.'],
+    bn: ['আমি আইনজীবী হিসেবে মক্কেলদের পক্ষে আইনি বিষয় ও মামলা পরিচালনা করি।'] },
+  { test: /journalis|সাংবাদিক/i,
+    en: ['I work as a journalist, reporting and writing news for a media organisation.'],
+    bn: ['আমি সাংবাদিক হিসেবে একটি গণমাধ্যমে সংবাদ সংগ্রহ ও প্রতিবেদন লেখার কাজ করি।'] },
+  { test: /architect|স্থপতি/i,
+    en: ['I work as an architect, designing buildings and supervising their construction.'],
+    bn: ['আমি স্থপতি হিসেবে ভবনের নকশা তৈরি ও নির্মাণ তত্ত্বাবধানের কাজ করি।'] },
+  { test: /business|entrepreneur|ব্যবসা|ব্যবসায়ী|উদ্যোক্তা/i,
+    en: ['I run my own business and look after its daily operations myself. My income depends on the business but is steady.', 'I am a businessman; I manage the business, its customers and suppliers on my own.'],
+    bn: ['আমি নিজের ব্যবসা পরিচালনা করি এবং প্রতিদিনের কাজ নিজেই দেখাশোনা করি। আয় ব্যবসার ওপর নির্ভরশীল তবে মোটামুটি স্থিতিশীল।', 'আমি ব্যবসায়ী; ব্যবসা, ক্রেতা ও সরবরাহকারীদের সাথে লেনদেন নিজেই সামলাই।'] },
+  { test: /government|govt|সরকারি/i,
+    en: ['I work in a government job. The job is stable with fixed office hours and regular duties.', 'I serve in a government office and carry out my assigned duties sincerely.'],
+    bn: ['আমি সরকারি চাকরি করি। চাকরি স্থায়ী, অফিস সময় নির্দিষ্ট ও দায়িত্ব নিয়মিত।', 'আমি সরকারি অফিসে কর্মরত এবং নির্ধারিত দায়িত্ব আন্তরিকভাবে পালন করি।'] },
+  { test: /private|বেসরকারি|corporate/i,
+    en: ['I work in a private company. I carry out my assigned role responsibly and my office hours are fairly regular.', 'I have a private-sector job where I take on my duties sincerely and keep learning in my role.'],
+    bn: ['আমি একটি বেসরকারি প্রতিষ্ঠানে চাকরি করি। নির্ধারিত দায়িত্ব নিষ্ঠার সাথে পালন করি এবং অফিস সময় মোটামুটি নির্দিষ্ট।', 'আমি বেসরকারি খাতে কর্মরত; দায়িত্ব আন্তরিকভাবে পালন করি এবং কাজের মধ্য দিয়ে নতুন কিছু শিখতে থাকি।'] },
+]
+
+/** Role-specific descriptions for the chosen occupation; null when no occupation is known. */
+function occupationTemplates(occ: string | null | undefined, lang: 'en' | 'bn', tone: Tone): string[] | null {
+  const name = (occ ?? '').trim()
+  if (!name) return null
+  const cat = OCC_CATS.find(c => c.test.test(name))
+  const list = cat
+    ? [...cat[lang]]
+    : lang === 'bn'
+      ? [`আমি ${name} হিসেবে কাজ করি এবং নিজের দায়িত্ব নিয়মিত ও নিষ্ঠার সাথে পালন করি।`]
+      : [`I work as ${name} and carry out my responsibilities regularly and sincerely.`]
+  if (tone === 'islamic') {
+    list.push(lang === 'bn' ? 'আমি হালাল উপার্জনে বিশ্বাসী এবং কাজে সততা বজায় রাখার চেষ্টা করি।' : 'I believe in earning a halal income and try to stay honest in my work.')
+  }
+  return list
+}
+
 /**
  * Offline template suggestions for a field, adapted to mode + language.
  * Always returns at least one string; never throws.
@@ -306,7 +386,12 @@ export function getSuggestions(ctx: SuggestionContext): string[] {
   const lang: 'en' | 'bn' = ctx.locale === 'bn' ? 'bn' : 'en'
   const tone: Tone = ctx.mode === 'islamic' ? 'islamic' : 'general'
   const fallback = TEMPLATES._default as LangBank
-  const bank = (TEMPLATES[bankKeyFor(ctx.field)] ?? fallback) as LangBank
+  const key = bankKeyFor(ctx.field)
+  if (key === 'profession_details') {
+    const occ = occupationTemplates(ctx.occupation, lang, tone)
+    if (occ) return occ
+  }
+  const bank = (TEMPLATES[key] ?? fallback) as LangBank
   const list = bank[lang][tone]
   return list.length > 0 ? list : fallback[lang][tone]
 }

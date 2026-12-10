@@ -15,6 +15,8 @@ interface Props {
   gender?: string | null
   /** Field max length, so rewritten text never exceeds the limit. */
   maxLength?: number
+  /** Occupation title the suggestions should be about (profession_details only). */
+  occupation?: string | null
   /** Called with the final text the user chose to insert. */
   onApply: (text: string) => void
   /**
@@ -38,7 +40,7 @@ interface Props {
  * @/lib/aiSuggestions (no API key) and never throws.
  */
 export default function WritingAssistant({
-  field, value, mode, gender, maxLength, onApply, variant = 'suggest',
+  field, value, mode, gender, maxLength, occupation, onApply, variant = 'suggest',
 }: Props) {
   const { t, locale } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -52,8 +54,8 @@ export default function WritingAssistant({
     // Both helpers are offline + safe (always return ≥1 item, never throw).
     setItems(
       isRewrite
-        ? rewriteText({ field, mode, gender, locale, text: value, maxLength })
-        : getSuggestions({ field, mode, gender, locale }),
+        ? rewriteText({ field, mode, gender, locale, occupation, text: value, maxLength })
+        : getSuggestions({ field, mode, gender, locale, occupation }),
     )
     setCopied(null)
     const onClick = (e: MouseEvent) => {
@@ -66,7 +68,7 @@ export default function WritingAssistant({
       document.removeEventListener('mousedown', onClick)
       document.removeEventListener('keydown', onKey)
     }
-  }, [open, field, mode, gender, locale, value, maxLength, isRewrite])
+  }, [open, field, mode, gender, locale, value, maxLength, isRewrite, occupation])
 
   const hasContent = (value ?? '').trim().length > 0
   const apply = (text: string, how: 'replace' | 'append') => {
