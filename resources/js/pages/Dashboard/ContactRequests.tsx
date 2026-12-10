@@ -46,7 +46,7 @@ export default function ContactRequests({ requests }: { requests: Req[] }) {
                   )}
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <Link href={`/profile/${r.requester.registration_id}`} className="rounded-xl border border-[#cdbfe6] px-3.5 py-2 text-[13px] font-semibold text-[#5b2d8e] hover:bg-[#faf8fd]">
+                  <Link href={`/profile/${r.requester.registration_id}`} className="rounded-xl border border-[#b4cbf2] px-3.5 py-2 text-[13px] font-semibold text-[#02359e] hover:bg-[#f5f8ff]">
                     {t('dashboard', 'cr_view_profile')}
                   </Link>
                   {r.status === 'pending' && (

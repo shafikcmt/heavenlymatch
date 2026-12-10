@@ -677,9 +677,9 @@ export default function ProfileShow({
     }
     const primaryCls = 'flex h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition active:scale-[0.98]'
     const primary = (
-      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} viewed={contactViewed} className={cn(primaryCls, 'bg-[#5b2d8e] text-white hover:bg-[#4a2374]')} />
+      <ContactButton registrationId={profile.registration_id} quota={contactQuota ?? null} viewed={contactViewed} className={cn(primaryCls, 'bg-[#02359e] text-white hover:bg-[#4a2374]')} />
     )
-    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#cdbfe6] bg-[#faf8fd] text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'
+    const iconBtn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#b4cbf2] bg-[#f5f8ff] text-[#02359e] transition hover:bg-[#e4edfd] active:scale-95'
     const menuItem = 'flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50'
     return (
       <div className="flex items-center gap-2">
@@ -709,7 +709,7 @@ export default function ProfileShow({
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-              <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#cdbfe6] bg-white py-1 shadow-lg">
+              <div className="absolute right-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl border border-[#b4cbf2] bg-white py-1 shadow-lg">
                 {!sent && !isConnected && !interestReceived && (
                   <button onClick={() => { setMoreOpen(false); sendInterest() }} className={menuItem}>
                     <Heart size={17} className="text-rose-500" />{t('dashboard', 'interest_btn')}
@@ -717,23 +717,23 @@ export default function ProfileShow({
                 )}
                 {isConnected && conversationId && (
                   <Link href={route('inbox.show', { conversationId })} className={menuItem}>
-                    <MessageCircle size={17} className="text-[#5b2d8e]" />{t('interests', 'message')}
+                    <MessageCircle size={17} className="text-[#02359e]" />{t('interests', 'message')}
                   </Link>
                 )}
                 <button onClick={() => { setMoreOpen(false); shareProfile() }} className={menuItem}>
-                  <Share2 size={17} className="text-[#5b2d8e]" />{t('dashboard', 'share_profile')}
+                  <Share2 size={17} className="text-[#02359e]" />{t('dashboard', 'share_profile')}
                 </button>
                 <button onClick={() => { setMoreOpen(false); toggleShortlist() }} className={menuItem}>
-                  <Star size={17} className={cn('text-[#5b2d8e]', shortlisted && 'fill-accent-400 text-accent-500')} />
+                  <Star size={17} className={cn('text-[#02359e]', shortlisted && 'fill-accent-400 text-accent-500')} />
                   {shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
                 </button>
                 {!isAlreadyReported && (
                   <button onClick={() => { setMoreOpen(false); setReportOpen(true) }} className={menuItem}>
-                    <Flag size={17} className="text-[#5b2d8e]" />{t('dashboard', 'report_profile')}
+                    <Flag size={17} className="text-[#02359e]" />{t('dashboard', 'report_profile')}
                   </button>
                 )}
                 <button onClick={() => { setMoreOpen(false); markProfile('ignore') }} className={menuItem}>
-                  <EyeOff size={17} className="text-[#5b2d8e]" />{t('settings', 'action_ignore')}
+                  <EyeOff size={17} className="text-[#02359e]" />{t('settings', 'action_ignore')}
                 </button>
                 <button onClick={() => { setMoreOpen(false); markProfile('block') }} className={cn(menuItem, 'text-red-600 hover:bg-red-50')}>
                   <Ban size={17} />{t('settings', 'action_block')}
@@ -915,7 +915,7 @@ export default function ProfileShow({
           <main className="mt-4 space-y-4 px-0 lg:mt-0">
             {/* Phone actions — inline, right above the biodata category tabs */}
             {!isOwnProfile && (
-              <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#cdbfe6] bg-white/95 p-2.5 shadow-lg shadow-purple-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
+              <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#b4cbf2] bg-white/95 p-2.5 shadow-lg shadow-purple-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
             )}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
@@ -945,19 +945,19 @@ export default function ProfileShow({
               </nav>
             )}
 
-            <article className="relative overflow-clip rounded-xl border border-[#cdbfe6] bg-white">
-              <div className="bg-[#faf8fd]">
+            <article className="relative overflow-clip rounded-xl border border-[#b4cbf2] bg-white">
+              <div className="bg-[#f5f8ff]">
                 <ProfileTypeBanner islamic={isIslamicProfile} />
               </div>
               {/* Biodata title row — heading centred, share icon on the same centre line */}
-              <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#faf8fd] px-24 py-3">
-                <h2 className="rounded-lg border-2 border-[#5b2d8e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#5b2d8e]">{t('dashboard', 'biodata_title')}</h2>
+              <div className="relative flex items-center justify-center border-b border-[#e4dcf0] bg-[#f5f8ff] px-24 py-3">
+                <h2 className="rounded-lg border-2 border-[#02359e] bg-white px-6 py-1 text-center text-[16px] font-extrabold tracking-wide text-[#02359e]">{t('dashboard', 'biodata_title')}</h2>
                 <button
                   type="button"
                   onClick={shareProfile}
                   aria-label={t('dashboard', 'share_profile')}
                   title={t('dashboard', 'share_profile')}
-                  className="absolute right-3 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1.5 rounded-full bg-[#efe9f8] px-3 text-xs font-bold text-[#5b2d8e] transition hover:bg-[#e3d9f3] active:scale-95"
+                  className="absolute right-3 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1.5 rounded-full bg-[#e4edfd] px-3 text-xs font-bold text-[#02359e] transition hover:bg-[#e3d9f3] active:scale-95"
                 >
                   <Share2 size={15} />{t('dashboard', 'share_label')}
                 </button>
@@ -990,7 +990,7 @@ export default function ProfileShow({
                 quota={contactQuota ?? null}
                 viewed={contactViewed}
                 inline
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#5b2d8e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#02359e] text-[15px] font-bold text-white shadow-sm transition hover:bg-[#4a2374] active:scale-[0.99]"
               />
             )}
 

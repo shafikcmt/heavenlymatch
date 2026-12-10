@@ -27,7 +27,7 @@
     @if ($isMobilePwa)
         <link rel="manifest" href="/manifest.json" />
     @endif
-    <meta name="theme-color" content="#1a7f62" />
+    <meta name="theme-color" content="#0a47b8" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />

@@ -256,7 +256,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
             {profile.is_premium && (
               <Star size={12} className="text-amber-500 fill-amber-400 shrink-0" />
             )}
-            <ShareButton url={new URL(route('profile.show', { registrationId: profile.registration_id }), window.location.origin).toString()} title={`${profile.name} — HeavenlyMatch`} size={14} className="-my-1 ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#5b2d8e] hover:bg-[#efe9f8] active:scale-95" />
+            <ShareButton url={new URL(route('profile.show', { registrationId: profile.registration_id }), window.location.origin).toString()} title={`${profile.name} — HeavenlyMatch`} size={14} className="-my-1 ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#02359e] hover:bg-[#e4edfd] active:scale-95" />
           </div>
 
           {/* Age · marital status */}

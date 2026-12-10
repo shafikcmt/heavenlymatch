@@ -49,11 +49,11 @@ export function DetailSection({
     >
       {/* Biodata heading: tinted icon badge + deep-violet title, thin rule below */}
       <header className="mb-3 flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#efe9f8]">
-          <Icon size={17} className="text-[#5b2d8e]" aria-hidden="true" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e4edfd]">
+          <Icon size={17} className="text-[#02359e]" aria-hidden="true" />
         </span>
         {/* Underline hugs the title text only */}
-        <h2 className="border-b-2 border-[#5b2d8e]/40 pb-0.5 text-[17px] font-bold text-[#5b2d8e]">{title}</h2>
+        <h2 className="border-b-2 border-[#02359e]/40 pb-0.5 text-[17px] font-bold text-[#02359e]">{title}</h2>
       </header>
 
       {children}
@@ -77,16 +77,16 @@ export function DetailSection({
                 {item.label && (
                   <dt
                     className={cn(
-                      'text-[13px] font-semibold text-[#5b2d8e]',
+                      'text-[13px] font-semibold text-[#02359e]',
                       !long && 'flex w-[42%] max-w-[200px] shrink-0 items-start justify-between gap-1',
                     )}
                   >
                     <span className="min-w-0">
                       {item.label}
                       {/* non-breaking space keeps the colon glued to the last word when long labels wrap */}
-                      {long && <span className="font-semibold text-[#5b2d8e]">{'\u00A0:'}</span>}
+                      {long && <span className="font-semibold text-[#02359e]">{'\u00A0:'}</span>}
                     </span>
-                    {!long && <span className="shrink-0 font-semibold text-[#5b2d8e]">:</span>}
+                    {!long && <span className="shrink-0 font-semibold text-[#02359e]">:</span>}
                   </dt>
                 )}
                 <dd

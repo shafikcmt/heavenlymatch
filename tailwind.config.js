@@ -26,33 +26,32 @@ const config = {
         // Warm neutrals instead of cold blue-grey slate — softer on the eyes.
         slate: colors.stone,
         // ── HeavenlyMatch "Ethereal Modern" brand palette ──
-        // Primary — "Heavenly Green": calm, trustworthy, easy on the eyes (also the
-        // colour families of Bangladesh + Islamic-friendly matrimony). primary-600 is the brand.
+        // Primary — brand blue from the HeavenlyMatch logo (Deep Royal Blue #02359E → Electric Blue). primary-600 is the brand.
         primary: {
-          50:  '#effaf5',
-          100: '#d7f3e6',
-          200: '#b1e6d0',
-          300: '#7fd3b4',
-          400: '#4bb994',
-          500: '#279c78',
-          600: '#1a7f62',   // main brand green (white text = 5:1 contrast)
-          700: '#176651',
-          800: '#155142',
-          900: '#134237',
-          950: '#08261f',
+          50:  '#eef4ff',
+          100: '#dce8ff',
+          200: '#bad2ff',
+          300: '#86b2fb',
+          400: '#4d8aee',
+          500: '#1d68dc',
+          600: '#0a47b8',   // main brand blue (white text = 8:1 contrast)
+          700: '#02359e',   // Deep Royal Blue — logo "Heavenly" text
+          800: '#022a7d',
+          900: '#031f5c',
+          950: '#020f33',
         },
         // Love — soft rose reserved for the heart: interest, shortlist, likes.
         love: {
-          50:  '#fff1f3',
-          100: '#ffe3e8',
-          200: '#ffc9d4',
-          300: '#ff9db1',
-          400: '#fb6a89',
-          500: '#ef3f68',
-          600: '#d92a56',
-          700: '#b61e46',
-          800: '#951c40',
-          900: '#7d1b3a',
+          50:  '#fdf0fb',
+          100: '#fbe0f7',
+          200: '#f8c2f0',
+          300: '#f593e6',
+          400: '#f138d8',   // Vibrant Pink — logo heart (left)
+          500: '#d41fc0',
+          600: '#9d04a0',   // Magenta Purple — logo "Match" text
+          700: '#820385',
+          800: '#6a0a6d',
+          900: '#560c58',
         },
         // Secondary — slate (trust, depth, premium feel). secondary-900 = #0f172a.
         secondary: {

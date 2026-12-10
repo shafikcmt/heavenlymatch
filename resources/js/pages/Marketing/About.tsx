@@ -20,7 +20,7 @@ export default function About() {
       <SeoHead pageKey="about" />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary-50 via-white to-emerald-50 py-20 px-4 text-center">
+      <section className="bg-gradient-to-br from-primary-50 via-white to-primary-50 py-20 px-4 text-center">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-primary-100 text-primary-700 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
             <Heart size={14} className="fill-primary-500" />
@@ -66,7 +66,7 @@ export default function About() {
       </section>
 
       {/* Story */}
-      <section className="py-20 px-4 bg-gradient-to-br from-emerald-50 to-primary-50">
+      <section className="py-20 px-4 bg-gradient-to-br from-primary-50 to-white">
         <div className="max-w-3xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">{t('marketing', 'about_story_title')}</h2>
           <p className="text-slate-600 leading-relaxed mb-5">{t('marketing', 'about_story_p1')}</p>
