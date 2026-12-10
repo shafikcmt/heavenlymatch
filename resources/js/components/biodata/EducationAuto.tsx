@@ -161,10 +161,8 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
 
               {!rec.is_current && (rec.result_type === 'GPA' || rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'GPA' || x.type === 'CGPA'))) && (() => {
                 const isC = rec.result_type === 'CGPA' || (!rec.result_type && cfg.results.some(x => x.type === 'CGPA'))
-                const range = cfg.results.find(x => x.v[0] === rec.result_value)?.range
                 // Show the range error as soon as a value is typed (not only after Continue).
                 const err = showErrors || touchedPts.has(idx) || (rec.result_point ?? '').length >= 3 ? pointError(rec, locale) : null
-                const nearest = err && range && rec.result_point ? (parseFloat(rec.result_point) < range[0] ? range[0] : range[1]) : null
                 return (
                   <div data-edu-error={err ? '1' : undefined} className="relative">
                   <Input
@@ -173,7 +171,7 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                     className={cn('pr-14', err && '!border-2 !border-red-500 !bg-red-50 focus:!ring-red-300')}
                     label={isC ? txt('CGPA point', 'সিজিপিএ পয়েন্ট') : txt('GPA point', 'জিপিএ পয়েন্ট')}
                     inputMode="decimal"
-                    placeholder={range ? `${range[0].toFixed(2)} – ${range[1].toFixed(2)}` : (isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫'))}
+                    placeholder={isC ? txt('e.g. 3.85', 'যেমন ৩.৮৫') : txt('e.g. 4.85', 'যেমন ৪.৮৫')}
                     value={rec.result_point ?? ''}
                     helperText={err ? undefined : `${txt('Maximum', 'সর্বোচ্চ')} ${isC ? '4.00' : '5.00'}`}
                     onChange={e => {
@@ -193,20 +191,10 @@ export default function EducationAuto({ records, levelLabel, locale, onChange, o
                     </button>
                   )}
                   {err && (
-                    <motion.div role="alert" data-field-error="1"
-                      initial={{ x: 0, opacity: 0 }} animate={{ x: [0, -8, 8, -6, 6, 0], opacity: 1 }} transition={{ duration: 0.45 }}
-                      className="mt-2 flex items-start gap-2.5 rounded-xl border-2 border-red-500 bg-red-50 px-3.5 py-3 text-red-700 shadow-sm">
-                      <AlertTriangle size={22} className="mt-0.5 shrink-0 text-red-600" aria-hidden />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-bold leading-snug">{err}</p>
-                        {nearest != null && (
-                          <button type="button" onClick={() => set({ result_point: nearest.toFixed(2) })}
-                            className="mt-2 rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white active:scale-95">
-                            {txt(`Set to ${nearest.toFixed(2)}`, `${bnDigits(nearest.toFixed(2))} করে দিন`)}
-                          </button>
-                        )}
-                      </div>
-                    </motion.div>
+                    <p role="alert" data-field-error="1" className="mt-1.5 flex items-center gap-1.5 text-[15px] font-bold text-red-600">
+                      <AlertTriangle size={17} className="shrink-0" aria-hidden />
+                      <span>{err}</span>
+                    </p>
                   )}
                   </div>
                 )
