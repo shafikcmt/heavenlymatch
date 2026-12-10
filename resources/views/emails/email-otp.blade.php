@@ -23,7 +23,7 @@
                             </p>
 
                             <div style="text-align:center; margin:0 0 24px;">
-                                <span style="display:inline-block; background-color:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; font-size:32px; font-weight:bold; letter-spacing:8px; padding:16px 24px; border-radius:12px;">
+                                <span style="display:inline-block; background-color:#eef4ff; border:1px solid #bad2ff; color:#02359e; font-size:32px; font-weight:bold; letter-spacing:8px; padding:16px 24px; border-radius:12px;">
                                     {{ $code }}
                                 </span>
                             </div>

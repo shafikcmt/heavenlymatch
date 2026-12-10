@@ -147,6 +147,14 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
           ))}
         </nav>
 
+        <Link
+          href={route('admin.tracking.index')}
+          className="flex items-center justify-between rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 text-sm font-semibold text-primary-800 hover:bg-primary-100"
+        >
+          {t('admin', 'settings_nav_tracking')}
+          <ArrowRight size={16} />
+        </Link>
+
         {recentlySuccessful && (
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-700">
             {t('admin', 'settings_saved')}

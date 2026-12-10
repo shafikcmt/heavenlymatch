@@ -1,4 +1,4 @@
-const COLORS = ['#e11d48', '#1a7f62', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6']
+const COLORS = ['#e11d48', '#0a47b8', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6']
 
 /** Lightweight confetti burst from an element (or the lower middle of the screen). */
 export function burst(from?: Element | null, count = 26) {

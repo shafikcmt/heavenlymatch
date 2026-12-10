@@ -36,9 +36,9 @@ export default function HowItWorks() {
       <SeoHead pageKey="how_it_works" />
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-emerald-50 via-white to-primary-50 py-20 px-4 text-center">
+      <section className="bg-gradient-to-br from-primary-50 via-white to-primary-50 py-20 px-4 text-center">
         <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
+          <div className="inline-flex items-center gap-2 bg-primary-100 text-primary-700 rounded-full px-4 py-1.5 text-sm font-medium mb-6">
             <Shield size={14} />
             {t('marketing', 'home_trust_badge')}
           </div>
@@ -85,7 +85,7 @@ export default function HowItWorks() {
       </section>
 
       {/* Islamic Mode */}
-      <section className="py-20 px-4 bg-emerald-50">
+      <section className="py-20 px-4 bg-primary-50">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center gap-3 mb-3">
             <span className="text-3xl">☪️</span>

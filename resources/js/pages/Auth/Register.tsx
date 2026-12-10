@@ -326,7 +326,7 @@ export default function Register() {
       </ul>
 
       {/* Testimonial */}
-      <div className="rounded-2xl bg-gradient-to-br from-primary-50 to-emerald-50 border border-primary-100 p-5">
+      <div className="rounded-2xl bg-gradient-to-br from-primary-50 to-white border border-primary-100 p-5">
         <p className="text-slate-700 italic text-sm leading-relaxed">
           {t('auth', 'trust_quote')}
         </p>

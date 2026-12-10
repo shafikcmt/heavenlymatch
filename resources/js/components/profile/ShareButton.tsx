@@ -23,7 +23,7 @@ export default function ShareButton({ url, title, className, size = 16, label }:
       onClick={e => { e.preventDefault(); e.stopPropagation(); share(url, title) }}
       aria-label={t('dashboard', 'share_profile')}
       title={t('dashboard', 'share_profile')}
-      className={className ?? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5b2d8e] transition hover:bg-[#efe9f8] active:scale-95'}
+      className={className ?? 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#02359e] transition hover:bg-[#e4edfd] active:scale-95'}
     >
       <Share2 size={size} />{label && <span className="text-xs font-semibold">{label}</span>}
     </button>

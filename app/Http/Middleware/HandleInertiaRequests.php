@@ -102,6 +102,7 @@ class HandleInertiaRequests extends Middleware
                 'error'   => fn () => $request->session()->get('error'),
                 'warning' => fn () => $request->session()->get('warning'),
                 'info'    => fn () => $request->session()->get('info'),
+                'track'   => fn () => $request->session()->get('track'),
             ],
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),

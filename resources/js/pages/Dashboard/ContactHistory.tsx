@@ -61,7 +61,7 @@ export default function ContactHistory({ mode, items }: Props) {
                     <p className="mt-0.5 text-xs text-slate-500">
                       {[age ? `${age} ${t('common', 'yrs')}` : null, p.height_cm ? cmToFeetInches(p.height_cm) : null, p.district, p.occupation].filter(Boolean).join(' · ')}
                     </p>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#5b2d8e]"><Phone size={11} />{fmt(p.viewed_at)}</p>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#02359e]"><Phone size={11} />{fmt(p.viewed_at)}</p>
                   </div>
                 </Link>
               )

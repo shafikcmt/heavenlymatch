@@ -56,16 +56,16 @@ export default function ContactButton({
     <>
             <p className="mb-3 text-sm font-semibold text-slate-800">{data.name}</p>
             {data.notice ? (
-              <p className="flex items-start gap-2 rounded-xl border border-[#cdbfe6] bg-[#faf8fd] p-3.5 text-[14px] leading-relaxed text-slate-700"><Clock size={16} className="mt-0.5 shrink-0 text-[#5b2d8e]" />{data.notice}</p>
+              <p className="flex items-start gap-2 rounded-xl border border-[#b4cbf2] bg-[#f5f8ff] p-3.5 text-[14px] leading-relaxed text-slate-700"><Clock size={16} className="mt-0.5 shrink-0 text-[#02359e]" />{data.notice}</p>
             ) : data.groups.length === 0 ? (
               <p className="flex items-center gap-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-500"><Lock size={15} />{t('dashboard', 'contact_none')}</p>
             ) : (
               <div className="max-h-[60vh] space-y-3 overflow-y-auto">
                 {data.groups.map(g => (
-                  <section key={g.owner} className={cn('overflow-hidden rounded-2xl border', g.locked ? 'border-slate-200 bg-slate-50' : 'border-[#cdbfe6] bg-white')}>
+                  <section key={g.owner} className={cn('overflow-hidden rounded-2xl border', g.locked ? 'border-slate-200 bg-slate-50' : 'border-[#b4cbf2] bg-white')}>
                     {/* Box header: whose contacts these are */}
-                    <header className={cn('flex items-center justify-between gap-2 px-3.5 py-2', g.locked ? 'bg-slate-100' : 'bg-[#f3edfa]')}>
-                      <p className={cn('text-[13px] font-bold', g.locked ? 'text-slate-500' : 'text-[#5b2d8e]')}>
+                    <header className={cn('flex items-center justify-between gap-2 px-3.5 py-2', g.locked ? 'bg-slate-100' : 'bg-[#edf3fe]')}>
+                      <p className={cn('text-[13px] font-bold', g.locked ? 'text-slate-500' : 'text-[#02359e]')}>
                         {t('dashboard', g.owner === 'self' ? 'contact_group_self' : 'contact_group_guardian')}
                         {g.title && <span className="ml-1 font-semibold text-slate-700">· {g.title}{g.subtitle ? ` (${g.subtitle})` : ''}</span>}
                       </p>
@@ -75,7 +75,7 @@ export default function ContactButton({
                     <ul className="divide-y divide-slate-100">
                       {g.contacts.map(c => (
                         <li key={c.key} className="flex items-center gap-3 px-3.5 py-2.5">
-                          <span className={c.locked ? 'text-slate-400' : 'text-[#5b2d8e]'}>{icon(c.kind)}</span>
+                          <span className={c.locked ? 'text-slate-400' : 'text-[#02359e]'}>{icon(c.kind)}</span>
                           <div className="min-w-0 flex-1">
                             <div className={cn('text-[11px] font-medium', c.locked ? 'text-slate-400' : 'text-slate-500')}>{t('dashboard', `contact_${c.key}`)}</div>
                             {c.locked
@@ -119,8 +119,8 @@ export default function ContactButton({
     }
     if (!data) return null
     return (
-      <section id="contact-details-open" className="rounded-2xl border border-[#cdbfe6] bg-white p-4 shadow-sm">
-        <h3 className="mb-3 text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
+      <section id="contact-details-open" className="rounded-2xl border border-[#b4cbf2] bg-white p-4 shadow-sm">
+        <h3 className="mb-3 text-base font-bold text-[#02359e]">{t('dashboard', 'contact_details')}</h3>
         {panelBody}
       </section>
     )
@@ -138,7 +138,7 @@ export default function ContactButton({
         <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setData(null)}>
           <div className="w-full rounded-t-2xl bg-white p-4 shadow-2xl sm:max-w-sm sm:rounded-2xl" onClick={e => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#5b2d8e]">{t('dashboard', 'contact_details')}</h3>
+              <h3 className="text-base font-bold text-[#02359e]">{t('dashboard', 'contact_details')}</h3>
               <button onClick={() => setData(null)} aria-label={t('common', 'close')} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"><X size={18} /></button>
             </div>
             {panelBody}

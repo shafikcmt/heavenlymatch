@@ -21,10 +21,10 @@ export function EducationAll({ system, records, extra, variant = 'plain' }: { sy
       <EducationRecords system={system} records={records} variant={variant} />
       {more.map(x => (
         <div key={x.system} className={variant === 'biodata'
-          ? 'rounded-2xl border border-[#e3d9f2] bg-white p-2.5 shadow-sm'
+          ? 'rounded-2xl border border-[#d3e1f8] bg-white p-2.5 shadow-sm'
           : 'rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm'}>
-          <p className="mb-2 flex items-center gap-2 px-1 text-[14px] font-bold text-[#5b2d8e]">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#efe9f8]"><GraduationCap size={14} /></span>
+          <p className="mb-2 flex items-center gap-2 px-1 text-[14px] font-bold text-[#02359e]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e4edfd]"><GraduationCap size={14} /></span>
             {sysName(x.system!)}
           </p>
           <EducationRecords system={x.system} records={x.records ?? []} variant={variant} />
@@ -64,14 +64,14 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
   const bio = variant === 'biodata'
 
   return (
-    <div style={{ fontFamily: '"BnDigits", "Anek Bangla", "Hind Siliguri", Inter, sans-serif' }} className={`overflow-hidden rounded-xl border ${bio ? 'border-[#e3d9f2] divide-y divide-[#e3d9f2]' : 'border-slate-200 divide-y divide-slate-200'}`}>
+    <div style={{ fontFamily: '"BnDigits", "Anek Bangla", "Hind Siliguri", Inter, sans-serif' }} className={`overflow-hidden rounded-xl border ${bio ? 'border-[#d3e1f8] divide-y divide-[#d3e1f8]' : 'border-slate-200 divide-y divide-slate-200'}`}>
       {rows.map((r, i) => {
         const yr = yearOf(r)
         const rs = resultOf(r)
         return (
           <div key={`${r.level}-${i}`}
-            className={`px-3.5 py-2.5 ${bio ? 'bg-[#faf8fd]' : 'bg-slate-50/60'}`}>
-            <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#5b2d8e]' : 'text-slate-800'}`}>
+            className={`px-3.5 py-2.5 ${bio ? 'bg-[#f5f8ff]' : 'bg-slate-50/60'}`}>
+            <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#02359e]' : 'text-slate-800'}`}>
               {levelName(r.level!)}
               {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}
               {rs && <><span className="text-slate-300">/</span><span className={`text-[13px] font-bold ${bio ? 'text-emerald-700' : 'text-emerald-700'}`}>{rs}</span></>}

@@ -390,7 +390,7 @@ function HobbiesQA({ value, label, required, onChange, error }: {
     }))
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-semibold text-[#5b2d8e]">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</label>
+      <label className="mb-1.5 block text-sm font-semibold text-[#02359e]">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</label>
       <textarea
         rows={8}
         value={value}
@@ -405,7 +405,7 @@ function HobbiesQA({ value, label, required, onChange, error }: {
         onBlur={() => { if (value.trim() && onlyHeadings(value)) onChange('') }}
         onChange={e => onChange(e.target.value)}
         placeholder={template}
-        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#5b2d8e] focus:ring-2 focus:ring-[#5b2d8e]/15"
+        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#02359e] focus:ring-2 focus:ring-[#02359e]/15"
       />
       <p className="mt-1 text-xs text-slate-500">{locale === 'bn' ? 'প্রতিটি শিরোনামের কোলনের (:) পরে নিজের উত্তর লিখুন, প্রতিটি নতুন লাইনে।' : 'Write your answer after the colon (:) of each heading, one per line.'}</p>
       {error && <p data-field-error="1" className="mt-1 text-xs text-red-500">{error}</p>}
@@ -2295,7 +2295,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
 
                     {user.mode === 'islamic' && (
                       <div>
-                      <p className="mb-1.5 text-[13px] font-semibold text-[#5b2d8e]">{t('biodata', 'family_religious_condition_q')} <span className="font-normal text-slate-400">({t('common', 'optional')})</span></p>
+                      <p className="mb-1.5 text-[13px] font-semibold text-[#02359e]">{t('biodata', 'family_religious_condition_q')} <span className="font-normal text-slate-400">({t('common', 'optional')})</span></p>
                       <SearchableSelect
                         value={(data.family_religious_condition as string) ?? ''}
                         onChange={v => setData('family_religious_condition', v as never)}
@@ -3072,7 +3072,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
             {step === 9 && (
               <>
                 <div className="overflow-hidden rounded-2xl border border-[#d9cdee] bg-white">
-                  <div className="border-b border-[#e6dcf4] bg-[#f3edfa] px-4 py-2.5 text-[13px] font-bold text-[#5b2d8e]">{t('biodata', 'owner_contact_section')}</div>
+                  <div className="border-b border-[#e6dcf4] bg-[#edf3fe] px-4 py-2.5 text-[13px] font-bold text-[#02359e]">{t('biodata', 'owner_contact_section')}</div>
                   <div className="space-y-4 p-4">
                 <div className="grid grid-cols-1 gap-4">
                   {fcVisible('contact_person_name') && (
@@ -3102,7 +3102,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                 </div>
 
                 <div className="overflow-hidden rounded-2xl border border-[#d9cdee] bg-white">
-                  <div className="border-b border-[#e6dcf4] bg-[#f3edfa] px-4 py-2.5 text-[13px] font-bold text-[#5b2d8e]">{t('biodata', 'guardian_contact_section')}</div>
+                  <div className="border-b border-[#e6dcf4] bg-[#edf3fe] px-4 py-2.5 text-[13px] font-bold text-[#02359e]">{t('biodata', 'guardian_contact_section')}</div>
                   <div className="space-y-4 p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {fcVisible('guardian_name') && (
