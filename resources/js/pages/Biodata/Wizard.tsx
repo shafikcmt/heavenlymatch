@@ -624,6 +624,7 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
 
       <SheetSelect label={t('biodata', 'x_profession')} value={sibling.profession ?? ''}
         onChange={v => upd('profession', v)} allowFreeText
+        searchPlaceholder={t('biodata', 'occupation_type_ph')}
         options={localizeOptions(OCCUPATION_OPTIONS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
 
       <Input label={t('biodata', 'x_note_optional')} value={sibling.note ?? ''}
@@ -2498,6 +2499,7 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                       allowFreeText
                       required={fcRequired('occupation')}
                       placeholder={t('biodata', 'occupation_ph')}
+                      searchPlaceholder={t('biodata', 'occupation_type_ph')}
                     />
                   )}
                 </div>
