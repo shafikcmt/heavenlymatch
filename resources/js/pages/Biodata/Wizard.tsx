@@ -13,7 +13,7 @@ import WritingAssistant from '@/components/ui/WritingAssistant'
 import SuggestChips from '@/components/ui/SuggestChips'
 import SheetSelect from '@/components/ui/SheetSelect'
 import EducationAuto from '@/components/biodata/EducationAuto'
-import EducationExtra, { toExtras, type EduExtra } from '@/components/biodata/EducationExtra'
+import { toExtras, type EduExtra } from '@/components/biodata/EducationExtra'
 import { autoMilestones, pointError, ALT_SWAP, withAlt } from '@/lib/eduOptions'
 import { HeightSelect } from '@/components/ui/HeightSelect'
 import { WeightSelect } from '@/components/ui/WeightSelect'
@@ -2428,23 +2428,9 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                   />
                 )}
 
-                {/* (d2) Additional education systems (General + Alia + Qawmi …). */}
-                {fcVisible('education_details') && isEduSystem(eduSystem) && !isOtherSystem && (
-                  <EducationExtra
-                    primary={eduSystem}
-                    extras={toExtras(data.education_extra)}
-                    locale={locale}
-                    showErrors={eduTried}
-                    onChange={n => setData('education_extra', n as never)}
-                  />
-                )}
-
-                {/* (d3) Short courses & trainings (computer, IELTS, graphics, diploma …). */}
-                {fcVisible('education_details') && (
-                  <TrainingCourses value={toCourses(data.training_courses)} onChange={v => setData('training_courses', v as never)} />
-                )}
-
-                {/* (d4) Free-text: anything else (other mediums, deeni study, hifz, honours year …). */}
+                {/* Additional education systems (EducationExtra) are no longer offered — the free-text box below replaces them.
+                    Previously saved education_extra data is kept untouched. */}
+                {/* (d2) Free-text: anything else (other mediums, deeni study, hifz, honours year …). */}
                 {fcVisible('education_details') && (
                   <WizardTextarea
                     label={t('biodata', 'other_education')}
@@ -2455,6 +2441,11 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     rows={4}
                     maxLength={1500}
                   />
+                )}
+
+                {/* (d3) Short courses & trainings (computer, IELTS, graphics, diploma …). */}
+                {fcVisible('education_details') && (
+                  <TrainingCourses value={toCourses(data.training_courses)} onChange={v => setData('training_courses', v as never)} />
                 )}
 
                 {/* (e) Free-text `other` system keeps the manual record cards. */}
