@@ -51,14 +51,7 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
       >
         {/* Logo */}
         <div className="flex h-14 items-center gap-3 border-b border-slate-800 px-4">
-          <BrandMark
-            boxClass="h-7 w-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500"
-            iconSize={14}
-            name="HM Admin"
-            textClass="text-sm font-bold text-white"
-            logoClass="h-7 rounded bg-white/95 px-1.5 py-0.5"
-            hideText={collapsed}
-          />
+          <BrandMark logoClass={cn('h-8 rounded bg-white px-1.5 py-0.5', collapsed && 'max-w-[36px] object-cover object-left')} />
           <button className="ml-auto text-slate-400 lg:hidden" onClick={onCloseMobile} aria-label="Close">
             <X size={16} />
           </button>

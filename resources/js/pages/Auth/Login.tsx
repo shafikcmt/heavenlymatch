@@ -1,9 +1,10 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import BrandMark from '@/components/BrandMark'
 import { Head, Link, useForm, usePage } from '@inertiajs/react'
 import GuestLayout from '@/layouts/GuestLayout'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { Shield, CheckCircle2, Crown } from 'lucide-react'
+import { Shield, CheckCircle2 } from 'lucide-react'
 import type { PageProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 
@@ -36,12 +37,7 @@ export default function Login({ canResetPassword, status }: Props) {
   const panel = (
     <div className="space-y-7 px-2">
       {/* Brand mark */}
-      <div className="flex items-center gap-3">
-        <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-primary-600 to-primary-700 flex items-center justify-center">
-          <Crown size={22} className="text-white" />
-        </div>
-        <span className="font-bold text-slate-900 text-xl tracking-tight">HeavenlyMatch</span>
-      </div>
+      <BrandMark logoClass="h-14" />
 
       {/* Heading */}
       <div>

@@ -72,7 +72,7 @@ export default function SmartHeader({ onOpenSidebar, onOpenSearch, sidebarOpen, 
     >
       {/* Logo — mobile only (desktop logo lives in the sidebar) */}
       <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
-        <BrandMark textClass="font-bold tracking-tight text-slate-900 sm:inline" />
+        <BrandMark logoClass="h-9" />
       </Link>
 
       {/* Greeting — desktop only (fills the empty left slot beside the sidebar) */}

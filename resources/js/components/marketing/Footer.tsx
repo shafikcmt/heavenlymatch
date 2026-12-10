@@ -39,7 +39,7 @@ export default function Footer() {
           {/* ── Brand ── */}
           <div className="col-span-2 lg:col-span-1">
             <Link href={route('home')} className="flex items-center gap-2">
-              <BrandMark textClass="text-lg font-bold tracking-tight text-white" logoClass="h-9 rounded bg-white/95 px-2 py-1" />
+              <BrandMark variant="tagline" logoClass="h-14 rounded-lg bg-white px-3 py-1.5" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">
               {t('marketing', 'footer_tagline')}
