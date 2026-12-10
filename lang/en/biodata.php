@@ -851,5 +851,5 @@ Dreams: a happy family, performing Hajj",
     'photo_visibility_unchosen' => 'You have not chosen your photo visibility yet. You always see your own photo clearly, but what others see depends on your choice. Pick one below. Until then your photo stays restricted for safety.',
     'hobbies_q' => 'Tell us about your hobbies, likes-dislikes, taste and dreams',
     'tc_result' => 'Result / score',
-    'tc_result_ph' => 'Result / score, e.g. 7.0, A+',
+    'tc_result_ph' => 'Result / score, e.g. IELTS 7.0, A+',
 ];
