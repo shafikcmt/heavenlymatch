@@ -853,4 +853,6 @@ Dreams: a happy family, performing Hajj",
     'tc_result' => 'Result / score',
     'tc_result_ph' => 'Result / score, e.g. IELTS 7.0, A+',
     'occupation_type_ph' => 'Type your occupation',
+    'father_profession_details' => 'Details about father\'s profession',
+    'father_profession_details_ph' => 'What does your father do, where does he work or what kind of business — briefly',
 ];

@@ -142,6 +142,7 @@ interface BiodataData {
   father_name?: string
   father_alive?: boolean
   father_profession?: string
+  father_profession_details?: string
   mother_name?: string
   mother_alive?: boolean
   mother_profession?: string
@@ -2582,6 +2583,18 @@ export default function BiodataWizard({ step, steps, biodata, user, customFields
                     />
                   )}
                 </div>
+
+                {fcVisible('father_profession') && (
+                  <WizardTextarea
+                    label={`${t('biodata', 'father_profession_details')} (${t('common', 'optional')})`}
+                    value={(data.father_profession_details as string) ?? ''}
+                    onChange={v => setData('father_profession_details', v as never)}
+                    error={errors.father_profession_details}
+                    placeholder={t('biodata', 'father_profession_details_ph')}
+                    rows={3}
+                    maxLength={500}
+                  />
+                )}
 
                 <SectionLabel>{t('biodata', 'wz_sec_mother')}</SectionLabel>
                 <div className="space-y-3">

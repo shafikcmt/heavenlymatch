@@ -720,6 +720,7 @@ class BiodataWizardController extends Controller
                 'father_name'              => ['nullable', 'string', 'max:100'],
                 'father_alive'             => ['nullable', 'boolean'],
                 'father_profession'        => ['nullable', 'string', 'max:100'],
+                'father_profession_details' => ['nullable', 'string', 'max:500'],
                 'mother_name'              => ['nullable', 'string', 'max:100'],
                 'mother_alive'             => ['nullable', 'boolean'],
                 'mother_profession'        => ['nullable', 'string', 'max:100'],
