@@ -177,6 +177,7 @@ class DashboardController extends Controller
             'recent_shortlist'    => $this->recentShortlist($regId),
             'views_by_day'        => $this->viewsByDay($regId),
             'recent_activity'     => UserNotification::where('user_id', $regId)
+                ->where('type', '!=', 'daily_match')
                 ->latest()
                 ->limit(6)
                 ->get(['type', 'title', 'body', 'read_at', 'created_at'])

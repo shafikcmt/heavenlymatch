@@ -45,7 +45,7 @@ export function DetailSection({
   return (
     <section
       id={id}
-      className={cn('scroll-mt-28 px-4 py-4 sm:px-7 sm:py-5', className)}
+      className={cn('scroll-mt-28 px-4 py-3 sm:px-7 sm:py-5', className)}
     >
       {/* Biodata heading: tinted icon badge + deep-violet title, thin rule below */}
       <header className="mb-3 flex items-center gap-3">

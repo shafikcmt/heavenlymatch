@@ -110,6 +110,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'unread_notifications' => fn () => $user
                 ? \App\Models\UserNotification::where('user_id', $user->registration_id)
+                    ->where('type', '!=', 'daily_match')
                     ->whereNull('read_at')
                     ->count()
                 : 0,

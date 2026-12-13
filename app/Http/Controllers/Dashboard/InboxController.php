@@ -155,6 +155,10 @@ class InboxController extends Controller
             return response()->json(['message' => __('settings.blocked_cannot_message')], 403);
         }
 
+        if (! \App\Services\CouponService::canMessage($user, (string) $otherId, $conversation)) {
+            return response()->json(\App\Services\CouponService::chatRequired((string) $otherId), 402);
+        }
+
         $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id'       => $myId,

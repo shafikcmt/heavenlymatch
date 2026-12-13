@@ -76,6 +76,11 @@ class ComposeController extends Controller
         if (ProfileBlock::blockedBetween($me, $target)) {
             return response()->json(['message' => __('settings.blocked_cannot_message')], 403);
         }
+        $existing = Conversation::where(fn ($q) => $q->where('user_a_id', $me)->where('user_b_id', $target))
+            ->orWhere(fn ($q) => $q->where('user_a_id', $target)->where('user_b_id', $me))->first();
+        if (! \App\Services\CouponService::canMessage($user, $target, $existing)) {
+            return response()->json(\App\Services\CouponService::chatRequired($target), 402);
+        }
         $body = trim((string) ($data['body'] ?? ''));
         if ($body === '' && empty($data['gift_id'])) {
             return response()->json(['message' => __('dashboard.compose_empty')], 422);

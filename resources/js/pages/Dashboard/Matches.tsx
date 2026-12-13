@@ -62,6 +62,13 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
           <ProfileFilterBar filters={filters} routeName="matches.index" />
         )}
 
+        {matches.length > 0 && (
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-primary-200 bg-gradient-to-r from-primary-50 to-white px-4 py-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-700 text-white"><Sparkles size={17} aria-hidden="true" /></span>
+            <p className="text-[14px] font-bold text-primary-800">{t('dashboard', 'daily_matches_banner').replace(':n', String(matches.length))}</p>
+          </div>
+        )}
+
         {matches.length === 0 ? (
           /* ── Empty state ── */
           <EmptyState

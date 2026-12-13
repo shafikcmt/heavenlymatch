@@ -159,6 +159,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/interests/received',        [InterestController::class, 'received'])->name('interests.received');
         Route::get('/interests/sent',            [InterestController::class, 'sent'])->name('interests.sent');
         Route::post('/interests',                [InterestController::class, 'store'])->name('interests.store');
+        Route::post('/interests/remind',         [InterestController::class, 'remind'])->name('interests.remind');
         Route::post('/interests/{id}/respond',   [InterestController::class, 'respond'])->name('interests.respond');
         Route::delete('/interests/{id}',         [InterestController::class, 'withdraw'])->name('interests.withdraw');
 
@@ -208,6 +209,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
 
         // Upgrade / Payments
         Route::get('/upgrade',               [\App\Http\Controllers\Payment\PaymentController::class, 'plans'])->name('upgrade.plans');
+        Route::get('/upgrade/coupon/{kind}/{target}', [\App\Http\Controllers\Payment\PaymentController::class, 'coupon'])->name('upgrade.coupon');
         Route::post('/upgrade/checkout',     [\App\Http\Controllers\Payment\PaymentController::class, 'checkout'])->name('upgrade.checkout');
         Route::get('/upgrade/manual/{txn}',  [\App\Http\Controllers\Payment\PaymentController::class, 'manualForm'])->name('upgrade.manual');
         Route::post('/upgrade/manual/{txn}', [\App\Http\Controllers\Payment\PaymentController::class, 'manualSubmit'])->name('upgrade.manual.submit');

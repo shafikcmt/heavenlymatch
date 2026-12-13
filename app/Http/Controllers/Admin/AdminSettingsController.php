@@ -34,6 +34,9 @@ class AdminSettingsController extends Controller
         'system.require_phone_verification',
         // Membership Payment Control — '1' allows checkout, '0' blocks the payment flow.
         'system.enable_membership_payment',
+        // Pay-per-person coupons for free members (৳).
+        'pricing.chat_pass_price',
+        'pricing.contact_single_price',
     ];
 
     /** Keys that default to enabled ('1') when no row exists yet. */
@@ -107,6 +110,8 @@ class AdminSettingsController extends Controller
             'settings.system.require_email_verification'  => 'nullable|string|in:0,1',
             'settings.system.require_phone_verification'  => 'nullable|string|in:0,1',
             'settings.system.enable_membership_payment'   => 'nullable|string|in:0,1',
+            'settings.pricing.chat_pass_price'            => 'nullable|integer|min:1|max:100000',
+            'settings.pricing.contact_single_price'       => 'nullable|integer|min:1|max:100000',
         ]);
 
         // Save system settings

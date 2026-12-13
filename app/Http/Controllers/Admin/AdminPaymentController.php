@@ -97,6 +97,35 @@ class AdminPaymentController extends Controller
             'reviewed_at' => now(),
         ])->save();
 
+        // ৳100 chat coupon / ৳200 contact coupon (free members, one person / one profile).
+        if ($txn->coupon_kind) {
+            if ($txn->coupon_kind === 'chat' && $txn->chat_target_id) {
+                \App\Models\ChatPass::firstOrCreate(
+                    ['registration_id' => $txn->registration_id, 'target_id' => $txn->chat_target_id],
+                    ['payment_transaction_id' => $txn->id],
+                );
+            } elseif ($txn->coupon_kind === 'contact') {
+                \App\Models\ContactCredit::create([
+                    'registration_id'        => $txn->registration_id,
+                    'payment_transaction_id' => $txn->id,
+                    'total'                  => 1,
+                ]);
+            }
+            $txn->forceFill(['status' => 'paid', 'paid_at' => now()])->save();
+
+            if ($txn->registration) {
+                UserNotification::send(
+                    $txn->registration->registration_id,
+                    'payment',
+                    __('notifications.pack_activated_title'),
+                    __('notifications.pack_activated_body', ['plan' => $txn->plan_name]),
+                    ['transaction_no' => $txn->transaction_no],
+                );
+            }
+
+            return back()->with('success', __('admin.payment_approved'));
+        }
+
         // Contact pack: grant profile credits instead of a membership period.
         if ($txn->contact_pack_id) {
             $pack = \App\Models\ContactPack::find($txn->contact_pack_id);

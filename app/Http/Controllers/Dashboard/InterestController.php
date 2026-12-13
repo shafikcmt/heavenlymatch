@@ -186,6 +186,68 @@ class InterestController extends Controller
         return back()->with('success', __('dashboard.interest_sent_success'));
     }
 
+    /** Max reminders per interest, and the pause between two reminders. */
+    public const MAX_REMINDERS = 5;
+    public const REMINDER_COOLDOWN_HOURS = 24;
+
+    /** Re-notify the receiver of a still-pending interest (up to 5 times). JSON response. */
+    public function remind(Request $request): \Illuminate\Http\JsonResponse
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        $data = $request->validate(['receiver_id' => ['required', 'string', 'exists:registrations,registration_id']]);
+
+        $interest = ConnectionRequest::where('sender_id', $user->registration_id)
+            ->where('receiver_id', $data['receiver_id'])
+            ->pending()
+            ->first();
+        if (! $interest) {
+            return response()->json(['message' => __('common.error')], 404);
+        }
+
+        $count = (int) $interest->reminder_count;
+        if ($count >= self::MAX_REMINDERS) {
+            return response()->json([
+                'count' => $count, 'max' => true,
+                'message' => __('dashboard.interest_remind_limit'),
+            ], 422);
+        }
+
+        $next = $interest->last_reminded_at?->copy()->addHours(self::REMINDER_COOLDOWN_HOURS);
+        if ($next && $next->isFuture()) {
+            return response()->json([
+                'count' => $count, 'cooldown_until' => $next->toIso8601String(),
+                'message' => __('dashboard.interest_remind_wait'),
+            ], 429);
+        }
+
+        if (\App\Models\ProfileBlock::blockedBetween($user->registration_id, $data['receiver_id'])) {
+            return response()->json(['message' => __('common.error')], 403);
+        }
+
+        $interest->update(['reminder_count' => $count + 1, 'last_reminded_at' => now()]);
+
+        $receiver = Registration::where('registration_id', $data['receiver_id'])
+            ->select(['id', 'registration_id', 'preferred_language'])->first();
+        if ($receiver) {
+            $lang = $receiver->preferred_language ?? 'bn';
+            UserNotification::send(
+                $receiver->registration_id,
+                'interest',
+                trans('notifications.interest_reminder_title', ['name' => $user->name], $lang),
+                trans('notifications.interest_reminder_body', ['name' => $user->name], $lang),
+                ['from' => $user->registration_id],
+            );
+        }
+
+        return response()->json([
+            'ok' => true,
+            'count' => $count + 1,
+            'max' => ($count + 1) >= self::MAX_REMINDERS,
+            'cooldown_until' => now()->addHours(self::REMINDER_COOLDOWN_HOURS)->toIso8601String(),
+        ]);
+    }
+
     public function respond(Request $request, int $id): RedirectResponse
     {
         /** @var Registration $user */

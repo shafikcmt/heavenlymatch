@@ -17,7 +17,7 @@ async function api(url: string, method: string, body?: unknown) {
     credentials: 'same-origin',
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json.message ?? 'Error')
+  if (!res.ok) throw Object.assign(new Error(json.message ?? 'Error'), { data: json, status: res.status })
   return json
 }
 
@@ -37,8 +37,9 @@ export default function ComposeModal() {
   const [buying, setBuying] = useState<GiftItem | null>(null)
   const [buy, setBuy] = useState({ sender_number: '', trx_id: '', gateway_name: '' })
   const [busy, setBusy] = useState(false)
+  const [offer, setOffer] = useState<{ message: string; url: string; price: number } | null>(null)
 
-  const close = () => { setTarget(null); setBody(''); setGiftId(null); setBuying(null) }
+  const close = () => { setTarget(null); setBody(''); setGiftId(null); setBuying(null); setOffer(null) }
   const loadGifts = () => api(route('compose.gifts'), 'GET').then(d => { setGifts(d.gifts); setGateways(d.gateways) }).catch(() => {})
 
   useEffect(() => {
@@ -57,7 +58,11 @@ export default function ComposeModal() {
       await api(route('compose.send'), 'POST', { target_id: target.id, body, gift_id: giftId })
       toast.success(t('dashboard', 'compose_sent'))
       close()
-    } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) }
+    } catch (e) {
+      const d = (e as { data?: { coupon?: string; message: string; url: string; price: number } }).data
+      if (d?.coupon) setOffer({ message: d.message, url: d.url, price: d.price })
+      else toast.error((e as Error).message)
+    } finally { setBusy(false) }
   }
 
   const submitBuy = async () => {
@@ -117,6 +122,15 @@ export default function ComposeModal() {
                   })}
                 </div>
               </>
+            )}
+
+            {offer && (
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <p className="text-[13px] leading-relaxed text-amber-900">{offer.message}</p>
+                <a href={offer.url} className="mt-2 inline-flex rounded-lg bg-primary-700 px-4 py-2 text-[13px] font-semibold text-white hover:bg-primary-800">
+                  {t('dashboard', 'coupon_buy_btn').replace(':price', String(offer.price))}
+                </a>
+              </div>
             )}
 
             <button type="button" onClick={send} disabled={busy || (!body.trim() && !giftId)}

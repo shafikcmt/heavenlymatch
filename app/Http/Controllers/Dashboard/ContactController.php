@@ -94,7 +94,12 @@ class ContactController extends Controller
                 // No membership and no credits → plans; member over limit → plans too.
                 return response()->json(
                     $member ? ['limit_reached' => true, 'url' => route('upgrade.plans'), 'quota' => $q]
-                            : ['upgrade' => true, 'url' => route('upgrade.plans')],
+                            : [
+                                'upgrade' => true, 'coupon' => 'contact',
+                                'price'   => \App\Services\CouponService::contactPrice(),
+                                'url'     => route('upgrade.coupon', ['kind' => 'contact', 'target' => $registrationId]),
+                                'message' => __('dashboard.coupon_contact_msg', ['price' => \App\Services\CouponService::contactPrice()]),
+                            ],
                     402,
                 );
             }

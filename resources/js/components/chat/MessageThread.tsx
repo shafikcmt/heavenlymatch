@@ -29,6 +29,7 @@ export function MessageThread({ conversation, initialMessages, other, myId }: Pr
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
+  const [offer, setOffer] = useState<{ message: string; url: string; price: number } | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   // WebSocket-ready: real-time typing has no signal over polling, stays false.
   const [otherTyping] = useState(false)
@@ -75,8 +76,10 @@ export function MessageThread({ conversation, initialMessages, other, myId }: Pr
       )
       setMessages(prev => [...prev, data])
       lastIdRef.current = data.id
-    } catch {
-      setSendError(t('inbox', 'error_send'))
+    } catch (e) {
+      const d = (e as { response?: { status?: number; data?: { coupon?: string; message: string; url: string; price: number } } }).response
+      if (d?.status === 402 && d.data?.coupon) setOffer({ message: d.data.message, url: d.data.url, price: d.data.price })
+      else setSendError(t('inbox', 'error_send'))
     } finally {
       setSending(false)
     }
@@ -179,6 +182,14 @@ export function MessageThread({ conversation, initialMessages, other, myId }: Pr
 
       {/* Send error */}
       {sendError && <p className="border-t border-slate-100 px-4 pt-2 text-xs text-rose-600">{sendError}</p>}
+      {offer && (
+        <div className="mx-3 mb-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <p className="text-[13px] leading-relaxed text-amber-900">{offer.message}</p>
+          <Link href={offer.url} className="mt-2 inline-flex rounded-lg bg-primary-700 px-4 py-2 text-[13px] font-semibold text-white hover:bg-primary-800">
+            {t('dashboard', 'coupon_buy_btn').replace(':price', String(offer.price))}
+          </Link>
+        </div>
+      )}
 
       {/* Input */}
       <ChatInput onSend={handleSend} sending={sending} islamic={islamic} showGreetings={messages.length === 0} onGift={() => openCompose(other.registration_id, other.name)} />

@@ -18,7 +18,7 @@ import { calcAge, cmToFeetInches } from '@/lib/utils'
 import {
   Heart, Flag, Edit,
   ChevronLeft, ChevronRight, X, Shield,
-  CheckCircle2, Star, Mail, ShieldCheck, AlertTriangle,
+  CheckCircle2, Bell, Star, Mail, ShieldCheck, AlertTriangle,
   MessageCircle, User, BookOpen, Users,
   GraduationCap, Briefcase, MapPin, HeartHandshake, Coffee, Plus,
   MoreVertical, Ban, EyeOff, MessageSquare, Share2,
@@ -229,6 +229,8 @@ interface Props {
   contactQuota?: ContactQuota | null
   contactViewed?: boolean
   interestSent: boolean
+  interestReminders?: number
+  interestCooldown?: string | null
   interestReceived: boolean
   isConnected: boolean
   conversationId?: number | null
@@ -250,7 +252,7 @@ interface CustomFieldValue {
 
 export default function ProfileShow({
   profile, biodata, photos,
-  interestSent, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota, contactViewed,
+  interestSent, interestReminders = 0, interestCooldown = null, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota, contactViewed,
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -319,6 +321,9 @@ export default function ProfileShow({
   const fav = useFavorite(profile.registration_id)
   const [shortlisted, setShortlisted]           = useState(isShortlisted)
   const [sent, setSent]                         = useState(interestSent)
+  const [reminders, setReminders]               = useState(interestReminders)
+  const [cooldownUntil, setCooldownUntil]       = useState<string | null>(interestCooldown)
+  const [reminding, setReminding]               = useState(false)
   const [reportOpen, setReportOpen]             = useState(false)
   const [reportSubmitting, setReportSubmitting] = useState(false)
   const [reportSuccess, setReportSuccess]       = useState(false)
@@ -432,6 +437,33 @@ export default function ProfileShow({
     })
   }
 
+  const remindInterest = async () => {
+    if (reminding) return
+    if (reminders >= 5) { toast.info(t('dashboard', 'interest_remind_limit')); return }
+    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) { toast.info(t('dashboard', 'interest_remind_wait')); return }
+    setReminding(true)
+    try {
+      const xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
+      const res = await fetch(route('interests.remind'), {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf, 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ receiver_id: profile.registration_id }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (res.ok) {
+        setReminders(d.count ?? reminders + 1)
+        setCooldownUntil(d.cooldown_until ?? null)
+        toast.success(t('dashboard', `interest_remind_s${Math.min(d.count ?? reminders + 1, 5)}`))
+      } else {
+        if (typeof d.count === 'number') setReminders(d.count)
+        if (d.cooldown_until) setCooldownUntil(d.cooldown_until)
+        toast.info(d.message ?? t('common', 'error'))
+      }
+    } finally {
+      setReminding(false)
+    }
+  }
+
   const toggleShortlist = () => {
     router.post(route('shortlist.toggle'), { target_id: profile.registration_id }, {
       preserveScroll: true,
@@ -512,7 +544,15 @@ export default function ProfileShow({
                 ) }]
               : []),
             ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
-            { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
+            ...(ev(biodata.occupation) ? [{ label: '', wide: true, node: (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#b4cbf2] bg-gradient-to-r from-[#e4edfd] to-white px-3.5 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#02359e] text-white"><Briefcase size={17} aria-hidden="true" /></span>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-semibold text-[#02359e]">{t('dashboard', 'profile_label_occupation')}</p>
+                  <p className="break-words text-[17px] font-extrabold leading-snug text-slate-900">{ev(biodata.occupation)}</p>
+                </div>
+              </div>
+            ) }] : []),
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
             { label: t('dashboard', 'profile_label_income'), value: incomeText },
@@ -914,6 +954,34 @@ export default function ProfileShow({
             {/* Phone actions — inline, right above the biodata category tabs */}
             {!isOwnProfile && (
               <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#b4cbf2] bg-white/95 p-1.5 shadow-lg shadow-primary-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
+            )}
+
+            {/* Interest: send → remind (up to 5 times) → ask them to contact / message directly */}
+            {!isOwnProfile && !isConnected && !interestReceived && (
+              <div className="rounded-2xl border border-[#b4cbf2] bg-white p-2.5">
+                {!sent ? (
+                  <button onClick={sendInterest} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-love-600 text-[14px] font-semibold text-white transition hover:bg-love-700 active:scale-[0.99]">
+                    <Heart size={17} aria-hidden="true" />{t('dashboard', 'interest_btn')}
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 text-[14px] font-semibold text-primary-800">
+                      <CheckCircle2 size={17} className="shrink-0 text-emerald-600" aria-hidden="true" />
+                      {t('dashboard', `interest_remind_s${Math.min(reminders, 5)}`)}
+                    </p>
+                    {reminders >= 5 && (
+                      <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{t('dashboard', 'interest_remind_feedback')}</p>
+                    )}
+                    <button
+                      onClick={remindInterest}
+                      disabled={reminding}
+                      className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary-700 bg-primary-50 text-[14px] font-semibold text-primary-800 transition hover:bg-primary-100 active:scale-[0.99] disabled:opacity-60"
+                    >
+                      <Bell size={16} aria-hidden="true" />{reminders === 0 ? t('dashboard', 'interest_remind_btn') : t('dashboard', 'interest_remind_again')}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}

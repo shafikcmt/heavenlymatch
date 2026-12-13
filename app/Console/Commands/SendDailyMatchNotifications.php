@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\Registration;
-use App\Models\UserNotification;
 use App\Notifications\HeavenlyMatchNotification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -44,13 +44,9 @@ class SendDailyMatchNotifications extends Command
 
         $this->info($dryRun ? '[DRY RUN] Counting eligible users…' : 'Sending daily match notifications…');
 
-        // Users who already got a daily_match notification in the last 20 hours
-        $alreadyNotified = DB::table('user_notifications')
-            ->where('type', 'daily_match')
-            ->where('created_at', '>=', now()->subHours(20))
-            ->pluck('user_id')
-            ->flip()
-            ->all();
+        // The in-app notification box no longer carries daily matches (they are shown
+        // as a banner on the Matches page). Only the email goes out, once per day.
+        $alreadyNotified = [];
 
         Registration::query()
             ->where('account_status', 'active')
@@ -60,7 +56,7 @@ class SendDailyMatchNotifications extends Command
                 $dryRun, $alreadyNotified, &$notified, &$skipped, &$failed
             ): void {
                 foreach ($users as $user) {
-                    if (isset($alreadyNotified[$user->registration_id])) {
+                    if (! Cache::add('daily_match_mail:' . $user->registration_id . ':' . now()->toDateString(), 1, now()->addHours(20))) {
                         $skipped++;
                         continue;
                     }
@@ -85,14 +81,6 @@ class SendDailyMatchNotifications extends Command
                             : trans('notifications.daily_match_title_generic', [], $lang);
 
                         $body = trans('notifications.daily_match_body', [], $lang);
-
-                        UserNotification::send(
-                            $user->registration_id,
-                            'daily_match',
-                            $title,
-                            $body,
-                            ['match_count' => $matchCount, 'link' => '/matches'],
-                        );
 
                         $user->notify(new HeavenlyMatchNotification(
                             subject: trans('notifications.email_subject_daily', [], $lang),

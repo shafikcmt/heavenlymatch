@@ -14,12 +14,15 @@ class ConnectionRequest extends Model
         'guardian_notified',
         'guardian_notified_at',
         'responded_at',
+        'reminder_count',
+        'last_reminded_at',
     ];
 
     protected $casts = [
         'guardian_notified'    => 'boolean',
         'guardian_notified_at' => 'datetime',
         'responded_at'         => 'datetime',
+        'last_reminded_at'     => 'datetime',
     ];
 
     public function sender(): \Illuminate\Database\Eloquent\Relations\BelongsTo

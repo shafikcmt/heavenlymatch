@@ -36,7 +36,7 @@ export default function ContactButton({
       const json = await res.json().catch(() => ({}))
       if (res.status === 402) {
         if (json.limit_reached) toast.error(t('dashboard', 'contact_limit_reached'))
-        router.visit(json.url ?? route('upgrade.plans'))
+        router.visit(json.url ?? route('upgrade.plans'))   // free members land on the coupon page, which explains the price
         return
       }
       if (!res.ok) throw new Error(json.message ?? 'Error')
