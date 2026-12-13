@@ -74,7 +74,7 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
             <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#02359e]' : 'text-slate-800'}`}>
               {levelName(r.level!)}
               {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}
-              {rs && <><span className="text-slate-300">/</span><span className={`text-[13px] font-bold ${bio ? 'text-emerald-700' : 'text-emerald-700'}`}>{rs}</span></>}
+              {rs && <span className="text-[13px] font-bold text-emerald-700">{!r.is_current && <span className="font-semibold text-slate-500">{lab('Result', 'ফলাফল')}: </span>}{rs}</span>}
             </p>
             <dl className="mt-1 space-y-0.5 text-[13.5px] leading-snug">
               {lines(r).map(([k, v]) => (

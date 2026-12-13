@@ -512,7 +512,15 @@ export default function ProfileShow({
                 ) }]
               : []),
             ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
-            { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
+            ...(ev(biodata.occupation) ? [{ label: '', wide: true, node: (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#b4cbf2] bg-gradient-to-r from-[#e4edfd] to-white px-3.5 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#02359e] text-white"><Briefcase size={17} aria-hidden="true" /></span>
+                <div className="min-w-0">
+                  <p className="text-[12px] font-semibold text-[#02359e]">{t('dashboard', 'profile_label_occupation')}</p>
+                  <p className="break-words text-[17px] font-extrabold leading-snug text-slate-900">{ev(biodata.occupation)}</p>
+                </div>
+              </div>
+            ) }] : []),
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
             { label: t('dashboard', 'profile_label_income'), value: incomeText },
