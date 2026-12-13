@@ -117,6 +117,10 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
         require_phone_verification:  settings['system.require_phone_verification'] ?? '1',
         enable_membership_payment:   settings['system.enable_membership_payment'] ?? '1',
       },
+      pricing: {
+        chat_pass_price:      settings['pricing.chat_pass_price'] || '100',
+        contact_single_price: settings['pricing.contact_single_price'] || '200',
+      },
     },
   })
 
@@ -382,6 +386,20 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               </label>
               <p className="mt-2 text-xs text-slate-400">{t('admin', 'enable_membership_payment_hint')}</p>
             </FormField>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+              {(['chat_pass_price', 'contact_single_price'] as const).map(k => (
+                <FormField key={k} label={t('admin', `settings_${k}`)}>
+                  <input
+                    type="number" min={1} inputMode="numeric"
+                    value={data.settings.pricing[k]}
+                    onChange={e => setData('settings', { ...data.settings, pricing: { ...data.settings.pricing, [k]: e.target.value } })}
+                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary-500"
+                  />
+                  <p className="mt-1 text-xs text-slate-400">{t('admin', `settings_${k}_hint`)}</p>
+                </FormField>
+              ))}
+            </div>
           </section>
           )}
 

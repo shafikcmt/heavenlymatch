@@ -72,6 +72,23 @@ class PaymentController extends Controller
         ]);
     }
 
+    // GET /upgrade/coupon/{kind}/{target}  — buy a ৳100 chat coupon or a ৳200 contact coupon
+    public function coupon(string $kind, string $target): Response
+    {
+        abort_unless(in_array($kind, ['chat', 'contact'], true), 404);
+        $profile = \App\Models\Registration::where('registration_id', $target)->firstOrFail(['registration_id', 'name']);
+        $price   = $kind === 'chat' ? \App\Services\CouponService::chatPrice() : \App\Services\CouponService::contactPrice();
+
+        return Inertia::render('Upgrade/Coupon', [
+            'kind'     => $kind,
+            'price'    => $price,
+            'target'   => ['id' => $profile->registration_id, 'name' => $profile->name],
+            'gateways' => PaymentGateway::where('is_active', true)->orderBy('sort_order')
+                ->get(['id', 'name', 'slug', 'type', 'merchant_id', 'instructions']),
+            'paymentsEnabled' => SystemSetting::bool('system.enable_membership_payment', true),
+        ]);
+    }
+
     // POST /upgrade/checkout
     public function checkout(Request $request): RedirectResponse
     {
@@ -81,8 +98,10 @@ class PaymentController extends Controller
         }
 
         $validated = $request->validate([
-            'plan_id'    => ['required_without:pack_id', 'nullable', 'integer', 'exists:membership_plans,id'],
-            'pack_id'    => ['required_without:plan_id', 'nullable', 'integer', 'exists:contact_packs,id'],
+            'plan_id'    => ['required_without_all:pack_id,coupon', 'nullable', 'integer', 'exists:membership_plans,id'],
+            'pack_id'    => ['required_without_all:plan_id,coupon', 'nullable', 'integer', 'exists:contact_packs,id'],
+            'coupon'     => ['nullable', 'in:chat,contact'],
+            'target_id'  => ['required_if:coupon,chat', 'nullable', 'string', 'exists:registrations,registration_id'],
             'gateway_id' => ['required', 'integer', 'exists:payment_gateways,id'],
         ]);
 
@@ -100,6 +119,32 @@ class PaymentController extends Controller
         }
 
         $gateway = PaymentGateway::findOrFail($validated['gateway_id']);
+
+        // ৳100 chat coupon (one person) / ৳200 contact coupon (one profile) for free members.
+        if (! empty($validated['coupon'])) {
+            $isChat = $validated['coupon'] === 'chat';
+            $price  = $isChat ? \App\Services\CouponService::chatPrice() : \App\Services\CouponService::contactPrice();
+            $name   = $isChat ? __('pricing.coupon_chat_name') : __('pricing.coupon_contact_name');
+
+            $txn = PaymentTransaction::create([
+                'registration_id'    => $user->registration_id,
+                'coupon_kind'        => $validated['coupon'],
+                'chat_target_id'     => $isChat ? $validated['target_id'] : null,
+                'payment_gateway_id' => $gateway->id,
+                'transaction_no'     => 'HMT' . date('YmdHis') . strtoupper(Str::random(4)),
+                'plan_name'          => $name . ($isChat ? ' — ' . $validated['target_id'] : ''),
+                'gateway_name'       => $gateway->name,
+                'duration_months'    => 0,
+                'amount'             => $price,
+                'currency'           => 'BDT',
+                'status'             => 'pending',
+                'customer_name'      => $user->name,
+                'customer_email'     => $user->email,
+                'customer_phone'     => $user->mobile_number,
+            ]);
+
+            return redirect()->route('upgrade.manual', $txn->transaction_no);
+        }
 
         // Pay-per-profile contact pack (no membership time period).
         if (! empty($validated['pack_id'])) {

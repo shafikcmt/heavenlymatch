@@ -15,6 +15,8 @@ class PaymentTransaction extends Model
         'registration_id',
         'membership_plan_id',
         'contact_pack_id',
+        'coupon_kind',
+        'chat_target_id',
         'payment_gateway_id',
         'transaction_no',
         'external_transaction_id',
