@@ -213,6 +213,7 @@ return [
     'ranked_by_compatibility'    => 'Ranked by compatibility score',
 
     // ── Mobile UI additions ───────────────────────────────────────────────────
+    'daily_matches_banner'    => ':n new matches for you today',
     'members_match_pref'      => 'Members match your preferences',
     'members_you_shortlisted' => 'Members you have shortlisted',
     'chat_now'                => 'Chat Now',
@@ -534,4 +535,15 @@ return [
     'cr_status_rejected' => 'Declined',
     'cr_profession' => 'Profession',
     'cr_age' => 'Age',
+    'interest_remind_btn'        => 'Send interest reminder',
+    'interest_remind_again'      => 'Remind again',
+    'interest_remind_s0'         => 'Interest sent',
+    'interest_remind_s1'         => 'Reminder sent once',
+    'interest_remind_s2'         => 'Reminder sent a second time',
+    'interest_remind_s3'         => 'Reminder sent a third time',
+    'interest_remind_s4'         => 'Reminder sent a fourth time',
+    'interest_remind_s5'         => 'Reminder sent a fifth time',
+    'interest_remind_limit'      => 'Please contact them directly or send them a message.',
+    'interest_remind_wait'       => 'You can send the next reminder after 24 hours. Please wait a little.',
+    'interest_remind_feedback'   => 'Please contact the profile directly or send a direct message.',
 ];

@@ -159,6 +159,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/interests/received',        [InterestController::class, 'received'])->name('interests.received');
         Route::get('/interests/sent',            [InterestController::class, 'sent'])->name('interests.sent');
         Route::post('/interests',                [InterestController::class, 'store'])->name('interests.store');
+        Route::post('/interests/remind',         [InterestController::class, 'remind'])->name('interests.remind');
         Route::post('/interests/{id}/respond',   [InterestController::class, 'respond'])->name('interests.respond');
         Route::delete('/interests/{id}',         [InterestController::class, 'withdraw'])->name('interests.withdraw');
 

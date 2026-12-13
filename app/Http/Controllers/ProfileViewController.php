@@ -53,6 +53,8 @@ class ProfileViewController extends Controller
 
         // ── Social state ──────────────────────────────────────────────────────
         $interestSent      = false;
+        $interestReminders = 0;
+        $interestCooldown  = null;
         $interestReceived  = false;
         $isConnected       = false;
         $isShortlisted     = false;
@@ -60,8 +62,14 @@ class ProfileViewController extends Controller
         $conversationId    = null;
 
         if ($viewerId) {
-            $interestSent = ConnectionRequest::where('sender_id', $viewerId)
-                ->where('receiver_id', $registrationId)->exists();
+            $myInterest = ConnectionRequest::where('sender_id', $viewerId)
+                ->where('receiver_id', $registrationId)->first(['status', 'reminder_count', 'last_reminded_at']);
+            $interestSent = $myInterest !== null;
+            if ($myInterest) {
+                $interestReminders = (int) $myInterest->reminder_count;
+                $cd = $myInterest->last_reminded_at?->copy()->addHours(\App\Http\Controllers\Dashboard\InterestController::REMINDER_COOLDOWN_HOURS);
+                $interestCooldown = ($cd && $cd->isFuture()) ? $cd->toIso8601String() : null;
+            }
 
             $interestReceived = ConnectionRequest::where('sender_id', $registrationId)
                 ->where('receiver_id', $viewerId)->pending()->exists();
@@ -157,6 +165,8 @@ class ProfileViewController extends Controller
             ),
             'photos'             => $photos,
             'interestSent'       => $interestSent,
+            'interestReminders'  => $interestReminders,
+            'interestCooldown'   => $interestCooldown,
             'interestReceived'   => $interestReceived,
             'isConnected'        => $isConnected,
             'conversationId'     => $conversationId,

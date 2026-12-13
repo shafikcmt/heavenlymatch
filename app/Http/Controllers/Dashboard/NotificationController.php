@@ -19,10 +19,12 @@ class NotificationController extends Controller
         $regId = $user->registration_id;
 
         $notifications = UserNotification::where('user_id', $regId)
+            ->where('type', '!=', 'daily_match')
             ->latest()
             ->paginate(30);
 
         $unreadCount = UserNotification::where('user_id', $regId)
+            ->where('type', '!=', 'daily_match')
             ->whereNull('read_at')
             ->count();
 

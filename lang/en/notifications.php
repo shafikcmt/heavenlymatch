@@ -119,4 +119,6 @@ return [
     'contact_rejected_body' => ':name is not accepting contact requests right now. You can browse other profiles.',
     'contact_warning_title' => 'A special note about contact requests',
     'contact_warning_body' => 'You have declined many (:n) contact requests. On behalf of HeavenlyMatch we kindly ask you to be sincere about contact, and to decline only those you are genuinely not interested in.',
+    'interest_reminder_title'   => ':name reminded you of their interest',
+    'interest_reminder_body'    => ':name is waiting for your answer. Please look at the interest and respond.',
 ];
