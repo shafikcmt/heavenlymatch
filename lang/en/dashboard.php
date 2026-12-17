@@ -556,4 +556,9 @@ return [
     'coupon_continue'            => 'Continue to payment',
     'coupon_or_plans'            => 'Or see membership plans',
     'coupon_payments_off'        => 'Payments are currently switched off.',
+    'referral_title' => 'Earn with referrals',
+    'referral_desc' => 'Get friends and family to become members. When someone takes a membership with your referral code you earn a fixed amount; the member ID and your code serve as proof.',
+    'referral_code' => 'Referral code',
+    'referral_copy' => 'Copy link',
+    'referral_copied' => 'Copied',
 ];

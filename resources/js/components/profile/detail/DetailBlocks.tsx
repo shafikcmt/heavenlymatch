@@ -93,7 +93,7 @@ export function DetailSection({
                   className={cn(
                     'break-words text-[15px] text-slate-900',
                     long
-                      ? 'mt-1 whitespace-pre-wrap font-normal leading-relaxed text-slate-700'
+                      ? 'mt-1 whitespace-pre-wrap font-semibold leading-relaxed text-slate-900'
                       : 'min-w-0 flex-1 text-left font-semibold',
                   )}
                 >

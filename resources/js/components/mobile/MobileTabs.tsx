@@ -45,7 +45,7 @@ export function MobileTabs({ tabs, activeKey }: Props) {
             aria-selected={active}
             ref={active ? (el: HTMLAnchorElement | null) => { activeRef.current = el } : undefined}
             className={cn(
-              'flex-none whitespace-nowrap px-4 py-3 text-[11px] font-bold uppercase tracking-wider transition-colors',
+              'flex-none whitespace-nowrap px-4 py-3.5 text-[15px] font-bold tracking-normal transition-colors',
               active
                 ? 'border-b-2 border-white text-[#FFFFFF]'
                 : 'text-[#FFFFFF]',

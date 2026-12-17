@@ -5,6 +5,33 @@ import { useTranslation } from '@/lib/i18n'
 import { CountUp } from '@/components/ui/CountUp'
 import { BentoWidget } from './BentoWidget'
 import type { Membership } from './types'
+import { usePage } from '@inertiajs/react'
+import { Gift, Copy, Check } from 'lucide-react'
+import { useState } from 'react'
+
+function ReferralPromo() {
+  const { t } = useTranslation()
+  const { auth } = usePage<any>().props
+  const code: string = auth?.user?.registration_id ?? ''
+  const [copied, setCopied] = useState(false)
+  if (!code) return null
+  const link = `${window.location.origin}/register?ref=${code}`
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* ignore */ }
+  }
+  return (
+    <div className="mt-3 overflow-hidden rounded-xl bg-gradient-to-br from-primary-700 to-love-600 p-3.5 text-white">
+      <p className="flex items-center gap-1.5 text-[15px] font-extrabold"><Gift size={16} /> {t('dashboard', 'referral_title')}</p>
+      <p className="mt-1 text-[12.5px] leading-snug text-white/90">{t('dashboard', 'referral_desc')}</p>
+      <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-white/15 px-3 py-1.5">
+        <span className="text-[12px]">{t('dashboard', 'referral_code')}: <b className="tracking-wide">{code}</b></span>
+        <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11.5px] font-bold text-primary-700">
+          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? t('dashboard', 'referral_copied') : t('dashboard', 'referral_copy')}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 function daysLeft(iso: string | null): number | null {
   if (!iso) return null
@@ -49,42 +76,31 @@ export function MembershipWidget({
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700">{t('dashboard', 'bento_prem_active')}</span>
             </div>
 
-            {/* Time left */}
-            <div className="mt-3 rounded-xl bg-amber-50/70 p-3">
-              <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5">
-                <p className="whitespace-nowrap text-2xl font-extrabold leading-none text-amber-700">
-                  <CountUp value={dleft ?? 0} /> <span className="text-xs font-semibold">{t('dashboard', 'bento_prem_days_left')}</span>
+            {/* Days left + contacts left — one box, divider between */}
+            <div className="mt-3 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <p className="whitespace-nowrap text-[13px] font-semibold text-slate-600">
+                  <span className="text-xl font-extrabold text-amber-700"><CountUp value={dleft ?? 0} /></span>{' '}
+                  {t('dashboard', 'bento_prem_days_left')}
                 </p>
-                {total && <p className="text-[11px] font-medium text-slate-500">{t('dashboard', 'bento_prem_of_total').replace(':n', String(total))}</p>}
+                {membership.expires_at && <p className="text-right text-[11px] text-slate-500">{t('dashboard', 'bento_prem_valid_till').replace(':d', fmtDate(membership.expires_at))}</p>}
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-amber-100">
-                <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500" style={{ width: `${100 - elapsedPct}%` }} />
-              </div>
-              {membership.expires_at && <p className="mt-1.5 text-[11px] text-slate-500">{t('dashboard', 'bento_prem_valid_till').replace(':d', fmtDate(membership.expires_at))}</p>}
-            </div>
-
-            {/* Contact views left */}
-            {c && (
-              <div className="mt-2.5 rounded-xl bg-emerald-50/70 p-3">
-                <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5">
+              {c && (
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
                   {c.unlimited ? (
-                    <p className="text-sm font-bold text-emerald-700">{t('dashboard', 'bento_prem_contacts_unlimited')}</p>
+                    <p className="text-[13px] font-bold text-primary-700">{t('dashboard', 'bento_prem_contacts_unlimited')}</p>
                   ) : (
-                    <p className="whitespace-nowrap text-2xl font-extrabold leading-none text-emerald-700">
-                      <CountUp value={c.remaining ?? 0} /> <span className="text-xs font-semibold">{t('dashboard', 'bento_prem_contacts_left')}</span>
+                    <p className="whitespace-nowrap text-[13px] font-semibold text-slate-600">
+                      <span className="text-xl font-extrabold text-primary-700"><CountUp value={c.remaining ?? 0} /></span>{' '}
+                      {t('dashboard', 'bento_prem_contacts_left')}
                     </p>
                   )}
-                  {!c.unlimited && <p className="text-[11px] font-medium text-slate-500">{t('dashboard', 'bento_prem_contacts_of').replace(':used', String(c.used)).replace(':limit', String(c.limit))}</p>}
+                  {!c.unlimited && <p className="text-right text-[11px] text-slate-500">{t('dashboard', 'bento_prem_contacts_of').replace(':used', String(c.used)).replace(':limit', String(c.limit))}</p>}
                 </div>
-                {!c.unlimited && (
-                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100">
-                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${contactPct}%` }} />
-                  </div>
-                )}
-                {(c.credits ?? 0) > 0 && (
-                  <p className="mt-1.5 text-[11px] font-semibold text-emerald-700">{t('dashboard', 'contact_credits_left').replace(':n', String(c.credits))}</p>
-                )}
-              </div>
+              )}
+            </div>
+            {(c?.credits ?? 0) > 0 && (
+              <p className="mt-1.5 text-[11px] font-semibold text-primary-700">{t('dashboard', 'contact_credits_left').replace(':n', String(c!.credits))}</p>
             )}
           </>
         ) : (
@@ -94,9 +110,12 @@ export function MembershipWidget({
           </div>
         )}
 
+        <ReferralPromo />
+        <div className="mt-auto" />
+
         <Link
           href={route('upgrade.plans')}
-          className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 pt-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-amber-600 hover:to-orange-600 mt-4"
+          className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:from-amber-600 hover:to-orange-600 mt-3"
         >
           {active ? t('dashboard', 'bento_membership_manage') : t('dashboard', 'bento_membership_upgrade')}
           <ArrowUpRight size={15} />

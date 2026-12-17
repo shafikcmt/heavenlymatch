@@ -755,6 +755,8 @@ return [
     'x_ph_result' => 'যেমন: ৫.০০, প্রথম বিভাগ',
     'sib_note_ph' => 'উদাহরণ: তার দুই ছেলে ও এক মেয়ে আছে',
     'x_note_optional' => 'নোট (ঐচ্ছিক)',
+    'sib_husband_profession' => 'স্বামীর পেশা',
+    'sib_children_count' => 'ছেলেমেয়ে কয়জন',
     'x_remove' => 'সরান',
     'x_position' => 'ক্রম',
     'x_marital_status' => 'বৈবাহিক অবস্থা',
