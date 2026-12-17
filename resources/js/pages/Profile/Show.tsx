@@ -7,6 +7,7 @@ import { eduText, toBnDigits } from '@/lib/eduOptions'
 import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
 import { useToast } from '@/components/ui/Toast'
+import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { ProfileTypeBanner } from '@/components/profile/ProfileTypeBanner'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
@@ -321,8 +322,7 @@ export default function ProfileShow({
   const fav = useFavorite(profile.registration_id)
   const [shortlisted, setShortlisted]           = useState(isShortlisted)
   const [sent, setSent]                         = useState(interestSent)
-  const [reminders, setReminders]               = useState(interestReminders)
-  const [cooldownUntil, setCooldownUntil]       = useState<string | null>(interestCooldown)
+  const rem = useInterestReminder(profile.registration_id, interestReminders, interestCooldown)
   const [reminding, setReminding]               = useState(false)
   const [reportOpen, setReportOpen]             = useState(false)
   const [reportSubmitting, setReportSubmitting] = useState(false)
@@ -437,33 +437,6 @@ export default function ProfileShow({
     })
   }
 
-  const remindInterest = async () => {
-    if (reminding) return
-    if (reminders >= 5) { toast.info(t('dashboard', 'interest_remind_limit')); return }
-    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) { toast.info(t('dashboard', 'interest_remind_wait')); return }
-    setReminding(true)
-    try {
-      const xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
-      const res = await fetch(route('interests.remind'), {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf, 'X-Requested-With': 'XMLHttpRequest' },
-        body: JSON.stringify({ receiver_id: profile.registration_id }),
-      })
-      const d = await res.json().catch(() => ({}))
-      if (res.ok) {
-        setReminders(d.count ?? reminders + 1)
-        setCooldownUntil(d.cooldown_until ?? null)
-        toast.success(t('dashboard', `interest_remind_s${Math.min(d.count ?? reminders + 1, 5)}`))
-      } else {
-        if (typeof d.count === 'number') setReminders(d.count)
-        if (d.cooldown_until) setCooldownUntil(d.cooldown_until)
-        toast.info(d.message ?? t('common', 'error'))
-      }
-    } finally {
-      setReminding(false)
-    }
-  }
-
   const toggleShortlist = () => {
     router.post(route('shortlist.toggle'), { target_id: profile.registration_id }, {
       preserveScroll: true,
@@ -520,6 +493,7 @@ export default function ProfileShow({
         {
           id: 'education', icon: GraduationCap, title: t('dashboard', 'profile_section_education'),
           items: [
+            { sub: true, label: t('dashboard', 'profile_sub_education') } as DetailItem,
             // The table below already tells the story; keep these two only for legacy data without records.
             ...(eduRecords.some(r => r.level) ? [] : [
               { label: t('biodata', 'education_system'), value: eduSystemLabel },
@@ -544,15 +518,8 @@ export default function ProfileShow({
                 ) }]
               : []),
             ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
-            ...(ev(biodata.occupation) ? [{ label: '', wide: true, node: (
-              <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#b4cbf2] bg-gradient-to-r from-[#e4edfd] to-white px-3.5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#02359e] text-white"><Briefcase size={17} aria-hidden="true" /></span>
-                <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-[#02359e]">{t('dashboard', 'profile_label_occupation')}</p>
-                  <p className="break-words text-[17px] font-extrabold leading-snug text-slate-900">{ev(biodata.occupation)}</p>
-                </div>
-              </div>
-            ) }] : []),
+            { sub: true, label: t('dashboard', 'profile_sub_occupation') } as DetailItem,
+            { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
             { label: t('biodata', 'workplace_type'), value: ev(biodata.workplace_type) },
             { label: t('dashboard', 'profile_label_income'), value: incomeText },
@@ -583,6 +550,7 @@ export default function ProfileShow({
         {
           id: 'religion', icon: BookOpen, title: t('dashboard', 'profile_section_religion'),
           items: [
+            { sub: true, label: t('dashboard', 'profile_sub_religion') } as DetailItem,
             { label: t('dashboard', 'profile_label_religion'), value: ev(biodata.religion) },
             { label: t('dashboard', 'profile_label_sect'), value: ev(biodata.sect) },
             { label: t('biodata', 'fiqh'), value: ev(biodata.fiqh) },
@@ -615,6 +583,7 @@ export default function ProfileShow({
             { label: t('biodata', 'purdah_details'), value: biodata.purdah_details, prose: true },
             { label: t('biodata', 'beliefs_on_mazar'), value: biodata.beliefs_on_mazar, prose: true },
             ] : []),
+            { sub: true, label: t('dashboard', 'profile_sub_lifestyle') } as DetailItem,
             { label: t('biodata', 'diet'), value: ev(biodata.diet) },
             { label: t('biodata', 'smoking'), value: ev(biodata.smoking) },
             { label: t('biodata', 'hobbies'), value: biodata.hobbies, wide: true, node: <LabeledNotes value={biodata.hobbies} /> },
@@ -624,6 +593,7 @@ export default function ProfileShow({
         {
           id: 'marriage', icon: HeartHandshake, title: t('dashboard', 'profile_section_marriage'),
           items: [
+            { sub: true, label: t('dashboard', 'profile_sub_marriage') } as DetailItem,
             { label: t('biodata', 'marriage_thoughts'), value: biodata.marriage_thoughts, prose: true },
             { label: t('biodata', 'marriage_timeline'), value: ev(biodata.marriage_timeline) },
             { label: t('biodata', 'guardian_agree'), value: yes(biodata.guardian_agree) },
@@ -674,6 +644,7 @@ export default function ProfileShow({
                   { label: t('biodata', 'first_wife_knows'), value: yes(biodata.first_wife_knows) },
                 ]
               : []),
+            { sub: true, label: t('dashboard', 'profile_sub_expectation') } as DetailItem,
             { label: t('dashboard', 'profile_label_age_range'), value: ageRange },
             { label: t('biodata', 'partner_height_range'), value: heightRange(biodata.partner_height_cm_min, biodata.partner_height_cm_max) },
             { label: t('biodata', 'partner_complexion'), value: biodata.partner_complexion ? biodata.partner_complexion.split(',').map(x => ev(x.trim())).filter(Boolean).join(', ') : null },
@@ -956,30 +927,21 @@ export default function ProfileShow({
               <div className="sticky bottom-[4.75rem] z-30 animate-sheet-up rounded-2xl border border-[#b4cbf2] bg-white/95 p-1.5 shadow-lg shadow-primary-900/10 backdrop-blur lg:hidden">{renderActions('bar')}</div>
             )}
 
-            {/* Interest: send → remind (up to 5 times) → ask them to contact / message directly */}
+            {/* Interest: one button — "Send interest" turns into "Remind (1st time) … (5th time)" */}
             {!isOwnProfile && !isConnected && !interestReceived && (
-              <div className="rounded-2xl border border-[#b4cbf2] bg-white p-2.5">
+              <div className="space-y-2">
                 {!sent ? (
                   <button onClick={sendInterest} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-love-600 text-[14px] font-semibold text-white transition hover:bg-love-700 active:scale-[0.99]">
                     <Heart size={17} aria-hidden="true" />{t('dashboard', 'interest_btn')}
                   </button>
                 ) : (
-                  <div className="space-y-2">
-                    <p className="flex items-center gap-2 text-[14px] font-semibold text-primary-800">
-                      <CheckCircle2 size={17} className="shrink-0 text-emerald-600" aria-hidden="true" />
-                      {t('dashboard', `interest_remind_s${Math.min(reminders, 5)}`)}
-                    </p>
-                    {reminders >= 5 && (
-                      <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{t('dashboard', 'interest_remind_feedback')}</p>
-                    )}
-                    <button
-                      onClick={remindInterest}
-                      disabled={reminding}
-                      className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-primary-700 bg-primary-50 text-[14px] font-semibold text-primary-800 transition hover:bg-primary-100 active:scale-[0.99] disabled:opacity-60"
-                    >
-                      <Bell size={16} aria-hidden="true" />{reminders === 0 ? t('dashboard', 'interest_remind_btn') : t('dashboard', 'interest_remind_again')}
-                    </button>
-                  </div>
+                  <button onClick={rem.remind} disabled={rem.busy}
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-[14px] font-semibold text-white transition hover:bg-amber-600 active:scale-[0.99] disabled:opacity-60">
+                    <Heart size={17} aria-hidden="true" />{rem.label}
+                  </button>
+                )}
+                {sent && rem.limitReached && (
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{t('dashboard', 'interest_remind_feedback')}</p>
                 )}
               </div>
             )}

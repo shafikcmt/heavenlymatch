@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
@@ -14,6 +15,7 @@ interface Props {
   profile: ProfileCardType
   isShortlisted?: boolean
   interestSent?: boolean
+  interestReminders?: number
   className?: string
 }
 
@@ -97,7 +99,7 @@ function CompletionGuard({ nextStepUrl, onClose }: { nextStepUrl: string; onClos
   )
 }
 
-export function ProfileCard({ profile, isShortlisted = false, interestSent = false, className }: Props) {
+export function ProfileCard({ profile, isShortlisted = false, interestSent = false, interestReminders = 0, className }: Props) {
   const { completion } = usePage<PageProps>().props
   const { t } = useTranslation()
 
@@ -108,6 +110,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
   const [showGuard, setShowGuard]         = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy]   = useState(false)
+  const rem = useInterestReminder(profile.registration_id, interestReminders)
 
   const isActive = profile.last_active_at
     ? Date.now() - new Date(profile.last_active_at).getTime() < 3_600_000
@@ -130,7 +133,8 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
   }
 
   const handleInterest = () => {
-    if (interested || interestBusy) return
+    if (interested) { rem.remind(); return }
+    if (interestBusy) return
     if (!completion?.can_send_interest) {
       setShowGuard(true)
       return
@@ -336,17 +340,17 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
 
             <button
               onClick={handleInterest}
-              disabled={interested || interestBusy}
+              disabled={interestBusy || rem.busy}
               aria-label={t('dashboard', 'interest_btn')}
               className={cn(
                 'flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-70 motion-reduce:active:scale-100',
                 interested
-                  ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                  ? 'bg-amber-500 text-white hover:bg-amber-600'
                   : 'bg-primary-600 text-white hover:bg-primary-700',
               )}
             >
-              <Heart size={12} className={cn(interested && 'fill-emerald-500', justSent && 'animate-heart-pulse')} />
-              {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
+              <Heart size={12} className={cn(justSent && 'animate-heart-pulse')} />
+              {interested ? rem.label : t('dashboard', 'interest_btn')}
             </button>
 
             <Link

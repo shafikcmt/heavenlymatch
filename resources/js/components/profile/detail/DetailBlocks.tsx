@@ -11,13 +11,27 @@ export interface DetailItem {
   prose?: boolean
   /** Custom content instead of plain text (chips, lists). */
   node?: ReactNode
+  /** Small group heading (e.g. Education | Occupation). Only shown when 2+ groups have content. */
+  sub?: boolean
 }
 
 const hasValue = (i: DetailItem) =>
-  i.node != null || (i.value != null && String(i.value).trim() !== '')
+  i.sub || i.node != null || (i.value != null && String(i.value).trim() !== '')
 
 /** True when at least one item would render — lets callers hide empty sections. */
-export const anyContent = (items: DetailItem[]) => items.some(hasValue)
+export const anyContent = (items: DetailItem[]) => items.some(i => !i.sub && hasValue(i))
+
+/** Keep group headings only when at least two groups actually have content. */
+function pruneSubs(items: DetailItem[]): DetailItem[] {
+  const groups: DetailItem[][] = []
+  let cur: DetailItem[] | null = null
+  for (const it of items) {
+    if (it.sub) { cur = [it]; groups.push(cur) } else if (cur) cur.push(it); else groups.push((cur = [it]))
+  }
+  const filled = groups.filter(g => g.some(i => !i.sub && hasValue(i)))
+  if (filled.length < 2) return items.filter(i => !i.sub)
+  return filled.flat()
+}
 
 /**
  * A profile section: icon + title header, then a two-column grid of
@@ -39,7 +53,7 @@ export function DetailSection({
   children?: ReactNode
   className?: string
 }) {
-  const visible = items.filter(hasValue)
+  const visible = pruneSubs(items.filter(hasValue))
   if (visible.length === 0 && !children) return null
 
   return (
@@ -63,6 +77,14 @@ export function DetailSection({
           {visible.map((item, i) => {
             // Short answers sit beside their question; long/free-text answers go
             // underneath it, full width.
+            if (item.sub) {
+              return (
+                <div key={`sub-${i}`} className="mb-0.5 mt-3 flex items-center gap-2 first:mt-0 sm:col-span-2">
+                  <span className="rounded-full bg-[#e4edfd] px-3 py-0.5 text-[12.5px] font-bold text-[#02359e]">{item.label}</span>
+                  <span className="h-px flex-1 bg-[#d3e1f8]" />
+                </div>
+              )
+            }
             const text = item.node == null ? String(item.value ?? '') : ''
             const long = !!item.prose || !!item.wide || (item.node == null && (text.length > 36 || text.includes('\n')))
             return (
