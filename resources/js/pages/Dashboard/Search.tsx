@@ -85,6 +85,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   index={i + 1}
                   pageFrom={results.from ?? 1}
                   interestSent={profile.interest_sent ?? false}
+                  interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
                 />
@@ -99,6 +100,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   profile={profile}
                   className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
+                  interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
                 />

@@ -57,12 +57,10 @@ class MatchController extends Controller
         )->take($limit)->values();
 
         $candidateIds = $matches->map(fn($item) => $item['biodata']->registration_id)->all();
-        $sentInterestIds = array_flip(
-            ConnectionRequest::where('sender_id', $user->registration_id)
+        $sentInterestIds = ConnectionRequest::where('sender_id', $user->registration_id)
                 ->whereIn('receiver_id', $candidateIds)
-                ->pluck('receiver_id')
-                ->all()
-        );
+                ->pluck('reminder_count', 'receiver_id')
+                ->all();
         $shortlistedIds = array_flip(
             DB::table('shortlists')
                 ->where('user_id', $user->registration_id)
@@ -117,6 +115,7 @@ class MatchController extends Controller
                 'match_score'           => $item['total_score'],
                 'score_breakdown'       => $item['score_breakdown'],
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
+                'interest_reminders'    => (int) ($sentInterestIds[$candidate->registration_id] ?? 0),
                 'is_shortlisted'        => isset($shortlistedIds[$candidate->registration_id]),
                 'is_viewed_by_me'       => isset($viewedIds[$candidate->registration_id]),
             ];

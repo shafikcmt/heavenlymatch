@@ -4,9 +4,10 @@ import { toBnDigits } from '@/lib/eduOptions'
 
 export interface SiblingView {
   position?: string; marital_status?: string; education?: string; profession?: string; note?: string
+  spouse_profession?: string; children_count?: number | string
 }
 
-const has = (s: SiblingView) => !!(s.position || s.marital_status || s.education || s.profession || s.note)
+const has = (s: SiblingView) => !!(s.position || s.marital_status || s.education || s.profession || s.note || s.spouse_profession || s.children_count)
 
 /** Brothers / sisters as modern cards: "Elder brother · Unmarried", then Education / Profession / Note. */
 export default function SiblingCards({ brothers, sisters, brotherCount, sisterCount, variant = 'plain' }: {
@@ -47,6 +48,9 @@ export default function SiblingCards({ brothers, sisters, brotherCount, sisterCo
             const lines: Array<[string, string]> = ([
               [lab('Education', 'শিক্ষা'), s.education ?? ''],
               [lab('Profession', 'পেশা'), s.profession ?? ''],
+              ...(male ? [] : [[lab("Husband's profession", 'স্বামীর পেশা'), s.spouse_profession ?? '']] as Array<[string, string]>),
+              [lab('Children', 'ছেলেমেয়ে'), s.children_count !== undefined && s.children_count !== null && s.children_count !== '' && m && s.marital_status === 'married'
+                ? (bn ? `${toBnDigits(Number(s.children_count))} জন` : String(s.children_count)) : ''],
               [lab('Note', 'নোট'), s.note ?? ''],
             ] as Array<[string, string]>).filter(([, v]) => v)
             return (

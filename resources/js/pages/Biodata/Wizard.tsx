@@ -63,6 +63,8 @@ interface SiblingDetail {
   profession?: string
   location?: string
   note?: string
+  spouse_profession?: string
+  children_count?: string
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -310,6 +312,8 @@ function normaliseSibling(raw: unknown): SiblingDetail {
     profession: (o.profession as string) ?? '',
     location: (o.location as string) ?? '',
     note: (o.note as string) ?? '',
+    spouse_profession: (o.spouse_profession as string) ?? '',
+    children_count: o.children_count === null || o.children_count === undefined ? '' : String(o.children_count),
   }
 }
 
@@ -630,8 +634,16 @@ function SiblingDetailCard({ sibling, index, genderLabel, onChange, onRemove }: 
         searchPlaceholder={t('biodata', 'occupation_type_ph')}
         options={localizeOptions(OCCUPATION_OPTIONS, locale)} placeholder={t('biodata', 'wz_ph_select')} />
 
-      <Input label={t('biodata', 'x_note_optional')} value={sibling.note ?? ''}
-        onChange={e => upd('note', e.target.value)} placeholder={t('biodata', 'wz_ph_short_note')} helperText={t('biodata', 'sib_note_ph')} />
+      {sibling.marital_status === 'married' && (
+        <>
+          {genderLabel === 'Sister' && (
+            <Input label={t('biodata', 'sib_husband_profession')} value={sibling.spouse_profession ?? ''}
+              onChange={e => upd('spouse_profession', e.target.value)} />
+          )}
+          <Input label={t('biodata', 'sib_children_count')} type="number" inputMode="numeric" min={0} max={20}
+            value={sibling.children_count ?? ''} onChange={e => upd('children_count', e.target.value)} />
+        </>
+      )}
     </div>
   )
 }
@@ -1035,8 +1047,8 @@ function BiodataReview({ data, user, onEdit }: {
     return humanise(level)
   }
 
-  const brothers = (data.brothers_details ?? []).filter(s => s.position || s.profession || s.education || s.location || s.marital_status || s.note)
-  const sisters  = (data.sisters_details ?? []).filter(s => s.position || s.profession || s.education || s.location || s.marital_status || s.note)
+  const brothers = (data.brothers_details ?? []).filter(s => s.position || s.profession || s.education || s.location || s.marital_status || s.note || s.spouse_profession || s.children_count)
+  const sisters  = (data.sisters_details ?? []).filter(s => s.position || s.profession || s.education || s.location || s.marital_status || s.note || s.spouse_profession || s.children_count)
 
   const partnerDistricts = Array.isArray(data.partner_districts) ? data.partner_districts.filter(Boolean) : []
 

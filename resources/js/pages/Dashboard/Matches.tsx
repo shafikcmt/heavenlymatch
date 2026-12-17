@@ -106,6 +106,7 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
                     index={i + 1}
                     pageFrom={1}
                     interestSent={profile.interest_sent ?? false}
+                  interestReminders={profile.interest_reminders ?? 0}
                     isShortlisted={profile.is_shortlisted ?? false}
                   />
                 ))}
@@ -120,6 +121,7 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
                   profile={profile}
                   className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
+                  interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
                 />
               ))}

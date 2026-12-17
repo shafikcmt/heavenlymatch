@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
@@ -30,6 +31,7 @@ interface Props {
   pageFrom?: number
   isShortlisted?: boolean
   interestSent?: boolean
+  interestReminders?: number
   isNew?: boolean
   className?: string
 }
@@ -77,6 +79,7 @@ export function MobileProfileCard({
   pageFrom = 1,
   isShortlisted = false,
   interestSent = false,
+  interestReminders = 0,
   isNew = false,
   className,
 }: Props) {
@@ -90,6 +93,7 @@ export function MobileProfileCard({
   const [showGuard, setShowGuard]         = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy]   = useState(false)
+  const rem = useInterestReminder(profile.registration_id, interestReminders)
 
   // "Online now" when the profile was active within the last hour (mirrors the
   // desktop ProfileCard rule).
@@ -120,7 +124,8 @@ export function MobileProfileCard({
   const handleInterest = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    if (interested || interestBusy) return
+    if (interested) { rem.remind(); return }
+    if (interestBusy) return
     if (!completion?.can_send_interest) {
       setShowGuard(true)
       return
@@ -254,17 +259,17 @@ export function MobileProfileCard({
         <div className="mt-3 flex items-center gap-2">
           <button
             onClick={handleInterest}
-            disabled={interested || interestBusy}
+            disabled={interestBusy || rem.busy}
             className={cn(
               'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100',
               interested
-                ? 'bg-primary-50 text-primary-700'
+                ? 'bg-amber-500 text-white hover:bg-amber-600'
                 : 'bg-love-600 text-white hover:bg-love-700',
             )}
           >
-            {interested ? <CheckCircle2 size={16} aria-hidden="true" /> : <Heart size={16} aria-hidden="true" />}
+            <Heart size={16} aria-hidden="true" />
             <span className="truncate">
-              {interested ? t('dashboard', 'interest_sent_label') : t('dashboard', 'interest_btn')}
+              {interested ? rem.label : t('dashboard', 'interest_btn')}
             </span>
           </button>
 

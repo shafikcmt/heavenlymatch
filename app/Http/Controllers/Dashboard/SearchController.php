@@ -214,12 +214,10 @@ class SearchController extends Controller
         $results = $query->paginate($perPage)->withQueryString();
 
         $pageIds = $results->getCollection()->pluck('registration_id')->all();
-        $sentInterestIds = array_flip(
-            ConnectionRequest::where('sender_id', $user->registration_id)
+        $sentInterestIds = ConnectionRequest::where('sender_id', $user->registration_id)
                 ->whereIn('receiver_id', $pageIds)
-                ->pluck('receiver_id')
-                ->all()
-        );
+                ->pluck('reminder_count', 'receiver_id')
+                ->all();
         $shortlistedIds = array_flip(
             DB::table('shortlists')
                 ->where('user_id', $user->registration_id)
@@ -333,10 +331,8 @@ class SearchController extends Controller
             $matches = $query->orderByDesc('completeness_score')->limit(24)->get();
 
             $pageIds = $matches->pluck('registration_id')->all();
-            $sentInterestIds = array_flip(
-                ConnectionRequest::where('sender_id', $user->registration_id)
-                    ->whereIn('receiver_id', $pageIds)->pluck('receiver_id')->all()
-            );
+            $sentInterestIds = ConnectionRequest::where('sender_id', $user->registration_id)
+                    ->whereIn('receiver_id', $pageIds)->pluck('reminder_count', 'receiver_id')->all();
             $shortlistedIds = array_flip(
                 DB::table('shortlists')->where('user_id', $user->registration_id)
                     ->whereIn('shortlisted_id', $pageIds)->pluck('shortlisted_id')->all()
@@ -556,6 +552,7 @@ class SearchController extends Controller
             'match_score'           => null,
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
+            'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
             'is_new'                => isset($newIds[$biodata->registration_id]),
             'is_viewed_by_me'       => isset($viewedIds[$biodata->registration_id]),
