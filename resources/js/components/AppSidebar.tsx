@@ -1,7 +1,7 @@
 /// <reference path="../types/ziggy.d.ts" />
 import BrandMark from '@/components/BrandMark'
 import { Link, router, usePage } from '@inertiajs/react'
-import {
+import { Gift,
   Home, Search, Heart, HeartHandshake, MessageCircle, Star, Sparkles, Crown,
   FileEdit, TrendingUp, ChevronsLeft, ChevronsRight, X, Users,
   User, UserCog, Phone, PhoneIncoming, Shield, Ban, XCircle, Lock, EyeOff, Trash2, LogOut,
@@ -63,6 +63,7 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'islamic_profiles'), href: '/search/islamic', icon: Users },
         { label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine',    icon: Phone },
         { label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers', icon: PhoneIncoming },
+        { label: t('dashboard', 'referral_nav'), href: '/referral', icon: Gift },
       ]
     : [
         { label: t('common', 'dashboard'), href: '/dashboard', icon: Home },

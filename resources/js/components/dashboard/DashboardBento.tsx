@@ -2,7 +2,7 @@
 import type { CompletionData } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import { ProfileCompletionWidget } from './ProfileCompletionWidget'
-import { ModeMatchesWidget } from './DailyMatchesWidget'
+import { ModeMatchesWidget, PremiumMembersWidget } from './DailyMatchesWidget'
 import { MembershipWidget } from './MembershipWidget'
 import { MessagesWidget } from './MessagesWidget'
 import { ShortlistWidget } from './ShortlistWidget'
@@ -22,6 +22,7 @@ interface Props {
   stats: DashStats
   islamicPicks: ProfileCard[]
   generalPicks: ProfileCard[]
+  premiumMembers: ProfileCard[]
   completion: CompletionData | null
   completeness: number
   membership: Membership
@@ -43,6 +44,7 @@ export function DashboardBento({
   stats,
   islamicPicks,
   generalPicks,
+  premiumMembers,
   completion,
   completeness,
   membership,
@@ -62,6 +64,7 @@ export function DashboardBento({
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:grid-flow-row-dense">
       <MembershipWidget membership={membership} index={0} />
       <ModeMatchesWidget matches={islamicPicks} title={t('common', 'islamic_profiles')} seeAllHref={islamicHref} index={1} />
+      <PremiumMembersWidget members={premiumMembers} index={2} />
       <ModeMatchesWidget matches={generalPicks} title={t('common', 'general_profiles')} seeAllHref={generalHref} index={2} />
       <ProfileCompletionWidget completion={completion} fallbackPct={completeness} index={3} />
       <MessagesWidget conversations={conversations} unread={stats.messages_unread} myId={myId} index={4} />

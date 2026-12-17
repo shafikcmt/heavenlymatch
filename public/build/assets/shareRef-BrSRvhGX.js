@@ -1,0 +1,1 @@
+async function a(t){try{return await navigator.clipboard.writeText(t),!0}catch{return!1}}async function n(t,e){if(navigator.share)try{return await navigator.share({title:"HeavenlyMatch",text:e,url:t}),!0}catch{return!1}return window.open(`https://wa.me/?text=${encodeURIComponent(`${e} ${t}`)}`,"_blank","noopener"),!0}export{a as c,n as s};

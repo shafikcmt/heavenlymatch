@@ -19,10 +19,13 @@ export default function Register() {
     googleEnabled, facebookEnabled,
     requirePhoneVerification = true,
     requireEmailVerification = true,
+    referralCode = null,
+    referralOpen = false,
   } = usePage<
     PageProps & {
       googleEnabled: boolean; facebookEnabled: boolean
       requirePhoneVerification?: boolean; requireEmailVerification?: boolean
+      referralCode?: string | null; referralOpen?: boolean
     }
   >().props
   const [step, setStep] = useState<Step>(1)
@@ -61,6 +64,7 @@ export default function Register() {
     mobile_number: '',
     platform_mode: 'general' as 'general' | 'islamic',
     terms_accepted: false,
+    referral_code: referralCode ?? '',
   })
 
   // Prefill from URL query params (set by homepage quick registration form)
@@ -728,6 +732,18 @@ export default function Register() {
                   </button>
                 ))}
               </div>
+
+              {referralOpen && (
+                <div className="mb-4">
+                  <Input
+                    label={t('auth', 'referral_code_label')}
+                    value={data.referral_code}
+                    onChange={e => setData('referral_code', e.target.value.toUpperCase())}
+                    readOnly={!!referralCode}
+                    helperText={referralCode ? t('auth', 'referral_applied') : t('auth', 'referral_hint')}
+                  />
+                </div>
+              )}
 
               <label className="flex items-start gap-3 cursor-pointer">
                 <input

@@ -928,7 +928,7 @@ export default function ProfileShow({
             )}
 
             {/* Interest: one button — "Send interest" turns into "Remind (1st time) … (5th time)" */}
-            {!isOwnProfile && !isConnected && !interestReceived && (
+            {!isOwnProfile && !isConnected && !contactViewed && !interestReceived && (
               <div className="space-y-2">
                 {!sent ? (
                   <button onClick={sendInterest} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-love-600 text-[14px] font-semibold text-white transition hover:bg-love-700 active:scale-[0.99]">

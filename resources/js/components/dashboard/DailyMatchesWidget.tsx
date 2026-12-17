@@ -1,12 +1,13 @@
 /// <reference path="../../types/ziggy.d.ts" />
 import { Link } from '@inertiajs/react'
-import { Sparkles, ArrowRight, Heart } from 'lucide-react'
+import { Sparkles, ArrowRight, Heart, Crown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { BentoWidget } from './BentoWidget'
 import type { ProfileCard } from './types'
 
-export function MiniCard({ p }: { p: ProfileCard }) {
+export function MiniCard({ p, showMode = false }: { p: ProfileCard; showMode?: boolean }) {
+  const { t } = useTranslation()
   return (
     <Link
       href={route('profile.show', { registrationId: p.registration_id })}
@@ -19,6 +20,14 @@ export function MiniCard({ p }: { p: ProfileCard }) {
         )}
       >
         <span className={cn('text-4xl', p.blurred && 'blur-sm')}>{p.gender === 'female' ? '👩' : '👨'}</span>
+        {showMode && (
+          <span className={cn(
+            'absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[9.5px] font-bold text-white shadow-sm',
+            p.platform_mode === 'islamic' ? 'bg-emerald-600' : 'bg-primary-700',
+          )}>
+            {p.platform_mode === 'islamic' ? t('common', 'islamic_profiles') : t('common', 'general_profiles')}
+          </span>
+        )}
         {p.match_score != null && (
           <span className="absolute right-1.5 top-1.5 flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-primary-700 shadow-sm backdrop-blur">
             <Heart size={9} className="fill-primary-600 text-primary-600" />
@@ -118,6 +127,26 @@ export function ModeMatchesWidget({
           <p className="mt-2 text-center text-[11px] text-slate-300 sm:hidden">{t('dashboard', 'bento_swipe_hint')}</p>
         </>
       )}
+    </BentoWidget>
+  )
+}
+
+/** Premium members (any active plan) — each card is tagged Islamic / General in its corner. */
+export function PremiumMembersWidget({ members, index }: { members: ProfileCard[]; index?: number }) {
+  const { t } = useTranslation()
+  if (members.length === 0) return null
+  return (
+    <BentoWidget
+      title={t('dashboard', 'premium_members_title')}
+      icon={Crown}
+      iconClass="bg-amber-50 text-amber-600"
+      span="lg:col-span-2"
+      index={index}
+    >
+      <div className="scrollbar-none -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
+        {members.map(p => <MiniCard key={p.registration_id} p={p} showMode />)}
+      </div>
+      <p className="mt-2 text-center text-[11px] text-slate-300 sm:hidden">{t('dashboard', 'bento_swipe_hint')}</p>
     </BentoWidget>
   )
 }

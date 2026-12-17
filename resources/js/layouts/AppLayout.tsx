@@ -38,6 +38,7 @@ import { useSwipeTabs } from '@/hooks/useSwipeTabs'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { auth, access } = usePage<PageProps>().props
+  const newCounts = (usePage().props as { new_profile_counts?: { general: number; islamic: number } | null }).new_profile_counts
   const { t } = useTranslation()
   const { open: cmdkOpen, setOpen: setCmdkOpen, close: closeCmdk } = useCommandPalette()
   const { seedFromAccount } = useIslamicMode()
@@ -68,8 +69,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Category tabs (General / Islamic) sit right after Dashboard; the "New" badge on
   // cards replaces the old standalone "Just Joined" tab.
   const categoryTabs: MobileTab[] = [
-    { key: 'general', label: t('common', 'general_profiles'), href: '/search/general' },
-    { key: 'islamic', label: t('common', 'islamic_profiles'), href: '/search/islamic' },
+    { key: 'general', label: t('common', 'general_profiles'), href: '/search/general', badge: newCounts?.general },
+    { key: 'islamic', label: t('common', 'islamic_profiles'), href: '/search/islamic', badge: newCounts?.islamic },
   ]
   // Labels come from the language files so the whole row follows the active locale.
   const matchTabs: MobileTab[] = [

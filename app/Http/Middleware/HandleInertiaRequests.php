@@ -114,6 +114,8 @@ class HandleInertiaRequests extends Middleware
                     ->whereNull('read_at')
                     ->count()
                 : 0,
+            // Unseen new members per category tab (General / Islamic) for the tab badges.
+            'new_profile_counts' => fn () => $user ? $this->newProfileCounts($user) : null,
             // Admin-only pending queue counts for the dashboard header bell.
             // Returns null (no queries) for non-admins.
             'admin_pending' => fn () => ($user && $user->is_admin) ? [
@@ -127,6 +129,26 @@ class HandleInertiaRequests extends Middleware
             'googleEnabled'   => $this->isSocialEnabled('google'),
             'facebookEnabled' => $this->isSocialEnabled('facebook'),
         ]);
+    }
+
+    /** Registered in the last 7 days, approved, and not yet shown to this user. */
+    private function newProfileCounts(Registration $user): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember("new_counts:{$user->registration_id}", 60, function () use ($user) {
+            $gender = match ($user->looking_for ?? 'any') { 'bride' => 'female', 'groom' => 'male', default => null };
+            $base = fn (string $mode) => \App\Models\Biodata::query()
+                ->where('status', 'approved')->where('is_completed', true)
+                ->where('registration_id', '!=', $user->registration_id)
+                ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor($user->registration_id))
+                ->whereNotIn('registration_id', \Illuminate\Support\Facades\DB::table('new_badge_dismissals')
+                    ->where('user_id', $user->registration_id)->select('profile_id'))
+                ->whereHas('registration', function ($q) use ($mode, $gender) {
+                    $q->where('account_status', 'active')->where('platform_mode', $mode)
+                      ->where('created_at', '>=', now()->subDays(7));
+                    if ($gender) $q->where('gender', $gender);
+                })->count();
+            return ['general' => $base('general'), 'islamic' => $base('islamic')];
+        });
     }
 
     /**

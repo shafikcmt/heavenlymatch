@@ -783,4 +783,5 @@ return [
     'cf_followed' => 'ফলো-আপ হয়েছে',
     'cf_not_followed' => 'ফলো-আপ বাকি',
     'contact_followup_saved' => 'নোট সংরক্ষণ করা হয়েছে।',
+    'nav_referrals' => 'রেফারেল',
 ];

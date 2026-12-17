@@ -784,4 +784,5 @@ return [
     'cf_followed' => 'Followed up',
     'cf_not_followed' => 'Follow-up pending',
     'contact_followup_saved' => 'Note saved.',
+    'nav_referrals' => 'Referrals',
 ];

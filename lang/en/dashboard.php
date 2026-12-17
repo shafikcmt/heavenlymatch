@@ -386,7 +386,7 @@ return [
     'photo_hidden'    => 'Photo Hidden',
     'request_access'  => 'Request Access',
     'message_btn'     => 'Message',
-    'new_badge'       => 'New',
+    'new_badge'       => 'New member',
     'badge_verified'  => 'Verified',
     'badge_premium'   => 'Premium',
 
@@ -572,4 +572,9 @@ return [
     'profile_sub_lifestyle' => 'Lifestyle',
     'profile_sub_marriage' => 'Marriage',
     'profile_sub_expectation' => 'Expectations',
+    'premium_members_title' => 'Premium members',
+    'referral_nav' => 'Referral earnings',
+    'referral_share' => 'Share',
+    'referral_share_msg' => 'Create your matrimony profile on HeavenlyMatch — my referral code: :code',
+    'referral_details' => 'View details & earnings →',
 ];

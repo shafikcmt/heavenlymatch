@@ -32,6 +32,7 @@ interface Props {
   daily_picks: ProfileCardType[]
   daily_picks_islamic?: ProfileCardType[]
   daily_picks_general?: ProfileCardType[]
+  premium_members?: ProfileCardType[]
   biodata_completeness: number
   biodata_status?: string | null
   rejection_reason?: string | null
@@ -74,6 +75,7 @@ export default function Dashboard(props: Props) {
         stats={props.stats}
         islamicPicks={props.daily_picks_islamic ?? []}
         generalPicks={props.daily_picks_general ?? []}
+        premiumMembers={props.premium_members ?? []}
         completion={completion}
         completeness={props.biodata_completeness}
         membership={props.membership ?? { plan_name: null, status: null, is_active: false, expires_at: null }}

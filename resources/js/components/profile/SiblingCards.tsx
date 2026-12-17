@@ -54,7 +54,7 @@ export default function SiblingCards({ brothers, sisters, brotherCount, sisterCo
               [lab('Note', 'নোট'), s.note ?? ''],
             ] as Array<[string, string]>).filter(([, v]) => v)
             return (
-              <div key={i} className={`px-3.5 py-2.5 ${bio ? 'bg-[#f5f8ff]' : 'bg-slate-50/60'}`}>
+              <div key={i} className={`px-3.5 py-2.5`}>
                 <p className="flex flex-wrap items-center gap-2">
                   <span className={`text-[14.5px] font-bold ${bio ? 'text-[#02359e]' : 'text-slate-800'}`}>{title(s, male, i)}</span>
                   {m && <span className="rounded-full bg-white px-2 py-0.5 text-[11.5px] font-semibold text-slate-600 ring-1 ring-slate-200">{m}</span>}
