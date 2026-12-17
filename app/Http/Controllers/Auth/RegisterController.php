@@ -26,9 +26,19 @@ class RegisterController extends Controller
     ) {
     }
 
-    public function show(): Response
+    public function show(Request $request): Response
     {
+        // Remember a referral link (?ref=HM…) for the whole signup, even across steps / social sign-in.
+        if ($request->filled('ref')) {
+            $ref = \App\Services\ReferralService::resolve($request->query('ref'));
+            if ($ref) {
+                session([\App\Services\ReferralService::SESSION_KEY => $ref]);
+            }
+        }
+
         return Inertia::render('Auth/Register', [
+            'referralCode'  => session(\App\Services\ReferralService::SESSION_KEY),
+            'referralOpen'  => \App\Services\ReferralService::enabled(),
             // Drive the registration UI from the admin verification settings.
             'requireEmailVerification' => SystemSetting::bool('system.require_email_verification', true),
             'requirePhoneVerification' => SystemSetting::bool('system.require_phone_verification', true),
@@ -65,6 +75,7 @@ class RegisterController extends Controller
             'mobile_number'       => ($requirePhone ? 'required' : 'nullable') . '|string|max:20',
             'platform_mode'       => 'required|in:general,islamic',
             'terms_accepted'      => 'accepted',
+            'referral_code'       => 'nullable|string|max:20',
         ], [
             // Friendly message instead of Laravel's default "has already been taken".
             'email.unique' => trans('auth.email_taken'),
@@ -114,6 +125,12 @@ class RegisterController extends Controller
         } else {
             // OTP skipped — honor a verification only if one happened to occur.
             $emailVerified = $this->emailOtp->isEmailVerified($validated['email']);
+        }
+
+        // Manual code entry works too; an invalid code is simply ignored (never blocks signup).
+        $manual = \App\Services\ReferralService::resolve($validated['referral_code'] ?? null);
+        if ($manual) {
+            session([\App\Services\ReferralService::SESSION_KEY => $manual]);
         }
 
         $reg = Registration::create([

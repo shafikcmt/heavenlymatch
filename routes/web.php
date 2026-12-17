@@ -207,6 +207,8 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/profile/{registrationId}', [ProfileViewController::class, 'show'])->name('profile.show');
         Route::get('/who-viewed',               [ProfileViewController::class, 'whoViewed'])->name('profile.who-viewed');
 
+        Route::get('/referral', [\App\Http\Controllers\Dashboard\ReferralController::class, 'index'])->name('referral.index');
+
         // Upgrade / Payments
         Route::get('/upgrade',               [\App\Http\Controllers\Payment\PaymentController::class, 'plans'])->name('upgrade.plans');
         Route::get('/upgrade/coupon/{kind}/{target}', [\App\Http\Controllers\Payment\PaymentController::class, 'coupon'])->name('upgrade.coupon');
@@ -289,6 +291,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/settings/mail/test',          [\App\Http\Controllers\Admin\AdminMailSettingsController::class, 'test'])->name('settings.mail.test');
     Route::post('/settings/media/{key}',        [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadMedia'])->name('settings.media.upload');
     Route::delete('/settings/media/{key}',      [\App\Http\Controllers\Admin\AdminSettingsController::class, 'removeMedia'])->name('settings.media.remove');
+    Route::get('/referrals',                    [\App\Http\Controllers\Admin\AdminReferralController::class, 'index'])->name('referrals.index');
+    Route::put('/referrals',                    [\App\Http\Controllers\Admin\AdminReferralController::class, 'update'])->name('referrals.update');
+    Route::post('/referrals/settle',            [\App\Http\Controllers\Admin\AdminReferralController::class, 'settle'])->name('referrals.settle');
     Route::get('/tracking',                     [\App\Http\Controllers\Admin\AdminTrackingController::class, 'index'])->name('tracking.index');
     Route::put('/tracking',                     [\App\Http\Controllers\Admin\AdminTrackingController::class, 'update'])->name('tracking.update');
     Route::post('/settings/logo',               [\App\Http\Controllers\Admin\AdminSettingsController::class, 'uploadLogo'])->name('settings.logo.upload');

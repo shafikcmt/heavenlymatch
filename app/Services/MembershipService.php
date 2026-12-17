@@ -48,6 +48,8 @@ class MembershipService
             'paid_at'    => now(),
             'expires_at' => $expiresAt,
         ])->save();
+
+        app(ReferralService::class)->recordCommission($user, $txn);
     }
 
     /**

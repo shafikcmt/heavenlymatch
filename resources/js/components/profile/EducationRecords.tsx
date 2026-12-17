@@ -70,7 +70,7 @@ export default function EducationRecords({ system, records, variant = 'plain' }:
         const rs = resultOf(r)
         return (
           <div key={`${r.level}-${i}`}
-            className={`px-3.5 py-2.5 ${bio ? 'bg-[#f5f8ff]' : 'bg-slate-50/60'}`}>
+            className={`px-3.5 py-2.5 `}>
             <p className={`flex flex-wrap items-baseline gap-x-2 text-[14.5px] font-bold ${bio ? 'text-[#02359e]' : 'text-slate-800'}`}>
               {levelName(r.level!)}
               {yr && <span className="text-[13px] font-semibold text-slate-500">– {yr}</span>}

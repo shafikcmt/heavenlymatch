@@ -273,6 +273,7 @@ class SearchController extends Controller
                 ], array_keys($newIds));
 
                 DB::table('new_badge_dismissals')->insertOrIgnore($rows);
+                \Illuminate\Support\Facades\Cache::forget("new_counts:{$user->registration_id}");
             }
         }
 

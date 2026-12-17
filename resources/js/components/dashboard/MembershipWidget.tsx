@@ -6,7 +6,8 @@ import { CountUp } from '@/components/ui/CountUp'
 import { BentoWidget } from './BentoWidget'
 import type { Membership } from './types'
 import { usePage } from '@inertiajs/react'
-import { Gift, Copy, Check } from 'lucide-react'
+import { Gift, Copy, Check, Share2 } from 'lucide-react'
+import { copyText, shareLink } from '@/lib/shareRef'
 import { useState } from 'react'
 
 function ReferralPromo() {
@@ -16,19 +17,21 @@ function ReferralPromo() {
   const [copied, setCopied] = useState(false)
   if (!code) return null
   const link = `${window.location.origin}/register?ref=${code}`
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* ignore */ }
-  }
+  const copy = async () => { if (await copyText(link)) { setCopied(true); setTimeout(() => setCopied(false), 1800) } }
   return (
     <div className="mt-3 overflow-hidden rounded-xl bg-gradient-to-br from-primary-700 to-love-600 p-3.5 text-white">
       <p className="flex items-center gap-1.5 text-[15px] font-extrabold"><Gift size={16} /> {t('dashboard', 'referral_title')}</p>
       <p className="mt-1 text-[12.5px] leading-snug text-white/90">{t('dashboard', 'referral_desc')}</p>
-      <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-white/15 px-3 py-1.5">
-        <span className="text-[12px]">{t('dashboard', 'referral_code')}: <b className="tracking-wide">{code}</b></span>
-        <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11.5px] font-bold text-primary-700">
-          {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? t('dashboard', 'referral_copied') : t('dashboard', 'referral_copy')}
+      <p className="mt-2 rounded-lg bg-white/15 px-3 py-1.5 text-[12px]">{t('dashboard', 'referral_code')}: <b className="tracking-wide">{code}</b></p>
+      <div className="mt-2 flex gap-2">
+        <button type="button" onClick={copy} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-white px-2 py-1.5 text-[12px] font-bold text-primary-700">
+          {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? t('dashboard', 'referral_copied') : t('dashboard', 'referral_copy')}
+        </button>
+        <button type="button" onClick={() => shareLink(link, t('dashboard', 'referral_share_msg').replace(':code', code))} className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-500 px-2 py-1.5 text-[12px] font-bold text-white">
+          <Share2 size={13} /> {t('dashboard', 'referral_share')}
         </button>
       </div>
+      <Link href={route('referral.index')} className="mt-2 block text-center text-[12px] font-semibold text-white/90 underline underline-offset-2">{t('dashboard', 'referral_details')}</Link>
     </div>
   )
 }

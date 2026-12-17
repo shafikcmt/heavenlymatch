@@ -6,6 +6,8 @@ export interface MobileTab {
   key: string
   label: string
   href: string
+  /** Small red count bubble (e.g. unseen new members). */
+  badge?: number
 }
 
 interface Props {
@@ -45,13 +47,16 @@ export function MobileTabs({ tabs, activeKey }: Props) {
             aria-selected={active}
             ref={active ? (el: HTMLAnchorElement | null) => { activeRef.current = el } : undefined}
             className={cn(
-              'flex-none whitespace-nowrap px-4 py-3.5 text-[15px] font-bold tracking-normal transition-colors',
+              'flex-none whitespace-nowrap px-4 py-3.5 text-[14px] font-bold tracking-normal transition-colors',
               active
                 ? 'border-b-2 border-white text-[#FFFFFF]'
                 : 'text-[#FFFFFF]',
             )}
           >
             {tab.label}
+            {!!tab.badge && (
+              <span className="ml-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10.5px] font-bold leading-[18px] text-white">{tab.badge > 99 ? '99+' : tab.badge}</span>
+            )}
           </Link>
         )
       })}

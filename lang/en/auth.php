@@ -178,4 +178,7 @@ return [
     'terms_agree_pre' => 'I agree to the',
     'terms_agree_and' => 'and',
     'profile_gender_other' => 'The person is a',
+    'referral_code_label' => 'Referral code (optional)',
+    'referral_applied' => 'Referral applied from the link ✓',
+    'referral_hint' => 'If someone referred you, enter their ID (e.g. HM000123). It cannot be added after signup.',
 ];

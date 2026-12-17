@@ -35,6 +35,8 @@ class Registration extends Authenticatable implements MustVerifyEmail
     protected $fillable = [
         // ── Core identity ─────────────────────────────────────────────────────
         'registration_id',
+        'referred_by',
+        'referred_at',
         'name',
         'gender',
         'profile_created_for',          // was missing — breaks registration create()
@@ -313,6 +315,17 @@ class Registration extends Authenticatable implements MustVerifyEmail
     protected static function boot(): void
     {
         parent::boot();
+
+        // Attach the referrer from a referral link/code remembered in the session (covers every signup path).
+        static::creating(function (self $model): void {
+            if (empty($model->referred_by) && app()->bound('session') && session()->has(\App\Services\ReferralService::SESSION_KEY)) {
+                $ref = \App\Services\ReferralService::resolve((string) session(\App\Services\ReferralService::SESSION_KEY));
+                if ($ref) {
+                    $model->referred_by = $ref;
+                    $model->referred_at = now();
+                }
+            }
+        });
 
         static::creating(function (self $model): void {
             if (! empty($model->registration_id)) {
