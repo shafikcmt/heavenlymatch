@@ -577,4 +577,5 @@ return [
     'referral_share' => 'Share',
     'referral_share_msg' => 'Create your matrimony profile on HeavenlyMatch — my referral code: :code',
     'referral_details' => 'View details & earnings →',
+    'contacted_label' => 'Contacted',
 ];

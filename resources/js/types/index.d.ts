@@ -101,6 +101,8 @@ export interface ProfileCard {
   score_breakdown: Record<string, number> | null
   interest_sent?: boolean
   interest_reminders?: number
+  /** Contact details viewed or interest accepted. */
+  contacted?: boolean
   is_shortlisted?: boolean
   /** Registered within the recent window and not yet seen by this user. */
   is_new?: boolean

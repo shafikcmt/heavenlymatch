@@ -179,40 +179,20 @@ class DummyMatrimonySeeder extends Seeder
     }
 
     /**
-     * Fetch placeholder-avatar image bytes from license-free sources. Primary:
-     * xsgames gender-matched random headshots. Fallback: DiceBear illustrated
-     * avatars (raster PNG, deterministic by name). Both are raster images so the
-     * Intervention-based serve pipeline can process them. Returns null on failure.
-     *
-     * verify=false is used only here because this runs during LOCAL dev seeding to
-     * pull public placeholder images; it is never used by request-serving code.
+     * Demo members get photos only from database/demo-photos/{male,female}/*.jpg|png
+     * (put Bangladeshi photos there). No foreign stock faces are downloaded any more;
+     * without files the profile simply shows the default avatar.
      */
     private function fetchAvatarBytes(string $gender, string $name): ?string
     {
-        $g = $gender === 'female' ? 'female' : 'male';
-
-        $sources = [
-            "https://xsgames.co/randomusers/avatar.php?g={$g}",
-            'https://api.dicebear.com/9.x/avataaars/png?seed=' . urlencode($name),
-        ];
-
-        foreach ($sources as $url) {
-            try {
-                $res = Http::withOptions(['verify' => false])->timeout(20)->get($url);
-
-                if (
-                    $res->successful()
-                    && str_starts_with((string) $res->header('Content-Type'), 'image/')
-                    && strlen((string) $res->body()) > 500
-                ) {
-                    return $res->body();
-                }
-            } catch (\Throwable $e) {
-                // Try the next source.
-            }
+        $dir   = base_path('database/demo-photos/' . ($gender === 'female' ? 'female' : 'male'));
+        $files = glob($dir . '/*.{jpg,jpeg,png}', GLOB_BRACE) ?: [];
+        if ($files === []) {
+            return null;
         }
+        sort($files);
 
-        return null;
+        return (string) file_get_contents($files[abs(crc32($name)) % count($files)]);
     }
 
     protected function onlyExistingColumns(string $table, array $data): array

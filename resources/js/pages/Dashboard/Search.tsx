@@ -82,8 +82,8 @@ export default function Search({ results, filters, membershipTier, platformMode,
                 <MobileProfileCard
                   key={profile.registration_id}
                   profile={profile}
-                  index={i + 1}
-                  pageFrom={results.from ?? 1}
+                  serial={(results.from ?? 1) + i}
+                  contacted={profile.contacted ?? false}
                   interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
@@ -95,10 +95,12 @@ export default function Search({ results, filters, membershipTier, platformMode,
 
             {/* Desktop grid — same compact card as mobile/app */}
             <div className="hidden items-stretch gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
-              {results.data.map(profile => (
+              {results.data.map((profile, i) => (
                 <MobileProfileCard
                   key={profile.registration_id}
                   profile={profile}
+                  serial={(results.from ?? 1) + i}
+                  contacted={profile.contacted ?? false}
                   className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}

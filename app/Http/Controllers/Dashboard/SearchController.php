@@ -286,7 +286,8 @@ class SearchController extends Controller
         }
 
         // Transform Biodata records into ProfileCard-shaped objects
-        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds, $viewedIds));
+        $contactedIds = \App\Services\ContactState::forViewer($user->registration_id, $pageIds);
+        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds, $viewedIds, $contactedIds));
 
         return Inertia::render('Dashboard/Search', [
             'results'        => $results,
@@ -523,7 +524,7 @@ class SearchController extends Controller
      * @param  array<string,bool>  $viewedIds
      * @return array<string,mixed>
      */
-    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = []): array
+    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = [], array $contactedIds = []): array
     {
         $reg    = $biodata->registration;
         $photos = $biodata->photos ?? [];
@@ -562,6 +563,7 @@ class SearchController extends Controller
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
+            'contacted'             => isset($contactedIds[$biodata->registration_id]),
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
             'is_new'                => isset($newIds[$biodata->registration_id]),
             'is_viewed_by_me'       => isset($viewedIds[$biodata->registration_id]),

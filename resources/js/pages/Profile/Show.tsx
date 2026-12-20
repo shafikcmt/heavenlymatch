@@ -930,18 +930,18 @@ export default function ProfileShow({
             {/* Interest: one button — "Send interest" turns into "Remind (1st time) … (5th time)" */}
             {!isOwnProfile && !isConnected && !contactViewed && !interestReceived && (
               <div className="space-y-2">
+                {sent && rem.notice && (
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+                )}
                 {!sent ? (
                   <button onClick={sendInterest} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-love-600 text-[14px] font-semibold text-white transition hover:bg-love-700 active:scale-[0.99]">
-                    <Heart size={17} aria-hidden="true" />{t('dashboard', 'interest_btn')}
+                    {t('dashboard', 'interest_btn')}
                   </button>
                 ) : (
                   <button onClick={rem.remind} disabled={rem.busy}
                     className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-[14px] font-semibold text-white transition hover:bg-amber-600 active:scale-[0.99] disabled:opacity-60">
-                    <Heart size={17} aria-hidden="true" />{rem.label}
+                    {rem.label}
                   </button>
-                )}
-                {sent && rem.limitReached && (
-                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{t('dashboard', 'interest_remind_feedback')}</p>
                 )}
               </div>
             )}
