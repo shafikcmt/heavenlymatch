@@ -50,7 +50,7 @@ export default function SiblingCards({ brothers, sisters, brotherCount, sisterCo
               [lab('Profession', 'পেশা'), s.profession ?? ''],
               ...(male ? [] : [[lab("Husband's profession", 'স্বামীর পেশা'), s.spouse_profession ?? '']] as Array<[string, string]>),
               [lab('Children', 'ছেলেমেয়ে'), s.children_count !== undefined && s.children_count !== null && s.children_count !== '' && m && s.marital_status === 'married'
-                ? (bn ? `${toBnDigits(Number(s.children_count))} জন` : String(s.children_count)) : ''],
+                ? (/^\d+$/.test(String(s.children_count).trim()) ? (bn ? `${toBnDigits(Number(s.children_count))} জন` : String(s.children_count)) : String(s.children_count)) : ''],
               [lab('Note', 'নোট'), s.note ?? ''],
             ] as Array<[string, string]>).filter(([, v]) => v)
             return (

@@ -99,6 +99,7 @@ return [
     'for_brother'            => 'আমার ভাইয়ের জন্য',
     'for_sister'             => 'আমার বোনের জন্য',
     'for_relative'           => 'আত্মীয়ের জন্য',
+    'for_friend' => 'আমার বন্ধুর জন্য',
     'choose_experience'      => 'আপনার পছন্দের অভিজ্ঞতা বেছে নিন',
     'mode_islamic_badge'     => 'সবচেয়ে জনপ্রিয়',
 

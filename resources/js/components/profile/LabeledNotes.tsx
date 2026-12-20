@@ -23,7 +23,7 @@ export default function LabeledNotes({ value, tone = 'purple' }: { value?: strin
   if (!entries) return <p className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-800">{text}</p>
   return (
     <div className="space-y-2.5">
-      {entries.filter(e => e.body).map((e, i) => (
+      {entries.map((e, i) => (
         <p key={`${e.key}-${i}`} className="whitespace-pre-line text-[14.5px] leading-relaxed text-slate-800">
           <span className={`font-bold ${tone === 'purple' ? 'text-[#02359e]' : 'text-slate-600'}`}>{e.key}:</span>{' '}
           {e.body}

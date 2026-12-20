@@ -73,7 +73,7 @@ export default function Register() {
     const prefillName = params.get('name')
     const prefillFor = params.get('profile_created_for')
     const prefillMobile = params.get('mobile_number')
-    const validFor = ['self', 'son', 'daughter', 'brother', 'sister', 'relative']
+    const validFor = ['self', 'son', 'daughter', 'brother', 'sister', 'relative', 'friend']
     if (prefillName) setData('name', prefillName)
     if (prefillFor && validFor.includes(prefillFor)) {
       const g = ({ son: 'male', brother: 'male', daughter: 'female', sister: 'female' } as Record<string, 'male' | 'female'>)[prefillFor]
@@ -532,7 +532,7 @@ export default function Register() {
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">{t('auth', 'profile_for')}</p>
                 <div className="flex flex-wrap gap-2">
-                  {(['self', 'son', 'daughter', 'brother', 'sister', 'relative'] as const).map(v => (
+                  {(['self', 'son', 'daughter', 'brother', 'sister', 'relative', 'friend'] as const).map(v => (
                     <button
                       key={v}
                       type="button"

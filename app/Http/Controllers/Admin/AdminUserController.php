@@ -584,7 +584,7 @@ class AdminUserController extends Controller
             'email'               => ['required', 'email', 'max:180',
                 Rule::unique('registrations', 'email')->ignore($ignoreId)],
             'gender'              => 'required|in:male,female',
-            'profile_created_for' => 'nullable|in:self,son,daughter,brother,sister,relative',
+            'profile_created_for' => 'nullable|in:self,son,daughter,brother,sister,relative,friend',
             'mobile_number'       => 'nullable|string|max:20',
             'status'              => 'nullable|in:active,inactive,suspended,banned',
             'plan'                => 'nullable|string',

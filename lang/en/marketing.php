@@ -346,6 +346,7 @@ return [
     'quick_reg_for_brother'  => 'Brother',
     'quick_reg_for_sister'   => 'Sister',
     'quick_reg_for_relative' => 'A Relative',
+    'quick_reg_for_friend' => 'A Friend',
 
     // ── Home — how it works 5th step ─────────────────────────────────────────
     'home_step5_title'  => 'Start Conversation',
