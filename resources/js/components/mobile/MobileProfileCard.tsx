@@ -22,7 +22,6 @@ import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { toBnDigits } from '@/lib/eduOptions'
-import { PlanCrown } from '@/components/PlanCrown'
 import { activeAgo } from '@/lib/activeAgo'
 import { useState } from 'react'
 import { ProfileBadge } from '@/components/profile/ProfileBadge'
@@ -223,7 +222,6 @@ export function MobileProfileCard({
                 />
               )}
             </div>
-            {profile.is_premium && <PlanCrown plan={profile.plan_name} size={22} className="-top-3" />}
             {serial != null && (
               <span className="absolute bottom-1 left-1 z-10 rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
                 {locale === 'bn' ? toBnDigits(serial) : serial}
@@ -231,7 +229,7 @@ export function MobileProfileCard({
             )}
             {showModeTag && (
               <span className={cn(
-                'absolute left-1 top-3.5 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow',
+                'absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow',
                 profile.platform_mode === 'islamic' ? 'bg-emerald-600' : 'bg-primary-700',
               )}>
                 {profile.platform_mode === 'islamic' ? t('common', 'islamic_profiles') : t('common', 'general_profiles')}
