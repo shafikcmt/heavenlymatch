@@ -103,6 +103,8 @@ export interface ProfileCard {
   interest_reminders?: number
   /** Contact details viewed or interest accepted. */
   contacted?: boolean
+  /** Active membership plan name (tier crown). */
+  plan_name?: string | null
   is_shortlisted?: boolean
   /** Registered within the recent window and not yet seen by this user. */
   is_new?: boolean

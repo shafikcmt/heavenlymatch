@@ -564,6 +564,7 @@ class SearchController extends Controller
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
             'contacted'             => isset($contactedIds[$biodata->registration_id]),
+            'plan_name'             => $biodata->registration?->hasActiveMembership() ? $biodata->registration->membership_plan_name : null,
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
             'is_new'                => isset($newIds[$biodata->registration_id]),
             'is_viewed_by_me'       => isset($viewedIds[$biodata->registration_id]),

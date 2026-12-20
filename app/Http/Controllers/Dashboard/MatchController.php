@@ -118,6 +118,7 @@ class MatchController extends Controller
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
                 'interest_reminders'    => (int) ($sentInterestIds[$candidate->registration_id] ?? 0),
                 'contacted'             => isset($contactedIds[$candidate->registration_id]),
+                'plan_name'             => $reg?->hasActiveMembership() ? $reg->membership_plan_name : null,
                 'is_shortlisted'        => isset($shortlistedIds[$candidate->registration_id]),
                 'is_viewed_by_me'       => isset($viewedIds[$candidate->registration_id]),
             ];

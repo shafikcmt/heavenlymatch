@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils'
 import type { PageProps } from '@/types'
 import { useTranslation } from '@/lib/i18n'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
-import IslamicModeToggle from '@/components/islamic/IslamicModeToggle'
+import { PlanCrown, tierTextClass } from '@/components/PlanCrown'
 import { Crown as CrownIcon, Star as StarIcon } from 'lucide-react'
 
 interface Props {
@@ -129,8 +129,16 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         {/* Mobile: who am I (tap → my profile) */}
         {user && (
           <Link href="/dashboard/profile" onClick={onCloseMobile} className="flex items-center gap-3 border-b border-slate-100 bg-primary-50/50 px-4 py-3 lg:hidden">
-            <img src={avatarSrc} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />
+            <span className="relative shrink-0 pt-2">
+              {user.membership_status === 'active' && <PlanCrown plan={user.membership_plan} size={20} className="-top-1" />}
+              <img src={avatarSrc} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-white" />
+            </span>
             <span className="min-w-0">
+              {user.membership_status === 'active' && (
+                <span className={cn('flex items-center gap-1 text-[11px] font-bold', tierTextClass(user.membership_plan))}>
+                  <StarIcon size={11} className="fill-current" />{t('common', 'menu_plan_premium')}
+                </span>
+              )}
               <span className="block truncate text-sm font-semibold text-slate-900">{user.name}</span>
               <span className="block truncate font-mono text-xs text-slate-500">{user.registration_id}</span>
             </span>
@@ -187,21 +195,12 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
               )
             })}
             <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
-              {user?.membership_status === 'active' ? (
-                <div className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-amber-700">
-                  <StarIcon size={18} className="fill-amber-400 text-amber-500" />
-                  {t('common', 'menu_plan_premium')}
-                </div>
-              ) : (
+              {user?.membership_status === 'active' ? null : (
                 <Link href="/upgrade" onClick={onCloseMobile} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-amber-700 hover:bg-amber-50">
                   <CrownIcon size={18} className="text-amber-500" />
                   {user?.membership_status === 'expired' ? t('common', 'menu_renews') : t('common', 'menu_upgrade')}
                 </Link>
               )}
-              <div className="flex items-center justify-between gap-3 px-3 py-1.5">
-                <span className="text-sm text-slate-600">{t('islamic', 'mode_label')}</span>
-                <IslamicModeToggle showLabel={false} />
-              </div>
               <div className="flex items-center justify-between px-3 py-1.5">
                 <LanguageSwitcher />
               </div>
