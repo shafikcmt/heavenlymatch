@@ -369,49 +369,60 @@ function WizardToggle({ value, label, onChange }: {
 }
 
 // Guided questions for the free-text "hobbies / likes / dislikes / taste / dreams" column.
-// Stored as "Key: answer" lines (one per question) so the profile page can show labelled paragraphs.
+// Each question has its own box; the answers are stored as "Key: answer" lines (one per question)
+// so the profile page can show them as separate labelled rows.
 const HOBBY_QS = [
-  { id: 'hobby',   bn: 'শখ',      en: 'Hobbies',  q: 'hq_hobby' },
-  { id: 'like',    bn: 'পছন্দ-অপছন্দ', en: 'Likes-Dislikes', q: 'hq_like' },
-  { id: 'taste',   bn: 'রুচিবোধ', en: 'Taste',    q: 'hq_taste' },
-  { id: 'dream',   bn: 'স্বপ্ন',  en: 'Dreams',   q: 'hq_dream' },
+  { id: 'hobby',   bn: 'শখ',       en: 'Hobbies',  q: 'hq_hobby' },
+  { id: 'like',    bn: 'পছন্দ',    en: 'Likes',    q: 'hq_like_only' },
+  { id: 'dislike', bn: 'অপছন্দ',   en: 'Dislikes', q: 'hq_dislike' },
+  { id: 'taste',   bn: 'রুচিবোধ',  en: 'Taste',    q: 'hq_taste' },
+  { id: 'dream',   bn: 'স্বপ্ন',   en: 'Dreams',   q: 'hq_dream' },
 ] as const
+
+/** Split the stored text into one answer per question (older free text lands in the first box). */
+function parseHobbyAnswers(text: string): Record<string, string> {
+  const out: Record<string, string> = { hobby: '', like: '', dislike: '', taste: '', dream: '' }
+  let cur: string | null = null
+  const keyOf = (k: string) => {
+    const n = k.trim().toLowerCase()
+    if (n === 'পছন্দ-অপছন্দ' || n === 'পছন্দ - অপছন্দ' || n === 'likes-dislikes') return 'like'
+    return HOBBY_QS.find(h => h.bn === k.trim() || h.en.toLowerCase() === n)?.id ?? null
+  }
+  for (const raw of (text ?? '').split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line) continue
+    const m = line.match(/^[~\-•*\s]*([^:：\n]{1,24}?)\s*[:：]\s*(.*)$/)
+    const id = m ? keyOf(m[1]!) : null
+    if (m && id) { cur = id; out[id] = [out[id], (m[2] ?? '').trim()].filter(Boolean).join(' ') }
+    else out[cur ?? 'hobby'] = [out[cur ?? 'hobby'], line].filter(Boolean).join(' ')
+  }
+  return out
+}
 
 function HobbiesQA({ value, label, required, onChange, error }: {
   value: string; label: string; required?: boolean; onChange: (v: string) => void; error?: string
 }) {
-  const { locale } = useTranslation()
-  // One main question, one box: the member answers under each heading on its own line.
-  const template = HOBBY_QS.map(h => `${locale === 'bn' ? h.bn : h.en}: `).join('\n')
-  const hasHeading = (text: string) => text.split(/\r?\n/).some(l => {
-    const m = l.trim().match(/^([^:：\n]{1,24}?)\s*[:：]/)
-    return !!m && HOBBY_QS.some(h => h.bn === m[1]!.trim() || h.en.toLowerCase() === m[1]!.trim().toLowerCase())
-  })
-  const onlyHeadings = (text: string) =>
-    HOBBY_QS.every(h => !text.split(/\r?\n/).some(l => {
-      const m = l.match(/^\s*[^:：\n]{1,24}?\s*[:：]\s*(.*)$/)
-      return m ? m[1]!.trim() !== '' : l.trim() !== ''
-    }))
+  const { t, locale } = useTranslation()
+  const ans = parseHobbyAnswers(value)
+  const set = (id: string, v: string) => {
+    const next = { ...ans, [id]: v.replace(/\s*\n+\s*/g, ' ') }
+    onChange(HOBBY_QS.filter(h => (next[h.id] ?? '').trim()).map(h => `${locale === 'bn' ? h.bn : h.en}: ${(next[h.id] ?? '').trim()}`).join('\n'))
+  }
   return (
-    <div>
-      <label className="mb-1.5 block text-sm font-semibold text-[#02359e]">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</label>
-      <textarea
-        rows={8}
-        value={value}
-        onFocus={() => {
-          if (!value.trim()) { onChange(template); return }
-          // Older free-text answers have no headings — keep the text under the first one.
-          if (!hasHeading(value)) {
-            const [first, ...rest] = template.split('\n')
-            onChange([`${first}${value.trim()}`, ...rest].join('\n'))
-          }
-        }}
-        onBlur={() => { if (value.trim() && onlyHeadings(value)) onChange('') }}
-        onChange={e => onChange(e.target.value)}
-        placeholder={template}
-        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#02359e] focus:ring-2 focus:ring-[#02359e]/15"
-      />
-      <p className="mt-1 text-xs text-slate-500">{locale === 'bn' ? 'প্রতিটি শিরোনামের কোলনের (:) পরে নিজের উত্তর লিখুন, প্রতিটি নতুন লাইনে।' : 'Write your answer after the colon (:) of each heading, one per line.'}</p>
+    <div className="space-y-4">
+      <label className="block text-sm font-semibold text-[#02359e]">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</label>
+      {HOBBY_QS.map(h => (
+        <div key={h.id}>
+          <label className="mb-1 block text-[13.5px] font-medium text-slate-700">{locale === 'bn' ? h.bn : h.en}</label>
+          <textarea
+            rows={2}
+            value={ans[h.id] ?? ''}
+            onChange={e => set(h.id, e.target.value)}
+            placeholder={t('biodata', h.id === 'like' ? 'hq_like_only_ph' : `${h.q}_ph`)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[15px] leading-relaxed text-slate-800 outline-none focus:border-[#02359e] focus:ring-2 focus:ring-[#02359e]/15"
+          />
+        </div>
+      ))}
       {error && <p data-field-error="1" className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
   )
