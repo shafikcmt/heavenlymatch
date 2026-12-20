@@ -503,6 +503,7 @@ export default function ProfileShow({
             ...(eduRecords.some(r => r.level) || (biodata.education_extra ?? []).length > 0
               ? [{ label: '', wide: true, node: <EducationAll system={biodata.education_medium} records={eduRecords} extra={biodata.education_extra} variant="biodata" /> }]
               : []),
+            ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
             ...((biodata.training_courses ?? []).some(c => c?.name)
               ? [{ label: t('biodata', 'tc_title'), wide: true, node: (
                   <ul className="space-y-1.5">
@@ -517,7 +518,6 @@ export default function ProfileShow({
                   </ul>
                 ) }]
               : []),
-            ...(biodata.other_education?.trim() ? [{ label: t('biodata', 'other_education'), value: biodata.other_education, prose: true }] : []),
             { sub: true, label: t('dashboard', 'profile_sub_occupation') } as DetailItem,
             { label: t('dashboard', 'profile_label_occupation'), value: ev(biodata.occupation) },
             { label: t('biodata', 'occupation_category'), value: ev(biodata.occupation_category) },
