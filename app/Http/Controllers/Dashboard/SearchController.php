@@ -53,6 +53,12 @@ class SearchController extends Controller
         return $this->renderListing($request, 'islamic');
     }
 
+    /** Premium members of either category (cards are tagged Islamic / General). */
+    public function premium(Request $request): Response
+    {
+        return $this->renderListing($request, null, true);
+    }
+
     /**
      * Opposite-mode browse — an explicit, opt-in listing of profiles in the mode
      * OPPOSITE to the current user's (general ⇄ islamic). This is the ONLY entry
@@ -77,7 +83,7 @@ class SearchController extends Controller
      * locked to Islamic profiles); when set it filters to exactly that mode and
      * bypasses the guard — used only by opposite().
      */
-    private function renderListing(Request $request, ?string $forceMode = null): Response
+    private function renderListing(Request $request, ?string $forceMode = null, bool $premiumOnly = false): Response
     {
         /** @var Registration $user */
         $user    = Auth::user();
@@ -112,7 +118,9 @@ class SearchController extends Controller
         // Mode scoping. $forceMode (opposite-mode browse) explicitly overrides the
         // default guard; otherwise Islamic-mode users stay locked to Islamic
         // profiles and General-mode users see all modes (existing behaviour).
-        if ($forceMode !== null) {
+        if ($premiumOnly) {
+            $query->whereHas('registration', fn($q) => $q->where('membership_status', 'active')->where('membership_expires_at', '>', now()));
+        } elseif ($forceMode !== null) {
             $query->whereHas('registration', fn($q) => $q->where('platform_mode', $forceMode));
         } elseif ($user->platform_mode === 'islamic') {
             $query->whereHas('registration', fn($q) => $q->where('platform_mode', 'islamic'));
@@ -278,14 +286,15 @@ class SearchController extends Controller
         }
 
         // Transform Biodata records into ProfileCard-shaped objects
-        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds, $viewedIds));
+        $contactedIds = \App\Services\ContactState::forViewer($user->registration_id, $pageIds);
+        $results->through(fn (Biodata $biodata) => $this->toCard($biodata, $user, $sentInterestIds, $shortlistedIds, $newIds, $viewedIds, $contactedIds));
 
         return Inertia::render('Dashboard/Search', [
             'results'        => $results,
             'filters'        => $filters,
             'membershipTier' => $user->hasActiveMembership() ? 'premium' : 'free',
             'platformMode'   => $user->platform_mode,
-            'listMode'       => $forceMode, // null = default search; 'general'|'islamic' = category tab
+            'listMode'       => $premiumOnly ? 'premium' : $forceMode, // null = default search; 'general'|'islamic' = category tab
         ]);
     }
 
@@ -515,7 +524,7 @@ class SearchController extends Controller
      * @param  array<string,bool>  $viewedIds
      * @return array<string,mixed>
      */
-    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = []): array
+    private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = [], array $contactedIds = []): array
     {
         $reg    = $biodata->registration;
         $photos = $biodata->photos ?? [];
@@ -554,6 +563,7 @@ class SearchController extends Controller
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
+            'contacted'             => isset($contactedIds[$biodata->registration_id]),
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),
             'is_new'                => isset($newIds[$biodata->registration_id]),
             'is_viewed_by_me'       => isset($viewedIds[$biodata->registration_id]),

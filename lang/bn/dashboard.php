@@ -577,4 +577,5 @@ return [
     'referral_share' => 'শেয়ার',
     'referral_share_msg' => 'হেভেনলি ম্যাচে বিয়ের জন্য প্রোফাইল তৈরি করুন — আমার রেফার কোড: :code',
     'referral_details' => 'বিস্তারিত ও আয়ের হিসাব দেখুন →',
+    'contacted_label' => 'যোগাযোগ হয়েছে',
 ];

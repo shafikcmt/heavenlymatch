@@ -12,6 +12,8 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
   const [reminders, setReminders] = useState(initialCount)
   const [cooldownUntil, setCooldownUntil] = useState<string | null>(initialCooldown)
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const say = (m: string) => { setNotice(m); window.setTimeout(() => setNotice(null), 6000) }
 
   /** "Remind (1st time)" — the ordinal of the NEXT reminder, capped at the 5th. */
   const label = `${t('dashboard', 'interest_remind_btn')} (${t('dashboard', `interest_ord_${Math.min(reminders + 1, 5)}`)})`
@@ -19,8 +21,8 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
 
   const remind = async () => {
     if (busy) return
-    if (limitReached) { toast.info(t('dashboard', 'interest_remind_feedback')); return }
-    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) { toast.info(t('dashboard', 'interest_remind_wait')); return }
+    if (limitReached) { say(t('dashboard', 'interest_remind_feedback')); return }
+    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) { say(t('dashboard', 'interest_remind_wait')); return }
     setBusy(true)
     try {
       const xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
@@ -37,12 +39,12 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
       } else {
         if (typeof d.count === 'number') setReminders(d.count)
         if (d.cooldown_until) setCooldownUntil(d.cooldown_until)
-        toast.info(d.message ?? t('common', 'error'))
+        say(d.message ?? t('common', 'error'))
       }
     } finally {
       setBusy(false)
     }
   }
 
-  return { reminders, label, limitReached, busy, remind }
+  return { reminders, label, limitReached, busy, remind, notice }
 }

@@ -103,8 +103,8 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
                   <MobileProfileCard
                     key={profile.registration_id}
                     profile={profile}
-                    index={i + 1}
-                    pageFrom={1}
+                    serial={i + 1}
+                    contacted={profile.contacted ?? false}
                     interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}
                     isShortlisted={profile.is_shortlisted ?? false}
@@ -115,10 +115,12 @@ export default function Matches({ matches, hasBiodata, membershipTier, filters }
 
             {/* ── Desktop: same compact card as mobile/app, in a grid ── */}
             <div className="hidden items-stretch gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
-              {matches.map(profile => (
+              {matches.map((profile, i) => (
                 <MobileProfileCard
                   key={profile.registration_id}
                   profile={profile}
+                  serial={i + 1}
+                  contacted={profile.contacted ?? false}
                   className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}

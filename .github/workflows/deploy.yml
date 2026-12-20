@@ -54,5 +54,10 @@ jobs:
           docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml exec -T -e ADMIN_PASSWORD="$ADMIN_PASSWORD" app \
             php artisan demo:seed --once
 
+      - name: Remove random foreign stock photos from demo profiles (one time)
+        run: |
+          docker compose --env-file "$HM_ENV_FILE" -f docker-compose.prod.yml exec -T app \
+            php artisan demo:photos --clear --once
+
       - name: Prune old images
         run: docker image prune -f

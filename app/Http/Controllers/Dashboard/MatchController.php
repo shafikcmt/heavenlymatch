@@ -77,7 +77,8 @@ class MatchController extends Controller
         );
 
         // Transform into ProfileCard-shaped objects
-        $transformed = $matches->map(function (array $item) use ($user, $sentInterestIds, $shortlistedIds, $viewedIds) {
+        $contactedIds = \App\Services\ContactState::forViewer($user->registration_id, $candidateIds);
+        $transformed = $matches->map(function (array $item) use ($user, $sentInterestIds, $shortlistedIds, $viewedIds, $contactedIds) {
             $candidate = $item['biodata'];
             $reg       = $candidate->registration;
             $photos    = $candidate->photos ?? [];
@@ -116,6 +117,7 @@ class MatchController extends Controller
                 'score_breakdown'       => $item['score_breakdown'],
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
                 'interest_reminders'    => (int) ($sentInterestIds[$candidate->registration_id] ?? 0),
+                'contacted'             => isset($contactedIds[$candidate->registration_id]),
                 'is_shortlisted'        => isset($shortlistedIds[$candidate->registration_id]),
                 'is_viewed_by_me'       => isset($viewedIds[$candidate->registration_id]),
             ];

@@ -153,6 +153,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/search/opposite', [SearchController::class, 'opposite'])->name('search.opposite');
         Route::get('/search/general',  [SearchController::class, 'general'])->name('search.general');
         Route::get('/search/islamic',  [SearchController::class, 'islamic'])->name('search.islamic');
+        Route::get('/search/premium',  [SearchController::class, 'premium'])->name('search.premium');
         Route::get('/search/quick',    [SearchController::class, 'quick'])->name('search.quick');
 
         // Interests / connection requests

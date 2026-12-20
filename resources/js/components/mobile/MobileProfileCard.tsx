@@ -21,6 +21,8 @@ import {
 import type { PageProps, ProfileCard as ProfileCardType } from '@/types'
 import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
+import { toBnDigits } from '@/lib/eduOptions'
+import { activeAgo } from '@/lib/activeAgo'
 import { useState } from 'react'
 import { ProfileBadge } from '@/components/profile/ProfileBadge'
 import { AvatarFallback } from '@/components/profile/AvatarFallback'
@@ -32,6 +34,12 @@ interface Props {
   isShortlisted?: boolean
   interestSent?: boolean
   interestReminders?: number
+  /** Premium list: tag the card as Islamic / General. */
+  showModeTag?: boolean
+  /** Running number of this profile in the list. */
+  serial?: number
+  /** Contact details viewed or interest accepted. */
+  contacted?: boolean
   isNew?: boolean
   className?: string
 }
@@ -80,11 +88,14 @@ export function MobileProfileCard({
   isShortlisted = false,
   interestSent = false,
   interestReminders = 0,
+  showModeTag = false,
+  serial,
+  contacted = false,
   isNew = false,
   className,
 }: Props) {
   const { completion } = usePage<PageProps>().props
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const reduceMotion = useReducedMotion()
 
 
@@ -102,6 +113,7 @@ export function MobileProfileCard({
     : false
 
   const fav = useFavorite(profile.registration_id)
+  const active = activeAgo(profile.last_active_at, t)
 
   const toggleShortlist = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -210,6 +222,19 @@ export function MobileProfileCard({
                 />
               )}
             </div>
+            {serial != null && (
+              <span className="absolute bottom-1 left-1 z-10 rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                {locale === 'bn' ? toBnDigits(serial) : serial}
+              </span>
+            )}
+            {showModeTag && (
+              <span className={cn(
+                'absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow',
+                profile.platform_mode === 'islamic' ? 'bg-emerald-600' : 'bg-primary-700',
+              )}>
+                {profile.platform_mode === 'islamic' ? t('common', 'islamic_profiles') : t('common', 'general_profiles')}
+              </span>
+            )}
             {profile.is_boosted && (
               <span className="absolute left-1.5 top-1.5 rounded-full bg-accent-400 p-1 shadow">
                 <Flame size={11} className="text-white" aria-hidden="true" />
@@ -255,22 +280,45 @@ export function MobileProfileCard({
           </Link>
         </div>
 
-        {/* Actions — one clear primary action; the rest are quiet icon buttons. */}
-        <div className="mt-3 flex items-center gap-2">
+        {/* Actions — interest | message (middle, bigger) | shortlist | favourite */}
+        {rem.notice && interested && !contacted && (
+          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+        )}
+        <div className={cn('flex items-center gap-2', rem.notice && interested && !contacted ? 'mt-1.5' : 'mt-3')}>
+          {contacted ? (
+            <div className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span className="truncate">{t('dashboard', 'contacted_label')}</span>
+            </div>
+          ) : (
+            <button
+              onClick={handleInterest}
+              disabled={interestBusy || rem.busy}
+              className={cn(
+                'flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl px-2 text-sm font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100',
+                interested
+                  ? 'bg-amber-500 text-white hover:bg-amber-600'
+                  : 'bg-love-600 text-white hover:bg-love-700',
+              )}
+            >
+              <span className={cn('truncate', interested && 'text-[12.5px]')}>
+                {interested ? rem.label : t('dashboard', 'interest_btn')}
+              </span>
+            </button>
+          )}
+
           <button
-            onClick={handleInterest}
-            disabled={interestBusy || rem.busy}
+            type="button"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCompose(profile.registration_id, profile.name) }}
+            aria-label={t('dashboard', 'chat_now')}
+            title={t('dashboard', 'chat_now')}
             className={cn(
-              'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100',
-              interested
-                ? 'bg-amber-500 text-white hover:bg-amber-600'
-                : 'bg-love-600 text-white hover:bg-love-700',
+              'flex h-10 min-w-[76px] shrink-0 flex-col items-center justify-center rounded-xl border-2 bg-white px-2.5 transition active:scale-95',
+              active?.online ? 'border-primary-400 text-primary-700' : 'border-slate-300 text-slate-600',
             )}
           >
-            <Heart size={16} aria-hidden="true" />
-            <span className="truncate">
-              {interested ? rem.label : t('dashboard', 'interest_btn')}
-            </span>
+            <MessageSquare size={17} />
+            {active && <span className="mt-px whitespace-nowrap text-[10.5px] font-semibold leading-none">{active.text}</span>}
           </button>
 
           <button
@@ -291,16 +339,6 @@ export function MobileProfileCard({
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
             <Heart size={18} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCompose(profile.registration_id, profile.name) }}
-            aria-label={t('dashboard', 'chat_now')}
-            title={t('dashboard', 'chat_now')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95"
-          >
-            <MessageSquare size={18} />
           </button>
         </div>
       </motion.article>
