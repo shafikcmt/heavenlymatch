@@ -70,7 +70,7 @@ class RegisterController extends Controller
             'email'               => 'required|email|max:180|unique:registrations,email',
             'password'            => 'required|confirmed|min:8',
             'gender'              => 'required|in:male,female',
-            'profile_created_for' => 'required|in:self,son,daughter,brother,sister,relative',
+            'profile_created_for' => 'required|in:self,son,daughter,brother,sister,relative,friend',
             // Phone is only mandatory when phone verification is enabled.
             'mobile_number'       => ($requirePhone ? 'required' : 'nullable') . '|string|max:20',
             'platform_mode'       => 'required|in:general,islamic',

@@ -346,6 +346,7 @@ return [
     'quick_reg_for_brother'  => 'ভাইয়ের জন্য',
     'quick_reg_for_sister'   => 'বোনের জন্য',
     'quick_reg_for_relative' => 'আত্মীয়ের জন্য',
+    'quick_reg_for_friend' => 'বন্ধুর জন্য',
 
     // ── Home — how it works 5th step ─────────────────────────────────────────
     'home_step5_title'  => 'কথোপকথন শুরু করুন',

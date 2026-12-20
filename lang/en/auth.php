@@ -108,6 +108,7 @@ return [
     'for_brother'            => 'My Brother',
     'for_sister'             => 'My Sister',
     'for_relative'           => 'A Relative',
+    'for_friend' => 'A Friend',
     'choose_experience'      => 'Choose your experience',
     'mode_islamic_badge'     => 'Most Chosen',
 
