@@ -128,23 +128,6 @@ class DashboardController extends Controller
             }
         );
 
-        // ── Premium members (any active plan; Islamic or General) ─────────────
-        $premiumMembers = Cache::remember("premium_members:{$regId}", 300, function () use ($user, $regId) {
-            $gender = match ($user->looking_for ?? 'any') { 'bride' => 'female', 'groom' => 'male', default => null };
-            $regs = Registration::query()
-                ->where('membership_status', 'active')->where('membership_expires_at', '>', now())
-                ->where('account_status', 'active')->where('registration_id', '!=', $regId)
-                ->whereNotIn('registration_id', \App\Models\ProfileBlock::hiddenFor($regId))
-                ->when($gender, fn ($q) => $q->where('gender', $gender))
-                ->whereHas('biodata', fn ($q) => $q->where('status', 'approved')->where('is_completed', true))
-                ->with('biodata')->orderByDesc('membership_started_at')->limit(10)->get();
-            return $regs->map(function ($r) use ($user) {
-                $card = $this->formatProfile($r, 0, null, $user);
-                if ($card) $card['match_score'] = null;
-                return $card;
-            })->filter()->values()->all();
-        });
-
         // ── Recent visitors (premium sees names, free sees blurred count) ─────
         $recentVisitors = \App\Models\ProfileView::where('profile_id', $regId)
             ->whereNotNull('viewer_id')
@@ -175,7 +158,6 @@ class DashboardController extends Controller
             'daily_picks'         => $dailyPicks,
             'daily_picks_islamic' => $modePicks['islamic'],
             'daily_picks_general' => $modePicks['general'],
-            'premium_members'     => $premiumMembers,
             'biodata_completeness'=> $completeness,
             'biodata_status'      => $user->biodata?->status,
             'rejection_reason'    => $user->biodata?->status === 'rejected' ? $user->biodata?->admin_note : null,

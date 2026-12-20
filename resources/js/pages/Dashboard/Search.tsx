@@ -26,9 +26,9 @@ export default function Search({ results, filters, membershipTier, platformMode,
 
   // Opposite-mode browse reuses this page but must keep submitting/clearing to
   // its own route, and shows the opposite mode's title.
-  const listRoute = listMode === 'islamic' ? 'search.islamic' : listMode === 'general' ? 'search.general' : 'search.index'
+  const listRoute = listMode === 'islamic' ? 'search.islamic' : listMode === 'general' ? 'search.general' : listMode === 'premium' ? 'search.premium' : 'search.index'
   const pageTitle = listMode
-    ? t('common', listMode === 'islamic' ? 'islamic_profiles' : 'general_profiles')
+    ? (listMode === 'premium' ? t('dashboard', 'premium_members_title') : t('common', listMode === 'islamic' ? 'islamic_profiles' : 'general_profiles'))
     : t('dashboard', 'search_title')
 
   // Derived from the server-applied filters — drives the empty-state CTA.
@@ -88,6 +88,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
+                  showModeTag={listMode === 'premium'}
                 />
               ))}
             </div>
@@ -103,6 +104,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   interestReminders={profile.interest_reminders ?? 0}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
+                  showModeTag={listMode === 'premium'}
                 />
               ))}
             </div>

@@ -19,6 +19,7 @@ const LS_COLLAPSED = 'hm_sidebar_collapsed'
 function getActiveTab(path: string): string {
   if (path.startsWith('/matches'))             return 'matches'
   if (path.startsWith('/search/islamic'))      return 'islamic'
+  if (path.startsWith('/search/premium'))      return 'premium'
   if (path.startsWith('/search'))              return 'general'
   if (path.startsWith('/shortlist'))           return 'shortlist'
   if (path.startsWith('/favorites'))           return 'favorites'
@@ -71,6 +72,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const categoryTabs: MobileTab[] = [
     { key: 'general', label: t('common', 'general_profiles'), href: '/search/general', badge: newCounts?.general },
     { key: 'islamic', label: t('common', 'islamic_profiles'), href: '/search/islamic', badge: newCounts?.islamic },
+    { key: 'premium', label: t('dashboard', 'premium_members_title'), href: '/search/premium' },
   ]
   // Labels come from the language files so the whole row follows the active locale.
   const matchTabs: MobileTab[] = [

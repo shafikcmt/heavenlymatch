@@ -61,6 +61,7 @@ export default function AppSidebar({ collapsed, onToggleCollapse, mobileOpen, on
         { label: t('common', 'tab_favorites'), href: '/favorites',          icon: Heart },
         { label: t('common', 'general_profiles'), href: '/search/general', icon: Users },
         { label: t('common', 'islamic_profiles'), href: '/search/islamic', icon: Users },
+        { label: t('dashboard', 'premium_members_title'), href: '/search/premium', icon: Crown },
         { label: t('common', 'tab_contacts_mine'),    href: '/contacts/mine',    icon: Phone },
         { label: t('common', 'tab_contacts_viewers'), href: '/contacts/viewers', icon: PhoneIncoming },
         { label: t('dashboard', 'referral_nav'), href: '/referral', icon: Gift },
