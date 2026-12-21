@@ -550,6 +550,7 @@ return [
     'coupon_contact_msg'         => 'You are a free member, so to see this profile\'s contact details you need to buy a ৳:price coupon. The coupon is for one profile\'s contact details only.',
     'coupon_reply_msg'           => 'You are a free member. You can read this message, but to reply to this person you need to buy a ৳:price coupon. After that you can both chat as much as you like.',
     'filter_show_results' => 'Show results',
+    'filter_show_n' => 'Show :n profiles',
     'coupon_buy_btn'             => 'Buy ৳:price coupon',
     'coupon_page_chat_title'     => 'Message coupon',
     'coupon_page_contact_title'  => 'Contact details coupon',

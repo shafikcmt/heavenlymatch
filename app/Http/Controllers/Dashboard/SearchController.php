@@ -77,16 +77,24 @@ class SearchController extends Controller
         );
     }
 
-    /**
-     * Shared listing pipeline for both default search and opposite-mode browse.
-     * When $forceMode is null the default mode scoping applies (Islamic users
-     * locked to Islamic profiles); when set it filters to exactly that mode and
-     * bypasses the guard — used only by opposite().
-     */
-    private function renderListing(Request $request, ?string $forceMode = null, bool $premiumOnly = false): Response
+    /** Live "how many profiles match" for the filter sheet (same rules as the listing). */
+    public function count(Request $request): JsonResponse
     {
         /** @var Registration $user */
-        $user    = Auth::user();
+        $user = Auth::user();
+        $mode = (string) $request->input('list_mode', '');
+        [$query] = $this->listingQuery(
+            $request, $user,
+            in_array($mode, ['general', 'islamic'], true) ? $mode : null,
+            $mode === 'premium',
+        );
+
+        return response()->json(['count' => $query->count()]);
+    }
+
+    /** Shared filter query for the listing page and the live result counter. */
+    private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
+    {
         $filters = $request->only([
             'age_min', 'age_max', 'height_cm_min', 'height_cm_max',
             'division', 'district', 'residing_country',
@@ -208,6 +216,21 @@ class SearchController extends Controller
         if ($user->biodata) {
             $this->applyChips($request, $query, $user->biodata);
         }
+
+        return [$query, $filters];
+    }
+
+    /**
+     * Shared listing pipeline for both default search and opposite-mode browse.
+     * When $forceMode is null the default mode scoping applies (Islamic users
+     * locked to Islamic profiles); when set it filters to exactly that mode and
+     * bypasses the guard — used only by opposite().
+     */
+    private function renderListing(Request $request, ?string $forceMode = null, bool $premiumOnly = false): Response
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        [$query, $filters] = $this->listingQuery($request, $user, $forceMode, $premiumOnly);
 
         // Sorting
         $sort = $filters['sort'] ?? 'newest';

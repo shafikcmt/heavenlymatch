@@ -44,7 +44,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
         {/* Page title (desktop only) */}
         <h1 className="hidden lg:block text-2xl font-bold text-slate-900 mb-6">{pageTitle}</h1>
 
-        <ProfileFilterBar filters={filters} routeName={listRoute} onLoadingChange={setLoading} />
+        <ProfileFilterBar filters={filters} routeName={listRoute} countMode={listMode ?? ''} onLoadingChange={setLoading} />
 
         {/* Came from the Search tab → show what was searched, with a way back */}
         {(filters.id || filters.keyword) && (

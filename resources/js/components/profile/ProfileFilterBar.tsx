@@ -25,6 +25,8 @@ interface Props {
   routeName: string
   /** Notifies the parent while a filter request is in flight (drives its skeleton). */
   onLoadingChange?: (loading: boolean) => void
+  /** When set, the Apply button shows a live match count ('' = default list, or general|islamic|premium). */
+  countMode?: string
 }
 
 type TFn = (ns: string, key: string, vars?: Record<string, string | number>) => string
@@ -218,8 +220,8 @@ function FilterFields({ data, setData }: { data: ProfileFilters; setData: SetDat
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props) {
-  const { t } = useTranslation()
+export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMode }: Props) {
+  const { t, locale } = useTranslation()
 
   const hasFilterValues = Object.entries(filters)
     .some(([k, v]) => k !== 'sort' && k !== 'keyword' && k !== 'id' && v != null && v !== '')
@@ -302,6 +304,25 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
   const hasActiveFilters = Object.entries(data)
     .filter(([k]) => k !== 'sort' && k !== 'keyword' && k !== 'id')
     .some(([, v]) => v != null && v !== '')
+
+  // Live count of matching profiles while the sheet is open (debounced).
+  const [liveCount, setLiveCount] = useState<number | null>(null)
+  const countKey = JSON.stringify({ ...data, sort: '', keyword: '', id: '' })
+  useEffect(() => {
+    if (countMode === undefined || !showAdvancedFilters) return
+    const ctrl = new AbortController()
+    const timer = window.setTimeout(() => {
+      const qs = new URLSearchParams()
+      Object.entries(data).forEach(([k, v]) => { if (k !== 'sort' && v != null && v !== '') qs.set(k, String(v)) })
+      qs.set('list_mode', countMode)
+      fetch(`${route('search.count')}?${qs}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: ctrl.signal })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => { if (j && typeof j.count === 'number') setLiveCount(j.count) })
+        .catch(() => {})
+    }, 350)
+    return () => { clearTimeout(timer); ctrl.abort() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countKey, countMode, showAdvancedFilters])
 
   const activeChips = buildChips(data, setData, t)
   const activeCount = activeChips.length
@@ -424,7 +445,9 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange }: Props)
             {/* Sticky footer — Apply stays visible; safe-bottom clears the iOS
                 home indicator / bottom nav. */}
             <div className="border-t border-slate-100 px-5 py-3 shadow-[0_-2px_8px_-4px_rgba(0,0,0,0.1)] safe-bottom">
-              <Button type="button" onClick={() => search()} isLoading={processing} className="w-full">{t('dashboard', 'filter_show_results')}{activeCount > 0 ? ` (${activeCount})` : ''}</Button>
+              <Button type="button" onClick={() => search()} isLoading={processing} className="w-full">{liveCount !== null
+                  ? t('dashboard', 'filter_show_n').replace(':n', locale === 'bn' ? String(liveCount).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!) : String(liveCount))
+                  : t('dashboard', 'filter_show_results')}</Button>
             </div>
           </div>
         </div>,
