@@ -6,7 +6,7 @@ import { ChevronDown, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
-import { BangladeshAddressPicker } from '@/components/forms/BangladeshAddressPicker'
+import { loadDivisions, loadDistricts, type Division, type District } from '@/lib/address-data'
 
 export interface ProfileFilters {
   age_min?: string; age_max?: string
@@ -15,6 +15,8 @@ export interface ProfileFilters {
   marital_status?: string; occupation_category?: string; education?: string
   religion?: string; sect?: string
   income_min?: string; income_max?: string
+  platform_mode?: string; complexion?: string; family_type?: string; family_financial_status?: string
+  hide_contacted?: string; with_photo?: string
   keyword?: string; id?: string; sort?: string
 }
 
@@ -27,6 +29,8 @@ interface Props {
   onLoadingChange?: (loading: boolean) => void
   /** When set, the Apply button shows a live match count ('' = default list, or general|islamic|premium). */
   countMode?: string
+  /** Show the General / Islamic category chips (default list for non-Islamic members). */
+  showModeFilter?: boolean
 }
 
 type TFn = (ns: string, key: string, vars?: Record<string, string | number>) => string
@@ -55,6 +59,10 @@ const cmLabel = (cm: string | undefined, locale: string) => {
 
 function groupOptions(t: TFn) {
   return {
+    platform_mode: [
+      { value: 'general', label: t('common', 'general_profiles') },
+      { value: 'islamic', label: t('common', 'islamic_profiles') },
+    ] as Opt[],
     marital_status: [
       { value: 'never_married', label: t('biodata', 'never_married') },
       { value: 'divorced', label: t('biodata', 'divorced') },
@@ -75,6 +83,13 @@ function groupOptions(t: TFn) {
       { value: 'it', label: t('biodata', 'occ_it') },
       { value: 'abroad_job', label: t('biodata', 'occ_abroad_job') },
     ] as Opt[],
+    complexion: ['very_fair', 'fair', 'wheatish', 'medium', 'dark'].map(v => ({ value: v, label: t('biodata', v) })) as Opt[],
+    family_type: [
+      { value: 'joint', label: t('biodata', 'family_joint') },
+      { value: 'nuclear', label: t('biodata', 'family_nuclear') },
+      { value: 'flexible', label: t('biodata', 'family_flexible') },
+    ] as Opt[],
+    family_financial_status: ['upper', 'upper_middle', 'middle', 'lower_middle', 'lower'].map(v => ({ value: v, label: t('biodata', `finance_${v}`) })) as Opt[],
     religion: [
       { value: 'Islam', label: 'Islam' }, { value: 'Hindu', label: 'Hindu' }, { value: 'Other', label: 'Other' },
     ] as Opt[],
@@ -86,6 +101,8 @@ function groupOptions(t: TFn) {
   }
 }
 
+const csv = (v?: string) => (v ?? '').split(',').map(x => x.trim()).filter(Boolean)
+
 /** One removable chip per active filter, shown at the top of the sheet. */
 function buildChips(data: ProfileFilters, setData: SetData, t: TFn) {
   const locale = document.documentElement.lang === 'en' ? 'en' : 'bn'
@@ -93,9 +110,9 @@ function buildChips(data: ProfileFilters, setData: SetData, t: TFn) {
   const chips: { key: string; label: string; clear: () => void }[] = []
   const pick = (k: keyof typeof o) => {
     const v = (data as Record<string, string | undefined>)[k]
-    if (v) chips.push({ key: k, label: o[k].find(x => x.value === v)?.label ?? v, clear: () => setData(k as keyof ProfileFilters, '' as never) })
+    if (v) chips.push({ key: k, label: csv(v).map(x => o[k].find(y => y.value === x)?.label ?? x).join(', '), clear: () => setData(k as keyof ProfileFilters, '' as never) })
   }
-  pick('marital_status')
+  pick('platform_mode'); pick('marital_status')
   if (data.age_min || data.age_max) {
     chips.push({ key: 'age', label: `${data.age_min && data.age_max ? `${bn(data.age_min, locale)}–${bn(data.age_max, locale)}` : data.age_min ? `${bn(data.age_min, locale)}+` : `≤ ${bn(data.age_max!, locale)}`} ${locale === 'bn' ? 'বছর' : 'yrs'}`,
       clear: () => setData(p => ({ ...p, age_min: '', age_max: '' })) })
@@ -104,11 +121,11 @@ function buildChips(data: ProfileFilters, setData: SetData, t: TFn) {
     chips.push({ key: 'height', label: `${cmLabel(data.height_cm_min, locale) || '…'} – ${cmLabel(data.height_cm_max, locale) || '…'}`,
       clear: () => setData(p => ({ ...p, height_cm_min: '', height_cm_max: '' })) })
   }
-  if (data.division || data.district) {
-    chips.push({ key: 'place', label: [data.district, data.division].filter(Boolean)[0]!,
-      clear: () => setData(p => ({ ...p, division: '', district: '' })) })
-  }
-  pick('education'); pick('occupation_category'); pick('religion'); pick('sect'); pick('residing_country')
+  if (data.division) chips.push({ key: 'division', label: csv(data.division).join(', '), clear: () => setData(p => ({ ...p, division: '', district: '' })) })
+  if (data.district) chips.push({ key: 'district', label: csv(data.district).join(', '), clear: () => setData(p => ({ ...p, district: '' })) })
+  pick('education'); pick('occupation_category'); pick('complexion'); pick('family_type'); pick('family_financial_status'); pick('religion'); pick('sect'); pick('residing_country')
+  if (data.with_photo) chips.push({ key: 'photo', label: t('dashboard', 'filter_with_photo'), clear: () => setData('with_photo', '') })
+  if (data.hide_contacted) chips.push({ key: 'hc', label: t('dashboard', 'filter_hide_contacted_short'), clear: () => setData('hide_contacted', '') })
   return chips
 }
 
@@ -125,6 +142,80 @@ function ChipGroup({ value, options, onChange }: { value: string; options: Opt[]
           {value === o.value && '✓ '}{o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Multi-select chips: the value is a comma-separated list. */
+function MultiChips({ value, options, onChange }: { value: string; options: Opt[]; onChange: (v: string) => void }) {
+  const sel = csv(value)
+  const toggle = (v: string) => onChange((sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]).join(','))
+  return (
+    <div className="flex flex-wrap gap-2">
+      {options.map(o => (
+        <button key={o.value} type="button" onClick={() => toggle(o.value)} className={chipCls(sel.includes(o.value))}>
+          {sel.includes(o.value) && '✓ '}{o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function SwitchRow({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 border-t border-slate-100 py-3.5 text-left">
+      <span className="text-[15px] font-medium text-slate-800">{label}</span>
+      <span className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', on ? 'bg-primary-600' : 'bg-slate-300')}>
+        <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', on ? 'left-[22px]' : 'left-0.5')} />
+      </span>
+    </button>
+  )
+}
+
+/** Several divisions, then several districts of those divisions (stored as English names, comma-separated). */
+function MultiPlace({ data, setData }: { data: ProfileFilters; setData: SetData }) {
+  const { t, locale } = useTranslation()
+  const [divs, setDivs] = useState<Division[]>([])
+  const [dists, setDists] = useState<District[]>([])
+  const [q, setQ] = useState('')
+  useEffect(() => { loadDivisions().then(setDivs).catch(() => {}); loadDistricts().then(setDists).catch(() => {}) }, [])
+  const selDivs = csv(data.division)
+  const selDists = csv(data.district)
+  const nm = (x: { name: string; bn_name: string }) => (locale === 'bn' ? x.bn_name : x.name)
+  const divIds = divs.filter(d => selDivs.includes(d.name)).map(d => d.id)
+  const visible = dists
+    .filter(d => divIds.length === 0 || divIds.includes(d.division_id))
+    .filter(d => !q.trim() || nm(d).toLowerCase().includes(q.trim().toLowerCase()) || d.name.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a, b) => nm(a).localeCompare(nm(b), locale))
+  const toggleDiv = (name: string) => {
+    const next = selDivs.includes(name) ? selDivs.filter(x => x !== name) : [...selDivs, name]
+    const nextIds = divs.filter(d => next.includes(d.name)).map(d => d.id)
+    // keep only districts that still belong to a chosen division
+    const keep = nextIds.length ? selDists.filter(n => { const d = dists.find(x => x.name === n); return d && nextIds.includes(d.division_id) }) : selDists
+    setData(p => ({ ...p, division: next.join(','), district: keep.join(',') }))
+  }
+  const toggleDist = (name: string) => setData('district', (selDists.includes(name) ? selDists.filter(x => x !== name) : [...selDists, name]).join(','))
+  return (
+    <div>
+      <p className="mb-2 text-[15px] font-semibold text-slate-900">{t('biodata', 'division')}</p>
+      <div className="flex flex-wrap gap-2">
+        {divs.map(d => (
+          <button key={d.id} type="button" onClick={() => toggleDiv(d.name)} className={chipCls(selDivs.includes(d.name))}>
+            {selDivs.includes(d.name) && '✓ '}{nm(d)}
+          </button>
+        ))}
+      </div>
+      <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900">{t('biodata', 'district')}</p>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('common', 'search')}
+        className="mb-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" />
+      <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 p-2">
+        {visible.map(d => (
+          <button key={d.id} type="button" onClick={() => toggleDist(d.name)} className={chipCls(selDists.includes(d.name))}>
+            {selDists.includes(d.name) && '✓ '}{nm(d)}
+          </button>
+        ))}
+        {visible.length === 0 && <span className="p-2 text-xs text-slate-400">—</span>}
+      </div>
     </div>
   )
 }
@@ -166,51 +257,73 @@ function Group({ title, summary, defaultOpen, children }: { title: string; summa
   )
 }
 
-function FilterFields({ data, setData }: { data: ProfileFilters; setData: SetData }) {
+function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setData: SetData; showMode: boolean }) {
   const { t, locale } = useTranslation()
+  const [more, setMore] = useState(false)
   const o = groupOptions(t as TFn)
   const ages: Opt[] = Array.from({ length: 63 }, (_, i) => ({ value: String(18 + i), label: bn(18 + i, locale) }))
   const heights = heightOptions(locale)
-  const label = (k: keyof typeof o, v?: string) => o[k].find(x => x.value === v)?.label ?? ''
+  const label = (k: keyof typeof o, v?: string) => csv(v).map(x => o[k].find(y => y.value === x)?.label ?? x).join(', ')
   const field = (k: keyof ProfileFilters) => (data[k] as string | undefined) ?? ''
   const set = (k: keyof ProfileFilters) => (v: string) => setData(k, v as never)
+  const H = ({ children }: { children: React.ReactNode }) => <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900 first:mt-0">{children}</p>
 
   return (
     <div>
-      <p className="mb-2 text-[15px] font-semibold text-slate-900">{t('dashboard', 'filter_marital_status')}</p>
-      <ChipGroup value={field('marital_status')} options={o.marital_status} onChange={set('marital_status')} />
+      {showMode && (<>
+        <H>{t('dashboard', 'filter_category')}</H>
+        <ChipGroup value={field('platform_mode')} options={o.platform_mode} onChange={set('platform_mode')} />
+      </>)}
 
-      <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900">{t('dashboard', 'filter_age_range')}</p>
+      <H>{t('dashboard', 'filter_marital_status')}</H>
+      <MultiChips value={field('marital_status')} options={o.marital_status} onChange={set('marital_status')} />
+
+      <H>{t('dashboard', 'filter_age_range')}</H>
       <RangeSelects from={field('age_min')} to={field('age_max')} onFrom={set('age_min')} onTo={set('age_max')} options={ages} suffix={locale === 'bn' ? ' বছর' : ''} />
 
-      <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900">{t('dashboard', 'height_range')}</p>
+      <H>{t('dashboard', 'height_range')}</H>
       <RangeSelects from={field('height_cm_min')} to={field('height_cm_max')} onFrom={set('height_cm_min')} onTo={set('height_cm_max')} options={heights} />
 
-      <div className="mt-5">
-        <BangladeshAddressPicker
-          value={{ division: data.division ?? undefined, district: data.district ?? undefined }}
-          onChange={val => setData(prev => ({ ...prev, division: val.division ?? '', district: val.district ?? '' }))}
-          mode="filter"
-          showUpazila={false}
-        />
-      </div>
+      <H>{t('dashboard', 'filter_complexion')}</H>
+      <MultiChips value={field('complexion')} options={o.complexion} onChange={set('complexion')} />
+
+      <div className="mt-5"><MultiPlace data={data} setData={setData} /></div>
 
       <div className="mt-4">
         <Group title={t('dashboard', 'filter_education')} summary={label('education', data.education)}>
-          <ChipGroup value={field('education')} options={o.education} onChange={set('education')} />
+          <MultiChips value={field('education')} options={o.education} onChange={set('education')} />
         </Group>
         <Group title={t('dashboard', 'filter_profession')} summary={label('occupation_category', data.occupation_category)}>
-          <ChipGroup value={field('occupation_category')} options={o.occupation_category} onChange={set('occupation_category')} />
+          <MultiChips value={field('occupation_category')} options={o.occupation_category} onChange={set('occupation_category')} />
         </Group>
-        <Group title={t('dashboard', 'filter_religion')} summary={[label('religion', data.religion), label('sect', data.sect)].filter(Boolean).join(', ')}>
-          <ChipGroup value={field('religion')} options={o.religion} onChange={set('religion')} />
-          <p className="mb-2 mt-4 text-[13px] font-medium text-slate-600">{t('dashboard', 'filter_sect')}</p>
-          <ChipGroup value={field('sect')} options={o.sect} onChange={set('sect')} />
-        </Group>
-        <Group title={t('dashboard', 'filter_country')} summary={data.residing_country}>
-          <ChipGroup value={field('residing_country')} options={o.residing_country} onChange={set('residing_country')} />
-        </Group>
+        <SwitchRow label={t('dashboard', 'filter_hide_contacted')} on={!!data.hide_contacted} onChange={v => setData('hide_contacted', v ? '1' : '')} />
       </div>
+
+      {/* More — secondary filters, kept out of the way */}
+      <button type="button" onClick={() => setMore(m => !m)}
+        className="mt-3 flex w-full items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-left text-[15px] font-semibold text-primary-700">
+        <span>{t('dashboard', 'filter_more')}</span>
+        <ChevronDown size={18} className={cn('transition-transform', more && 'rotate-180')} />
+      </button>
+      {more && (
+        <div className="mt-2">
+          <Group title={t('dashboard', 'filter_family_type')} summary={label('family_type', data.family_type)}>
+            <MultiChips value={field('family_type')} options={o.family_type} onChange={set('family_type')} />
+          </Group>
+          <Group title={t('dashboard', 'filter_financial')} summary={label('family_financial_status', data.family_financial_status)}>
+            <MultiChips value={field('family_financial_status')} options={o.family_financial_status} onChange={set('family_financial_status')} />
+          </Group>
+          <Group title={t('dashboard', 'filter_religion')} summary={[label('religion', data.religion), label('sect', data.sect)].filter(Boolean).join(', ')}>
+            <ChipGroup value={field('religion')} options={o.religion} onChange={set('religion')} />
+            <p className="mb-2 mt-4 text-[13px] font-medium text-slate-600">{t('dashboard', 'filter_sect')}</p>
+            <ChipGroup value={field('sect')} options={o.sect} onChange={set('sect')} />
+          </Group>
+          <Group title={t('dashboard', 'filter_country')} summary={label('residing_country', data.residing_country)}>
+            <MultiChips value={field('residing_country')} options={o.residing_country} onChange={set('residing_country')} />
+          </Group>
+          <SwitchRow label={t('dashboard', 'filter_with_photo')} on={!!data.with_photo} onChange={v => setData('with_photo', v ? '1' : '')} />
+        </div>
+      )}
     </div>
   )
 }
@@ -220,7 +333,7 @@ function FilterFields({ data, setData }: { data: ProfileFilters; setData: SetDat
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMode }: Props) {
+export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMode, showModeFilter }: Props) {
   const { t, locale } = useTranslation()
 
   const hasFilterValues = Object.entries(filters)
@@ -246,6 +359,12 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
     sect: filters.sect ?? '',
     income_min: filters.income_min ?? '',
     income_max: filters.income_max ?? '',
+    platform_mode: filters.platform_mode ?? '',
+    complexion: filters.complexion ?? '',
+    family_type: filters.family_type ?? '',
+    family_financial_status: filters.family_financial_status ?? '',
+    hide_contacted: filters.hide_contacted ?? '',
+    with_photo: filters.with_photo ?? '',
     keyword: filters.keyword ?? '',
     id: filters.id ?? '',
     sort: filters.sort ?? 'newest',
@@ -385,7 +504,7 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
       {sheetMounted && createPortal(
         <div
           className={cn(
-            'fixed inset-0 z-[60] flex items-end justify-center bg-black/50 transition-opacity duration-300 motion-reduce:transition-none sm:items-center',
+            'fixed inset-0 z-[60] flex items-stretch justify-center bg-black/50 transition-opacity duration-300 motion-reduce:transition-none sm:items-center',
             sheetIn ? 'opacity-100' : 'opacity-0',
           )}
           onClick={() => setShowAdvancedFilters(false)}
@@ -395,15 +514,12 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
         >
           <div
             className={cn(
-              'flex max-h-[85vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none sm:max-w-lg sm:rounded-2xl',
+              'flex h-[100dvh] w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-2xl',
               sheetIn ? 'translate-y-0' : 'translate-y-full sm:translate-y-4',
             )}
             onClick={e => e.stopPropagation()}
           >
             {/* Drag-handle affordance (visual only, not draggable) */}
-            <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-              <span className="h-1.5 w-10 rounded-full bg-slate-300" />
-            </div>
 
             {/* Header — non-scrolling */}
             <div className="flex items-center justify-between px-5 pt-2 pb-3 sm:pt-4">
@@ -439,7 +555,7 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
 
             {/* Fields — scrollable middle section */}
             <div className="flex-1 overflow-y-auto px-5 pb-2">
-              <FilterFields data={data} setData={setData} />
+              <FilterFields data={data} setData={setData} showMode={!!showModeFilter} />
             </div>
 
             {/* Sticky footer — Apply stays visible; safe-bottom clears the iOS

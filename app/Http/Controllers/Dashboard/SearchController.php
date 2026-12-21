@@ -102,8 +102,10 @@ class SearchController extends Controller
             'religion', 'sect', 'is_practicing',
             'complexion', 'family_type', 'platform_mode',
             'income_min', 'income_max', 'keyword', 'id', 'sort',
-            'mother_tongue',
+            'mother_tongue', 'family_financial_status', 'hide_contacted', 'with_photo',
         ]);
+        // Multi-select values arrive comma-separated ("Dhaka,Gazipur").
+        $many = fn (?string $v): array => array_values(array_filter(array_map('trim', explode(',', (string) $v)), fn ($x) => $x !== ''));
 
         $looking_for = $user->looking_for ?? 'any';
         $genderFilter = match ($looking_for) {
@@ -149,18 +151,36 @@ class SearchController extends Controller
             $query->where('height_cm', '<=', $filters['height_cm_max']);
         }
 
-        foreach (['division', 'district', 'residing_country', 'marital_status', 'complexion', 'family_type'] as $f) {
-            if (!empty($filters[$f])) {
-                $query->where($f, $filters[$f]);
+        foreach (['division', 'district', 'residing_country', 'marital_status', 'complexion', 'family_type', 'family_financial_status'] as $f) {
+            if (!empty($filters[$f]) && ($vals = $many($filters[$f]))) {
+                $query->whereIn($f, $vals);
             }
         }
 
-        if (!empty($filters['occupation_category'])) {
-            $query->where('occupation_category', $filters['occupation_category']);
+        if (!empty($filters['occupation_category']) && ($vals = $many($filters['occupation_category']))) {
+            $query->whereIn('occupation_category', $vals);
         }
 
-        if (!empty($filters['education'])) {
-            $query->where('highest_qualification', $filters['education']);
+        if (!empty($filters['education']) && ($vals = $many($filters['education']))) {
+            $query->whereIn('highest_qualification', $vals);
+        }
+
+        // General / Islamic category chosen in the filter sheet (Islamic members stay locked to Islamic above).
+        if (in_array($filters['platform_mode'] ?? null, ['general', 'islamic'], true)
+            && $forceMode === null && ! $premiumOnly && $user->platform_mode !== 'islamic') {
+            $query->whereHas('registration', fn ($q) => $q->where('platform_mode', $filters['platform_mode']));
+        }
+
+        if (! empty($filters['with_photo'])) {
+            $query->whereNotNull('photos')->where('photos', '!=', '[]')->where('photos', '!=', 'null');
+        }
+
+        // Hide people this member has already contacted (contact details opened, or interest accepted).
+        if (! empty($filters['hide_contacted'])) {
+            $contacted = \App\Services\ContactState::allFor($user->registration_id);
+            if ($contacted) {
+                $query->whereNotIn('biodatas.registration_id', $contacted);
+            }
         }
 
         // Religion filter (previously read into $filters but not applied). Sect
