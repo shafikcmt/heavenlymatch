@@ -86,17 +86,17 @@ export default function ComposeModal() {
 
         {!buying ? (
           <>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-400">{t('dashboard', 'compose_suggest')}</p>
-            <div className="-mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
+            <textarea value={body} onChange={e => setBody(e.target.value)} rows={3} maxLength={2000} placeholder={t('dashboard', 'compose_ph')}
+              className="w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+
+            <p className="mb-1.5 mt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{t('dashboard', 'compose_suggest')}</p>
+            <div className="-mx-1 mb-1 flex gap-2 overflow-x-auto px-1 pb-1">
               {suggestions.map(s => (
                 <button key={s} type="button" onClick={() => setBody(s)} className="max-w-[220px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs text-slate-700 hover:border-primary-400">
                   {s}
                 </button>
               ))}
             </div>
-
-            <textarea value={body} onChange={e => setBody(e.target.value)} rows={3} maxLength={2000} placeholder={t('dashboard', 'compose_ph')}
-              className="w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
 
             {gifts.length > 0 && (
               <>
