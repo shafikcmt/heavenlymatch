@@ -561,6 +561,7 @@ return [
     'filter_with_photo' => 'শুধু ছবি আছে এমন',
     'active_now' => 'এখন সক্রিয়',
     'filter_done' => 'নিশ্চিত করুন',
+    'filter_unselect_all' => 'সব বাদ দিন',
     'coupon_buy_btn'             => ':price টাকার কুপন কিনুন',
     'coupon_page_chat_title'     => 'মেসেজ কুপন',
     'coupon_page_contact_title'  => 'যোগাযোগ তথ্য কুপন',
