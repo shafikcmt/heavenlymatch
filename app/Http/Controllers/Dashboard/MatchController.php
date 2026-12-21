@@ -112,7 +112,7 @@ class MatchController extends Controller
                 'photo_url'             => $photoUrl,
                 'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
                 'completeness_score'    => $candidate->completeness_score ?? 0,
-                'last_active_at'        => $candidate->last_active_at?->toISOString(),
+                'last_active_at'        => ($candidate->last_active_at ?? $candidate->registration?->last_login_at ?? $candidate->updated_at)?->toISOString(),
                 'match_score'           => $item['total_score'],
                 'score_breakdown'       => $item['score_breakdown'],
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
