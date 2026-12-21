@@ -559,6 +559,7 @@ return [
     'filter_family_type' => 'পরিবারের ধরন',
     'filter_financial' => 'পারিবারিক আর্থিক অবস্থা',
     'filter_with_photo' => 'শুধু ছবি আছে এমন',
+    'active_now' => 'এখন সক্রিয়',
     'coupon_buy_btn'             => ':price টাকার কুপন কিনুন',
     'coupon_page_chat_title'     => 'মেসেজ কুপন',
     'coupon_page_contact_title'  => 'যোগাযোগ তথ্য কুপন',

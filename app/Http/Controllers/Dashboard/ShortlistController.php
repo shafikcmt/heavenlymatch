@@ -39,6 +39,7 @@ class ShortlistController extends Controller
                 'biodatas.birth_date',
                 'biodatas.marital_status',
                 'biodatas.photos',
+                'biodatas.last_active_at',
                 'shortlists.created_at as shortlisted_at',
             ])
             ->orderByDesc('shortlists.created_at')
