@@ -13,7 +13,15 @@ export function parseLabeledNotes(text: string): Array<{ key: string; body: stri
     else if (entries.length) { const last = entries[entries.length - 1]!; last.body = `${last.body}\n${line}`.trim() }
     else return null
   }
-  return entries.length ? entries : null
+  if (!entries.length) return null
+  // Older answers stored "পছন্দ:" and "অপছন্দ:" separately — show them together.
+  const isLike = (k: string) => /^(পছন্দ|likes?)$/i.test(k)
+  const isDislike = (k: string) => /^(অপছন্দ|dislikes?)$/i.test(k)
+  const likes = entries.filter(e => isLike(e.key) || isDislike(e.key))
+  if (likes.length < 2 || !likes.some(e => isLike(e.key)) || !likes.some(e => isDislike(e.key))) return entries
+  const bn = likes.some(e => /[\u0980-\u09FF]/.test(e.key))
+  const merged = { key: bn ? 'পছন্দ-অপছন্দ' : 'Likes-Dislikes', body: likes.map(e => e.body).filter(Boolean).join(', ') }
+  return entries.flatMap(e => (e === likes[0] ? [merged] : likes.includes(e) ? [] : [e]))
 }
 
 export default function LabeledNotes({ value, tone = 'purple' }: { value?: string | null; tone?: 'purple' | 'slate' }) {
