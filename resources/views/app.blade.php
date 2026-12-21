@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full" translate="no">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {{-- The app has its own Bangla/English switch; browser auto-translate rewrites the DOM and breaks live lists. --}}
+    <meta name="google" content="notranslate" />
 
     {{-- Inertia page title / description are set per-page via usePage() --}}
     <title inertia>{{ config('app.name', 'HeavenlyMatch') }}</title>

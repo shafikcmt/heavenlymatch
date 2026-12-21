@@ -186,21 +186,24 @@ function ListPicker({ title, options, value, multi = true, onChange, onClose }: 
   title: string; options: Opt[]; value: string; multi?: boolean; onChange: (v: string) => void; onClose: () => void
 }) {
   const { t } = useTranslation()
-  const sel = csv(value)
+  // Choices are kept here while the list is open and handed back once, when it closes
+  // (back arrow, Done, or a single-choice pick) — the filter list underneath stays still meanwhile.
+  const [sel, setSel] = useState<string[]>(csv(value))
   const [q, setQ] = useState('')
+  const finish = (next: string[] = sel) => { onChange(next.join(',')); onClose() }
   const shown = options.filter(o => !q.trim() || o.label.toLowerCase().includes(q.trim().toLowerCase()) || o.value.toLowerCase().includes(q.trim().toLowerCase()))
   const toggle = (v: string) => {
     const next = multi ? (sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]) : (sel.includes(v) ? [] : [v])
-    onChange(next.join(','))
-    if (!multi) onClose()
+    if (multi) setSel(next)
+    else finish(next)
   }
   return createPortal(
     <div className="fixed inset-0 z-[70] flex flex-col bg-white sm:mx-auto sm:max-w-lg" role="dialog" aria-modal="true" aria-label={title}>
       <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-        <button type="button" onClick={onClose} aria-label={t('common', 'back')} className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><ArrowLeft size={20} /></button>
+        <button type="button" onClick={() => finish()} aria-label={t('common', 'back')} className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><ArrowLeft size={20} /></button>
         <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{title}</h3>
         {sel.length > 0 && (
-          <button type="button" onClick={() => onChange('')} className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          <button type="button" onClick={() => setSel([])} className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
             {t('dashboard', 'filter_unselect_all')}
           </button>
         )}
@@ -224,7 +227,7 @@ function ListPicker({ title, options, value, multi = true, onChange, onClose }: 
         {shown.length === 0 && <p className="py-8 text-center text-sm text-slate-400">—</p>}
       </div>
       <div className="border-t border-slate-100 px-5 py-3 safe-bottom">
-        <Button type="button" className="w-full" onClick={onClose}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
+        <Button type="button" className="w-full" onClick={() => finish()}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
       </div>
     </div>,
     document.body,
