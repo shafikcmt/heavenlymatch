@@ -227,14 +227,6 @@ export function MobileProfileCard({
                 {locale === 'bn' ? toBnDigits(serial) : serial}
               </span>
             )}
-            {showModeTag && (
-              <span className={cn(
-                'absolute left-1 top-1 z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow',
-                profile.platform_mode === 'islamic' ? 'bg-emerald-600' : 'bg-primary-700',
-              )}>
-                {profile.platform_mode === 'islamic' ? t('common', 'islamic_profiles') : t('common', 'general_profiles')}
-              </span>
-            )}
             {profile.is_boosted && (
               <span className="absolute left-1.5 top-1.5 rounded-full bg-accent-400 p-1 shadow">
                 <Flame size={11} className="text-white" aria-hidden="true" />
@@ -261,7 +253,14 @@ export function MobileProfileCard({
               {isNew && <ProfileBadge variant="new" label={t('dashboard', 'new_badge')} />}
               <ShareButton url={new URL(profileUrl, window.location.origin).toString()} title={`${profile.name} — HeavenlyMatch`} className="-my-1 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#02359e] hover:bg-[#e4edfd] active:scale-95" />
             </div>
-            <p className="mt-0.5 font-mono text-xs font-semibold leading-none tracking-wide text-primary-700">{profile.registration_id}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold leading-none">
+              <span className="font-mono tracking-wide text-primary-700">{profile.registration_id}</span>
+              {showModeTag && (
+                <span className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-bold', profile.platform_mode === 'islamic' ? 'bg-emerald-50 text-emerald-700' : 'bg-primary-50 text-primary-700')}>
+                  {t('common', profile.platform_mode === 'islamic' ? 'mode_islamic_short' : 'mode_general_short')}
+                </span>
+              )}
+            </p>
 
             <p className="mt-0.5 text-sm leading-snug text-slate-700">{facts.join(' · ')}</p>
 
