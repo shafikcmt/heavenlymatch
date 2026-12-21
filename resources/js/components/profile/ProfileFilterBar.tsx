@@ -197,9 +197,13 @@ function ListPicker({ title, options, value, multi = true, onChange, onClose }: 
     if (multi) setSel(next)
     else finish(next)
   }
-  return createPortal(
-    <div className="fixed inset-0 z-[70] flex flex-col bg-white sm:mx-auto sm:max-w-lg" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="flex items-center gap-2 px-3 pb-2 pt-3">
+  // Rendered inside the filter sheet in place of the filter list (not as a second overlay), so the
+  // list underneath is not on screen — or re-rendered — while a choice is being made.
+  const topRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { topRef.current?.scrollIntoView({ block: 'start' }) }, [])
+  return (
+    <div ref={topRef} className="-mx-5 flex min-h-[60vh] flex-col bg-white" aria-label={title}>
+      <div className="sticky top-0 z-10 flex items-center gap-2 bg-white px-3 pb-2 pt-1">
         <button type="button" onClick={() => finish()} aria-label={t('common', 'back')} className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><ArrowLeft size={20} /></button>
         <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{title}</h3>
         {sel.length > 0 && (
@@ -214,7 +218,7 @@ function ListPicker({ title, options, value, multi = true, onChange, onClose }: 
             className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" />
         </div>
       )}
-      <div className="flex-1 overflow-y-auto px-5">
+      <div className="flex-1 px-5">
         {shown.map(o => {
           const on = sel.includes(o.value)
           return (
@@ -226,17 +230,17 @@ function ListPicker({ title, options, value, multi = true, onChange, onClose }: 
         })}
         {shown.length === 0 && <p className="py-8 text-center text-sm text-slate-400">—</p>}
       </div>
-      <div className="border-t border-slate-100 px-5 py-3 safe-bottom">
+      <div className="sticky bottom-0 border-t border-slate-100 bg-white px-5 py-3">
         <Button type="button" className="w-full" onClick={() => finish()}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
       </div>
-    </div>,
-    document.body,
+    </div>
   )
 }
 
-function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setData: SetData; showMode: boolean }) {
+function FilterFields({ data, setData, showMode, onPicking }: { data: ProfileFilters; setData: SetData; showMode: boolean; onPicking: (v: boolean) => void }) {
   const { t, locale } = useTranslation()
   const [open, setOpen] = useState<string | null>(null)
+  useEffect(() => { onPicking(open !== null); return () => onPicking(false) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const [divs, setDivs] = useState<Division[]>([])
   const [dists, setDists] = useState<District[]>([])
   useEffect(() => { loadDivisions().then(setDivs).catch(() => {}); loadDistricts().then(setDists).catch(() => {}) }, [])
@@ -284,6 +288,10 @@ function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setDa
     } else set(cur.field)(v)
   }
 
+  if (cur) {
+    return <ListPicker key={open!} title={cur.title} options={cur.opts} value={field(cur.field)} multi={cur.multi !== false} onChange={onPick} onClose={() => setOpen(null)} />
+  }
+
   return (
     <div>
       {showMode && row('platform_mode')}
@@ -314,7 +322,6 @@ function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setDa
       {row('residing_country')}
       <SwitchRow label={t('dashboard', 'filter_with_photo')} on={!!data.with_photo} onChange={v => setData('with_photo', v ? '1' : '')} />
 
-      {cur && <ListPicker key={open!} title={cur.title} options={cur.opts} value={field(cur.field)} multi={cur.multi !== false} onChange={onPick} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -442,6 +449,7 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
       setPlaces(m)
     }).catch(() => {})
   }, [locale])
+  const [picking, setPicking] = useState(false)
   const activeChips = buildChips(data, setData, t, places)
   const activeCount = activeChips.length
 
@@ -554,12 +562,12 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
 
             {/* Fields — scrollable middle section */}
             <div className="flex-1 overflow-y-auto px-5 pb-2">
-              <FilterFields data={data} setData={setData} showMode={!!showModeFilter} />
+              <FilterFields data={data} setData={setData} showMode={!!showModeFilter} onPicking={setPicking} />
             </div>
 
             {/* Sticky footer — Apply stays visible; safe-bottom clears the iOS
                 home indicator / bottom nav. */}
-            <div className="border-t border-slate-100 px-5 py-3 shadow-[0_-2px_8px_-4px_rgba(0,0,0,0.1)] safe-bottom">
+            <div hidden={picking} className="border-t border-slate-100 px-5 py-3 shadow-[0_-2px_8px_-4px_rgba(0,0,0,0.1)] safe-bottom">
               <Button type="button" onClick={() => search()} isLoading={processing} className="w-full">{liveCount !== null
                   ? t('dashboard', 'filter_show_n').replace(':n', locale === 'bn' ? String(liveCount).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]!) : String(liveCount))
                   : t('dashboard', 'filter_show_results')}</Button>
