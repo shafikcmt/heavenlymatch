@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Gift as GiftIcon, Send, ShoppingBag } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
+import { toBnDigits } from '@/lib/eduOptions'
 import { useToast } from '@/components/ui/Toast'
 
 interface GiftItem { id: number; emoji: string; name_en: string; name_bn: string; price: number; owned: number; pending: number }
@@ -103,21 +104,22 @@ export default function ComposeModal() {
                 <div className="grid grid-cols-3 gap-2">
                   {gifts.map(g => {
                     const selected = giftId === g.id
+                    const has = g.owned > 0
                     return (
-                      <div key={g.id} className={`rounded-xl border p-2 text-center ${selected ? 'border-primary-500 bg-primary-50' : 'border-slate-200'}`}>
-                        <button type="button" disabled={g.owned < 1} onClick={() => setGiftId(selected ? null : g.id)} className="w-full disabled:opacity-40">
-                          <div className="text-3xl leading-none">{g.emoji}</div>
-                          <div className="mt-1 truncate text-[11px] font-medium text-slate-700">{gname(g)}</div>
-                        </button>
-                        {g.owned > 0 ? (
-                          <div className="mt-1 text-[10px] font-semibold text-emerald-600">{t('dashboard', 'gift_owned').replace(':n', String(g.owned))}</div>
+                      <button key={g.id} type="button"
+                        onClick={() => (has ? setGiftId(selected ? null : g.id) : setBuying(g))}
+                        className={`rounded-xl border p-2 text-center transition active:scale-95 ${selected ? 'border-primary-500 bg-primary-50' : 'border-slate-200 hover:border-primary-300'}`}>
+                        <div className="text-3xl leading-none">{g.emoji}</div>
+                        <div className="mt-1 truncate text-[11px] font-medium text-slate-700">{gname(g)}</div>
+                        {has ? (
+                          <div className="mt-1 text-[10.5px] font-semibold text-emerald-600">{t('dashboard', 'gift_owned').replace(':n', locale === 'bn' ? toBnDigits(g.owned) : String(g.owned))}</div>
                         ) : (
-                          <button type="button" onClick={() => setBuying(g)} className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                          <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
                             <ShoppingBag size={10} />{t('dashboard', 'gift_buy')} ৳{g.price}
-                          </button>
+                          </div>
                         )}
                         {g.pending > 0 && <div className="mt-0.5 text-[9px] text-slate-400">{t('dashboard', 'gift_pending').replace(':n', String(g.pending))}</div>}
-                      </div>
+                      </button>
                     )
                   })}
                 </div>

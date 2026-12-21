@@ -12,10 +12,11 @@ interface Props {
   messages: ChatMessage[]
   other: OtherUser
   myId: string
+  chatOffer?: { message: string; url: string; price: number } | null
   conversations: ConversationSummary[]
 }
 
-export default function Thread({ conversation, messages, other, myId, conversations }: Props) {
+export default function Thread({ conversation, messages, other, myId, chatOffer, conversations }: Props) {
   const { t } = useTranslation()
 
   return (
@@ -26,7 +27,7 @@ export default function Thread({ conversation, messages, other, myId, conversati
         hasActive
         sidebar={<ConversationList conversations={conversations} myId={myId} activeId={conversation.id} />}
       >
-        <MessageThread conversation={conversation} initialMessages={messages} other={other} myId={myId} />
+        <MessageThread conversation={conversation} initialMessages={messages} other={other} myId={myId} chatOffer={chatOffer ?? null} />
       </ChatLayout>
     </AppLayout>
   )

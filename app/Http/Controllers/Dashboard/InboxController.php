@@ -87,6 +87,9 @@ class InboxController extends Controller
             'messages'      => $messages,
             'other'         => $other,
             'myId'          => $myId,
+            'chatOffer'     => \App\Services\CouponService::canMessage($user, (string) $otherId, $conversation)
+                ? null
+                : \App\Services\CouponService::chatRequired((string) $otherId, $conversation),
             'conversations' => $this->sidebarConversations($myId),
         ]);
     }
@@ -156,7 +159,7 @@ class InboxController extends Controller
         }
 
         if (! \App\Services\CouponService::canMessage($user, (string) $otherId, $conversation)) {
-            return response()->json(\App\Services\CouponService::chatRequired((string) $otherId), 402);
+            return response()->json(\App\Services\CouponService::chatRequired((string) $otherId, $conversation), 402);
         }
 
         $message = Message::create([

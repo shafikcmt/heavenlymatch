@@ -18,18 +18,19 @@ interface Props {
   initialMessages: ChatMessage[]
   other: OtherUser
   myId: string
+  chatOffer?: { message: string; url: string; price: number } | null
 }
 
 function sameDay(a: Date, b: Date) {
   return a.toDateString() === b.toDateString()
 }
 
-export function MessageThread({ conversation, initialMessages, other, myId }: Props) {
+export function MessageThread({ conversation, initialMessages, other, myId, chatOffer = null }: Props) {
   const { t } = useTranslation()
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
-  const [offer, setOffer] = useState<{ message: string; url: string; price: number } | null>(null)
+  const [offer, setOffer] = useState<{ message: string; url: string; price: number } | null>(chatOffer)
   const [menuOpen, setMenuOpen] = useState(false)
   // WebSocket-ready: real-time typing has no signal over polling, stays false.
   const [otherTyping] = useState(false)
@@ -192,7 +193,7 @@ export function MessageThread({ conversation, initialMessages, other, myId }: Pr
       )}
 
       {/* Input */}
-      <ChatInput onSend={handleSend} sending={sending} islamic={islamic} showGreetings={messages.length === 0} onGift={() => openCompose(other.registration_id, other.name)} />
+      {!offer && <ChatInput onSend={handleSend} sending={sending} islamic={islamic} showGreetings={messages.length === 0} onGift={() => openCompose(other.registration_id, other.name)} />}
     </div>
   )
 }

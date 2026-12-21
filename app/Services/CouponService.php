@@ -36,13 +36,17 @@ class CouponService
     }
 
     /** JSON body for the 402 answer that makes the browser show the coupon offer. */
-    public static function chatRequired(string $targetId): array
+    public static function chatRequired(string $targetId, ?Conversation $conversation = null): array
     {
+        // The other person already wrote to this member: they can read it, but replying needs a coupon.
+        $isReply = $conversation
+            && $conversation->messages()->where('sender_id', $targetId)->exists();
+
         return [
             'coupon'  => 'chat',
             'price'   => self::chatPrice(),
             'url'     => route('upgrade.coupon', ['kind' => 'chat', 'target' => $targetId]),
-            'message' => __('dashboard.coupon_chat_msg', ['price' => self::chatPrice()]),
+            'message' => __($isReply ? 'dashboard.coupon_reply_msg' : 'dashboard.coupon_chat_msg', ['price' => self::chatPrice()]),
         ];
     }
 }
