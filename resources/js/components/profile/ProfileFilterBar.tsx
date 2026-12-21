@@ -2,7 +2,7 @@
 import { router, useForm } from '@inertiajs/react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
-import { ChevronDown, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronRight, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -134,92 +134,6 @@ const chipCls = (on: boolean) => cn(
   on ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-slate-200 bg-white text-slate-700 hover:border-primary-300',
 )
 
-function ChipGroup({ value, options, onChange }: { value: string; options: Opt[]; onChange: (v: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map(o => (
-        <button key={o.value} type="button" onClick={() => onChange(value === o.value ? '' : o.value)} className={chipCls(value === o.value)}>
-          {value === o.value && '✓ '}{o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-/** Multi-select chips: the value is a comma-separated list. */
-function MultiChips({ value, options, onChange }: { value: string; options: Opt[]; onChange: (v: string) => void }) {
-  const sel = csv(value)
-  const toggle = (v: string) => onChange((sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]).join(','))
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map(o => (
-        <button key={o.value} type="button" onClick={() => toggle(o.value)} className={chipCls(sel.includes(o.value))}>
-          {sel.includes(o.value) && '✓ '}{o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function SwitchRow({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 border-t border-slate-100 py-3.5 text-left">
-      <span className="text-[15px] font-medium text-slate-800">{label}</span>
-      <span className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', on ? 'bg-primary-600' : 'bg-slate-300')}>
-        <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', on ? 'left-[22px]' : 'left-0.5')} />
-      </span>
-    </button>
-  )
-}
-
-/** Several divisions, then several districts of those divisions (stored as English names, comma-separated). */
-function MultiPlace({ data, setData }: { data: ProfileFilters; setData: SetData }) {
-  const { t, locale } = useTranslation()
-  const [divs, setDivs] = useState<Division[]>([])
-  const [dists, setDists] = useState<District[]>([])
-  const [q, setQ] = useState('')
-  useEffect(() => { loadDivisions().then(setDivs).catch(() => {}); loadDistricts().then(setDists).catch(() => {}) }, [])
-  const selDivs = csv(data.division)
-  const selDists = csv(data.district)
-  const nm = (x: { name: string; bn_name: string }) => (locale === 'bn' ? x.bn_name : x.name)
-  const divIds = divs.filter(d => selDivs.includes(d.name)).map(d => d.id)
-  const visible = dists
-    .filter(d => divIds.length === 0 || divIds.includes(d.division_id))
-    .filter(d => !q.trim() || nm(d).toLowerCase().includes(q.trim().toLowerCase()) || d.name.toLowerCase().includes(q.trim().toLowerCase()))
-    .sort((a, b) => nm(a).localeCompare(nm(b), locale))
-  const toggleDiv = (name: string) => {
-    const next = selDivs.includes(name) ? selDivs.filter(x => x !== name) : [...selDivs, name]
-    const nextIds = divs.filter(d => next.includes(d.name)).map(d => d.id)
-    // keep only districts that still belong to a chosen division
-    const keep = nextIds.length ? selDists.filter(n => { const d = dists.find(x => x.name === n); return d && nextIds.includes(d.division_id) }) : selDists
-    setData(p => ({ ...p, division: next.join(','), district: keep.join(',') }))
-  }
-  const toggleDist = (name: string) => setData('district', (selDists.includes(name) ? selDists.filter(x => x !== name) : [...selDists, name]).join(','))
-  return (
-    <div>
-      <p className="mb-2 text-[15px] font-semibold text-slate-900">{t('biodata', 'division')}</p>
-      <div className="flex flex-wrap gap-2">
-        {divs.map(d => (
-          <button key={d.id} type="button" onClick={() => toggleDiv(d.name)} className={chipCls(selDivs.includes(d.name))}>
-            {selDivs.includes(d.name) && '✓ '}{nm(d)}
-          </button>
-        ))}
-      </div>
-      <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900">{t('biodata', 'district')}</p>
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('common', 'search')}
-        className="mb-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" />
-      <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto rounded-xl border border-slate-100 bg-slate-50/60 p-2">
-        {visible.map(d => (
-          <button key={d.id} type="button" onClick={() => toggleDist(d.name)} className={chipCls(selDists.includes(d.name))}>
-            {selDists.includes(d.name) && '✓ '}{nm(d)}
-          </button>
-        ))}
-        {visible.length === 0 && <span className="p-2 text-xs text-slate-400">—</span>}
-      </div>
-    </div>
-  )
-}
-
 function RangeSelects({ from, to, onFrom, onTo, options, suffix }: {
   from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void; options: Opt[]; suffix?: string
 }) {
@@ -240,90 +154,159 @@ function RangeSelects({ from, to, onFrom, onTo, options, suffix }: {
   )
 }
 
-/** Collapsible group: the header shows what is chosen, so the sheet stays short. */
-function Group({ title, summary, defaultOpen, children }: { title: string; summary?: string; defaultOpen?: boolean; children: React.ReactNode }) {
-  const [open, setOpen] = useState(!!defaultOpen || !!summary)
+
+function SwitchRow({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <div className="border-t border-slate-100 py-1">
-      <button type="button" onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between py-3 text-left">
-        <span className="text-[15px] font-semibold text-slate-900">{title}</span>
-        <span className="flex min-w-0 items-center gap-2">
-          {!open && summary && <span className="max-w-[160px] truncate text-xs font-medium text-primary-700">{summary}</span>}
-          <ChevronDown size={18} className={cn('shrink-0 text-slate-400 transition-transform', open && 'rotate-180')} />
-        </span>
-      </button>
-      {open && <div className="pb-4">{children}</div>}
-    </div>
+    <button type="button" onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 border-b border-slate-100 py-3.5 text-left">
+      <span className="text-[15px] font-medium text-slate-800">{label}</span>
+      <span className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', on ? 'bg-primary-600' : 'bg-slate-300')}>
+        <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', on ? 'left-[22px]' : 'left-0.5')} />
+      </span>
+    </button>
+  )
+}
+
+
+/** A "Label : value ›" row; tapping it opens the picker for that filter. */
+function ValueRow({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-3 border-b border-slate-100 py-3.5 text-left">
+      <span className="min-w-0 text-[15px] text-slate-700">
+        {label} <span className="text-slate-400">:</span>{' '}
+        <span className={cn('font-semibold', value ? 'text-primary-700' : 'text-slate-900')}>{value || t('common', 'any')}</span>
+      </span>
+      <ChevronRight size={18} className="shrink-0 text-slate-300" />
+    </button>
+  )
+}
+
+/** Full-screen list picker: tick one or many options, then confirm. Values are comma-separated. */
+function ListPicker({ title, options, value, multi = true, onDone, onClose }: {
+  title: string; options: Opt[]; value: string; multi?: boolean; onDone: (v: string) => void; onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const [sel, setSel] = useState<string[]>(csv(value))
+  const [q, setQ] = useState('')
+  const shown = options.filter(o => !q.trim() || o.label.toLowerCase().includes(q.trim().toLowerCase()) || o.value.toLowerCase().includes(q.trim().toLowerCase()))
+  const toggle = (v: string) => setSel(cur => (multi ? (cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]) : (cur.includes(v) ? [] : [v])))
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex flex-col bg-white sm:mx-auto sm:max-w-lg" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="flex items-center justify-between px-5 pb-2 pt-4">
+        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+        <div className="flex items-center gap-3">
+          {sel.length > 0 && <button type="button" onClick={() => setSel([])} className="text-xs font-medium text-red-500">{t('dashboard', 'clear_filters')}</button>}
+          <button type="button" onClick={onClose} aria-label={t('common', 'close')} className="rounded-full p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
+        </div>
+      </div>
+      {options.length > 8 && (
+        <div className="px-5 pb-2">
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('common', 'search')}
+            className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" />
+        </div>
+      )}
+      <div className="flex-1 overflow-y-auto px-5">
+        {shown.map(o => {
+          const on = sel.includes(o.value)
+          return (
+            <button key={o.value} type="button" onClick={() => toggle(o.value)} className="flex w-full items-center justify-between border-b border-slate-100 py-3.5 text-left">
+              <span className={cn('text-[15px]', on ? 'font-semibold text-primary-700' : 'text-slate-800')}>{o.label}</span>
+              <span className={cn('flex h-5 w-5 items-center justify-center border-2 text-[11px] text-white', multi ? 'rounded-md' : 'rounded-full', on ? 'border-primary-600 bg-primary-600' : 'border-slate-300')}>{on && '✓'}</span>
+            </button>
+          )
+        })}
+        {shown.length === 0 && <p className="py-8 text-center text-sm text-slate-400">—</p>}
+      </div>
+      <div className="border-t border-slate-100 px-5 py-3 safe-bottom">
+        <Button type="button" className="w-full" onClick={() => onDone(sel.join(','))}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
+      </div>
+    </div>,
+    document.body,
   )
 }
 
 function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setData: SetData; showMode: boolean }) {
   const { t, locale } = useTranslation()
-  const [more, setMore] = useState(false)
+  const [open, setOpen] = useState<string | null>(null)
+  const [divs, setDivs] = useState<Division[]>([])
+  const [dists, setDists] = useState<District[]>([])
+  useEffect(() => { loadDivisions().then(setDivs).catch(() => {}); loadDistricts().then(setDists).catch(() => {}) }, [])
   const o = groupOptions(t as TFn)
   const ages: Opt[] = Array.from({ length: 63 }, (_, i) => ({ value: String(18 + i), label: bn(18 + i, locale) }))
   const heights = heightOptions(locale)
-  const label = (k: keyof typeof o, v?: string) => csv(v).map(x => o[k].find(y => y.value === x)?.label ?? x).join(', ')
+  const nm = (x: { name: string; bn_name: string }) => (locale === 'bn' ? x.bn_name : x.name)
+  const divOpts: Opt[] = divs.map(d => ({ value: d.name, label: nm(d) }))
+  const selDivIds = divs.filter(d => csv(data.division).includes(d.name)).map(d => d.id)
+  const distOpts: Opt[] = dists
+    .filter(d => selDivIds.length === 0 || selDivIds.includes(d.division_id))
+    .map(d => ({ value: d.name, label: nm(d) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale))
   const field = (k: keyof ProfileFilters) => (data[k] as string | undefined) ?? ''
+  const labels = (opts: Opt[], v?: string) => csv(v).map(x => opts.find(y => y.value === x)?.label ?? x).join(', ')
   const set = (k: keyof ProfileFilters) => (v: string) => setData(k, v as never)
-  const H = ({ children }: { children: React.ReactNode }) => <p className="mb-2 mt-5 text-[15px] font-semibold text-slate-900 first:mt-0">{children}</p>
+
+  // Every picker-backed row: key, title, options, single/multi.
+  const pickers: Record<string, { title: string; opts: Opt[]; multi?: boolean; field: keyof ProfileFilters }> = {
+    platform_mode: { title: t('dashboard', 'filter_category'), opts: o.platform_mode, multi: false, field: 'platform_mode' },
+    marital_status: { title: t('dashboard', 'filter_marital_status'), opts: o.marital_status, field: 'marital_status' },
+    complexion: { title: t('dashboard', 'filter_complexion'), opts: o.complexion, field: 'complexion' },
+    division: { title: t('biodata', 'division'), opts: divOpts, field: 'division' },
+    district: { title: t('biodata', 'district'), opts: distOpts, field: 'district' },
+    education: { title: t('dashboard', 'filter_education'), opts: o.education, field: 'education' },
+    occupation_category: { title: t('dashboard', 'filter_profession'), opts: o.occupation_category, field: 'occupation_category' },
+    family_type: { title: t('dashboard', 'filter_family_type'), opts: o.family_type, field: 'family_type' },
+    family_financial_status: { title: t('dashboard', 'filter_financial'), opts: o.family_financial_status, field: 'family_financial_status' },
+    religion: { title: t('dashboard', 'filter_religion'), opts: o.religion, multi: false, field: 'religion' },
+    sect: { title: t('dashboard', 'filter_sect'), opts: o.sect, multi: false, field: 'sect' },
+    residing_country: { title: t('dashboard', 'filter_country'), opts: o.residing_country, field: 'residing_country' },
+  }
+  const row = (key: string) => {
+    const c = pickers[key]!
+    return <ValueRow key={key} label={c.title} value={labels(c.opts, field(c.field))} onClick={() => setOpen(key)} />
+  }
+  const cur = open ? pickers[open] : null
+  const onDone = (v: string) => {
+    if (!cur || !open) return
+    if (open === 'division') {
+      // keep only districts that still belong to a chosen division
+      const ids = divs.filter(d => csv(v).includes(d.name)).map(d => d.id)
+      const keep = ids.length ? csv(data.district).filter(n => { const d = dists.find(x => x.name === n); return d && ids.includes(d.division_id) }) : csv(data.district)
+      setData(p => ({ ...p, division: v, district: keep.join(',') }))
+    } else set(cur.field)(v)
+    setOpen(null)
+  }
 
   return (
     <div>
-      {showMode && (<>
-        <H>{t('dashboard', 'filter_category')}</H>
-        <ChipGroup value={field('platform_mode')} options={o.platform_mode} onChange={set('platform_mode')} />
-      </>)}
+      {showMode && row('platform_mode')}
+      {row('marital_status')}
 
-      <H>{t('dashboard', 'filter_marital_status')}</H>
-      <MultiChips value={field('marital_status')} options={o.marital_status} onChange={set('marital_status')} />
-
-      <H>{t('dashboard', 'filter_age_range')}</H>
-      <RangeSelects from={field('age_min')} to={field('age_max')} onFrom={set('age_min')} onTo={set('age_max')} options={ages} suffix={locale === 'bn' ? ' বছর' : ''} />
-
-      <H>{t('dashboard', 'height_range')}</H>
-      <RangeSelects from={field('height_cm_min')} to={field('height_cm_max')} onFrom={set('height_cm_min')} onTo={set('height_cm_max')} options={heights} />
-
-      <H>{t('dashboard', 'filter_complexion')}</H>
-      <MultiChips value={field('complexion')} options={o.complexion} onChange={set('complexion')} />
-
-      <div className="mt-5"><MultiPlace data={data} setData={setData} /></div>
-
-      <div className="mt-4">
-        <Group title={t('dashboard', 'filter_education')} summary={label('education', data.education)}>
-          <MultiChips value={field('education')} options={o.education} onChange={set('education')} />
-        </Group>
-        <Group title={t('dashboard', 'filter_profession')} summary={label('occupation_category', data.occupation_category)}>
-          <MultiChips value={field('occupation_category')} options={o.occupation_category} onChange={set('occupation_category')} />
-        </Group>
-        <SwitchRow label={t('dashboard', 'filter_hide_contacted')} on={!!data.hide_contacted} onChange={v => setData('hide_contacted', v ? '1' : '')} />
+      <div className="border-b border-slate-100 py-3.5">
+        <p className="mb-2 text-[15px] text-slate-700">{t('dashboard', 'filter_age_range')}</p>
+        <RangeSelects from={field('age_min')} to={field('age_max')} onFrom={set('age_min')} onTo={set('age_max')} options={ages} suffix={locale === 'bn' ? ' বছর' : ''} />
+      </div>
+      <div className="border-b border-slate-100 py-3.5">
+        <p className="mb-2 text-[15px] text-slate-700">{t('dashboard', 'height_range')}</p>
+        <RangeSelects from={field('height_cm_min')} to={field('height_cm_max')} onFrom={set('height_cm_min')} onTo={set('height_cm_max')} options={heights} />
       </div>
 
-      {/* More — secondary filters, kept out of the way */}
-      <button type="button" onClick={() => setMore(m => !m)}
-        className="mt-3 flex w-full items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-left text-[15px] font-semibold text-primary-700">
-        <span>{t('dashboard', 'filter_more')}</span>
-        <ChevronDown size={18} className={cn('transition-transform', more && 'rotate-180')} />
-      </button>
-      {more && (
-        <div className="mt-2">
-          <Group title={t('dashboard', 'filter_family_type')} summary={label('family_type', data.family_type)}>
-            <MultiChips value={field('family_type')} options={o.family_type} onChange={set('family_type')} />
-          </Group>
-          <Group title={t('dashboard', 'filter_financial')} summary={label('family_financial_status', data.family_financial_status)}>
-            <MultiChips value={field('family_financial_status')} options={o.family_financial_status} onChange={set('family_financial_status')} />
-          </Group>
-          <Group title={t('dashboard', 'filter_religion')} summary={[label('religion', data.religion), label('sect', data.sect)].filter(Boolean).join(', ')}>
-            <ChipGroup value={field('religion')} options={o.religion} onChange={set('religion')} />
-            <p className="mb-2 mt-4 text-[13px] font-medium text-slate-600">{t('dashboard', 'filter_sect')}</p>
-            <ChipGroup value={field('sect')} options={o.sect} onChange={set('sect')} />
-          </Group>
-          <Group title={t('dashboard', 'filter_country')} summary={label('residing_country', data.residing_country)}>
-            <MultiChips value={field('residing_country')} options={o.residing_country} onChange={set('residing_country')} />
-          </Group>
-          <SwitchRow label={t('dashboard', 'filter_with_photo')} on={!!data.with_photo} onChange={v => setData('with_photo', v ? '1' : '')} />
-        </div>
-      )}
+      {row('division')}
+      {row('district')}
+      {row('complexion')}
+      {row('education')}
+      {row('occupation_category')}
+      <SwitchRow label={t('dashboard', 'filter_hide_contacted')} on={!!data.hide_contacted} onChange={v => setData('hide_contacted', v ? '1' : '')} />
+
+      {/* More — secondary filters, all listed so members see what exists */}
+      <div className="mt-5 flex justify-end"><span className="text-sm font-bold text-love-600">{t('dashboard', 'filter_more')}</span></div>
+      {row('family_type')}
+      {row('family_financial_status')}
+      {row('religion')}
+      {row('sect')}
+      {row('residing_country')}
+      <SwitchRow label={t('dashboard', 'filter_with_photo')} on={!!data.with_photo} onChange={v => setData('with_photo', v ? '1' : '')} />
+
+      {cur && <ListPicker key={open!} title={cur.title} options={cur.opts} value={field(cur.field)} multi={cur.multi !== false} onDone={onDone} onClose={() => setOpen(null)} />}
     </div>
   )
 }
