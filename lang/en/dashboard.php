@@ -561,6 +561,7 @@ return [
     'filter_with_photo' => 'Only with photo',
     'active_now' => 'Active now',
     'filter_done' => 'Done',
+    'filter_unselect_all' => 'Unselect all',
     'coupon_buy_btn'             => 'Buy ৳:price coupon',
     'coupon_page_chat_title'     => 'Message coupon',
     'coupon_page_contact_title'  => 'Contact details coupon',

@@ -2,7 +2,7 @@
 import { router, useForm } from '@inertiajs/react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
-import { ChevronRight, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -104,7 +104,7 @@ function groupOptions(t: TFn) {
 const csv = (v?: string) => (v ?? '').split(',').map(x => x.trim()).filter(Boolean)
 
 /** One removable chip per active filter, shown at the top of the sheet. */
-function buildChips(data: ProfileFilters, setData: SetData, t: TFn) {
+function buildChips(data: ProfileFilters, setData: SetData, t: TFn, places: Record<string, string> = {}) {
   const locale = document.documentElement.lang === 'en' ? 'en' : 'bn'
   const o = groupOptions(t)
   const chips: { key: string; label: string; clear: () => void }[] = []
@@ -121,8 +121,8 @@ function buildChips(data: ProfileFilters, setData: SetData, t: TFn) {
     chips.push({ key: 'height', label: `${cmLabel(data.height_cm_min, locale) || '…'} – ${cmLabel(data.height_cm_max, locale) || '…'}`,
       clear: () => setData(p => ({ ...p, height_cm_min: '', height_cm_max: '' })) })
   }
-  if (data.division) chips.push({ key: 'division', label: csv(data.division).join(', '), clear: () => setData(p => ({ ...p, division: '', district: '' })) })
-  if (data.district) chips.push({ key: 'district', label: csv(data.district).join(', '), clear: () => setData(p => ({ ...p, district: '' })) })
+  if (data.division) chips.push({ key: 'division', label: csv(data.division).map(x => places[x] ?? x).join(', '), clear: () => setData(p => ({ ...p, division: '', district: '' })) })
+  if (data.district) chips.push({ key: 'district', label: csv(data.district).map(x => places[x] ?? x).join(', '), clear: () => setData(p => ({ ...p, district: '' })) })
   pick('education'); pick('occupation_category'); pick('complexion'); pick('family_type'); pick('family_financial_status'); pick('religion'); pick('sect'); pick('residing_country')
   if (data.with_photo) chips.push({ key: 'photo', label: t('dashboard', 'filter_with_photo'), clear: () => setData('with_photo', '') })
   if (data.hide_contacted) chips.push({ key: 'hc', label: t('dashboard', 'filter_hide_contacted_short'), clear: () => setData('hide_contacted', '') })
@@ -181,23 +181,29 @@ function ValueRow({ label, value, onClick }: { label: string; value: string; onC
   )
 }
 
-/** Full-screen list picker: tick one or many options, then confirm. Values are comma-separated. */
-function ListPicker({ title, options, value, multi = true, onDone, onClose }: {
-  title: string; options: Opt[]; value: string; multi?: boolean; onDone: (v: string) => void; onClose: () => void
+/** Full-screen list picker: every tick applies at once, so closing it never loses a choice. Values are comma-separated. */
+function ListPicker({ title, options, value, multi = true, onChange, onClose }: {
+  title: string; options: Opt[]; value: string; multi?: boolean; onChange: (v: string) => void; onClose: () => void
 }) {
   const { t } = useTranslation()
-  const [sel, setSel] = useState<string[]>(csv(value))
+  const sel = csv(value)
   const [q, setQ] = useState('')
   const shown = options.filter(o => !q.trim() || o.label.toLowerCase().includes(q.trim().toLowerCase()) || o.value.toLowerCase().includes(q.trim().toLowerCase()))
-  const toggle = (v: string) => setSel(cur => (multi ? (cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]) : (cur.includes(v) ? [] : [v])))
+  const toggle = (v: string) => {
+    const next = multi ? (sel.includes(v) ? sel.filter(x => x !== v) : [...sel, v]) : (sel.includes(v) ? [] : [v])
+    onChange(next.join(','))
+    if (!multi) onClose()
+  }
   return createPortal(
     <div className="fixed inset-0 z-[70] flex flex-col bg-white sm:mx-auto sm:max-w-lg" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="flex items-center justify-between px-5 pb-2 pt-4">
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-        <div className="flex items-center gap-3">
-          {sel.length > 0 && <button type="button" onClick={() => setSel([])} className="text-xs font-medium text-red-500">{t('dashboard', 'clear_filters')}</button>}
-          <button type="button" onClick={onClose} aria-label={t('common', 'close')} className="rounded-full p-1 text-slate-400 hover:bg-slate-100"><X size={20} /></button>
-        </div>
+      <div className="flex items-center gap-2 px-3 pb-2 pt-3">
+        <button type="button" onClick={onClose} aria-label={t('common', 'back')} className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><ArrowLeft size={20} /></button>
+        <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{title}</h3>
+        {sel.length > 0 && (
+          <button type="button" onClick={() => onChange('')} className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+            {t('dashboard', 'filter_unselect_all')}
+          </button>
+        )}
       </div>
       {options.length > 8 && (
         <div className="px-5 pb-2">
@@ -218,7 +224,7 @@ function ListPicker({ title, options, value, multi = true, onDone, onClose }: {
         {shown.length === 0 && <p className="py-8 text-center text-sm text-slate-400">—</p>}
       </div>
       <div className="border-t border-slate-100 px-5 py-3 safe-bottom">
-        <Button type="button" className="w-full" onClick={() => onDone(sel.join(','))}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
+        <Button type="button" className="w-full" onClick={onClose}>{t('dashboard', 'filter_done')}{sel.length > 0 ? ` (${sel.length})` : ''}</Button>
       </div>
     </div>,
     document.body,
@@ -265,7 +271,7 @@ function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setDa
     return <ValueRow key={key} label={c.title} value={labels(c.opts, field(c.field))} onClick={() => setOpen(key)} />
   }
   const cur = open ? pickers[open] : null
-  const onDone = (v: string) => {
+  const onPick = (v: string) => {
     if (!cur || !open) return
     if (open === 'division') {
       // keep only districts that still belong to a chosen division
@@ -273,7 +279,6 @@ function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setDa
       const keep = ids.length ? csv(data.district).filter(n => { const d = dists.find(x => x.name === n); return d && ids.includes(d.division_id) }) : csv(data.district)
       setData(p => ({ ...p, division: v, district: keep.join(',') }))
     } else set(cur.field)(v)
-    setOpen(null)
   }
 
   return (
@@ -306,7 +311,7 @@ function FilterFields({ data, setData, showMode }: { data: ProfileFilters; setDa
       {row('residing_country')}
       <SwitchRow label={t('dashboard', 'filter_with_photo')} on={!!data.with_photo} onChange={v => setData('with_photo', v ? '1' : '')} />
 
-      {cur && <ListPicker key={open!} title={cur.title} options={cur.opts} value={field(cur.field)} multi={cur.multi !== false} onDone={onDone} onClose={() => setOpen(null)} />}
+      {cur && <ListPicker key={open!} title={cur.title} options={cur.opts} value={field(cur.field)} multi={cur.multi !== false} onChange={onPick} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -426,7 +431,15 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [countKey, countMode, showAdvancedFilters])
 
-  const activeChips = buildChips(data, setData, t)
+  const [places, setPlaces] = useState<Record<string, string>>({})
+  useEffect(() => {
+    Promise.all([loadDivisions(), loadDistricts()]).then(([dv, ds]) => {
+      const m: Record<string, string> = {}
+      ;[...dv, ...ds].forEach(x => { m[x.name] = locale === 'bn' ? x.bn_name : x.name })
+      setPlaces(m)
+    }).catch(() => {})
+  }, [locale])
+  const activeChips = buildChips(data, setData, t, places)
   const activeCount = activeChips.length
 
   return (

@@ -601,7 +601,7 @@ class SearchController extends Controller
             'photo_url'             => $photoUrl,
             'blurred'               => $reg ? $this->photoPrivacy->shouldBlur($reg, $user) : true,
             'completeness_score'    => $biodata->completeness_score ?? 0,
-            'last_active_at'        => $biodata->last_active_at?->toISOString(),
+            'last_active_at'        => ($biodata->last_active_at ?? $biodata->registration?->last_login_at ?? $biodata->updated_at)?->toISOString(),
             'match_score'           => null,
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
