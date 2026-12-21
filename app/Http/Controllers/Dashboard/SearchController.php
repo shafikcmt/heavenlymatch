@@ -77,16 +77,24 @@ class SearchController extends Controller
         );
     }
 
-    /**
-     * Shared listing pipeline for both default search and opposite-mode browse.
-     * When $forceMode is null the default mode scoping applies (Islamic users
-     * locked to Islamic profiles); when set it filters to exactly that mode and
-     * bypasses the guard — used only by opposite().
-     */
-    private function renderListing(Request $request, ?string $forceMode = null, bool $premiumOnly = false): Response
+    /** Live "how many profiles match" for the filter sheet (same rules as the listing). */
+    public function count(Request $request): JsonResponse
     {
         /** @var Registration $user */
-        $user    = Auth::user();
+        $user = Auth::user();
+        $mode = (string) $request->input('list_mode', '');
+        [$query] = $this->listingQuery(
+            $request, $user,
+            in_array($mode, ['general', 'islamic'], true) ? $mode : null,
+            $mode === 'premium',
+        );
+
+        return response()->json(['count' => $query->count()]);
+    }
+
+    /** Shared filter query for the listing page and the live result counter. */
+    private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
+    {
         $filters = $request->only([
             'age_min', 'age_max', 'height_cm_min', 'height_cm_max',
             'division', 'district', 'residing_country',
@@ -94,8 +102,10 @@ class SearchController extends Controller
             'religion', 'sect', 'is_practicing',
             'complexion', 'family_type', 'platform_mode',
             'income_min', 'income_max', 'keyword', 'id', 'sort',
-            'mother_tongue',
+            'mother_tongue', 'family_financial_status', 'hide_contacted', 'with_photo',
         ]);
+        // Multi-select values arrive comma-separated ("Dhaka,Gazipur").
+        $many = fn (?string $v): array => array_values(array_filter(array_map('trim', explode(',', (string) $v)), fn ($x) => $x !== ''));
 
         $looking_for = $user->looking_for ?? 'any';
         $genderFilter = match ($looking_for) {
@@ -141,18 +151,36 @@ class SearchController extends Controller
             $query->where('height_cm', '<=', $filters['height_cm_max']);
         }
 
-        foreach (['division', 'district', 'residing_country', 'marital_status', 'complexion', 'family_type'] as $f) {
-            if (!empty($filters[$f])) {
-                $query->where($f, $filters[$f]);
+        foreach (['division', 'district', 'residing_country', 'marital_status', 'complexion', 'family_type', 'family_financial_status'] as $f) {
+            if (!empty($filters[$f]) && ($vals = $many($filters[$f]))) {
+                $query->whereIn($f, $vals);
             }
         }
 
-        if (!empty($filters['occupation_category'])) {
-            $query->where('occupation_category', $filters['occupation_category']);
+        if (!empty($filters['occupation_category']) && ($vals = $many($filters['occupation_category']))) {
+            $query->whereIn('occupation_category', $vals);
         }
 
-        if (!empty($filters['education'])) {
-            $query->where('highest_qualification', $filters['education']);
+        if (!empty($filters['education']) && ($vals = $many($filters['education']))) {
+            $query->whereIn('highest_qualification', $vals);
+        }
+
+        // General / Islamic category chosen in the filter sheet (Islamic members stay locked to Islamic above).
+        if (in_array($filters['platform_mode'] ?? null, ['general', 'islamic'], true)
+            && $forceMode === null && ! $premiumOnly && $user->platform_mode !== 'islamic') {
+            $query->whereHas('registration', fn ($q) => $q->where('platform_mode', $filters['platform_mode']));
+        }
+
+        if (! empty($filters['with_photo'])) {
+            $query->whereNotNull('photos')->where('photos', '!=', '[]')->where('photos', '!=', 'null');
+        }
+
+        // Hide people this member has already contacted (contact details opened, or interest accepted).
+        if (! empty($filters['hide_contacted'])) {
+            $contacted = \App\Services\ContactState::allFor($user->registration_id);
+            if ($contacted) {
+                $query->whereNotIn('biodatas.registration_id', $contacted);
+            }
         }
 
         // Religion filter (previously read into $filters but not applied). Sect
@@ -208,6 +236,21 @@ class SearchController extends Controller
         if ($user->biodata) {
             $this->applyChips($request, $query, $user->biodata);
         }
+
+        return [$query, $filters];
+    }
+
+    /**
+     * Shared listing pipeline for both default search and opposite-mode browse.
+     * When $forceMode is null the default mode scoping applies (Islamic users
+     * locked to Islamic profiles); when set it filters to exactly that mode and
+     * bypasses the guard — used only by opposite().
+     */
+    private function renderListing(Request $request, ?string $forceMode = null, bool $premiumOnly = false): Response
+    {
+        /** @var Registration $user */
+        $user = Auth::user();
+        [$query, $filters] = $this->listingQuery($request, $user, $forceMode, $premiumOnly);
 
         // Sorting
         $sort = $filters['sort'] ?? 'newest';

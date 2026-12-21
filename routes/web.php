@@ -154,6 +154,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/search/general',  [SearchController::class, 'general'])->name('search.general');
         Route::get('/search/islamic',  [SearchController::class, 'islamic'])->name('search.islamic');
         Route::get('/search/premium',  [SearchController::class, 'premium'])->name('search.premium');
+        Route::get('/search/count',    [SearchController::class, 'count'])->name('search.count');
         Route::get('/search/quick',    [SearchController::class, 'quick'])->name('search.quick');
 
         // Interests / connection requests
