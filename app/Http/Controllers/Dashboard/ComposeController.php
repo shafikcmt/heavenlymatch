@@ -79,7 +79,7 @@ class ComposeController extends Controller
         $existing = Conversation::where(fn ($q) => $q->where('user_a_id', $me)->where('user_b_id', $target))
             ->orWhere(fn ($q) => $q->where('user_a_id', $target)->where('user_b_id', $me))->first();
         if (! \App\Services\CouponService::canMessage($user, $target, $existing)) {
-            return response()->json(\App\Services\CouponService::chatRequired($target), 402);
+            return response()->json(\App\Services\CouponService::chatRequired($target, $existing), 402);
         }
         $body = trim((string) ($data['body'] ?? ''));
         if ($body === '' && empty($data['gift_id'])) {
