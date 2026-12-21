@@ -31,6 +31,8 @@ interface Props {
   countMode?: string
   /** Show the General / Islamic category chips (default list for non-Islamic members). */
   showModeFilter?: boolean
+  /** Which list the sheet filters: 'islamic' | 'general' | null (= both). Shown as a badge in the header. */
+  viewMode?: string | null
 }
 
 type TFn = (ns: string, key: string, vars?: Record<string, string | number>) => string
@@ -331,7 +333,7 @@ function FilterFields({ data, setData, showMode, onPicking }: { data: ProfileFil
  * owns its own useForm and submits to `routeName`, so the host page only renders
  * results. The filter toggle sits on its own row below the search bar.
  */
-export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMode, showModeFilter }: Props) {
+export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMode, showModeFilter, viewMode }: Props) {
   const { t, locale } = useTranslation()
 
   const hasFilterValues = Object.entries(filters)
@@ -530,7 +532,18 @@ export function ProfileFilterBar({ filters, routeName, onLoadingChange, countMod
 
             {/* Header — non-scrolling */}
             <div className="flex items-center justify-between px-5 pt-2 pb-3 sm:pt-4">
-              <h2 className="text-base font-semibold text-slate-900">{t('common', 'filter')}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold text-slate-900">{t('common', 'filter')}</h2>
+                {viewMode !== undefined && (() => {
+                  const m = viewMode === 'islamic' || viewMode === 'general' ? viewMode : (data.platform_mode === 'islamic' || data.platform_mode === 'general' ? data.platform_mode : '')
+                  const label = m === 'islamic' ? t('common', 'islamic_profiles') : m === 'general' ? t('common', 'general_profiles') : t('dashboard', 'filter_mode_all')
+                  return (
+                    <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', m === 'islamic' ? 'bg-emerald-50 text-emerald-700' : m === 'general' ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-600')}>
+                      {label}
+                    </span>
+                  )
+                })()}
+              </div>
               <div className="flex items-center gap-3">
                 {hasActiveFilters && (
                   <button type="button" onClick={clearFilters} className="flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-600">

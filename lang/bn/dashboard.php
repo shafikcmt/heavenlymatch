@@ -560,6 +560,7 @@ return [
     'filter_financial' => 'পারিবারিক আর্থিক অবস্থা',
     'filter_with_photo' => 'শুধু ছবি আছে এমন',
     'active_now' => 'এখন সক্রিয়',
+    'filter_mode_all' => 'সব প্রোফাইল',
     'filter_done' => 'নিশ্চিত করুন',
     'filter_unselect_all' => 'সব বাদ দিন',
     'coupon_buy_btn'             => ':price টাকার কুপন কিনুন',
