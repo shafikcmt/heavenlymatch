@@ -43,6 +43,16 @@ void main() {
     final ch = await LiveContact.history('mine');
     expect(ch, isA<List>());
     expect(await LiveContact.requests(), isA<List>());
+    final jpg = File('/tmp/t.jpg');
+    if (jpg.existsSync()) {
+      final up = await Api.upload('/v1/photos', 'photo', jpg.readAsBytesSync(), 't.jpg');
+      expect(up['ok'], true);
+      final ph = await Api.get('/v1/photos');
+      final n = (ph['photos'] as List).length;
+      expect(n, greaterThan(0));
+      expect((ph['photos'] as List).first.containsKey('path'), isFalse);
+      await Api.delete('/v1/photos/${n - 1}');
+    }
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

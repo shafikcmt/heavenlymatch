@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -415,25 +416,161 @@ class ReferralScreen extends StatelessWidget {
       );
 }
 
-class PhotosScreen extends StatelessWidget {
+class PhotosScreen extends StatefulWidget {
   const PhotosScreen({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(t('my_photos'))),
-        body: GridView.count(
-          padding: const EdgeInsets.all(16),
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          children: [
-            for (var i = 0; i < 3; i++) ClipRRect(borderRadius: BorderRadius.circular(20), child: Avatar(members[2 + i], size: 200, radius: 20)),
-            Container(
-              decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200, width: 1.6)),
-              child: const Icon(Icons.add_a_photo_outlined, size: 34, color: Hm.primary600),
-            ),
-          ],
-        ),
-      );
+  State<PhotosScreen> createState() => _PhotosScreenState();
+}
+
+class _PhotosScreenState extends State<PhotosScreen> {
+  List<Map<String, dynamic>> photos = [];
+  List<Map<String, dynamic>> requests = [];
+  String visibility = 'members_only';
+  int max = 6;
+  bool loading = true, busy = false;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.get('/v1/photos');
+      if (mounted) {
+        setState(() {
+          photos = [for (final x in r['photos'] as List) Map<String, dynamic>.from(x)];
+          requests = [for (final x in (r['requests'] as List? ?? [])) Map<String, dynamic>.from(x)];
+          visibility = '${r['visibility'] ?? 'members_only'}';
+          max = (r['max'] ?? 6) as int;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  void _snack(String m) {
+    if (m.isNotEmpty && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
+
+  Future<void> _run(Future<dynamic> Function() f) async {
+    setState(() => busy = true);
+    try {
+      final r = await f();
+      if (r is Map) _snack('${r['message'] ?? ''}');
+      await _load();
+    } on ApiException catch (e) {
+      _snack(e.message);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _add() async {
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2400, imageQuality: 88);
+    if (f == null) return;
+    final bytes = await f.readAsBytes();
+    await _run(() => Api.upload('/v1/photos', 'photo', bytes, f.name));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vis = [('public', isBn ? 'সবার জন্য' : 'Public'), ('members_only', isBn ? 'শুধু সদস্য' : 'Members only'), ('blurred', isBn ? 'ঝাপসা' : 'Blurred')];
+    return Scaffold(
+      appBar: AppBar(title: Text(t('my_photos'))),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : err != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+              : ListView(padding: const EdgeInsets.all(16), children: [
+                  if (requests.isNotEmpty) ...[
+                    Text(isBn ? 'ছবি দেখার অনুরোধ' : 'Photo requests', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    const SizedBox(height: 8),
+                    for (final q in requests)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(14)),
+                        child: Row(children: [
+                          Expanded(child: Text('${q['requester_name']}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                          TextButton(onPressed: busy ? null : () => _run(() => Api.post('/v1/photos/requests/${q['id']}/respond', {'action': 'denied'})), child: Text(isBn ? 'না' : 'Deny')),
+                          FilledButton(onPressed: busy ? null : () => _run(() => Api.post('/v1/photos/requests/${q['id']}/respond', {'action': 'granted'})), child: Text(isBn ? 'অনুমতি' : 'Allow')),
+                        ]),
+                      ),
+                    const SizedBox(height: 10),
+                  ],
+                  Text(isBn ? 'কারা আপনার ছবি দেখতে পারবে' : 'Who can see your photos', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    for (final o in vis)
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: busy ? null : () => _run(() => Api.put('/v1/photos/visibility', {'photo_visibility': o.$1})),
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: visibility == o.$1 ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: visibility == o.$1 ? Hm.primary600 : Hm.line, width: 1.5)),
+                            child: Text(o.$2, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                          ),
+                        ),
+                      ),
+                  ]),
+                  const SizedBox(height: 18),
+                  Text('${isBn ? 'আমার ছবি' : 'My photos'} (${num2(photos.length)}/${num2(max)})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const SizedBox(height: 8),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    children: [
+                      for (final p in photos)
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: Stack(fit: StackFit.expand, children: [
+                            Image.network('${p['url']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: Hm.slate100, child: const Icon(Icons.broken_image_outlined))),
+                            if (p['is_primary'] == true) Positioned(left: 8, top: 8, child: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: Hm.primary700, borderRadius: BorderRadius.circular(10)), child: Text(isBn ? 'প্রধান' : 'Main', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)))),
+                            Positioned(
+                              right: 4,
+                              top: 4,
+                              child: PopupMenuButton<String>(
+                                icon: const CircleAvatar(radius: 15, backgroundColor: Colors.black54, child: Icon(Icons.more_horiz_rounded, size: 18, color: Colors.white)),
+                                onSelected: (a) {
+                                  final i = p['index'];
+                                  if (a == 'primary') _run(() => Api.put('/v1/photos/$i/primary'));
+                                  if (a == 'delete') _run(() => Api.delete('/v1/photos/$i'));
+                                },
+                                itemBuilder: (_) => [
+                                  if (p['is_primary'] != true) PopupMenuItem(value: 'primary', child: Text(isBn ? 'প্রধান ছবি করুন' : 'Make main')),
+                                  PopupMenuItem(value: 'delete', child: Text(isBn ? 'মুছে ফেলুন' : 'Delete')),
+                                ],
+                              ),
+                            ),
+                          ]),
+                        ),
+                      if (photos.length < max)
+                        GestureDetector(
+                          onTap: busy ? null : _add,
+                          child: Container(
+                            decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200, width: 1.6)),
+                            child: busy ? const Center(child: CircularProgressIndicator()) : const Icon(Icons.add_a_photo_outlined, size: 34, color: Hm.primary600),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(isBn ? 'JPG/PNG/WebP, সর্বোচ্চ ৪ MB, কমপক্ষে ২০০×২০০ পিক্সেল।' : 'JPG/PNG/WebP, up to 4 MB, at least 200×200 px.', style: const TextStyle(color: Hm.stone500, fontSize: 12.5)),
+                ]),
+    );
+  }
 }
 
 class SettingsScreen extends StatefulWidget {

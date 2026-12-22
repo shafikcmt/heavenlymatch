@@ -59,6 +59,43 @@ class Api {
 
   static Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _send('GET', path, query: query);
   static Future<dynamic> delete(String path) => _send('DELETE', path);
+  static Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body ?? {});
+
+  /// multipart/form-data upload of one file.
+  static Future<dynamic> upload(String path, String field, List<int> bytes, String filename) async {
+    final boundary = '----hm${DateTime.now().microsecondsSinceEpoch}';
+    final head = '--$boundary\r\nContent-Disposition: form-data; name="$field"; filename="$filename"\r\nContent-Type: ${filename.toLowerCase().endsWith('.png') ? 'image/png' : filename.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'}\r\n\r\n';
+    final tail = '\r\n--$boundary--\r\n';
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await c.openUrl('POST', Uri.parse('$base$path'));
+      req.headers.set('Accept', 'application/json');
+      if (token != null) req.headers.set('Authorization', 'Bearer $token');
+      req.headers.set('Content-Type', 'multipart/form-data; boundary=$boundary');
+      req.add(utf8.encode(head));
+      req.add(bytes);
+      req.add(utf8.encode(tail));
+      final res = await req.close().timeout(const Duration(minutes: 2));
+      final text = await res.transform(utf8.decoder).join();
+      dynamic json;
+      try {
+        json = text.isEmpty ? null : jsonDecode(text);
+      } catch (_) {}
+      if (res.statusCode >= 400) {
+        var msg = json is Map && json['message'] is String ? json['message'] as String : 'Error ${res.statusCode}';
+        if (json is Map && json['errors'] is Map) {
+          final first = (json['errors'] as Map).values.first;
+          if (first is List && first.isNotEmpty) msg = '${first.first}';
+        }
+        throw ApiException(res.statusCode, msg, json);
+      }
+      return json;
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } finally {
+      c.close();
+    }
+  }
   static Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body ?? {});
 
   static Future<void> login(String email, String password) async {

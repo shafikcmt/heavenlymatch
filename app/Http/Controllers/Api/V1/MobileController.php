@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Biodata\BiodataWizardController;
+use App\Http\Controllers\Biodata\PhotoUploadController;
+use App\Http\Requests\UploadPhotoRequest;
 use App\Http\Controllers\Dashboard\ContactController;
 use App\Http\Controllers\Dashboard\ContactHistoryController;
 use App\Http\Controllers\Dashboard\ContactRequestController;
@@ -98,6 +100,13 @@ class MobileController extends Controller
             return $res instanceof JsonResponse ? $res : response()->json(['ok' => true]);
         }
         $store = app('session.store');
+        $bag = $store->get('errors');
+        if ($bag instanceof \Illuminate\Support\ViewErrorBag && $bag->any()) {
+            $store->forget('errors');
+            $first = (string) $bag->getBag('default')->first();
+
+            return response()->json(['ok' => false, 'level' => 'error', 'message' => $first], 422);
+        }
         foreach (['error', 'warning', 'success', 'info'] as $level) {
             if ($store->has($level)) {
                 $msg = (string) $store->get($level);
@@ -461,5 +470,56 @@ class MobileController extends Controller
     public function wizardMode(Request $request): JsonResponse
     {
         return $this->flashed($request, fn () => app(BiodataWizardController::class)->changeMode($request));
+    }
+
+    /** GET /api/v1/photos — my photos (signed URLs; raw storage paths never leave the server). */
+    public function photos(Request $request): JsonResponse
+    {
+        $c = app(PhotoUploadController::class);
+        $p = $this->props($request, fn () => $c->index());
+        $photos = $p['photos'] ?? [];
+        $urls = $p['photoUrls'] ?? [];
+
+        return response()->json([
+            'photos' => collect($photos)->map(fn ($ph, $i) => [
+                'index'      => $i,
+                'url'        => $urls[$i] ?? null,
+                'is_primary' => (bool) ($ph['is_primary'] ?? false),
+            ])->values()->all(),
+            'visibility'  => $p['photoVisibility'] ?? null,
+            'max'         => $p['maxPhotos'] ?? 6,
+            'has_biodata' => (bool) ($p['hasBiodata'] ?? false),
+            'requests'    => $p['incomingRequests'] ?? [],
+        ]);
+    }
+
+    /** POST /api/v1/photos (multipart: photo | photos[]) */
+    public function uploadPhoto(UploadPhotoRequest $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->store($request));
+    }
+
+    /** DELETE /api/v1/photos/{index} */
+    public function deletePhoto(Request $request, int $index): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->destroy($index));
+    }
+
+    /** PUT /api/v1/photos/{index}/primary */
+    public function primaryPhoto(Request $request, int $index): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->setPrimary($index));
+    }
+
+    /** PUT /api/v1/photos/visibility {photo_visibility: public|members_only|blurred} */
+    public function photoVisibility(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->updateVisibility($request));
+    }
+
+    /** POST /api/v1/photos/requests/{id}/respond {action: granted|denied} */
+    public function respondPhotoRequest(Request $request, int $id): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->respondRequest($request, $id));
     }
 }
