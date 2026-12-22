@@ -53,6 +53,9 @@ void main() {
       expect((ph['photos'] as List).first.containsKey('path'), isFalse);
       await Api.delete('/v1/photos/${n - 1}');
     }
+    final mem = await Api.get('/v1/membership');
+    expect((mem['plans'] as List).isNotEmpty, true);
+    expect(mem['current'], isA<Map>());
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

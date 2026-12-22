@@ -522,4 +522,37 @@ class MobileController extends Controller
     {
         return $this->flashed($request, fn () => app(PhotoUploadController::class)->respondRequest($request, $id));
     }
+
+    /** GET /v1/membership — read-only plan/quota/payment status (purchases happen on the website). */
+    public function membership(Request $request): JsonResponse
+    {
+        /** @var Registration $user */
+        $user = $request->user();
+        $plans = \App\Models\MembershipPlan::where('is_active', true)->orderBy('sort_order')->get([
+            'id', 'name', 'duration_months', 'price', 'currency', 'features', 'badge', 'color_hex', 'is_popular',
+            'contact_view_limit', 'message_limit', 'priority_placement', 'family_support', 'profile_boost_hours',
+        ]);
+        $latest = \App\Models\PaymentTransaction::where('registration_id', $user->registration_id)->latest()
+            ->first(['transaction_no', 'plan_name', 'amount', 'status', 'created_at', 'external_transaction_id']);
+
+        return response()->json([
+            'current' => [
+                'plan'    => $user->membership_plan_name,
+                'plan_id' => $user->membership_plan_id,
+                'status'  => $user->membership_status,
+                'expires' => $user->membership_expires_at?->toDateString(),
+                'active'  => (bool) $user->hasActiveMembership(),
+            ],
+            'contact_credits' => \App\Models\ContactCredit::remaining($user->registration_id),
+            'latest_payment'  => $latest ? [
+                'transaction_no' => $latest->transaction_no,
+                'plan_name'      => $latest->plan_name,
+                'amount'         => (float) $latest->amount,
+                'status'         => $latest->status,
+                'is_submitted'   => (bool) $latest->external_transaction_id,
+                'created_at'     => $latest->created_at->toDateTimeString(),
+            ] : null,
+            'plans' => $plans,
+        ]);
+    }
 }
