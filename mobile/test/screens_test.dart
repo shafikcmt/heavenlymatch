@@ -35,6 +35,10 @@ void main() {
     'wizard2': '/wizard?step=1',
     'wizard4': '/wizard?step=3',
     'wizard5': '/wizard?step=4',
+    'wizard6': '/wizard?step=5',
+    'wizard7': '/wizard?step=6',
+    'wizard8': '/wizard?step=7',
+    'wizard3': '/wizard?step=2',
     'notifications': '/notifications',
     'referral': '/referral',
     'settings': '/settings',
@@ -69,6 +73,27 @@ void main() {
       });
     }
   }
+  testWidgets('shot profile scrolled', (tester) async {
+    await _font();
+    lang.value = 'bn';
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ProviderScope(child: HeavenlyMatchApp()));
+    appRouter.go('/home');
+    await tester.pump(const Duration(milliseconds: 50));
+    appRouter.go('/profile/HM000131');
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    await tester.dragFrom(const Offset(195, 650), const Offset(0, -500));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.textContaining('পারিবারিক').first);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await expectLater(find.byType(HeavenlyMatchApp), matchesGoldenFile('$out/bn_profile_scrolled.png'));
+  });
   testWidgets('shot filter sheet', (tester) async {
     await _font();
     lang.value = 'bn';

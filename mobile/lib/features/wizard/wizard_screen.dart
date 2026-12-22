@@ -6,6 +6,8 @@ import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/wizard_schema.dart';
 import '../../widgets/common.dart';
+import 'picker.dart';
+import 'education_section.dart';
 
 String _l(String bn, String en) => isBn ? bn : en;
 String _optLabel(Opt o) => isBn ? o.bn : o.en;
@@ -174,31 +176,33 @@ class _WizardScreenState extends State<WizardScreen> {
       w.add(_choiceCard(_l('এই বায়োডাটা কার?', 'Whose biodata is this?'), _l('সঠিক না হলে বদলে নিন, প্রশ্নগুলো সেই অনুযায়ী আসবে।', 'Change if wrong; questions adapt.'), 'gender', [('male', '👨 ${_l('পাত্র (বর)', 'Groom')}'), ('female', '👩 ${_l('পাত্রী (কনে)', 'Bride')}')]));
       w.add(_choiceCard(_l('প্রোফাইলের ধরন', 'Profile type'), _l('ইসলামিক বা জেনারেল — যেকোনো সময় বদলাতে পারবেন।', 'Islamic or General — change any time.'), 'mode', [('general', '🌐 ${_l('জেনারেল', 'General')}'), ('islamic', '☪️ ${_l('ইসলামিক', 'Islamic')}')]));
     }
-    var visibleAlive = true;
     for (final f in s.fields) {
-      if (f.only.isNotEmpty && f.only != v['gender']) continue;
+      if (!_ok(f.only)) continue;
       if (f.key == 'permanent' && v['permanent_same_as_present'] == true) continue;
-      if (f.key == 'health_issue_details' && (v['health_status'] == null || v['health_status'] == 'healthy')) continue;
-      if (visibleAlive == false) continue;
-      if (s.id == 7 && f.key == 'marriage_thoughts') w.add(_section(_l('বিবাহ ভাবনা', 'Marriage thoughts')));
-      if (s.id == 6 && f.key == 'father_name') w.add(_section(_l('পিতার তথ্য', 'Father')));
-      if (s.id == 6 && f.key == 'mother_name') w.add(_section(_l('মাতার তথ্য', 'Mother')));
-      if (s.id == 6 && f.key == 'brothers') w.add(_section(_l('ভাই-বোন', 'Siblings')));
-      if (s.id == 6 && f.key == 'family_financial_status') w.add(_section(_l('পারিবারিক পটভূমি', 'Family background')));
-      if (s.id == 8 && f.key == 'partner_age_min') w.add(_section(_l('বয়স ও আয়', 'Age & income')));
-      if (s.id == 8 && f.key == 'partner_marital_status') w.add(_section(_l('জীবনসঙ্গীর প্রোফাইল', 'Partner profile')));
-      if (s.id == 7 && f.key == 'wife_in_veil') w.add(_section(_l('বিয়ের পর প্রত্যাশা', 'After marriage')));
-      if (s.id == 7 && f.key == 'wants_to_work') w.add(_section(_l('বিয়ের পর পরিকল্পনা', 'After-marriage plans')));
+      if (f.key == 'education_medium') continue;
       w.add(_field(f));
     }
-    if (s.id == 7 && (v['marital_status'] == 'divorced' || v['marital_status'] == 'widowed')) {
-      w.add(_section(v['marital_status'] == 'divorced' ? _l('বিবাহবিচ্ছেদ সংক্রান্ত', 'Divorce details') : _l('বিধবা/বিপত্নীক সংক্রান্ত', 'Widowed details')));
-      for (final k in [('previous_marriage_date', 'পূর্ববর্তী বিয়ের তারিখ', 'Previous marriage date'), (v['marital_status'] == 'divorced' ? 'divorce_reason' : 'spouse_death_reason', 'কারণ', 'Reason')]) {
-        w.add(_text(k.$1, _l(k.$2, k.$3), area: k.$1.endsWith('reason')));
-      }
-    }
-    if (s.id == 10) w.addAll(_photoStep());
     return w;
+  }
+
+  bool _ok(String only) {
+    if (only.isEmpty) return true;
+    final mar = v['marital_status'] as String?;
+    for (final c in only.split(' ')) {
+      final ok = switch (c) {
+        'male' || 'female' => v['gender'] == c,
+        'islamic' => islamic,
+        'islam' => v['religion'] == null || v['religion'] == 'Islam',
+        'never_married' || 'married' || 'divorced' || 'widowed' => mar == c,
+        'prev' => mar != null && mar != 'never_married',
+        'kids' => v['has_children'] == true,
+        'health' => v['health_status'] == 'minor_condition' || v['health_status'] == 'disability',
+        'gift' => (v['expect_gift_from_bride'] ?? '').toString().trim().isNotEmpty,
+        _ => true,
+      };
+      if (!ok) return false;
+    }
+    return true;
   }
 
   Widget _section(String s) => Padding(
@@ -244,7 +248,7 @@ class _WizardScreenState extends State<WizardScreen> {
       case 'sel':
         return _select(f.key, label, kOpts[f.opt]!);
       case 'txt':
-        return _text(f.key, label, number: f.key.contains('income') || f.key.contains('age'));
+        return _text(f.key, label);
       case 'area':
         return _text(f.key, label, area: true);
       case 'toggle':
@@ -294,22 +298,76 @@ class _WizardScreenState extends State<WizardScreen> {
             Expanded(child: _select('dob_y', _l('সাল', 'Year'), kOpts['year']!, margin: false)),
           ]),
         );
+      case 'sec':
+        return _section(label);
+      case 'num':
+        return _text(f.key, label, number: true);
+      case 'phone':
+        return _text(f.key, label, phone: true);
+      case 'date':
+        return _date(f.key, label);
+      case 'radio':
+        return _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          for (final o in kOpts[f.opt]!)
+            GestureDetector(
+              onTap: () {
+                tap();
+                setState(() => v[f.key] = o.v);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: BoxDecoration(color: v[f.key] == o.v ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: v[f.key] == o.v ? Hm.primary700 : Hm.line, width: 1.6)),
+                child: Row(children: [
+                  Icon(v[f.key] == o.v ? Icons.radio_button_checked : Icons.radio_button_off, color: v[f.key] == o.v ? Hm.primary700 : Hm.stone500, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(_optLabel(o), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+                ]),
+              ),
+            ),
+        ]));
+      case 'check':
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: v[f.key] == true ? Hm.primary200 : Hm.line, width: 1.4)),
+          child: Material(
+            type: MaterialType.transparency,
+            child: CheckboxListTile(
+              value: v[f.key] == true,
+              activeColor: Hm.primary600,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(label, style: const TextStyle(fontSize: 14.5, height: 1.4)),
+              onChanged: (x) => setState(() => v[f.key] = x ?? false),
+            ),
+          ),
+        );
+      case 'courses':
+        return _courses(label);
+      case 'sib':
+        return _siblings(f, label);
+      case 'ploc':
+        return _partnerLoc();
+      case 'photo':
+        return Column(children: _photoStep());
       case 'addr':
         return _address(f.key, label);
       case 'edu':
-        return _education(label);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_section(label), EducationSection(v: v, onChanged: () {})]);
       default:
         return const SizedBox();
     }
   }
 
-  Widget _text(String k, String label, {bool area = false, bool number = false}) => Padding(
+  Widget _text(String k, String label, {bool area = false, bool number = false, bool phone = false}) => Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: TextField(
           controller: _ctl(k),
           minLines: area ? 3 : 1,
           maxLines: area ? 5 : 1,
-          keyboardType: number ? TextInputType.number : null,
+          keyboardType: phone ? TextInputType.phone : (number ? TextInputType.number : null),
           onChanged: (x) => v[k] = x,
           decoration: InputDecoration(labelText: label, alignLabelWithHint: area, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob()),
         ),
@@ -348,6 +406,197 @@ class _WizardScreenState extends State<WizardScreen> {
     );
   }
 
+  Widget _date(String k, String label) {
+    final cur = v[k] as String?;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: GestureDetector(
+        onTap: () async {
+          tap();
+          final now = DateTime.now();
+          final d = await showDatePicker(context: context, initialDate: DateTime.tryParse(cur ?? '') ?? now, firstDate: DateTime(1960), lastDate: now);
+          if (d != null) setState(() => v[k] = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
+        },
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: cur != null ? Hm.primary200 : Hm.line, width: 1.4)),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: cur != null ? 12 : 15, color: cur != null ? Hm.stone500 : Hm.slate500)),
+              if (cur != null) Text(cur, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            ])),
+            const Icon(Icons.calendar_month_outlined, color: Hm.stone500),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  // ── training courses (list of cards) ──
+  Widget _courses(String label) {
+    final list = (v['training_courses'] ??= <Map<String, dynamic>>[]) as List<Map<String, dynamic>>;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(label),
+      Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_l('ছোট কোর্স বা প্রশিক্ষণ যোগ করুন, যেমন কম্পিউটার, IELTS, গ্রাফিক্স।', 'Add short courses or trainings, e.g. computer, IELTS, graphics.'), style: const TextStyle(fontSize: 12.5, color: Hm.stone500))),
+      for (var i = 0; i < list.length; i++)
+        _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text('${_l('কোর্স', 'Course')} ${num2(i + 1)}', style: const TextStyle(fontWeight: FontWeight.w800))),
+            GestureDetector(onTap: () => setState(() => list.removeAt(i)), child: Text(_l('মুছুন', 'Remove'), style: const TextStyle(color: Hm.red, fontWeight: FontWeight.w700))),
+          ]),
+          const SizedBox(height: 10),
+          for (final f in [('name', _l('কোর্সের নাম', 'Course name')), ('institute', _l('প্রতিষ্ঠান', 'Institute')), ('duration', _l('মেয়াদ', 'Duration')), ('year', _l('সাল', 'Year')), ('result', _l('ফলাফল / স্কোর', 'Result / score'))])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TextFormField(
+                key: ValueKey('tc$i${f.$1}'),
+                initialValue: (list[i][f.$1] ?? '') as String,
+                onChanged: (x) => list[i][f.$1] = x,
+                decoration: InputDecoration(labelText: f.$2, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob()),
+              ),
+            ),
+        ])),
+      OutlinedButton.icon(
+        onPressed: () => setState(() => list.add({})),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(_l('আরও কোর্স / প্রশিক্ষণ যোগ করুন', 'Add another course / training')),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: Hm.primary700, side: const BorderSide(color: Hm.primary200, width: 1.6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      ),
+    ]);
+  }
+
+  // ── siblings: count dropdown + one detail card each ──
+  Widget _siblings(Fld f, String label) {
+    final dk = '${f.key}_details';
+    final list = (v[dk] ??= <Map<String, dynamic>>[]) as List<Map<String, dynamic>>;
+    final isBro = f.key == 'brothers';
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _select(f.key, label, kOpts[f.opt]!, onPick: (x) {
+        final n = int.tryParse(x) ?? 0;
+        while (list.length < n) {
+          list.add({});
+        }
+        while (list.length > n) {
+          list.removeLast();
+        }
+      }),
+      for (var i = 0; i < list.length; i++) _sibCard(list, i, isBro),
+    ]);
+  }
+
+  Widget _sibCard(List<Map<String, dynamic>> list, int i, bool isBro) {
+    final r = list[i];
+    final k = isBro ? 'b' : 's';
+    Widget sel(String key, String label, String opt) {
+      final opts = kOpts[opt]!;
+      final cur = opts.where((o) => o.v == r[key]).firstOrNull;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: GestureDetector(
+          onTap: () async {
+            final x = await showPicker(context, label, opts, r[key] as String?);
+            if (x != null) setState(() => r[key] = x);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: cur != null ? Hm.primary200 : Hm.line, width: 1.4)),
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(label, style: TextStyle(fontSize: cur != null ? 12 : 15, color: cur != null ? Hm.stone500 : Hm.slate500)),
+                if (cur != null) Text(_optLabel(cur), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
+              ])),
+              const Icon(Icons.keyboard_arrow_down_rounded, color: Hm.stone500),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    Widget txt(String key, String label) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: TextFormField(
+            key: ValueKey('$k$i$key'),
+            initialValue: (r[key] ?? '') as String,
+            onChanged: (x) => r[key] = x,
+            decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob()),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('${isBro ? _l('ভাই', 'Brother') : _l('বোন', 'Sister')} ${num2(i + 1)}', style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.primary700)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(child: sel('position', _l('ক্রম', 'Position'), 'sibpos')),
+          const SizedBox(width: 8),
+          Expanded(child: sel('marital_status', _l('বৈবাহিক অবস্থা', 'Marital status'), 'sibmar')),
+        ]),
+        sel('education', _l('শিক্ষা', 'Education'), 'sibedu'),
+        sel('profession', _l('পেশা', 'Profession'), 'occupation'),
+        if (r['marital_status'] == 'married') ...[
+          if (!isBro) txt('spouse_profession', _l('স্বামীর পেশা', "Husband's profession")),
+          txt('children_count', _l('ছেলেমেয়ে কয়জন', 'Number of children')),
+        ],
+      ]),
+    );
+  }
+
+  // ── partner preferred location (divisions → districts, multi-select) ──
+  Widget _partnerLoc() {
+    List<Opt> divOpts() => [for (final e in divisions) Opt(e['id'].toString(), e['bn_name'], e['name'])];
+    final selDivs = ((v['partner_division'] ?? '') as String).split(',').where((x) => x.isNotEmpty).toSet();
+    final selDists = ((v['partner_districts'] ?? <String>[]) as List).cast<String>().toSet();
+    String nameOf(List<dynamic> src, String id) {
+      final e = src.where((x) => x['id'].toString() == id).firstOrNull;
+      return e == null ? id : (isBn ? e['bn_name'] : e['name']) as String;
+    }
+
+    Widget chips(Set<String> s, List<dynamic> src, void Function(String) rm) => Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final id in s)
+            Chip(label: Text(nameOf(src, id)), onDeleted: () => setState(() => rm(id)), backgroundColor: Hm.primary50, side: const BorderSide(color: Hm.primary100), labelStyle: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w700)),
+        ]);
+    Widget btn(String text, VoidCallback on) => GestureDetector(
+          onTap: on,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line, width: 1.4)),
+            child: Row(children: [Expanded(child: Text(text, style: const TextStyle(fontSize: 15, color: Hm.slate500))), const Icon(Icons.add_circle_outline_rounded, color: Hm.primary600)]),
+          ),
+        );
+    return _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      btn(_l('বিভাগ বাছাই করুন', 'Choose divisions'), () async {
+        final r = await showMultiPicker(context, _l('পছন্দের বিভাগ', 'Preferred divisions'), divOpts(), selDivs);
+        if (r != null) {
+          setState(() {
+            v['partner_division'] = r.join(',');
+            final okIds = {for (final d in districts) if (r.contains(d['division_id'])) d['id'].toString()};
+            v['partner_districts'] = selDists.where(okIds.contains).toList();
+          });
+        }
+      }),
+      if (selDivs.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: chips(selDivs, divisions, (id) {
+            selDivs.remove(id);
+            v['partner_division'] = selDivs.join(',');
+          })),
+      if (selDivs.isNotEmpty)
+        btn(_l('জেলা বাছাই করুন', 'Choose districts'), () async {
+          final opts = [for (final d in districts) if (selDivs.contains(d['division_id'])) Opt(d['id'].toString(), d['bn_name'], d['name'])];
+          final r = await showMultiPicker(context, _l('পছন্দের জেলা', 'Preferred districts'), opts, selDists);
+          if (r != null) setState(() => v['partner_districts'] = r.toList());
+        }),
+      if (selDists.isNotEmpty) chips(selDists, districts, (id) {
+            selDists.remove(id);
+            v['partner_districts'] = selDists.toList();
+          }),
+    ]));
+  }
+
   // ── address ───────────────────────────────────────────────
   Widget _address(String which, String title) {
     final bd = (v['${which}_country'] ?? 'Bangladesh') == 'Bangladesh';
@@ -376,67 +625,6 @@ class _WizardScreenState extends State<WizardScreen> {
     ]));
   }
 
-  // ── education ─────────────────────────────────────────────
-  Widget _education(String title) {
-    final recs = (v['edu'] as List<Map<String, String>>?) ?? (v['edu'] = <Map<String, String>>[{}]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(title),
-      for (var i = 0; i < recs.length; i++)
-        _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text('${_l('শিক্ষাগত রেকর্ড', 'Education record')} ${num2(i + 1)}', style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.primary700)),
-            const Spacer(),
-            if (recs.length > 1) IconButton(onPressed: () => setState(() => recs.removeAt(i)), icon: const Icon(Icons.delete_outline_rounded, color: Hm.red)),
-          ]),
-          const SizedBox(height: 8),
-          _recSel(recs[i], 'level', _l('শিক্ষাগত স্তর', 'Level'), kOpts['edu_level']!),
-          _recText(recs[i], 'institute', _l('প্রতিষ্ঠান / বিশ্ববিদ্যালয়', 'Institution')),
-          _recText(recs[i], 'subject', _l('বিষয় / গ্রুপ', 'Subject / group')),
-          Row(children: [
-            Expanded(child: _recSel(recs[i], 'year', _l('পাশের সাল', 'Passing year'), [for (var y = 2030; y >= 1980; y--) Opt('$y', '$y', '$y')])),
-            const SizedBox(width: 10),
-            Expanded(child: _recText(recs[i], 'result', _l('ফলাফল (GPA)', 'Result (GPA)'))),
-          ]),
-        ])),
-      GestureDetector(
-        onTap: () => setState(() => recs.add({})),
-        child: Container(
-          height: 50,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Hm.primary600, width: 1.6)),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.add_rounded, color: Hm.primary600), const SizedBox(width: 6), Text(_l('আরও শিক্ষাগত রেকর্ড যোগ করুন', 'Add another record'), style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700))]),
-        ),
-      ),
-    ]);
-  }
-
-  Widget _recSel(Map<String, String> r, String k, String label, List<Opt> opts) {
-    final cur = opts.where((o) => o.v == r[k]).firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GestureDetector(
-        onTap: () async {
-          final x = await showPicker(context, label, opts, r[k]);
-          if (x != null) setState(() => r[k] = x);
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line, width: 1.4)),
-          child: Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(fontSize: cur != null ? 12 : 15, color: Hm.stone500)), if (cur != null) Text(_optLabel(cur), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))])),
-            const Icon(Icons.keyboard_arrow_down_rounded, color: Hm.stone500),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _recText(Map<String, String> r, String k, String label) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextFormField(initialValue: r[k], onChanged: (x) => r[k] = x, decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob())),
-      );
-
   List<Widget> _photoStep() => [
         _card(Column(children: [
           const Icon(Icons.photo_camera_outlined, size: 46, color: Hm.slate400),
@@ -446,76 +634,6 @@ class _WizardScreenState extends State<WizardScreen> {
           SolidButton(t('upload_photo'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () => context.push('/photos')),
         ])),
       ];
-}
-
-/// Searchable single-choice bottom sheet.
-Future<String?> showPicker(BuildContext context, String title, List<Opt> opts, String? cur) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => _Picker(title, opts, cur),
-  );
-}
-
-class _Picker extends StatefulWidget {
-  final String title;
-  final List<Opt> opts;
-  final String? cur;
-  const _Picker(this.title, this.opts, this.cur);
-  @override
-  State<_Picker> createState() => _PickerState();
-}
-
-class _PickerState extends State<_Picker> {
-  String q = '';
-  @override
-  Widget build(BuildContext context) {
-    final list = widget.opts.where((o) => q.isEmpty || o.bn.toLowerCase().contains(q.toLowerCase()) || o.en.toLowerCase().contains(q.toLowerCase())).toList();
-    return DraggableScrollableSheet(
-      initialChildSize: widget.opts.length > 8 ? .85 : .55,
-      minChildSize: .4,
-      maxChildSize: .92,
-      expand: false,
-      builder: (_, sc) => Material(
-        color: Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          const SizedBox(height: 10),
-          Container(width: 42, height: 4, decoration: BoxDecoration(color: Hm.slate200, borderRadius: BorderRadius.circular(4))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
-            child: Row(children: [Expanded(child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded))]),
-          ),
-          if (widget.opts.length > 7)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: TextField(onChanged: (x) => setState(() => q = x), decoration: InputDecoration(hintText: _l('খুঁজুন', 'Search'), prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Hm.bg, contentPadding: const EdgeInsets.symmetric(vertical: 12), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none))),
-            ),
-          Expanded(
-            child: ListView.builder(
-              controller: sc,
-              itemCount: list.length,
-              itemBuilder: (_, i) {
-                final o = list[i];
-                final on = o.v == widget.cur;
-                return ListTile(
-                  title: Text(_optLabel(o), style: TextStyle(fontWeight: on ? FontWeight.w800 : FontWeight.w500, color: on ? Hm.primary700 : Hm.ink)),
-                  trailing: on ? const Icon(Icons.check_circle_rounded, color: Hm.primary700) : null,
-                  onTap: () {
-                    tap();
-                    Navigator.pop(context, o.v);
-                  },
-                );
-              },
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
 }
 
 class _TopBar extends StatelessWidget {
