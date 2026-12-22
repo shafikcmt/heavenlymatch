@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../core/api.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../../widgets/profile_card.dart';
@@ -21,18 +24,55 @@ class _SearchScreenState extends State<SearchScreen> {
 
   String get _mode => widget.mode ?? 'general';
 
-  List<Member> get _list {
-    return members.where((m) {
-      if (_mode == 'general' && m.mode != Mode.general) return false;
-      if (_mode == 'islamic' && m.mode != Mode.islamic) return false;
-      if (_mode == 'premium' && !m.premium) return false;
-      if (_mode == 'shortlist' && !(m.premium || m.isNew)) return false;
-      if (_q.isNotEmpty && !(m.id.toLowerCase().contains(_q.toLowerCase()) || m.nameEn.toLowerCase().contains(_q.toLowerCase()) || m.nameBn.contains(_q))) return false;
-      if (m.age < f.age.start || m.age > f.age.end) return false;
-      if (f.withPhoto && m.mode == Mode.islamic) return false;
-      return true;
-    }).toList();
+  List<Member> _items = [];
+  bool _loading = true;
+  String? _err;
+  Timer? _deb;
+  int _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
+
+  @override
+  void didUpdateWidget(covariant SearchScreen old) {
+    super.didUpdateWidget(old);
+    if (old.mode != widget.mode) _load();
+  }
+
+  @override
+  void dispose() {
+    _deb?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final gen = ++_gen;
+    setState(() {
+      _loading = true;
+      _err = null;
+    });
+    try {
+      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
+      final q = <String, dynamic>{
+        if (_q.trim().isNotEmpty) 'keyword': _q.trim(),
+        if (f.age.start > 18) 'age_min': f.age.start.round(),
+        if (f.age.end < 60) 'age_max': f.age.end.round(),
+        if (f.withPhoto) 'with_photo': 1,
+      };
+      var r = await Live.browse(list, query: q);
+      if (_mode == 'shortlist') r = r.where((m) => Live.raw[m.id]?['is_shortlisted'] == true).toList();
+      if (mounted && gen == _gen) setState(() => _items = r);
+    } on ApiException catch (e) {
+      if (mounted && gen == _gen) setState(() => _err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted && gen == _gen) setState(() => _loading = false);
+    }
+  }
+
+  List<Member> get _list => _items;
 
   Future<void> _openFilter() async {
     tap();
@@ -41,9 +81,12 @@ class _SearchScreenState extends State<SearchScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => FilterSheet(initial: f, mode: _mode, count: (x) => members.where((m) => m.age >= x.age.start && m.age <= x.age.end).length),
+      builder: (_) => FilterSheet(initial: f, mode: _mode, count: (x) => _items.where((m) => m.age >= x.age.start && m.age <= x.age.end).length),
     );
-    if (r != null) setState(() => f = r);
+    if (r != null) {
+      setState(() => f = r);
+      _load();
+    }
   }
 
   @override
@@ -54,7 +97,11 @@ class _SearchScreenState extends State<SearchScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: TextField(
-            onChanged: (v) => setState(() => _q = v),
+            onChanged: (v) {
+              _q = v;
+              _deb?.cancel();
+              _deb = Timer(const Duration(milliseconds: 450), _load);
+            },
             decoration: InputDecoration(
               hintText: t('search_id'),
               hintStyle: const TextStyle(color: Hm.stone500),
@@ -90,7 +137,17 @@ class _SearchScreenState extends State<SearchScreen> {
           ]),
         ),
         Expanded(
-          child: list.isEmpty
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _err != null
+                  ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.wifi_off_rounded, size: 56, color: Hm.slate400),
+                      const SizedBox(height: 10),
+                      Text(_err!, style: const TextStyle(color: Hm.stone500)),
+                      const SizedBox(height: 10),
+                      OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry')),
+                    ]))
+                  : list.isEmpty
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.search_off_rounded, size: 64, color: Hm.slate400),
                   const SizedBox(height: 10),
@@ -100,7 +157,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   key: ValueKey(_mode),
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: list.length,
-                  itemBuilder: (_, i) => ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: list[i].id == 'HM000142'),
+                  itemBuilder: (_, i) => ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true),
                 ),
         ),
       ]),

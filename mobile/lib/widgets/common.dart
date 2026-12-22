@@ -78,7 +78,9 @@ class Avatar extends StatelessWidget {
             decoration: BoxDecoration(gradient: LinearGradient(colors: [a, b], begin: Alignment.topLeft, end: Alignment.bottomRight)),
             child: const SizedBox.expand(),
           ),
-          if (blurred)
+          if (m.photoUrl != null && !blurred && !m.blurred)
+            Positioned.fill(child: Image.network(m.photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => Center(child: Text(letter, style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: letterColor)))))
+          else if (blurred || m.blurred)
             Icon(Icons.lock_rounded, size: size * .34, color: letterColor.withValues(alpha: .7))
           else
             Text(letter, style: TextStyle(fontSize: size * .42, fontWeight: FontWeight.w700, color: letterColor)),

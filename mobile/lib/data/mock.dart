@@ -17,6 +17,8 @@ class Member {
   final int match;
   final int minsAgo;
   final List<Color> tone;
+  final String? photoUrl;
+  final bool blurred;
   const Member({
     required this.id,
     required this.nameBn,
@@ -38,6 +40,8 @@ class Member {
     required this.match,
     required this.minsAgo,
     required this.tone,
+    this.photoUrl,
+    this.blurred = false,
   });
 }
 

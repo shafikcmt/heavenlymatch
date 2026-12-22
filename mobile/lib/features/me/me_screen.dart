@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -76,7 +77,10 @@ class MeScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
           child: OutlinedButton.icon(
-            onPressed: () => context.go('/login'),
+            onPressed: () async {
+              await Api.logout();
+              if (context.mounted) context.go('/login');
+            },
             icon: const Icon(Icons.logout_rounded),
             label: Text(t('logout')),
             style: OutlinedButton.styleFrom(

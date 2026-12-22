@@ -93,6 +93,7 @@ Notes:
 - #174 filter-sheet header badge (Islamic / General / All).
 - #175 premium list: mode tag ("জেনারেল"/"ইসলামিক") sits next to the member ID, not over the photo.
 - Flutter app (`mobile/`, UI only, data from Laravel API): website-style mobile layout; biodata wizard follows the website incl. education-system-aware levels/groups/boards/results (`assets/data/education.json` generated from `eduOptions.ts`/`education.ts`); profile view is one continuous scroll with scroll-spy section tabs. APK v1.0.3+4. Wizard steps 1–10 now match the website (gender/mode-conditional fields, siblings, courses, marital sub-sections, partner location, contact preference, declarations); v1.0.4+5.
+- Mobile app API phase 1: `Api\V1\MobileController` (`GET /api/v1/browse/{all|general|islamic|premium}`, `GET /api/v1/profile/{id}`) reuses the website's SearchController/ProfileViewController props (same privacy rules) behind Sanctum; Flutter app now uses real login (token in secure storage), live home/search lists and live profile view. Not yet live: interests, shortlist, chat, payments, wizard save. APK v1.0.5+6 (talks to https://heavenlymatch.net/api; override with `--dart-define=API_BASE=`).
 
 ## 6. Decisions / do-not-redo list
 
