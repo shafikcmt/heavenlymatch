@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/wizard_schema.dart';
+import '../../data/wizard_sync.dart';
 import '../../widgets/common.dart';
 import 'picker.dart';
 import 'education_section.dart';
@@ -28,6 +30,10 @@ class _WizardScreenState extends State<WizardScreen> {
   List<dynamic> divisions = [], districts = [], upazilas = [];
   final _sc = ScrollController();
   final Map<String, TextEditingController> _tc = {};
+  late WizardSync sync;
+  bool loading = true, saving = false;
+  String? loadErr;
+  int serverPct = 0;
 
   bool get islamic => v['mode'] == 'islamic';
   List<StepDef> get steps => kSteps.where((s) => !s.islamicOnly || islamic).toList();
@@ -40,8 +46,66 @@ class _WizardScreenState extends State<WizardScreen> {
       divisions = jsonDecode(await rootBundle.loadString('assets/data/divisions.json'));
       districts = jsonDecode(await rootBundle.loadString('assets/data/districts.json'));
       upazilas = jsonDecode(await rootBundle.loadString('assets/data/upazilas.json'));
-      if (mounted) setState(() {});
+      sync = WizardSync(divisions, districts, upazilas);
+      await _loadServer();
     }();
+  }
+
+  Future<void> _loadServer() async {
+    if (mounted) {
+      setState(() {
+        loading = true;
+        loadErr = null;
+      });
+    }
+    try {
+      final r = await Api.get('/v1/biodata/wizard/1');
+      final u = Map<String, dynamic>.from(r['user'] ?? {});
+      v['gender'] = u['gender'] ?? 'male';
+      v['mode'] = u['mode'] ?? 'general';
+      final b = Map<String, dynamic>.from(r['biodata'] ?? {});
+      serverPct = (b['completeness_score'] ?? 0) as int;
+      sync.load(b, v);
+      for (final c in _tc.values) {
+        c.dispose();
+      }
+      _tc.clear();
+    } on ApiException catch (e) {
+      loadErr = e.status == 0 ? _l('ইন্টারনেট সংযোগ নেই', 'No internet connection') : e.message;
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  void _snack(String m) {
+    if (m.isNotEmpty && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
+
+  /// Saves the current step on the server. `draft` = lenient save (nothing required).
+  /// Returns true when the server accepted it.
+  Future<bool> _save({bool draft = false}) async {
+    if (saving) return false;
+    final s = steps[step];
+    setState(() => saving = true);
+    try {
+      // The website shows step 7 (marriage) and 8 (partner) on one page and validates them together;
+      // the app has them as two pages, so step 7 is saved leniently and step 8 enforces its own fields.
+      final body = sync.payload(s, v, _ok)..['save_draft'] = draft || s.id == 7;
+      final r = await Api.post('/v1/biodata/wizard/${s.id}', body);
+      serverPct = (r['completeness'] ?? serverPct) as int;
+      if (draft) _snack(_l('খসড়া সংরক্ষিত হয়েছে', 'Draft saved'));
+      return true;
+    } on ApiException catch (e) {
+      final goTo = e.data is Map ? (e.data as Map)['go_to_step'] : null;
+      _snack(e.status == 0 ? _l('ইন্টারনেট সংযোগ নেই', 'No internet connection') : e.message);
+      if (goTo is int) {
+        final i = steps.indexWhere((x) => x.id == goTo);
+        if (i >= 0) _go(i);
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
   }
 
   @override
@@ -61,12 +125,23 @@ class _WizardScreenState extends State<WizardScreen> {
   }
 
   double get _pct {
+    if (serverPct > 0) return (serverPct / 100).clamp(0, 1).toDouble();
     final filled = v.keys.where((k) => v[k] != null && v[k].toString().isNotEmpty && v[k] != false).length;
     return ((step + 1) / steps.length * .6 + (filled / 60).clamp(0, 1) * .4).clamp(0, 1);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (loading) return const Scaffold(backgroundColor: Hm.bg, body: Column(children: [_TopBar(), Expanded(child: Center(child: CircularProgressIndicator()))]));
+    if (loadErr != null) {
+      return Scaffold(
+        backgroundColor: Hm.bg,
+        body: Column(children: [
+          const _TopBar(),
+          Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(loadErr!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _loadServer, child: Text(_l('আবার চেষ্টা করুন', 'Retry')))]))),
+        ]),
+      );
+    }
     final list = steps;
     if (step >= list.length) step = list.length - 1;
     final s = list[step];
@@ -110,7 +185,7 @@ class _WizardScreenState extends State<WizardScreen> {
                 ]),
               ),
               GestureDetector(
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('demo_note')))),
+                onTap: () => _save(draft: true),
                 child: Container(width: 46, height: 46, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Hm.line, width: 1.4)), child: const Icon(Icons.save_outlined, color: Hm.ink)),
               ),
             ]),
@@ -147,9 +222,12 @@ class _WizardScreenState extends State<WizardScreen> {
               const SizedBox(width: 10),
             ],
             Expanded(
-              child: SolidButton(last ? _l('সম্পন্ন করুন ও জমা দিন', 'Complete & submit') : _l('সংরক্ষণ করুন ও পরবর্তী', 'Save & next'), color: Hm.primary700, height: 52, onTap: () {
+              child: SolidButton(saving ? '…' : (last ? _l('সম্পন্ন করুন ও জমা দিন', 'Complete & submit') : _l('সংরক্ষণ করুন ও পরবর্তী', 'Save & next')), color: Hm.primary700, height: 52, onTap: () async {
+                if (saving) return;
+                if (!await _save()) return;
+                if (!context.mounted) return;
                 if (last) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('demo_note'))));
+                  _snack(_l('বায়োডাটা জমা হয়েছে। অনুমোদনের অপেক্ষায়।', 'Biodata submitted. Awaiting approval.'));
                   context.pop();
                 } else {
                   _go(step + 1);
@@ -216,6 +294,18 @@ class _WizardScreenState extends State<WizardScreen> {
 
   Widget _card(Widget c) => Container(margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: Hm.line)), child: c);
 
+  Future<void> _pickChoice(String key, String val) async {
+    if (v[key] == val) return;
+    final old = v[key];
+    setState(() => v[key] = val);
+    try {
+      await Api.post('/v1/biodata/$key', {key: val});
+    } on ApiException catch (e) {
+      if (mounted) setState(() => v[key] = old);
+      _snack(e.message);
+    }
+  }
+
   Widget _choiceCard(String title, String sub, String key, List<(String, String)> opts) => _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
         const SizedBox(height: 2),
@@ -227,7 +317,7 @@ class _WizardScreenState extends State<WizardScreen> {
               child: GestureDetector(
                 onTap: () {
                   tap();
-                  setState(() => v[key] = opts[i].$1);
+                  _pickChoice(key, opts[i].$1);
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),

@@ -84,6 +84,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/contact-requests',                    [MobileController::class, 'contactRequests']);
         Route::post('/contact-requests/{id}/respond',      [MobileController::class, 'respondContactRequest'])->whereNumber('id');
 
+        Route::get('/biodata/wizard/{step}',               [MobileController::class, 'wizard'])->whereNumber('step');
+        Route::post('/biodata/wizard/{step}',              [MobileController::class, 'saveWizard'])->whereNumber('step');
+        Route::post('/biodata/gender',                     [MobileController::class, 'wizardGender']);
+        Route::post('/biodata/mode',                       [MobileController::class, 'wizardMode']);
+
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
     });

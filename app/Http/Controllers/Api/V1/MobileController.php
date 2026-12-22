@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Biodata\BiodataWizardController;
 use App\Http\Controllers\Dashboard\ContactController;
 use App\Http\Controllers\Dashboard\ContactHistoryController;
 use App\Http\Controllers\Dashboard\ContactRequestController;
@@ -386,5 +387,79 @@ class MobileController extends Controller
     public function respondContactRequest(Request $request, int $id): JsonResponse
     {
         return $this->flashed($request, fn () => app(ContactRequestController::class)->respond($request, $id));
+    }
+
+    /**
+     * GET /api/v1/biodata/wizard/{step} — the member's OWN biodata + the step's admin field
+     * overlay (visible/required/labels) and custom fields, exactly what the website wizard gets.
+     */
+    public function wizard(Request $request, int $step): JsonResponse
+    {
+        abort_unless($step >= 1 && $step <= 10, 404);
+        $c = app(BiodataWizardController::class);
+        $p = $this->props($request, fn () => $c->show($step));
+
+        $bio = $p['biodata'] ?? [];
+        // Moderation-only columns are not for the member's phone.
+        unset($bio['admin_note'], $bio['approved_by'], $bio['approved_at'], $bio['rejected_by'], $bio['featured_at']);
+
+        return response()->json([
+            'step'          => $p['step'] ?? $step,
+            'step_order'    => $p['stepOrder'] ?? [],
+            'hidden_steps'  => $p['hiddenSteps'] ?? [],
+            'biodata'       => $bio,
+            'user'          => $p['user'] ?? null,
+            'custom_fields' => $p['customFields'] ?? [],
+            'field_control' => $p['fieldControl'] ?? [],
+            'photo_urls'    => $p['photoUrls'] ?? [],
+            'max_photos'    => $p['maxPhotos'] ?? null,
+        ]);
+    }
+
+    /**
+     * POST /api/v1/biodata/wizard/{step}  (same fields as the website form; save_draft=1 for a lenient save)
+     * 200 {ok, next_step|null, submitted, completeness, status} | 422 {message, errors}.
+     */
+    public function saveWizard(Request $request, int $step): JsonResponse
+    {
+        abort_unless($step >= 1 && $step <= 10, 404);
+        Auth::shouldUse('sanctum');
+
+        $res = app(BiodataWizardController::class)->save($request, $step);
+        $store = app('session.store');
+
+        if ($store->has('error')) {
+            $msg = (string) $store->get('error');
+            $store->forget('error');
+            // "complete_required_first": the redirect target is the first incomplete step.
+            preg_match('~/biodata/wizard/(\d+)~', (string) ($res instanceof RedirectResponse ? $res->getTargetUrl() : ''), $mm);
+
+            return response()->json(['ok' => false, 'message' => $msg, 'go_to_step' => isset($mm[1]) ? (int) $mm[1] : null], 422);
+        }
+
+        $target = $res instanceof RedirectResponse ? $res->getTargetUrl() : '';
+        $next = preg_match('~/biodata/wizard/(\d+)~', $target, $m) ? (int) $m[1] : null;
+        $bio = $request->user()->biodata()->first();
+
+        return response()->json([
+            'ok'           => true,
+            'next_step'    => $request->boolean('save_draft') ? null : $next,
+            'submitted'    => ! $request->boolean('save_draft') && $next === null,
+            'completeness' => (int) ($bio?->completeness_score ?? 0),
+            'status'       => $bio?->status,
+            'message'      => (string) ($store->get('success') ?? ''),
+        ]);
+    }
+
+    /** POST /api/v1/biodata/gender {gender} */
+    public function wizardGender(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(BiodataWizardController::class)->changeGender($request));
+    }
+
+    /** POST /api/v1/biodata/mode {mode: general|islamic} */
+    public function wizardMode(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(BiodataWizardController::class)->changeMode($request));
     }
 }
