@@ -77,3 +77,57 @@ class _PickerState extends State<_Picker> {
 
 String pl(String bn, String en) => isBn ? bn : en;
 String optLabel(Opt o) => isBn ? o.bn : o.en;
+
+/// Multi-choice bottom sheet (checkbox list + Done).
+Future<Set<String>?> showMultiPicker(BuildContext context, String title, List<Opt> opts, Set<String> cur) {
+  return showModalBottomSheet<Set<String>>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _Multi(title, opts, {...cur}),
+  );
+}
+
+class _Multi extends StatefulWidget {
+  final String title;
+  final List<Opt> opts;
+  final Set<String> sel;
+  const _Multi(this.title, this.opts, this.sel);
+  @override
+  State<_Multi> createState() => _MultiState();
+}
+
+class _MultiState extends State<_Multi> {
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: .8,
+      minChildSize: .4,
+      maxChildSize: .92,
+      expand: false,
+      builder: (_, sc) => Material(
+        color: Colors.white,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: [
+          const SizedBox(height: 10),
+          Container(width: 44, height: 5, decoration: BoxDecoration(color: Hm.line, borderRadius: BorderRadius.circular(3))),
+          Padding(padding: const EdgeInsets.all(16), child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          Expanded(
+            child: ListView(controller: sc, children: [
+              for (final o in widget.opts)
+                CheckboxListTile(
+                  value: widget.sel.contains(o.v),
+                  activeColor: Hm.primary600,
+                  title: Text(isBn ? o.bn : o.en, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  onChanged: (x) => setState(() => x == true ? widget.sel.add(o.v) : widget.sel.remove(o.v)),
+                ),
+            ]),
+          ),
+          Padding(padding: const EdgeInsets.all(16), child: SolidButton(isBn ? 'নির্বাচন সম্পন্ন' : 'Done', color: Hm.primary700, height: 50, onTap: () => Navigator.pop(context, widget.sel))),
+        ]),
+      ),
+    );
+  }
+}
