@@ -5,6 +5,7 @@ import '../features/chat/chat_screen.dart';
 import '../features/extras/extras_screens.dart';
 import '../features/home/home_screen.dart';
 import '../features/inbox/inbox_screen.dart';
+import '../features/interests/interests_screen.dart';
 import '../features/me/me_screen.dart';
 import '../features/profile/profile_detail.dart';
 import '../features/search/search_screen.dart';
@@ -59,6 +60,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/chat/:id', pageBuilder: (c, s) => _slide(s, ChatScreen(id: s.pathParameters['id']!))),
     GoRoute(path: '/wizard', pageBuilder: (c, s) => _slide(s, WizardScreen(initialStep: int.tryParse(s.uri.queryParameters['step'] ?? '') ?? 0))),
     GoRoute(path: '/notifications', pageBuilder: (c, s) => _slide(s, const NotificationsScreen())),
+    GoRoute(path: '/interests', pageBuilder: (c, s) => _slide(s, const InterestsScreen())),
     GoRoute(path: '/favorites', pageBuilder: (c, s) => _slide(s, const FavoritesScreen())),
     GoRoute(path: '/referral', pageBuilder: (c, s) => _slide(s, const ReferralScreen())),
     GoRoute(path: '/photos', pageBuilder: (c, s) => _slide(s, const PhotosScreen())),

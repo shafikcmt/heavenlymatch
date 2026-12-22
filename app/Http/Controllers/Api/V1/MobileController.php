@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Dashboard\InterestController;
 use App\Http\Controllers\Dashboard\SearchController;
+use App\Http\Controllers\Dashboard\ShortlistController;
 use App\Http\Controllers\ProfileViewController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Registration;
+use App\Services\PhotoPrivacyService;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Response as InertiaResponse;
 
 /**
@@ -65,7 +70,144 @@ class MobileController extends Controller
     {
         $c = app(ProfileViewController::class);
         $p = $this->props($request, fn () => $c->show($registrationId));
+        // Moderation-only fields must never reach a member's phone.
+        if (is_array($p['biodata'] ?? null)) {
+            unset($p['biodata']['admin_note'], $p['biodata']['approved_by'], $p['biodata']['approved_at'],
+                $p['biodata']['rejected_by'], $p['biodata']['rejected_at'], $p['biodata']['rejection_reason'],
+                $p['biodata']['featured_at'], $p['biodata']['profile_score']);
+        }
 
         return response()->json($p);
+    }
+
+    /**
+     * Run a website action that answers with a redirect + flash message and turn
+     * it into JSON: {ok, level, message}. Validation errors still surface as 422.
+     */
+    private function flashed(Request $request, callable $action): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+        $res = $action();
+        if (! $res instanceof RedirectResponse) {
+            return $res instanceof JsonResponse ? $res : response()->json(['ok' => true]);
+        }
+        $store = app('session.store');
+        foreach (['error', 'warning', 'success', 'info'] as $level) {
+            if ($store->has($level)) {
+                $msg = (string) $store->get($level);
+                $store->forget($level);
+
+                return response()->json([
+                    'ok'      => in_array($level, ['success', 'info'], true),
+                    'level'   => $level,
+                    'message' => $msg,
+                ], $level === 'error' ? 422 : 200);
+            }
+        }
+
+        return response()->json(['ok' => true, 'level' => 'success', 'message' => '']);
+    }
+
+    /** GET /api/v1/interests/{received|sent}?status=pending|accepted|declined */
+    public function interests(Request $request, string $box): JsonResponse
+    {
+        abort_unless(in_array($box, ['received', 'sent'], true), 404);
+        $c = app(InterestController::class);
+        $p = $this->props($request, fn () => $box === 'received' ? $c->received($request) : $c->sent($request));
+        $i = $p['interests'] ?? [];
+        $viewer = $request->user();
+        $photos = app(PhotoPrivacyService::class);
+
+        // Whitelist only: the website's props carry the full Registration/Biodata models.
+        $rows = collect($i['data'] ?? [])->map(function (array $row) use ($box, $viewer, $photos) {
+            $other = $row[$box === 'received' ? 'sender' : 'receiver'] ?? [];
+            $bio   = $other['biodata'] ?? [];
+            $rid   = $other['registration_id'] ?? null;
+            $reg   = $rid ? Registration::where('registration_id', $rid)->first() : null;
+
+            return [
+                'id'              => $row['id'],
+                'status'          => $row['status'],
+                'reminder_count'  => $row['reminder_count'] ?? 0,
+                'last_reminded_at'=> $row['last_reminded_at'] ?? null,
+                'initial_message' => $row['initial_message'] ?? null,
+                'responded_at'    => $row['responded_at'] ?? null,
+                'created_at'      => $row['created_at'] ?? null,
+                'conversation_id' => $row['conversation']['id'] ?? null,
+                'person'          => [
+                    'registration_id'       => $rid,
+                    'name'                  => $other['name'] ?? '',
+                    'gender'                => $other['gender'] ?? null,
+                    'platform_mode'         => $other['platform_mode'] ?? 'general',
+                    'is_verified'           => ($other['identity_verification_status'] ?? null) === 'verified',
+                    'age'                   => ! empty($bio['birth_date']) ? (int) \Carbon\Carbon::parse($bio['birth_date'])->diffInYears(now()) : null,
+                    'marital_status'        => $bio['marital_status'] ?? null,
+                    'district'              => $bio['district'] ?? null,
+                    'division'              => $bio['division'] ?? null,
+                    'occupation'            => $bio['occupation'] ?? null,
+                    'height_cm'             => $bio['height_cm'] ?? null,
+                    'highest_qualification' => $bio['highest_qualification'] ?? null,
+                    'residing_country'      => $bio['residing_country'] ?? 'Bangladesh',
+                    'photo_url'             => ! empty($bio['photos']) && $rid ? $photos->photoUrl($rid, 0, $viewer->registration_id) : null,
+                    'blurred'               => $reg ? $photos->shouldBlur($reg, $viewer) : true,
+                ],
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'data'   => $rows,
+            'meta'   => ['current_page' => $i['current_page'] ?? 1, 'last_page' => $i['last_page'] ?? 1, 'total' => $i['total'] ?? 0],
+            'counts' => $p['counts'] ?? [],
+            'status' => $p['currentStatus'] ?? 'pending',
+        ]);
+    }
+
+    /** POST /api/v1/interests  {receiver_id, note?} */
+    public function sendInterest(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(InterestController::class)->store($request));
+    }
+
+    /** POST /api/v1/interests/{id}/respond  {action: accept|reject} */
+    public function respondInterest(Request $request, int $id): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(InterestController::class)->respond($request, $id));
+    }
+
+    /** DELETE /api/v1/interests/{id} */
+    public function withdrawInterest(Request $request, int $id): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(InterestController::class)->withdraw($id));
+    }
+
+    /** POST /api/v1/interests/remind  {receiver_id} */
+    public function remindInterest(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(InterestController::class)->remind($request));
+    }
+
+    /** GET /api/v1/shortlist */
+    public function shortlist(Request $request): JsonResponse
+    {
+        $c = app(ShortlistController::class);
+        $p = $this->props($request, fn () => $c->index());
+        $s = $p['shortlisted'] ?? [];
+
+        return response()->json([
+            'data' => $s['data'] ?? [],
+            'meta' => ['current_page' => $s['current_page'] ?? 1, 'last_page' => $s['last_page'] ?? 1, 'total' => $s['total'] ?? 0],
+        ]);
+    }
+
+    /** POST /api/v1/shortlist/toggle  {target_id} */
+    public function toggleShortlist(Request $request): JsonResponse
+    {
+        $r = $this->flashed($request, fn () => app(ShortlistController::class)->toggle($request));
+        $now = \Illuminate\Support\Facades\DB::table('shortlists')
+            ->where('user_id', $request->user()->registration_id)
+            ->where('shortlisted_id', (string) $request->input('target_id'))
+            ->exists();
+
+        return response()->json([...$r->getData(true), 'shortlisted' => $now], $r->getStatusCode());
     }
 }

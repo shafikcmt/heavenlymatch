@@ -12,6 +12,7 @@ class MeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = [
       (Icons.edit_note_rounded, 'edit_biodata', '/wizard', Hm.primary700),
+      (Icons.mail_outline_rounded, 'tab_interests', '/interests', Hm.love600),
       (Icons.photo_library_outlined, 'my_photos', '/photos', Hm.primary700),
       (Icons.favorite_border_rounded, 'favorites', '/favorites', Hm.love600),
       (Icons.history_rounded, 'contact_history', '/contacts', Hm.primary700),

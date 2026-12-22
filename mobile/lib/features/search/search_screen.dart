@@ -62,8 +62,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (f.age.end < 60) 'age_max': f.age.end.round(),
         if (f.withPhoto) 'with_photo': 1,
       };
-      var r = await Live.browse(list, query: q);
-      if (_mode == 'shortlist') r = r.where((m) => Live.raw[m.id]?['is_shortlisted'] == true).toList();
+      final r = _mode == 'shortlist' ? await LiveActions.shortlist() : await Live.browse(list, query: q);
       if (mounted && gen == _gen) setState(() => _items = r);
     } on ApiException catch (e) {
       if (mounted && gen == _gen) setState(() => _err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);

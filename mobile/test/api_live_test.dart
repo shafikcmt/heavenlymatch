@@ -17,6 +17,15 @@ void main() {
     expect(p['biodata'], isA<Map>());
     // ignore: avoid_print
     print('OK ${list.length} members, first=${m.id} ${m.nameEn} ${m.age} ${m.height} ${m.eduEn} / ${m.locEn}');
+    final a = await LiveActions.toggleShortlist(m.id);
+    final sl = await LiveActions.shortlist();
+    expect(a.$1, isTrue);
+    expect(sl.any((x) => x.id == m.id), isTrue);
+    final b = await LiveActions.toggleShortlist(m.id);
+    expect(b.$1, isFalse);
+    final sent = await LiveActions.interests('sent', 'pending');
+    expect(sent['data'], isA<List>());
+    expect((sent['data'] as List).every((r) => !(r['person'] as Map).containsKey('email')), isTrue);
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }
