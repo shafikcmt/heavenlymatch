@@ -619,4 +619,14 @@ class MobileController extends Controller
 
         return response()->json(['ok' => true, 'level' => 'success', 'message' => __('settings.account_deleted')]);
     }
+
+    /** GET /v1/browse-count/{list} — live "N profiles match" for the filter sheet (same rules as the listing). */
+    public function browseCount(Request $request, string $list): JsonResponse
+    {
+        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium'], true), 404);
+        Auth::shouldUse('sanctum');
+        $request->merge(['list_mode' => $list === 'all' ? '' : $list]);
+
+        return app(SearchController::class)->count($request);
+    }
 }

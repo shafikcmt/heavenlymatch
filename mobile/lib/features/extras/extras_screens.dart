@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -701,6 +702,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _people(isBn ? 'উপেক্ষা করা' : 'Ignored', ignored),
           ]),
           _group(isBn ? 'নিরাপত্তা' : 'Security', [
+            ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/privacy'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'গোপনীয়তা নীতি' : 'Privacy policy'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
+            ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/terms'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'শর্তাবলী' : 'Terms'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
             ListTile(contentPadding: EdgeInsets.zero, onTap: _password, title: Text(isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password'), trailing: const Icon(Icons.chevron_right_rounded)),
             ListTile(contentPadding: EdgeInsets.zero, onTap: _delete, title: Text(t('delete_account'), style: const TextStyle(color: Colors.red)), trailing: const Icon(Icons.chevron_right_rounded, color: Colors.red)),
           ]),

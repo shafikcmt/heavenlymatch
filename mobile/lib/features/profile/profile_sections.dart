@@ -28,8 +28,11 @@ class Lang {
     for (final ns in ['biodata', 'common']) {
       if (has(ns, s)) return t(ns, s);
     }
+    for (final pre in ['qual_', 'occ_', 'finance_', 'family_']) {
+      if (has('biodata', '$pre$s')) return t('biodata', '$pre$s');
+    }
     if (isBn) {
-      final o = (_d?['opt'] as Map?)?[s];
+      final o = (_d?['opt'] as Map?)?[s] ?? (_d?['places'] as Map?)?[s];
       if (o is String) return o;
     }
     final pretty = s.replaceAll('_', ' ');
@@ -469,7 +472,7 @@ List<DSection> buildSections(Map<String, dynamic> p, Map<String, dynamic> b, num
       DItem(t('biodata', 'partner_family_type'), ev(b['partner_family_type'])),
       DItem(t('biodata', 'partner_division'), csv(b['partner_division'])),
       DItem(t('biodata', 'partner_district'), (partnerDistricts != null && partnerDistricts.isNotEmpty) ? null : ev(b['partner_district'])),
-      DItem(t('biodata', 'partner_districts'), partnerDistricts?.join(', '), wide: true),
+      DItem(t('biodata', 'partner_districts'), partnerDistricts?.map((x) => ev(x) ?? '$x').join(', '), wide: true),
       DItem(t('biodata', 'partner_special_qualities'), s(b['partner_special_qualities']), prose: true),
       DItem(t('biodata', 'partner_deal_breakers'), s(b['partner_deal_breakers']), prose: true),
       DItem(t('biodata', 'partner_expectations'), s(b['partner_expectations']), prose: true),

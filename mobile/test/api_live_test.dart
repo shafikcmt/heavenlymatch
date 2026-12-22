@@ -53,6 +53,10 @@ void main() {
       expect((ph['photos'] as List).first.containsKey('path'), isFalse);
       await Api.delete('/v1/photos/${n - 1}');
     }
+    final fl = await Api.get('/v1/browse-count/general', query: {'age_min': 20, 'age_max': 25});
+    expect(fl['count'], isA<int>());
+    final filtered = await Live.browse('general', query: {'division': 'Noakhali', 'complexion': 'fair,very_fair'});
+    expect(filtered, isA<List>());
     final mem = await Api.get('/v1/membership');
     expect((mem['plans'] as List).isNotEmpty, true);
     expect(mem['current'], isA<Map>());

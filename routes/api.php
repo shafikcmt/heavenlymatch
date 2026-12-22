@@ -80,6 +80,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/notifications/{id}/read',            [MobileController::class, 'readNotification'])->whereNumber('id');
 
         Route::post('/profile/{registrationId}/contact',   [MobileController::class, 'revealContact']);
+        Route::get('/browse-count/{list}',                 [MobileController::class, 'browseCount']);
         Route::get('/settings',                            [MobileController::class, 'settings']);
         Route::post('/settings/mark/{type}',               [MobileController::class, 'markProfile']);
         Route::delete('/settings/mark/{targetId}',         [MobileController::class, 'unmarkProfile']);

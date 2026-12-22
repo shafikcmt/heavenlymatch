@@ -8,6 +8,10 @@ import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../../widgets/profile_card.dart';
+import '../../data/wizard_schema.dart' show Opt;
+import '../wizard/picker.dart';
+import 'dart:convert';
+import 'package:flutter/services.dart' show rootBundle;
 
 /// Browse list. The category (General / Islamic / Premium / Matches / Shortlist)
 /// is chosen from the blue tab bar in the shell, passed in as [mode].
@@ -56,12 +60,7 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     try {
       final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
-      final q = <String, dynamic>{
-        if (_q.trim().isNotEmpty) 'keyword': _q.trim(),
-        if (f.age.start > 18) 'age_min': f.age.start.round(),
-        if (f.age.end < 60) 'age_max': f.age.end.round(),
-        if (f.withPhoto) 'with_photo': 1,
-      };
+      final q = <String, dynamic>{if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()};
       final r = _mode == 'shortlist' ? await LiveActions.shortlist() : await Live.browse(list, query: q);
       if (mounted && gen == _gen) setState(() => _items = r);
     } on ApiException catch (e) {
@@ -80,7 +79,10 @@ class _SearchScreenState extends State<SearchScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => FilterSheet(initial: f, mode: _mode, count: (x) => _items.where((m) => m.age >= x.age.start && m.age <= x.age.end).length),
+      builder: (_) => FilterSheet(initial: f, mode: _mode, count: (x) async {
+        final r = await Api.get('/v1/browse-count/${switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' }}', query: {if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...x.toQuery()});
+        return (r['count'] ?? 0) as int;
+      }),
     );
     if (r != null) {
       setState(() => f = r);
@@ -185,19 +187,78 @@ class _SearchScreenState extends State<SearchScreen> {
 
 class SearchFilters {
   RangeValues age;
+  RangeValues height; // inches
   bool withPhoto, hideContacted;
-  String marital;
-  SearchFilters({this.age = const RangeValues(18, 45), this.withPhoto = false, this.hideContacted = false, this.marital = 'any'});
-  bool get active => age.start != 18 || age.end != 45 || withPhoto || hideContacted || marital != 'any';
-  SearchFilters copy() => SearchFilters(age: age, withPhoto: withPhoto, hideContacted: hideContacted, marital: marital);
+  Set<String> marital, division, district, complexion, education, occupation, familyType, financial, religion, sect, country;
+  SearchFilters({
+    this.age = const RangeValues(18, 60),
+    this.height = const RangeValues(48, 84),
+    this.withPhoto = false,
+    this.hideContacted = false,
+    Set<String>? marital, Set<String>? division, Set<String>? district, Set<String>? complexion, Set<String>? education, Set<String>? occupation,
+    Set<String>? familyType, Set<String>? financial, Set<String>? religion, Set<String>? sect, Set<String>? country,
+  })  : marital = marital ?? {}, division = division ?? {}, district = district ?? {}, complexion = complexion ?? {}, education = education ?? {}, occupation = occupation ?? {},
+        familyType = familyType ?? {}, financial = financial ?? {}, religion = religion ?? {}, sect = sect ?? {}, country = country ?? {};
+
+  bool get _ageSet => age.start > 18 || age.end < 60;
+  bool get _hSet => height.start > 48 || height.end < 84;
+  bool get active => _ageSet || _hSet || withPhoto || hideContacted || [marital, division, district, complexion, education, occupation, familyType, financial, religion, sect, country].any((x) => x.isNotEmpty);
+
+  SearchFilters copy() => SearchFilters(
+        age: age, height: height, withPhoto: withPhoto, hideContacted: hideContacted,
+        marital: {...marital}, division: {...division}, district: {...district}, complexion: {...complexion}, education: {...education}, occupation: {...occupation},
+        familyType: {...familyType}, financial: {...financial}, religion: {...religion}, sect: {...sect}, country: {...country},
+      );
+
+  Map<String, dynamic> toQuery() {
+    String j(Set<String> x) => x.join(',');
+    return {
+      if (age.start > 18) 'age_min': age.start.round(),
+      if (age.end < 60) 'age_max': age.end.round(),
+      if (height.start > 48) 'height_cm_min': (height.start * 2.54).round(),
+      if (height.end < 84) 'height_cm_max': (height.end * 2.54).round(),
+      if (marital.isNotEmpty) 'marital_status': j(marital),
+      if (division.isNotEmpty) 'division': j(division),
+      if (district.isNotEmpty) 'district': j(district),
+      if (complexion.isNotEmpty) 'complexion': j(complexion),
+      if (education.isNotEmpty) 'education': j(education),
+      if (occupation.isNotEmpty) 'occupation_category': j(occupation),
+      if (familyType.isNotEmpty) 'family_type': j(familyType),
+      if (financial.isNotEmpty) 'family_financial_status': j(financial),
+      if (religion.isNotEmpty) 'religion': j(religion),
+      if (sect.isNotEmpty) 'sect': j(sect),
+      if (country.isNotEmpty) 'residing_country': j(country),
+      if (withPhoto) 'with_photo': 1,
+      if (hideContacted) 'hide_contacted': 1,
+    };
+  }
 }
 
-/// Full-height filter sheet: header badge (which list), essential filters,
-/// "More" list, live count on the apply button.
+// Option lists mirror the website's ProfileFilterBar (values are what the server filters on).
+const _optMarital = [Opt('never_married', 'অবিবাহিত', 'Never married'), Opt('divorced', 'ডিভোর্সড', 'Divorced'), Opt('widowed', 'বিধবা / বিপত্নীক', 'Widowed')];
+const _optEdu = [Opt('hsc', 'এইচএসসি / এ-লেভেল', 'HSC / A-Level'), Opt('graduation', 'স্নাতক (ব্যাচেলর)', 'Graduation'), Opt('post_graduation', 'স্নাতকোত্তর (মাস্টার্স)', 'Post graduation'), Opt('phd', 'পিএইচডি / ডক্টরেট', 'PhD')];
+const _optOcc = [
+  Opt('business', 'ব্যবসা / উদ্যোক্তা', 'Business'), Opt('service_govt', 'সরকারি চাকরি', 'Government service'), Opt('service_private', 'বেসরকারি চাকরি', 'Private service'),
+  Opt('medical', 'চিকিৎসা / স্বাস্থ্যসেবা', 'Medical'), Opt('engineering', 'প্রকৌশল', 'Engineering'), Opt('it', 'আইটি / প্রযুক্তি', 'IT'), Opt('abroad_job', 'বিদেশে কর্মরত', 'Working abroad'),
+];
+const _optComp = [Opt('very_fair', 'উজ্জ্বল ফর্সা', 'Very fair'), Opt('fair', 'ফর্সা', 'Fair'), Opt('wheatish', 'উজ্জ্বল শ্যামলা', 'Wheatish'), Opt('medium', 'শ্যামলা', 'Medium'), Opt('dark', 'কালো', 'Dark')];
+const _optFam = [Opt('joint', 'যৌথ পরিবার', 'Joint family'), Opt('nuclear', 'একক পরিবার', 'Nuclear family'), Opt('flexible', 'নমনীয়', 'Flexible')];
+const _optFin = [Opt('upper', 'উচ্চবিত্ত', 'Upper'), Opt('upper_middle', 'উচ্চ-মধ্যবিত্ত', 'Upper-middle'), Opt('middle', 'মধ্যবিত্ত', 'Middle'), Opt('lower_middle', 'নিম্ন-মধ্যবিত্ত', 'Lower-middle'), Opt('lower', 'নিম্নবিত্ত', 'Lower')];
+const _optRel = [Opt('Islam', 'ইসলাম', 'Islam'), Opt('Hindu', 'হিন্দু', 'Hindu'), Opt('Other', 'অন্যান্য', 'Other')];
+const _optSect = [Opt('sunni', 'সুন্নি', 'Sunni'), Opt('hanafi', 'হানাফি', 'Hanafi'), Opt('shafi', 'শাফেয়ি', "Shafi'i"), Opt('maliki', 'মালিকি', 'Maliki'), Opt('hanbali', 'হাম্বলি', 'Hanbali'), Opt('ahle_hadis', 'আহলে হাদীস', 'Ahle Hadis')];
+const _optCountry = [Opt('Bangladesh', 'বাংলাদেশ', 'Bangladesh'), Opt('UK', 'যুক্তরাজ্য', 'UK'), Opt('USA', 'যুক্তরাষ্ট্র', 'USA'), Opt('Canada', 'কানাডা', 'Canada'), Opt('Australia', 'অস্ট্রেলিয়া', 'Australia'), Opt('UAE', 'সংযুক্ত আরব আমিরাত', 'UAE'), Opt('Qatar', 'কাতার', 'Qatar'), Opt('Saudi Arabia', 'সৌদি আরব', 'Saudi Arabia')];
+
+String _ftIn(num inch) {
+  final r = inch.round();
+  final s = "${r ~/ 12}'${r % 12}\"";
+  return isBn ? s.replaceAllMapped(RegExp(r'\d'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]) : s;
+}
+
+/// Full-height filter sheet — same filters as the website, with a live server-side count.
 class FilterSheet extends StatefulWidget {
   final SearchFilters initial;
   final String mode;
-  final int Function(SearchFilters) count;
+  final Future<int> Function(SearchFilters) count;
   const FilterSheet({super.key, required this.initial, required this.count, required this.mode});
   @override
   State<FilterSheet> createState() => _FilterSheetState();
@@ -205,13 +266,82 @@ class FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<FilterSheet> {
   late SearchFilters f = widget.initial.copy();
-  static const _more = ['division', 'district', 'complexion', 'education', 'occupation', 'religion_sect'];
+  List<Opt> _divs = [], _dists = [];
+  Map<String, String> _distDiv = {}; // district name -> division name
+  int? _n;
+  Timer? _deb;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlaces();
+    _recount();
+  }
+
+  @override
+  void dispose() {
+    _deb?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadPlaces() async {
+    final dv = jsonDecode(await rootBundle.loadString('assets/data/divisions.json')) as List;
+    final ds = jsonDecode(await rootBundle.loadString('assets/data/districts.json')) as List;
+    final divName = {for (final d in dv) '${d['id']}': '${d['name']}'};
+    if (!mounted) return;
+    setState(() {
+      _divs = [for (final d in dv) Opt('${d['name']}', '${d['bn_name']}', '${d['name']}')];
+      _dists = [for (final d in ds) Opt('${d['name']}', '${d['bn_name']}', '${d['name']}')];
+      _distDiv = {for (final d in ds) '${d['name']}': divName['${d['division_id']}'] ?? ''};
+    });
+  }
+
+  void _recount() {
+    _deb?.cancel();
+    _deb = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final n = await widget.count(f);
+        if (mounted) setState(() => _n = n);
+      } on ApiException {
+        if (mounted) setState(() => _n = null);
+      }
+    });
+  }
+
+  void _upd(VoidCallback fn) {
+    setState(fn);
+    _recount();
+  }
+
+  String _summary(Set<String> sel, List<Opt> opts) {
+    if (sel.isEmpty) return t('any');
+    return sel.map((v) => opts.where((o) => o.v == v).map((o) => isBn ? o.bn : o.en).firstOrNull ?? v).join(', ');
+  }
+
+  Widget _row(String title, Set<String> sel, List<Opt> opts, {void Function()? after}) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+        subtitle: Text(_summary(sel, opts), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: sel.isEmpty ? Hm.slate400 : Hm.primary700, fontWeight: sel.isEmpty ? FontWeight.w400 : FontWeight.w700)),
+        trailing: const Icon(Icons.chevron_right_rounded, color: Hm.slate400),
+        onTap: () async {
+          final r = await showMultiPicker(context, title, opts, sel);
+          if (r != null) {
+            _upd(() {
+              sel
+                ..clear()
+                ..addAll(r);
+              after?.call();
+            });
+          }
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
-    final n = widget.count(f);
     final islamic = widget.mode == 'islamic';
     final badge = islamic ? t('islamic_profiles') : (widget.mode == 'general' ? t('general_profiles') : t('all_profiles'));
+    // districts limited to chosen divisions (same as the website)
+    final dOpts = f.division.isEmpty ? _dists : [for (final o in _dists) if (f.division.contains(_distDiv[o.v])) o];
     return DraggableScrollableSheet(
       initialChildSize: .94,
       minChildSize: .5,
@@ -231,48 +361,37 @@ class _FilterSheetState extends State<FilterSheet> {
               const SizedBox(width: 10),
               Pill(badge, bg: islamic ? Hm.emerald50 : Hm.primary50, fg: islamic ? Hm.emerald700 : Hm.primary700),
               const Spacer(),
-              TextButton(onPressed: () => setState(() => f = SearchFilters()), child: Text(t('clear'), style: const TextStyle(color: Colors.red))),
+              TextButton(onPressed: () => _upd(() => f = SearchFilters()), child: Text(t('clear'), style: const TextStyle(color: Colors.red))),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
             ]),
           ),
           Expanded(
             child: ListView(controller: sc, padding: const EdgeInsets.symmetric(horizontal: 20), children: [
-              _label(t('marital')),
-              Wrap(spacing: 8, children: [
-                for (final k in const ['any', 'unmarried', 'divorced', 'widowed'])
-                  ChoiceChip(
-                    label: Text(t(k)),
-                    selected: f.marital == k,
-                    showCheckmark: false,
-                    selectedColor: Hm.primary600,
-                    labelStyle: TextStyle(color: f.marital == k ? Colors.white : Hm.ink, fontWeight: FontWeight.w600),
-                    side: const BorderSide(color: Hm.slate200),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    onSelected: (_) => setState(() => f.marital = k),
-                  ),
-              ]),
+              _row(isBn ? 'বৈবাহিক অবস্থা' : 'Marital status', f.marital, _optMarital),
               _label('${t('age')}: ${num2(f.age.start.round())} – ${num2(f.age.end.round())}'),
-              SliderTheme(
-                data: SliderTheme.of(context).copyWith(rangeTickMarkShape: const RoundRangeSliderTickMarkShape(tickMarkRadius: 0)),
-                child: RangeSlider(values: f.age, min: 18, max: 60, divisions: 42, activeColor: Hm.primary600, onChanged: (v) => setState(() => f.age = v)),
-              ),
-              _switch(t('with_photo'), f.withPhoto, (v) => setState(() => f.withPhoto = v)),
-              _switch(t('hide_contacted'), f.hideContacted, (v) => setState(() => f.hideContacted = v)),
+              SliderTheme(data: SliderTheme.of(context).copyWith(rangeTickMarkShape: const RoundRangeSliderTickMarkShape(tickMarkRadius: 0)), child: RangeSlider(values: f.age, min: 18, max: 60, divisions: 42, activeColor: Hm.primary600, onChanged: (v) => _upd(() => f.age = v))),
+              _label('${isBn ? 'উচ্চতা' : 'Height'}: ${_ftIn(f.height.start)} – ${_ftIn(f.height.end)}'),
+              SliderTheme(data: SliderTheme.of(context).copyWith(rangeTickMarkShape: const RoundRangeSliderTickMarkShape(tickMarkRadius: 0)), child: RangeSlider(values: f.height, min: 48, max: 84, divisions: 36, activeColor: Hm.primary600, onChanged: (v) => _upd(() => f.height = v))),
+              _row(t('division'), f.division, _divs, after: () => f.district.removeWhere((d) => f.division.isNotEmpty && !f.division.contains(_distDiv[d]))),
+              _row(t('district'), f.district, dOpts),
+              _row(t('complexion'), f.complexion, _optComp),
+              _row(t('education'), f.education, _optEdu),
+              _row(t('occupation'), f.occupation, _optOcc),
+              _switch(t('hide_contacted'), f.hideContacted, (v) => _upd(() => f.hideContacted = v)),
               _label(t('more')),
-              for (final k in _more)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${t(k)} : ${t('any')}', style: const TextStyle(fontWeight: FontWeight.w500)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: Hm.slate400),
-                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('demo_note')))),
-                ),
+              _row(isBn ? 'পরিবারের ধরন' : 'Family type', f.familyType, _optFam),
+              _row(isBn ? 'পারিবারিক আর্থিক অবস্থা' : 'Family financial status', f.financial, _optFin),
+              _row(isBn ? 'ধর্ম' : 'Religion', f.religion, _optRel),
+              _row(isBn ? 'মাযহাব' : 'Sect', f.sect, _optSect),
+              _row(isBn ? 'বসবাসের দেশ' : 'Country of residence', f.country, _optCountry),
+              _switch(t('with_photo'), f.withPhoto, (v) => _upd(() => f.withPhoto = v)),
               const SizedBox(height: 90),
             ]),
           ),
           Container(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
             decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Hm.slate100))),
-            child: SolidButton(isBn ? '${num2(n)} ${t('show_n')}' : '${t('show_n')} ${num2(n)}', color: Hm.primary600, height: 54, radius: 30, onTap: () => Navigator.pop(context, f)),
+            child: SolidButton(_n == null ? (isBn ? 'প্রোফাইল দেখুন' : 'Show profiles') : (isBn ? '${num2(_n!)} ${t('show_n')}' : '${t('show_n')} ${num2(_n!)}'), color: Hm.primary600, height: 54, radius: 30, onTap: () => Navigator.pop(context, f)),
           ),
         ]),
       ),
