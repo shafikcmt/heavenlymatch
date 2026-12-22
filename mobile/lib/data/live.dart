@@ -70,6 +70,13 @@ class Live {
     return [for (final c in (r['data'] as List)) fromCard(Map<String, dynamic>.from(c))];
   }
 
+  /// One page plus the last page number (for infinite scroll).
+  static Future<(List<Member>, int)> browsePage(String list, {Map<String, dynamic>? query, int page = 1}) async {
+    await EduData.load();
+    final r = await Api.get('/v1/browse/$list', query: {...?query, 'page': page});
+    return ([for (final c in (r['data'] as List)) fromCard(Map<String, dynamic>.from(c))], (r['meta']?['last_page'] ?? 1) as int);
+  }
+
   static Future<Map<String, dynamic>> profile(String id) async => Map<String, dynamic>.from(await Api.get('/v1/profile/$id'));
 }
 

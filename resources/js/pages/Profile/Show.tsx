@@ -266,6 +266,11 @@ export default function ProfileShow({
       const r = t(ns, v)
       if (r !== v && !r.startsWith(`${ns}.`)) return r
     }
+    // Stored codes such as "hsc" / "graduation" / "business" live under prefixed keys (qual_*, occ_*, finance_*, family_*).
+    for (const pre of ['qual_', 'occ_', 'finance_', 'family_']) {
+      const r = t('biodata', `${pre}${v}`)
+      if (r !== `${pre}${v}` && !r.startsWith('biodata.')) return r
+    }
     const loc = optionLabel(v, locale)
     if (loc !== v) return loc
     const pretty = v.replace(/_/g, ' ')
@@ -654,7 +659,7 @@ export default function ProfileShow({
             { label: t('biodata', 'partner_family_type'), value: ev(biodata.partner_family_type) },
             { label: t('biodata', 'partner_division'), value: biodata.partner_division ? biodata.partner_division.split(',').map(x => ev(x.trim())).filter(Boolean).join(', ') : null },
             { label: t('biodata', 'partner_district'), value: Array.isArray(biodata.partner_districts) && biodata.partner_districts.length ? null : ev(biodata.partner_district) },
-            { label: t('biodata', 'partner_districts'), value: Array.isArray(biodata.partner_districts) ? biodata.partner_districts.join(', ') : null, wide: true },
+            { label: t('biodata', 'partner_districts'), value: Array.isArray(biodata.partner_districts) ? biodata.partner_districts.map(x => ev(x) ?? x).join(', ') : null, wide: true },
             { label: t('biodata', 'partner_special_qualities'), value: biodata.partner_special_qualities, prose: true },
             { label: t('biodata', 'partner_deal_breakers'), value: biodata.partner_deal_breakers, prose: true },
             { label: t('biodata', 'partner_expectations'), value: biodata.partner_expectations, prose: true },

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -211,7 +212,7 @@ class _Referral extends StatelessWidget {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('copied'))));
           })),
           const SizedBox(width: 10),
-          Expanded(child: _btn(Icons.share_outlined, t('share'), const Color(0xFF1D68DC), Colors.white, () => context.push('/referral'))),
+          Expanded(child: _btn(Icons.share_outlined, t('share'), const Color(0xFF1D68DC), Colors.white, () => SharePlus.instance.share(ShareParams(text: isBn ? 'হেভেনলি ম্যাচে বিয়ের জন্য প্রোফাইল তৈরি করুন — আমার রেফার কোড: ${Api.me?['registration_id'] ?? ''}\nhttps://heavenlymatch.net/register?ref=${Api.me?['registration_id'] ?? ''}' : 'Create your matrimony profile on HeavenlyMatch — my referral code: ${Api.me?['registration_id'] ?? ''}\nhttps://heavenlymatch.net/register?ref=${Api.me?['registration_id'] ?? ''}')))),
         ]),
         const SizedBox(height: 10),
         Center(

@@ -143,7 +143,7 @@ class DetailSection extends StatelessWidget {
     final text = it.node == null ? (it.value ?? '') : '';
     final long = it.prose || it.wide || (it.node == null && (text.length > 36 || text.contains('\n')));
     const lab = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _blue, height: 1.35);
-    const val = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _slate, height: 1.4);
+    const val = TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: _slate, height: 1.28);
     final value = it.node ?? Text(text, style: val);
     if (long) {
       return Padding(
