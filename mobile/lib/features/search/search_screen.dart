@@ -11,6 +11,7 @@ import '../../widgets/profile_card.dart';
 import '../../data/wizard_schema.dart' show Opt;
 import '../wizard/picker.dart';
 import 'dart:convert';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 /// Browse list. The category (General / Islamic / Premium / Matches / Shortlist)
@@ -24,6 +25,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   String _q = '';
+  bool _idMode = false;
   SearchFilters f = SearchFilters();
 
   String get _mode => widget.mode ?? 'general';
@@ -102,6 +104,22 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
+  Future<void> _openCategory() async {
+    tap();
+    final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
+    final r = await showModalBottomSheet<SearchFilters>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => CategorySheet(list: list),
+    );
+    if (r != null) {
+      setState(() => f = r);
+      _load();
+    }
+  }
+
   Future<void> _openFilter() async {
     tap();
     final r = await showModalBottomSheet<SearchFilters>(
@@ -127,21 +145,59 @@ class _SearchScreenState extends State<SearchScreen> {
       Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: TextField(
-            onChanged: (v) {
-              _q = v;
-              _deb?.cancel();
-              _deb = Timer(const Duration(milliseconds: 450), _load);
-            },
-            decoration: InputDecoration(
-              hintText: t('search_id'),
-              hintStyle: const TextStyle(color: Hm.stone500),
-              prefixIcon: const Icon(Icons.search_rounded, color: Hm.stone500),
-              contentPadding: const EdgeInsets.symmetric(vertical: 16),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Color(0xFFD6D3D1))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Color(0xFFD6D3D1))),
-            ),
-          ),
+          child: _idMode
+              ? TextField(
+                  autofocus: true,
+                  onChanged: (v) {
+                    _q = v;
+                    _deb?.cancel();
+                    _deb = Timer(const Duration(milliseconds: 450), _load);
+                  },
+                  decoration: InputDecoration(
+                    hintText: t('search_id'),
+                    hintStyle: const TextStyle(color: Hm.stone500),
+                    prefixIcon: const Icon(Icons.badge_outlined, color: Hm.stone500),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.close_rounded, color: Hm.stone500),
+                      onPressed: () {
+                        setState(() { _idMode = false; if (_q.isNotEmpty) { _q = ''; _load(); } });
+                      },
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
+                  ),
+                )
+              : Row(children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: _openCategory,
+                      child: Container(
+                        height: 52,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(32), border: Border.all(color: const Color(0xFFD6D3D1))),
+                        child: Row(children: [
+                          const Icon(Icons.search_rounded, color: Hm.stone500),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(isBn ? 'ক্যাটাগরি অনুযায়ী খুঁজুন' : 'Search by category', style: const TextStyle(color: Hm.stone500, fontSize: 15.5))),
+                          if (_q.isNotEmpty) Text(_q, style: const TextStyle(color: Hm.primary700, fontSize: 12, fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Tooltip(
+                    message: t('search_id'),
+                    child: GestureDetector(
+                      onTap: () { tap(); setState(() => _idMode = true); },
+                      child: Container(
+                        width: 52, height: 52,
+                        decoration: BoxDecoration(color: Hm.primary50, shape: BoxShape.circle, border: Border.all(color: Hm.primary200)),
+                        child: const Icon(Icons.badge_outlined, color: Hm.primary700, size: 22),
+                      ),
+                    ),
+                  ),
+                ]),
         ),
         if (_mode == 'matches')
           Container(
@@ -440,4 +496,179 @@ class _FilterSheetState extends State<FilterSheet> {
           fn(x);
         },
       );
+}
+
+
+/// "Search by category" panel — same idea as the website's header panel: pick one
+/// category, then one value, see the live match count and a preview, then open all results.
+class CategorySheet extends StatefulWidget {
+  final String list;
+  const CategorySheet({super.key, required this.list});
+  @override
+  State<CategorySheet> createState() => _CategorySheetState();
+}
+
+class _CategorySheetState extends State<CategorySheet> {
+  static const _cats = [('religion', 'ধর্মীয়', 'Religious'), ('education', 'শিক্ষা', 'Education'), ('occupation_category', 'পেশা', 'Profession'), ('division', 'অবস্থান', 'Location')];
+  int? _cat;
+  String? _val;
+  List<Opt> _divs = [];
+  List<Member> _res = [];
+  int _count = 0;
+  bool _loading = false;
+  int _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    rootBundle.loadString('assets/data/divisions.json').then((x) {
+      if (!mounted) return;
+      setState(() => _divs = [for (final d in jsonDecode(x) as List) Opt('${d['name']}', '${d['bn_name']}', '${d['name']}')]);
+    });
+  }
+
+  List<Opt> get _opts => switch (_cat) {
+        0 => const [Opt('Islam', 'ইসলাম', 'Islam'), Opt('Hinduism', 'হিন্দু', 'Hinduism'), Opt('Christianity', 'খ্রিস্টান', 'Christianity'), Opt('Buddhism', 'বৌদ্ধ', 'Buddhism'), Opt('Other', 'অন্যান্য', 'Other')],
+        1 => _optEdu,
+        2 => _optOcc,
+        3 => _divs,
+        _ => const [],
+      };
+
+  Future<void> _fetch() async {
+    final gen = ++_gen;
+    if (_cat == null || _val == null) return;
+    setState(() => _loading = true);
+    final q = {_cats[_cat!].$1: _val!};
+    try {
+      final (r, _) = await Live.browsePage(widget.list, query: q);
+      final c = await Api.get('/v1/browse-count/${widget.list}', query: q);
+      if (mounted && gen == _gen) setState(() { _res = r; _count = (c['count'] ?? r.length) as int; });
+    } on ApiException {
+      if (mounted && gen == _gen) setState(() { _res = []; _count = 0; });
+    } finally {
+      if (mounted && gen == _gen) setState(() => _loading = false);
+    }
+  }
+
+  SearchFilters _asFilter() {
+    final v = {_val!};
+    return switch (_cat) {
+      0 => SearchFilters(religion: v),
+      1 => SearchFilters(education: v),
+      2 => SearchFilters(occupation: v),
+      _ => SearchFilters(division: v),
+    };
+  }
+
+  Widget _chip(String label, bool on, VoidCallback tapIt, {double h = 40}) => GestureDetector(
+        onTap: () { tap(); tapIt(); },
+        child: Container(
+          height: h,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(color: on ? Hm.primary600 : const Color(0xFFF1F1F0), borderRadius: BorderRadius.circular(30)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(label, style: TextStyle(color: on ? Colors.white : const Color(0xFF475569), fontWeight: FontWeight.w700, fontSize: 14.5)),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = _cat != null && _val != null;
+    return DraggableScrollableSheet(
+      initialChildSize: .86,
+      minChildSize: .5,
+      maxChildSize: .95,
+      expand: false,
+      builder: (_, sc) => Container(
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 12, 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(isBn ? 'বিভাগ অনুসারে খুঁজুন' : 'Search by category', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Hm.ink)),
+                const SizedBox(height: 3),
+                Text(isBn ? 'সন্ধান সংকুচিত করতে একটি বিভাগে ট্যাপ করুন' : 'Tap a category to narrow your search', style: const TextStyle(fontSize: 13, color: Hm.stone500)),
+              ])),
+              IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.stone500)),
+            ]),
+          ),
+          const Divider(height: 1, color: Hm.line),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: SizedBox(
+              height: 42,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _cats.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => _chip(isBn ? _cats[i].$2 : _cats[i].$3, _cat == i, () {
+                  setState(() { _cat = _cat == i ? null : i; _val = null; _res = []; });
+                }, h: 42),
+              ),
+            ),
+          ),
+          if (_cat != null)
+            Container(
+              width: double.infinity,
+              color: const Color(0xFFF8FAFC),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: _opts.isEmpty
+                  ? const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)))
+                  : Wrap(spacing: 8, runSpacing: 8, children: [
+                      for (final o in _opts)
+                        _chip(isBn ? o.bn : o.en, _val == o.v, () {
+                          setState(() => _val = _val == o.v ? null : o.v);
+                          _fetch();
+                        }, h: 36),
+                    ]),
+            ),
+          const Divider(height: 1, color: Hm.line),
+          if (filtered && !_loading)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 2),
+              child: Text(isBn ? '${num2(_count)} জন সদস্য মিলছে' : '$_count members match', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700, fontSize: 14.5)),
+            ),
+          Expanded(
+            child: !filtered
+                ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.category_outlined, size: 52, color: Hm.slate400.withValues(alpha: .7)),
+                    const SizedBox(height: 10),
+                    Text(isBn ? 'উপরে একটি বিভাগ বেছে নিন' : 'Pick a category above', textAlign: TextAlign.center, style: const TextStyle(color: Hm.stone500, fontSize: 15)),
+                  ])))
+                : _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _res.isEmpty
+                        ? Center(child: Text(isBn ? 'কোনো প্রোফাইল পাওয়া যায়নি' : 'No profiles found', style: const TextStyle(color: Hm.stone500)))
+                        : ListView.builder(
+                            controller: sc,
+                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                            itemCount: _res.length > 8 ? 8 : _res.length,
+                            itemBuilder: (_, i) {
+                              final m = _res[i];
+                              return ListTile(
+                                onTap: () { Navigator.pop(context); context.push('/profile/${m.id}'); },
+                                leading: Avatar(m, size: 48, radius: 24, blurred: m.blurred),
+                                title: Text(isBn ? m.nameBn : m.nameEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15.5)),
+                                subtitle: Text('${num2(m.age)} · ${isBn ? m.locBn : m.locEn} · ${m.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                                trailing: const Icon(Icons.chevron_right_rounded, color: Hm.slate400),
+                              );
+                            },
+                          ),
+          ),
+          Container(
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + MediaQuery.of(context).padding.bottom * 0),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: Hm.line))),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SolidButton(isBn ? 'সব ফলাফল দেখুন' : 'View all results', color: Hm.primary600, height: 46, radius: 14, onTap: filtered ? () => Navigator.pop(context, _asFilter()) : () => Navigator.pop(context)),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
 }

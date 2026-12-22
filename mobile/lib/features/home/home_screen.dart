@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
-      _MembershipCard(),
+      MembershipCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (err != null)
@@ -90,8 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _MembershipCard extends StatelessWidget {
-  const _MembershipCard();
+class MembershipCard extends StatelessWidget {
+  const MembershipCard({super.key});
   @override
   Widget build(BuildContext context) {
     final ms = (Api.me?['membership'] as Map?) ?? const {};
@@ -99,34 +99,76 @@ class _MembershipCard extends StatelessWidget {
     final active = ms['status'] == 'active' && exp != null && exp.isAfter(DateTime.now());
     final days = exp == null ? 0 : exp.difference(DateTime.now()).inDays.clamp(0, 9999);
     final expText = exp == null ? '' : '${exp.year}-${exp.month.toString().padLeft(2, '0')}-${exp.day.toString().padLeft(2, '0')}';
+    final c = ms['contacts'] is Map ? Map<String, dynamic>.from(ms['contacts'] as Map) : null;
+    final total = (ms['plan_days'] is num && (ms['plan_days'] as num) > 0) ? (ms['plan_days'] as num).toInt() : 365;
+    final frac = active ? (days / total).clamp(0.0, 1.0).toDouble() : 0.0;
     return SectionCard(
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
+      padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(16)), child: const Center(child: CrownIcon(color: Hm.amber500, size: 26))),
-          const SizedBox(width: 14),
-          Text(t('membership'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        ]),
-        const SizedBox(height: 14),
-        Row(children: [
-          Text(active ? (isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member') : (isBn ? 'ফ্রি সদস্য' : 'Free member'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Hm.ink)),
-          const SizedBox(width: 10),
-          if (active) Pill(t('active'), bg: const Color(0xFFDCE8FF), fg: Hm.primary700),
-        ]),
-        const SizedBox(height: 14),
+        // Hero: plan name on a rich gradient with the days-left ring
         Container(
-          decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(18), border: Border.all(color: Hm.line)),
-          child: Column(children: [
-            _stat(num2(days), t('days_left'), expText.isEmpty ? '' : '${t('expires')}: $expText', Hm.amber500.withValues(alpha: 1), const Color(0xFFB45309)),
-            if (active && ms['contacts'] is Map) ...[
-              const Divider(height: 1, color: Hm.line),
-              _contacts(Map<String, dynamic>.from(ms['contacts'] as Map)),
-            ],
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: active ? const [Color(0xFF0B3AA8), Color(0xFF5B21B6)] : const [Color(0xFF475569), Color(0xFF64748B)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [BoxShadow(color: const Color(0xFF0B3AA8).withValues(alpha: .25), blurRadius: 18, offset: const Offset(0, 8))],
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const CrownIcon(color: Color(0xFFFBBF24), size: 20),
+                  const SizedBox(width: 8),
+                  Text(t('membership'), style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: .3)),
+                ]),
+                const SizedBox(height: 10),
+                Text(active ? (isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member') : (isBn ? 'ফ্রি সদস্য' : 'Free member'), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                const SizedBox(height: 10),
+                if (active)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(20)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.check_circle_rounded, color: Color(0xFF86EFAC), size: 14),
+                      const SizedBox(width: 5),
+                      Text(t('active'), style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ]),
+                  )
+                else
+                  Text(isBn ? 'প্রিমিয়ামে আরও কনট্যাক্ট দেখুন' : 'Go premium to view more contacts', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 86,
+              height: 86,
+              child: Stack(alignment: Alignment.center, children: [
+                SizedBox.expand(child: CircularProgressIndicator(value: frac, strokeWidth: 7, strokeCap: StrokeCap.round, backgroundColor: Colors.white.withValues(alpha: .2), color: const Color(0xFFFBBF24))),
+                Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(num2(days), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, height: 1)),
+                  const SizedBox(height: 2),
+                  Text(t('days_left'), style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 11)),
+                ]),
+              ]),
+            ),
           ]),
         ),
+        if (expText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+            child: Row(children: [
+              const Icon(Icons.event_available_rounded, size: 16, color: Hm.stone500),
+              const SizedBox(width: 6),
+              Text('${t('expires')}: $expText', style: const TextStyle(fontSize: 13, color: Hm.stone500)),
+            ]),
+          ),
+        if (active && c != null) ...[
+          const SizedBox(height: 12),
+          _contacts(c),
+        ],
         const SizedBox(height: 14),
         _Referral(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         GestureDetector(
           onTap: () {
             tap();
@@ -134,7 +176,7 @@ class _MembershipCard extends StatelessWidget {
           },
           child: Container(
             height: 52,
-            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFF59E0B), Color(0xFFF97316)]), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFF59E0B), Color(0xFFF97316)]), borderRadius: BorderRadius.circular(16), boxShadow: [BoxShadow(color: const Color(0xFFF59E0B).withValues(alpha: .3), blurRadius: 12, offset: const Offset(0, 5))]),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(t('manage_plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(width: 8),
@@ -149,36 +191,44 @@ class _MembershipCard extends StatelessWidget {
   Widget _contacts(Map<String, dynamic> c) {
     final unlimited = c['unlimited'] == true;
     final used = (c['used'] ?? 0) as int, limit = (c['limit'] ?? 0) as int, rem = (c['remaining'] ?? 0) as int, credits = (c['credits'] ?? 0) as int;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: const Color(0xFFF5F8FF), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD9E5FB))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Text(num2(used), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Hm.primary700)),
-          const SizedBox(width: 6),
-          Expanded(child: Text(isBn ? 'টি কনট্যাক্ট দেখা হয়েছে' : 'contacts viewed', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))),
-          Text(unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(rem)} বাকি' : '$rem left'), style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+        Row(children: [
+          Container(width: 38, height: 38, decoration: BoxDecoration(color: Hm.primary600.withValues(alpha: .12), shape: BoxShape.circle), child: const Icon(Icons.contact_phone_rounded, color: Hm.primary700, size: 19)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(isBn ? 'কনট্যাক্ট দেখা হয়েছে' : 'Contacts viewed', style: const TextStyle(fontSize: 13.5, color: Hm.stone500, fontWeight: FontWeight.w600)),
+              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Text(num2(used), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Hm.primary700, height: 1.15)),
+                if (!unlimited && limit > 0) Text(' / ${num2(limit)}', style: const TextStyle(fontSize: 15, color: Hm.stone500, fontWeight: FontWeight.w600)),
+              ]),
+            ]),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: unlimited ? const Color(0xFFDCFCE7) : const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(20)),
+            child: Text(unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(rem)} বাকি' : '$rem left'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: unlimited ? const Color(0xFF15803D) : const Color(0xFFB45309))),
+          ),
         ]),
         if (!unlimited && limit > 0) ...[
-          const SizedBox(height: 8),
-          ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (used / limit).clamp(0, 1).toDouble(), minHeight: 7, backgroundColor: Hm.slate100, color: Hm.primary600)),
-          const SizedBox(height: 4),
-          Text(isBn ? 'মোট ${num2(limit)}টির মধ্যে' : 'of $limit in total', style: const TextStyle(fontSize: 12, color: Hm.stone500)),
+          const SizedBox(height: 12),
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: (used / limit).clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: const Color(0xFFDDE6F7), color: Hm.primary600)),
         ],
-        if (credits > 0) Padding(padding: const EdgeInsets.only(top: 6), child: Text(isBn ? 'অতিরিক্ত ক্রেডিট: ${num2(credits)}' : 'Extra credits: $credits', style: const TextStyle(fontSize: 12.5, color: Hm.stone500))),
+        if (credits > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(children: [
+              const Icon(Icons.add_circle_outline_rounded, size: 15, color: Hm.stone500),
+              const SizedBox(width: 6),
+              Text(isBn ? 'অতিরিক্ত ক্রেডিট: ${num2(credits)}' : 'Extra credits: $credits', style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+            ]),
+          ),
       ]),
     );
   }
-
-  Widget _stat(String n, String label, String side, Color nc, Color _) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Text(n, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: nc == Hm.amber500 ? const Color(0xFFB45309) : nc)),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600)),
-          const Spacer(),
-          Flexible(child: Text(side, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Hm.stone500))),
-        ]),
-      );
 }
 
 class _Referral extends StatelessWidget {

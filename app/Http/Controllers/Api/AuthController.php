@@ -126,6 +126,7 @@ class AuthController extends Controller
                 'status'    => $user->membership_status,
                 'expires'   => $user->membership_expires_at,
                 'is_active' => (bool) $user->hasActiveMembership(),
+                'plan_days' => ($m = $user->membership_plan_id ? \App\Models\MembershipPlan::find($user->membership_plan_id) : null) ? (int) $m->duration_months * 30 : null,
                 // Contact-view quota (same numbers as the website dashboard); null without an active plan.
                 'contacts'  => $user->hasActiveMembership() ? \App\Http\Controllers\Dashboard\ContactController::quota($user) : null,
             ],
