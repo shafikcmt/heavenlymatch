@@ -79,6 +79,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/notifications/read-all',             [MobileController::class, 'readAllNotifications']);
         Route::post('/notifications/{id}/read',            [MobileController::class, 'readNotification'])->whereNumber('id');
 
+        Route::post('/profile/{registrationId}/contact',   [MobileController::class, 'revealContact']);
+        Route::get('/contacts/{box}',                      [MobileController::class, 'contactHistory'])->whereIn('box', ['mine', 'viewers']);
+        Route::get('/contact-requests',                    [MobileController::class, 'contactRequests']);
+        Route::post('/contact-requests/{id}/respond',      [MobileController::class, 'respondContactRequest'])->whereNumber('id');
+
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
     });

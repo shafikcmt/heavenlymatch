@@ -16,6 +16,7 @@ class MeScreen extends StatelessWidget {
       (Icons.photo_library_outlined, 'my_photos', '/photos', Hm.primary700),
       (Icons.favorite_border_rounded, 'favorites', '/favorites', Hm.love600),
       (Icons.history_rounded, 'contact_history', '/contacts', Hm.primary700),
+      (Icons.lock_open_rounded, 'contact_requests', '/contact-requests', Hm.primary700),
       (Icons.card_giftcard_rounded, 'referral', '/referral', Hm.love600),
       (Icons.notifications_none_rounded, 'notifications', '/notifications', Hm.primary700),
       (Icons.settings_outlined, 'settings', '/settings', Hm.slate500),

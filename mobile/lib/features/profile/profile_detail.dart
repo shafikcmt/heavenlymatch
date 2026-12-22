@@ -5,6 +5,7 @@ import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/api.dart';
 import '../../data/live.dart';
+import 'contact_sheet.dart';
 import '../../data/mock.dart';
 import '../../data/wizard_schema.dart';
 import '../wizard/education_section.dart';
@@ -253,21 +254,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   void _contact(BuildContext context) {
     tap();
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.of(context).padding.bottom),
-        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t('contact_sec'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
-          Row(children: [const Icon(Icons.lock_rounded, color: Hm.slate400, size: 20), const SizedBox(width: 8), Expanded(child: Text(t('contact_locked'), style: const TextStyle(color: Hm.stone500)))]),
-          const SizedBox(height: 16),
-          SolidButton(t('unlock_contact'), color: Hm.primary700, onTap: () => Navigator.pop(context)),
-        ]),
-      ),
-    );
+    showContactSheet(context, widget.id);
   }
 
   Widget _sq(IconData i, VoidCallback f, {Color color = Hm.primary700}) => GestureDetector(

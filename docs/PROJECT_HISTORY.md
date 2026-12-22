@@ -97,6 +97,7 @@ Notes:
 - Mobile API phase 2: `/api/v1/interests/{received|sent}`, `POST /interests`, `/interests/{id}/respond`, `DELETE /interests/{id}`, `/interests/remind`, `GET /shortlist`, `POST /shortlist/toggle` (reuse website controllers; responses whitelisted — website props include full Registration models, see §7). App: interests screen (Me → Interests), interest/shortlist buttons on profile, live shortlist tab. APK v1.0.6+7.
 - Mobile API phase 3: `/api/v1/conversations` (list), `/conversations/{id}` (thread, marks read), `POST /conversations/{id}/messages` (402 + offer when a chat coupon is needed), `/conversations/{id}/poll/{afterId}`; app inbox + chat are live (5s polling; gifts/buying chat pass not yet in app). APK v1.0.7+8.
 - Mobile API phase 4: `/api/v1/notifications` (list + unread_count), `POST /notifications/{id}/read`, `/notifications/read-all` (reuse NotificationController). App: live notifications screen with deep links, bell badge from real unread count, favorites screen now the real shortlist. APK v1.0.8+9.
+- Mobile API phase 5: `POST /api/v1/profile/{id}/contact` (website ContactController::reveal — quota/credits/private-profile approval, 402 when plan needed), `GET /contacts/{mine|viewers}`, `GET /contact-requests`, `POST /contact-requests/{id}/respond`; notifications expose a safe `action_url`. App: contact sheet on profile, live contact history, contact-requests screen. Plan/coupon purchase still web-only. APK v1.0.9+10.
 
 ## 6. Decisions / do-not-redo list
 

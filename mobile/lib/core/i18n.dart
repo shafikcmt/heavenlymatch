@@ -47,6 +47,7 @@ const Map<String, List<String>> _strings = {
   'profile_completion': ['প্রোফাইল সম্পূর্ণতা', 'Profile completion'],
   'complete_hint': ['প্রোফাইল সম্পূর্ণ হলে বেশি ম্যাচ ও অনুরোধ পাবেন।', 'A complete profile gets more matches and requests.'],
   'biodata_complete': ['বায়োডাটা সম্পূর্ণ', 'Biodata complete'],
+  'contact_requests': ['যোগাযোগের অনুরোধ', 'Contact requests'],
   'contact_btn': ['যোগাযোগ করুন', 'Contact'],
   'search_chats': ['কথোপকথন খুঁজুন', 'Search conversations'],
   'no_chats': ['এখনো কোনো কথোপকথন নেই', 'No conversations yet'],

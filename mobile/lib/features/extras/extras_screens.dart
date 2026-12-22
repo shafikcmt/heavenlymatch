@@ -6,6 +6,7 @@ import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/live.dart';
+import '../wizard/education_section.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../../widgets/profile_card.dart';
@@ -72,7 +73,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (!mounted) return;
     final type = '${n['type']}';
     final from = n['from'];
-    if (type == 'message') {
+    final url = n['action_url'] as String?;
+    if (url == '/contact-requests') {
+      context.push('/contact-requests');
+    } else if (url != null && url.startsWith('/profile/')) {
+      context.push(url);
+    } else if (type == 'message') {
       context.push('/chat/${from ?? ''}');
     } else if (type.startsWith('interest')) {
       context.push('/interests');
@@ -211,11 +217,150 @@ class ContactHistoryScreen extends StatelessWidget {
               tabs: [Tab(text: isBn ? 'আমি দেখেছি' : 'I viewed'), Tab(text: isBn ? 'আমার দেখেছেন' : 'Viewed mine')],
             ),
           ),
-          body: TabBarView(children: [
-            ListView(padding: const EdgeInsets.only(top: 8), children: [ProfileCard(members[2], contacted: true), ProfileCard(members[1], contacted: true)]),
-            ListView(padding: const EdgeInsets.only(top: 8), children: [ProfileCard(members[0], index: 0)]),
-          ]),
+          body: const TabBarView(children: [_HistoryList('mine'), _HistoryList('viewers')]),
         ),
+      );
+}
+
+class _HistoryList extends StatefulWidget {
+  final String box;
+  const _HistoryList(this.box);
+  @override
+  State<_HistoryList> createState() => _HistoryListState();
+}
+
+class _HistoryListState extends State<_HistoryList> with AutomaticKeepAliveClientMixin {
+  List<Member> list = [];
+  bool loading = true;
+  String? err;
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      await EduData.load();
+      final r = await LiveContact.history(widget.box);
+      if (mounted) {
+        setState(() {
+          list = [for (final x in r) Live.fromCard({...x, 'is_premium': false, 'blurred': false, 'age': x['age'] ?? 0})];
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    if (loading) return const Center(child: CircularProgressIndicator());
+    if (err != null) {
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]));
+    }
+    if (list.isEmpty) return Center(child: Text(isBn ? 'কিছু নেই' : 'Nothing here yet', style: const TextStyle(color: Hm.stone500)));
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView.builder(padding: const EdgeInsets.only(top: 8, bottom: 24), itemCount: list.length, itemBuilder: (_, i) => ProfileCard(list[i], index: i, contacted: widget.box == 'mine')),
+    );
+  }
+}
+
+/// Requests others made to see MY contact details (private profiles).
+class ContactRequestsScreen extends StatefulWidget {
+  const ContactRequestsScreen({super.key});
+  @override
+  State<ContactRequestsScreen> createState() => _ContactRequestsScreenState();
+}
+
+class _ContactRequestsScreenState extends State<ContactRequestsScreen> {
+  List<Map<String, dynamic>> rows = [];
+  bool loading = true;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await LiveContact.requests();
+      if (mounted) {
+        setState(() {
+          rows = r;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _answer(Map<String, dynamic> r, bool ok) async {
+    try {
+      final msg = await LiveContact.respond(r['id'] as int, ok);
+      if (mounted && msg.isNotEmpty) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(isBn ? 'যোগাযোগের অনুরোধ' : 'Contact requests')),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : err != null
+                ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+                : rows.isEmpty
+                    ? Center(child: Text(isBn ? 'কোনো অনুরোধ নেই' : 'No requests', style: const TextStyle(color: Hm.stone500)))
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: rows.length,
+                          itemBuilder: (_, i) {
+                            final r = rows[i];
+                            final p = Map<String, dynamic>.from(r['requester']);
+                            final pending = r['status'] == 'pending';
+                            final label = {'pending': isBn ? 'অপেক্ষমাণ' : 'Pending', 'approved': isBn ? 'অনুমোদিত' : 'Approved', 'rejected': isBn ? 'প্রত্যাখ্যাত' : 'Rejected'}[r['status']] ?? '${r['status']}';
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: Hm.softShadow),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Row(children: [
+                                  Expanded(child: GestureDetector(onTap: () => context.push('/profile/${p['registration_id']}'), child: Text('${p['name']}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)))),
+                                  Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: pending ? Hm.amber500 : Hm.stone500)),
+                                ]),
+                                const SizedBox(height: 4),
+                                Text([if (p['age'] != null) '${num2(p['age'])} ${isBn ? 'বছর' : 'yrs'}', p['occupation'], p['district']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), style: const TextStyle(color: Hm.stone500, fontSize: 13)),
+                                if (pending) ...[
+                                  const SizedBox(height: 10),
+                                  Row(children: [
+                                    Expanded(child: SolidButton(isBn ? 'অনুমোদন' : 'Approve', color: Hm.emerald600, height: 44, onTap: () => _answer(r, true))),
+                                    const SizedBox(width: 10),
+                                    Expanded(child: OutlinedButton(onPressed: () => _answer(r, false), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: Hm.red, side: const BorderSide(color: Hm.red), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: Text(isBn ? 'প্রত্যাখ্যান' : 'Reject'))),
+                                  ]),
+                                ],
+                              ]),
+                            );
+                          },
+                        ),
+                      ),
       );
 }
 

@@ -1,0 +1,119 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import '../../core/api.dart';
+import '../../core/i18n.dart';
+import '../../core/theme.dart';
+import '../../data/live.dart';
+import '../../widgets/common.dart';
+
+String _l(String bn, String en) => isBn ? bn : en;
+
+/// Contact-details flow: confirm (a reveal uses quota) → reveal → show numbers / request status / upgrade notice.
+Future<void> showContactSheet(BuildContext context, String registrationId) {
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _ContactSheet(registrationId),
+  );
+}
+
+class _ContactSheet extends StatefulWidget {
+  final String id;
+  const _ContactSheet(this.id);
+  @override
+  State<_ContactSheet> createState() => _ContactSheetState();
+}
+
+class _ContactSheetState extends State<_ContactSheet> {
+  bool asked = false, busy = false;
+  int status = 0;
+  Map<String, dynamic>? res;
+  String? err;
+
+  Future<void> _go() async {
+    setState(() {
+      asked = true;
+      busy = true;
+      err = null;
+    });
+    try {
+      final r = await LiveContact.reveal(widget.id);
+      if (mounted) {
+        setState(() {
+          status = r.$1;
+          res = r.$2;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? _l('ইন্টারনেট সংযোগ নেই', 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Widget _body() {
+    if (!asked) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(_l('যোগাযোগের তথ্য দেখতে আপনার প্ল্যানের একটি কোটা খরচ হবে। একবার দেখলে সেই প্রোফাইল আবার দেখতে খরচ লাগে না।', 'Viewing contact details uses one of your plan\'s contact views. Once viewed, you can see it again for free.'), style: const TextStyle(color: Hm.stone500, height: 1.4)),
+        const SizedBox(height: 16),
+        SolidButton(t('unlock_contact'), color: Hm.primary700, onTap: _go),
+      ]);
+    }
+    if (busy) return const Padding(padding: EdgeInsets.symmetric(vertical: 30), child: Center(child: CircularProgressIndicator()));
+    if (err != null) {
+      return Column(children: [Text(err!, style: const TextStyle(color: Hm.red)), const SizedBox(height: 12), SolidButton(_l('আবার চেষ্টা করুন', 'Retry'), color: Hm.primary700, onTap: _go)]);
+    }
+    final r = res!;
+    if (status == 402) {
+      final limit = r['limit_reached'] == true;
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [const Icon(Icons.lock_rounded, color: Hm.amber500), const SizedBox(width: 8), Expanded(child: Text(limit ? _l('আপনার প্ল্যানের কনট্যাক্ট দেখার সীমা শেষ।', 'You have reached your plan\'s contact-view limit.') : '${r['message'] ?? t('contact_locked')}', style: const TextStyle(height: 1.4)))]),
+        const SizedBox(height: 10),
+        Text(_l('প্ল্যান/কুপন কেনা পরের ধাপে অ্যাপে আসবে — আপাতত heavenlymatch.net থেকে কিনুন।', 'Buying a plan/pass is coming to the app — for now use heavenlymatch.net.'), style: const TextStyle(color: Hm.stone500, fontSize: 13)),
+      ]);
+    }
+    if (r['request'] != null) {
+      return Row(children: [const Icon(Icons.hourglass_top_rounded, color: Hm.primary700), const SizedBox(width: 10), Expanded(child: Text('${r['notice'] ?? ''}', style: const TextStyle(height: 1.4)))]);
+    }
+    final groups = (r['groups'] as List?) ?? [];
+    if (groups.isEmpty) return Text(_l('কোনো যোগাযোগের তথ্য পাওয়া যায়নি।', 'No contact details available.'), style: const TextStyle(color: Hm.stone500));
+    final q = r['quota'] as Map?;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final g in groups) ...[
+        if ((g['title'] ?? '').toString().isNotEmpty || (g['subtitle'] ?? '').toString().isNotEmpty)
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Text([g['title'], g['subtitle']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.stone500))),
+        for (final c in (g['contacts'] as List))
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              Icon(c['kind'] == 'email' ? Icons.mail_outline_rounded : c['kind'] == 'whatsapp' ? Icons.chat_rounded : Icons.phone_outlined, color: Hm.primary700, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: SelectableText('${c['value']}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+              IconButton(
+                icon: const Icon(Icons.copy_rounded, size: 19),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: '${c['value']}'));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('copy'))));
+                },
+              ),
+            ]),
+          ),
+      ],
+      if (q != null && q['unlimited'] != true && q['remaining'] != null) Text(_l('এই প্ল্যানে আর ${num2(q['remaining'])}টি কনট্যাক্ট দেখা বাকি', '${q['remaining']} contact views left on your plan'), style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.of(context).padding.bottom),
+        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t('contact_sec'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          _body(),
+        ]),
+      );
+}

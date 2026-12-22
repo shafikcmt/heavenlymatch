@@ -38,6 +38,11 @@ void main() {
     final nl = await LiveNotif.list();
     expect(nl, isA<List>());
     expect(LiveNotif.unread.value, isA<int>());
+    final rv = await LiveContact.reveal(m.id);
+    expect([200, 402], contains(rv.$1));
+    final ch = await LiveContact.history('mine');
+    expect(ch, isA<List>());
+    expect(await LiveContact.requests(), isA<List>());
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

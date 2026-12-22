@@ -164,3 +164,32 @@ class LiveNotif {
     unread.value = 0;
   }
 }
+
+/// Contact reveal / history / owner requests (website ContactController etc. behind /api/v1).
+class LiveContact {
+  /// Reveals contact details. Returns (httpStatus, body); 402 (plan/coupon needed) is not thrown.
+  static Future<(int, Map<String, dynamic>)> reveal(String id) async {
+    try {
+      final r = await Api.post('/v1/profile/$id/contact');
+      return (200, Map<String, dynamic>.from(r));
+    } on ApiException catch (e) {
+      if (e.status == 402 && e.data is Map) return (402, Map<String, dynamic>.from(e.data as Map));
+      rethrow;
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> history(String box) async {
+    final r = await Api.get('/v1/contacts/$box');
+    return [for (final x in r['data'] as List) Map<String, dynamic>.from(x)];
+  }
+
+  static Future<List<Map<String, dynamic>>> requests() async {
+    final r = await Api.get('/v1/contact-requests');
+    return [for (final x in r['data'] as List) Map<String, dynamic>.from(x)];
+  }
+
+  static Future<String> respond(int id, bool approve) async {
+    final r = await Api.post('/v1/contact-requests/$id/respond', {'action': approve ? 'approve' : 'reject'});
+    return (r is Map ? (r['message'] ?? '') : '').toString();
+  }
+}
