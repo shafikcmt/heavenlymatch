@@ -83,7 +83,7 @@ class AppHeader extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
                           decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.5)),
-                          child: Text(n > 99 ? '৯৯+' : num2(n), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.2)),
+                          child: Text(n > 99 ? (isBn ? '৯৯+' : '99+') : num2(n), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.2)),
                         ),
                       ),
               ),
