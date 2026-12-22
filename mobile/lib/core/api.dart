@@ -58,7 +58,7 @@ class Api {
   }
 
   static Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _send('GET', path, query: query);
-  static Future<dynamic> delete(String path) => _send('DELETE', path);
+  static Future<dynamic> delete(String path, [Object? body]) => _send('DELETE', path, body: body);
   static Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body ?? {});
 
   /// multipart/form-data upload of one file.

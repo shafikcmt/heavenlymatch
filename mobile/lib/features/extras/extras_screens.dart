@@ -580,7 +580,92 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool push = true, hide = false;
+  bool hide = false, loaded = false;
+  List<Map<String, dynamic>> blocked = [], ignored = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.get('/v1/settings');
+      if (!mounted) return;
+      setState(() {
+        hide = r['user']?['hidden'] == true;
+        blocked = [for (final x in (r['blocked'] as List? ?? [])) Map<String, dynamic>.from(x)];
+        ignored = [for (final x in (r['ignored'] as List? ?? [])) Map<String, dynamic>.from(x)];
+        loaded = true;
+      });
+    } on ApiException {
+      if (mounted) setState(() => loaded = true);
+    }
+  }
+
+  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<bool> _call(Future<dynamic> Function() f) async {
+    try {
+      final r = await f();
+      if (r is Map && '${r['message'] ?? ''}'.isNotEmpty) _snack('${r['message']}');
+      return true;
+    } on ApiException catch (e) {
+      _snack(e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+      return false;
+    }
+  }
+
+  Future<void> _toggleHide(bool v) async {
+    final ok = await _call(() => Api.post('/v1/settings/visibility', {'action': v ? 'hide' : 'show'}));
+    if (ok) setState(() => hide = v);
+  }
+
+  Future<void> _unmark(Map<String, dynamic> p) async {
+    if (await _call(() => Api.delete('/v1/settings/mark/${p['registration_id']}'))) _load();
+  }
+
+  Future<List<String>?> _ask(String title, List<String> labels, {String ok = 'OK', bool danger = false}) {
+    final cs = [for (final _ in labels) TextEditingController()];
+    return showDialog<List<String>>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < labels.length; i++) TextField(controller: cs[i], obscureText: true, decoration: InputDecoration(labelText: labels[i])),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(isBn ? 'বাতিল' : 'Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, [for (final x in cs) x.text]), child: Text(ok, style: TextStyle(color: danger ? Colors.red : Hm.primary700))),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _password() async {
+    final v = await _ask(isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password', [isBn ? 'বর্তমান পাসওয়ার্ড' : 'Current password', isBn ? 'নতুন পাসওয়ার্ড' : 'New password', isBn ? 'নতুন পাসওয়ার্ড আবার' : 'Confirm new password'], ok: isBn ? 'সেভ' : 'Save');
+    if (v == null) return;
+    await _call(() => Api.put('/v1/settings/password', {'current_password': v[0], 'password': v[1], 'password_confirmation': v[2]}));
+  }
+
+  Future<void> _delete() async {
+    final v = await _ask(isBn ? 'অ্যাকাউন্ট মুছুন' : 'Delete account', [isBn ? 'নিশ্চিত করতে পাসওয়ার্ড দিন' : 'Enter password to confirm'], ok: isBn ? 'মুছে ফেলুন' : 'Delete', danger: true);
+    if (v == null) return;
+    if (await _call(() => Api.delete('/v1/settings/account', {'password': v[0]}))) {
+      await Api.logout();
+      if (mounted) context.go('/login');
+    }
+  }
+
+  Widget _people(String title, List<Map<String, dynamic>> l) => l.isEmpty
+      ? const SizedBox.shrink()
+      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 8, bottom: 2), child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.stone500))),
+          for (final p in l)
+            ListTile(contentPadding: EdgeInsets.zero, dense: true, title: Text('${p['name']}'), subtitle: Text('${p['registration_id']}'), trailing: TextButton(onPressed: () => _unmark(p), child: Text(isBn ? 'আনব্লক' : 'Remove'))),
+        ]);
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(t('settings'))),
@@ -610,19 +695,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ]),
           ]),
           _group(t('privacy'), [
-            SwitchListTile(contentPadding: EdgeInsets.zero, value: hide, activeThumbColor: Hm.primary700, onChanged: (v) => setState(() => hide = v), title: Text(isBn ? 'আমার প্রোফাইল লুকান' : 'Hide my profile')),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'ব্লক করা তালিকা' : 'Blocked list'), trailing: const Icon(Icons.chevron_right_rounded)),
+            if (!loaded) const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
+            SwitchListTile(contentPadding: EdgeInsets.zero, value: hide, activeThumbColor: Hm.primary700, onChanged: loaded ? _toggleHide : null, title: Text(isBn ? 'আমার প্রোফাইল লুকান' : 'Hide my profile')),
+            _people(isBn ? 'ব্লক করা' : 'Blocked', blocked),
+            _people(isBn ? 'উপেক্ষা করা' : 'Ignored', ignored),
           ]),
-          _group(t('notifications'), [
-            SwitchListTile(contentPadding: EdgeInsets.zero, value: push, activeThumbColor: Hm.primary700, onChanged: (v) => setState(() => push = v), title: Text(isBn ? 'পুশ নোটিফিকেশন' : 'Push notifications')),
-          ]),
-          _group(t('help'), [
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'গোপনীয়তা নীতি' : 'Privacy policy'), trailing: const Icon(Icons.chevron_right_rounded)),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'শর্তাবলী' : 'Terms'), trailing: const Icon(Icons.chevron_right_rounded)),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(t('delete_account'), style: const TextStyle(color: Colors.red)), trailing: const Icon(Icons.chevron_right_rounded, color: Colors.red)),
+          _group(isBn ? 'নিরাপত্তা' : 'Security', [
+            ListTile(contentPadding: EdgeInsets.zero, onTap: _password, title: Text(isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password'), trailing: const Icon(Icons.chevron_right_rounded)),
+            ListTile(contentPadding: EdgeInsets.zero, onTap: _delete, title: Text(t('delete_account'), style: const TextStyle(color: Colors.red)), trailing: const Icon(Icons.chevron_right_rounded, color: Colors.red)),
           ]),
           const SizedBox(height: 10),
-          Center(child: Text('HeavenlyMatch 1.0.0', style: const TextStyle(color: Hm.slate400, fontSize: 12.5))),
+          Center(child: Text('HeavenlyMatch', style: const TextStyle(color: Hm.slate400, fontSize: 12.5))),
         ]),
       );
 
