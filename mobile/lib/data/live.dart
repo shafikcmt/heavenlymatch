@@ -1,0 +1,74 @@
+import 'package:material_ui/material_ui.dart';
+import '../core/api.dart';
+import '../features/wizard/education_section.dart';
+import 'mock.dart';
+
+const _blueT = [Color(0xFF4D8AEE), Color(0xFF02359E)];
+const _pinkT = [Color(0xFFF593E6), Color(0xFF9D04A0)];
+
+String _ftIn(num? cm) {
+  if (cm == null || cm <= 0) return '';
+  final inch = (cm / 2.54).round();
+  return '${inch ~/ 12}\'${inch % 12}"';
+}
+
+/// Real member data from the Laravel API ("/api/v1/browse/..").
+class Live {
+  static final Map<String, Member> cache = {};
+  static final Map<String, Map<String, dynamic>> raw = {};
+
+  static String _district(Map c) => [c['district'], c['residing_country'] != 'Bangladesh' ? c['residing_country'] : null].whereType<String>().where((e) => e.isNotEmpty).join(', ');
+
+  static String _edu(String? q) {
+    if (q == null || q.isEmpty) return '';
+    final k = 'lvl_$q';
+    final s = EduData.str(k);
+    return s == k ? q : s;
+  }
+
+  static Member fromCard(Map<String, dynamic> c) {
+    final female = c['gender'] == 'female';
+    final name = (c['name'] ?? '') as String;
+    final loc = _district(c);
+    final edu = _edu(c['highest_qualification'] as String?);
+    final occ = (c['occupation'] ?? '') as String;
+    final mar = switch (c['marital_status']) { 'divorced' => 'divorced', 'widowed' => 'widowed', _ => 'unmarried' };
+    final last = DateTime.tryParse((c['last_active_at'] ?? '') as String);
+    final m = Member(
+      id: c['registration_id'] as String,
+      nameBn: name,
+      nameEn: name,
+      female: female,
+      age: (c['age'] ?? 0) as int,
+      height: _ftIn(c['height_cm'] as num?),
+      maritalKey: mar,
+      occupationBn: occ,
+      occupationEn: occ,
+      locBn: loc,
+      locEn: loc,
+      eduBn: edu,
+      eduEn: edu,
+      mode: c['platform_mode'] == 'islamic' ? Mode.islamic : Mode.general,
+      premium: c['is_premium'] == true,
+      verified: c['is_verified'] == true,
+      isNew: c['is_new'] == true,
+      match: (c['match_score'] ?? c['completeness_score'] ?? 0) as int,
+      minsAgo: last == null ? 9999 : DateTime.now().toUtc().difference(last).inMinutes.clamp(0, 99999),
+      tone: female ? _pinkT : _blueT,
+      photoUrl: c['photo_url'] as String?,
+      blurred: c['blurred'] == true,
+    );
+    cache[m.id] = m;
+    raw[m.id] = c;
+    return m;
+  }
+
+  /// list: all | general | islamic | premium
+  static Future<List<Member>> browse(String list, {Map<String, dynamic>? query, int page = 1}) async {
+    await EduData.load();
+    final r = await Api.get('/v1/browse/$list', query: {...?query, 'page': page});
+    return [for (final c in (r['data'] as List)) fromCard(Map<String, dynamic>.from(c))];
+  }
+
+  static Future<Map<String, dynamic>> profile(String id) async => Map<String, dynamic>.from(await Api.get('/v1/profile/$id'));
+}

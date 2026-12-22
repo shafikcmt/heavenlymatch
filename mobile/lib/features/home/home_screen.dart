@@ -3,29 +3,83 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../core/api.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 
 /// Dashboard — same section order as the website's mobile dashboard:
 /// membership, referral, daily matches, general profiles, profile completion.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Member> daily = [], general = [], islamic = [];
+  bool loading = true;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      loading = true;
+      err = null;
+    });
+    try {
+      final r = await Future.wait([Live.browse('all'), Live.browse('general'), Live.browse('islamic')]);
+      if (!mounted) return;
+      setState(() {
+        daily = r[0].take(5).toList();
+        general = r[1];
+        islamic = r[2];
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
       const _MembershipCard(),
-      _CarouselCard(icon: Icons.auto_awesome_rounded, iconColor: Hm.love600, iconBg: Hm.love50, title: t('daily_matches'), list: members.take(5).toList(), onAll: () => context.go('/search?mode=matches')),
-      _CarouselCard(icon: Icons.auto_awesome_outlined, iconColor: const Color(0xFF7C3AED), iconBg: const Color(0xFFF3EEFF), title: t('general_profiles'), list: members.where((m) => m.mode == Mode.general).toList(), onAll: () => context.go('/search?mode=general'), showMatch: true),
-      _CarouselCard(icon: Icons.mosque_outlined, iconColor: Hm.emerald700, iconBg: Hm.emerald50, title: t('islamic_profiles'), list: members.where((m) => m.mode == Mode.islamic).toList(), onAll: () => context.go('/search?mode=islamic'), showMatch: true),
+      if (loading)
+        const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+      else if (err != null)
+        SectionCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(children: [
+            const Icon(Icons.wifi_off_rounded, size: 48, color: Hm.slate400),
+            const SizedBox(height: 8),
+            Text(err!, style: const TextStyle(color: Hm.stone500)),
+            const SizedBox(height: 8),
+            OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry')),
+          ]),
+        )
+      else ...[
+        if (daily.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_rounded, iconColor: Hm.love600, iconBg: Hm.love50, title: t('daily_matches'), list: daily, onAll: () => context.go('/search?mode=matches')),
+        if (general.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_outlined, iconColor: const Color(0xFF7C3AED), iconBg: const Color(0xFFF3EEFF), title: t('general_profiles'), list: general, onAll: () => context.go('/search?mode=general')),
+        if (islamic.isNotEmpty) _CarouselCard(icon: Icons.mosque_outlined, iconColor: Hm.emerald700, iconBg: Hm.emerald50, title: t('islamic_profiles'), list: islamic, onAll: () => context.go('/search?mode=islamic')),
+      ],
       const _CompletionCard(),
     ];
-    return ListView(
-      padding: const EdgeInsets.only(top: 10, bottom: 16),
-      children: [
-        for (var i = 0; i < cards.length; i++)
-          cards[i].animate().fadeIn(duration: 420.ms, delay: (90 * i).ms).slideY(begin: .07, end: 0, curve: Curves.easeOutCubic),
-      ],
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.only(top: 10, bottom: 16),
+        children: [
+          for (var i = 0; i < cards.length; i++)
+            cards[i].animate().fadeIn(duration: 420.ms, delay: (90 * i).ms).slideY(begin: .07, end: 0, curve: Curves.easeOutCubic),
+        ],
+      ),
     );
   }
 }
@@ -34,6 +88,11 @@ class _MembershipCard extends StatelessWidget {
   const _MembershipCard();
   @override
   Widget build(BuildContext context) {
+    final ms = (Api.me?['membership'] as Map?) ?? const {};
+    final exp = DateTime.tryParse('${ms['expires'] ?? ''}');
+    final active = ms['status'] == 'active' && exp != null && exp.isAfter(DateTime.now());
+    final days = exp == null ? 0 : exp.difference(DateTime.now()).inDays.clamp(0, 9999);
+    final expText = exp == null ? '' : '${exp.year}-${exp.month.toString().padLeft(2, '0')}-${exp.day.toString().padLeft(2, '0')}';
     return SectionCard(
       padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -44,17 +103,15 @@ class _MembershipCard extends StatelessWidget {
         ]),
         const SizedBox(height: 14),
         Row(children: [
-          const Text('Diamond', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Hm.ink)),
+          Text(active ? (isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member') : (isBn ? 'ফ্রি সদস্য' : 'Free member'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Hm.ink)),
           const SizedBox(width: 10),
-          Pill(t('active'), bg: const Color(0xFFDCE8FF), fg: Hm.primary700),
+          if (active) Pill(t('active'), bg: const Color(0xFFDCE8FF), fg: Hm.primary700),
         ]),
         const SizedBox(height: 14),
         Container(
           decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(18), border: Border.all(color: Hm.line)),
           child: Column(children: [
-            _stat(num2(51), t('days_left'), '${t('expires')}: Feb 11, 2027', Hm.amber500.withValues(alpha: 1), const Color(0xFFB45309)),
-            const Divider(height: 1, color: Hm.line),
-            _stat(num2(40), t('contact_left'), '${num2(0)} / ${num2(40)} ${t('used')}', Hm.primary700, Hm.primary700),
+            _stat(num2(days), t('days_left'), expText.isEmpty ? '' : '${t('expires')}: $expText', Hm.amber500.withValues(alpha: 1), const Color(0xFFB45309)),
           ]),
         ),
         const SizedBox(height: 14),
@@ -157,8 +214,7 @@ class _CarouselCard extends StatelessWidget {
   final String title;
   final List<Member> list;
   final VoidCallback onAll;
-  final bool showMatch;
-  const _CarouselCard({required this.icon, required this.iconColor, required this.iconBg, required this.title, required this.list, required this.onAll, this.showMatch = false});
+  const _CarouselCard({required this.icon, required this.iconColor, required this.iconBg, required this.title, required this.list, required this.onAll});
   @override
   Widget build(BuildContext context) {
     return SectionCard(
@@ -181,7 +237,7 @@ class _CarouselCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
-            itemBuilder: (_, i) => _Tile(list[i], showMatch),
+            itemBuilder: (_, i) => _Tile(list[i], false),
           ),
         ),
         Padding(

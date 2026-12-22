@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -17,8 +18,17 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 2300), () async {
-      final saved = await Session.load();
-      if (mounted) context.go(saved != null ? '/home' : '/onboarding');
+      var ok = await Api.restore();
+      if (!ok) {
+        final saved = await Session.load();
+        if (saved != null) {
+          try {
+            await Api.login(saved.$1, saved.$2);
+            ok = true;
+          } catch (_) {}
+        }
+      }
+      if (mounted) context.go(ok ? '/home' : '/onboarding');
     });
   }
 
@@ -253,9 +263,30 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  bool _busy = false;
+  String? _error;
+
   Future<void> _login() async {
-    await Session.save(_remember ? _email.text.trim() : null, _remember ? _pass.text : null);
-    if (mounted) context.go('/home');
+    final email = _email.text.trim(), pass = _pass.text;
+    if (email.isEmpty || pass.isEmpty) {
+      setState(() => _error = isBn ? 'ইমেইল ও পাসওয়ার্ড দিন' : 'Enter email and password');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await Api.login(email, pass);
+      await Session.save(_remember ? email : null, _remember ? pass : null);
+      if (mounted) context.go('/home');
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() => _error = e.status == 401 ? (isBn ? 'ইমেইল বা পাসওয়ার্ড ভুল' : 'Wrong email or password') : (e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -294,7 +325,8 @@ class _LoginScreenState extends State<LoginScreen> {
           TextButton(onPressed: () {}, child: Text(t('forgot'))),
         ]),
         const SizedBox(height: 8),
-        GradientButton(t('login'), onTap: _login),
+        if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_error!, style: const TextStyle(color: Hm.red, fontWeight: FontWeight.w600))),
+        _busy ? const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())) : GradientButton(t('login'), onTap: _login),
         const SizedBox(height: 22),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(t('no_account'), style: const TextStyle(color: Hm.slate500)),

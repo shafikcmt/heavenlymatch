@@ -1,0 +1,90 @@
+import 'dart:convert';
+import 'dart:io';
+import 'session.dart';
+
+class ApiException implements Exception {
+  final int status;
+  final String message;
+  ApiException(this.status, this.message);
+  @override
+  String toString() => message;
+}
+
+/// Thin JSON client for the Laravel backend (Sanctum bearer token).
+/// Base URL can be overridden at build time: --dart-define=API_BASE=http://10.0.2.2:8000/api
+class Api {
+  static const base = String.fromEnvironment('API_BASE', defaultValue: 'https://heavenlymatch.net/api');
+  static String? token;
+  static Map<String, dynamic>? me;
+
+  static Future<dynamic> _send(String method, String path, {Map<String, dynamic>? query, Object? body}) async {
+    final uri = Uri.parse('$base$path').replace(queryParameters: query?.map((k, v) => MapEntry(k, '$v')));
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await c.openUrl(method, uri);
+      req.headers.set('Accept', 'application/json');
+      if (token != null) req.headers.set('Authorization', 'Bearer $token');
+      if (body != null) {
+        req.headers.set('Content-Type', 'application/json');
+        req.add(utf8.encode(jsonEncode(body)));
+      }
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      final text = await res.transform(utf8.decoder).join();
+      dynamic json;
+      try {
+        json = text.isEmpty ? null : jsonDecode(text);
+      } catch (_) {}
+      if (res.statusCode >= 400) {
+        if (res.statusCode == 401 && token != null) {
+          token = null;
+          await Session.saveToken(null);
+        }
+        var msg = json is Map && json['message'] is String ? json['message'] as String : 'Error ${res.statusCode}';
+        if (json is Map && json['errors'] is Map) {
+          final first = (json['errors'] as Map).values.first;
+          if (first is List && first.isNotEmpty) msg = '${first.first}';
+        }
+        throw ApiException(res.statusCode, msg);
+      }
+      return json;
+    } on SocketException {
+      throw ApiException(0, 'No internet connection');
+    } on HandshakeException {
+      throw ApiException(0, 'Secure connection failed');
+    } finally {
+      c.close();
+    }
+  }
+
+  static Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _send('GET', path, query: query);
+  static Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body ?? {});
+
+  static Future<void> login(String email, String password) async {
+    final r = await post('/auth/login', {'email': email, 'password': password});
+    token = r['token'] as String;
+    me = Map<String, dynamic>.from(r);
+    await Session.saveToken(token);
+  }
+
+  /// Restore a saved token; returns false when none / expired.
+  static Future<bool> restore() async {
+    token = await Session.loadToken();
+    if (token == null) return false;
+    try {
+      me = Map<String, dynamic>.from(await get('/auth/me'));
+      return true;
+    } on ApiException catch (e) {
+      if (e.status == 401) return false;
+      return true; // offline: keep the token, screens show their own error state
+    }
+  }
+
+  static Future<void> logout() async {
+    try {
+      await post('/auth/logout');
+    } catch (_) {}
+    token = null;
+    me = null;
+    await Session.saveToken(null);
+  }
+}

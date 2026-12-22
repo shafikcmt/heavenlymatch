@@ -3,7 +3,11 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../core/api.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
+import '../../data/wizard_schema.dart';
+import '../wizard/education_section.dart';
 import '../../widgets/common.dart';
 
 class ProfileDetail extends StatefulWidget {
@@ -22,9 +26,26 @@ class _ProfileDetailState extends State<ProfileDetail> {
   final _chipKeys = List.generate(5, (_) => GlobalKey());
   bool _jumping = false;
 
+  Map<String, dynamic>? bio;
+  bool loadingBio = true;
+  String? bioErr;
+
+  Future<void> _loadBio() async {
+    try {
+      await EduData.load();
+      final r = await Live.profile(widget.id);
+      if (mounted) setState(() => bio = r);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => bioErr = e.status == 404 ? (isBn ? 'প্রোফাইল পাওয়া যায়নি' : 'Profile not found') : (e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message));
+    } finally {
+      if (mounted) setState(() => loadingBio = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _loadBio();
     _sc.addListener(() => WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _spy();
     }));
@@ -81,7 +102,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final m = members.firstWhere((e) => e.id == widget.id, orElse: () => members.first);
+    final m = Live.cache[widget.id] ?? members.firstWhere((e) => e.id == widget.id, orElse: () => members.first);
     final islamic = m.mode == Mode.islamic;
     return Scaffold(
       backgroundColor: Hm.bg,
@@ -191,7 +212,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
             ),
           ),
           SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),
-          SliverToBoxAdapter(child: _Body(m, _keys)),
+          SliverToBoxAdapter(child: _Body(m, _keys, bio, loadingBio, bioErr)),
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
         ]),
       ]),
@@ -295,68 +316,26 @@ typedef _Row = (String, String?, int); // label, value, kind: 0 row, 1 sub-headi
 class _Body extends StatelessWidget {
   final Member m;
   final List<GlobalKey> keys;
-  const _Body(this.m, this.keys);
+  final Map<String, dynamic>? bio;
+  final bool loading;
+  final String? err;
+  const _Body(this.m, this.keys, this.bio, this.loading, this.err);
 
   @override
   Widget build(BuildContext context) {
-    String l(String bn, String en) => isBn ? bn : en;
-    final loc = isBn ? m.locBn : m.locEn;
-    _Row r(String bn, String en, String? v) => (l(bn, en), v, 0);
-    _Row sub(String bn, String en) => (l(bn, en), null, 1);
-    _Row wide(String bn, String en, String? v) => (l(bn, en), v, 2);
-    final secs = <(IconData, String, List<_Row>)>[
-      (Icons.person_outline_rounded, t('general_info'), [
-        r('লিঙ্গ', 'Gender', m.female ? l('পাত্রী', 'Bride') : l('পাত্র', 'Groom')),
-        r('বৈবাহিক অবস্থা', 'Marital status', t(m.maritalKey)),
-        r('বয়স', 'Age', '${num2(m.age)} ${t('years')}'),
-        r('উচ্চতা', 'Height', num2(m.height)),
-        r('ওজন', 'Weight', '${num2(55)} kg'),
-        r('গায়ের রং', 'Complexion', l('ফর্সা', 'Fair')),
-        r('রক্তের গ্রুপ', 'Blood group', 'O+'),
-        r('শারীরিক অবস্থা', 'Physical status', l('সুস্থ', 'Healthy')),
-        r('জাতীয়তা', 'Nationality', l('বাংলাদেশি', 'Bangladeshi')),
-        wide('বর্তমান ঠিকানা', 'Present address', '$loc, ${l('বাংলাদেশ', 'Bangladesh')}'),
-        wide('স্থায়ী ঠিকানা', 'Permanent address', loc),
-        wide('কোথায় বড় হয়েছেন', 'Grew up in', loc),
-      ]),
-      (Icons.school_outlined, t('edu_career'), [
-        sub('শিক্ষা', 'Education'),
-        r('শিক্ষাগত যোগ্যতা', 'Education', isBn ? m.eduBn : m.eduEn),
-        r('এইচএসসি', 'HSC', l('বিজ্ঞান · জিপিএ ৫.০০', 'Science · GPA 5.00')),
-        r('এসএসসি', 'SSC', l('বিজ্ঞান · জিপিএ ৫.০০', 'Science · GPA 5.00')),
-        sub('পেশা', 'Occupation'),
-        r('পেশা', 'Occupation', isBn ? m.occupationBn : m.occupationEn),
-        r('মাসিক আয়', 'Monthly income', '৳${num2(35000)}'),
-        wide('পেশার বিবরণ', 'Profession details', l('বেসরকারি প্রতিষ্ঠানে কর্মরত।', 'Works at a private company.')),
-      ]),
-      (Icons.groups_outlined, t('family'), [
-        r('পিতার নাম', "Father's name", l('মো. আব্দুল করিম', 'Md. Abdul Karim')),
-        r('পিতার পেশা', "Father's profession", l('ব্যবসা', 'Business')),
-        r('মাতার নাম', "Mother's name", l('রহিমা বেগম', 'Rahima Begum')),
-        r('মাতার পেশা', "Mother's profession", l('গৃহিণী', 'Homemaker')),
-        r('ভাই-বোন', 'Siblings', l('১ ভাই, ১ বোন', '1 brother, 1 sister')),
-        r('পারিবারিক আর্থিক অবস্থা', 'Family financial status', l('মধ্যবিত্ত', 'Middle class')),
-      ]),
-      (Icons.menu_book_outlined, l('ধর্ম ও জীবনধারা', 'Religion & lifestyle'), [
-        sub('ধর্ম', 'Religion'),
-        r('ধর্ম', 'Religion', l('ইসলাম', 'Islam')),
-        r('মাযহাব', 'Sect', l('হানাফি', 'Hanafi')),
-        r('নামাজ', 'Prayer', l('দৈনিক ৫ ওয়াক্ত', '5 times daily')),
-        sub('জীবনধারা', 'Lifestyle'),
-        r('খাদ্যাভ্যাস', 'Diet', l('শুধু হালাল', 'Halal only')),
-        r('ধূমপান', 'Smoking', l('কখনো না', 'Never')),
-        wide('শখ', 'Hobbies', l('বই পড়া, রান্না', 'Reading, cooking')),
-      ]),
-      (Icons.volunteer_activism_outlined, l('বিবাহ ও প্রত্যাশা', 'Marriage & expectations'), [
-        sub('বিবাহ', 'Marriage'),
-        r('অভিভাবক সম্মত', 'Guardian agrees', l('হ্যাঁ', 'Yes')),
-        r('বিয়ের পর বাসস্থান', 'Residence after marriage', l('বাংলাদেশ', 'Bangladesh')),
-        sub('প্রত্যাশা', 'Expectations'),
-        r('পছন্দের বয়স', 'Preferred age', '${num2(m.age - 3)} – ${num2(m.age + 3)} ${t('years')}'),
-        r('বৈবাহিক অবস্থা', 'Marital status', t('unmarried')),
-        wide('বিশেষ গুণাবলী', 'Special qualities', l('দ্বীনদার ও সৎ।', 'Pious and honest.')),
-      ]),
-    ];
+    if (bio == null) {
+      return Container(
+        margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
+        padding: const EdgeInsets.all(40),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.primary200, width: 1.4)),
+        child: Center(child: loading ? const CircularProgressIndicator() : Text(err ?? '', style: const TextStyle(color: Hm.stone500))),
+      );
+    }
+    final secs = _realSections(Map<String, dynamic>.from(bio!['biodata'] ?? {}), m);
+    return _frame(secs, keys);
+  }
+
+  static Widget _frame(List<(IconData, String, List<_Row>)> secs, List<GlobalKey> keys) {
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
@@ -427,4 +406,148 @@ class _Section extends StatelessWidget {
       ]),
     );
   }
+}
+
+
+// ── real data → sections ─────────────────────────────────────────────────────
+Map<String, Fld>? _schemaIdx;
+Map<String, Fld> get _fldByKey => _schemaIdx ??= {for (final st in kSteps) for (final f in st.fields) if (f.key.isNotEmpty) f.key: f};
+
+const _extraLabels = <String, (String, String)>{
+  'nationality': ('জাতীয়তা', 'Nationality'),
+  'diet': ('খাদ্যাভ্যাস', 'Diet'),
+  'smoking': ('ধূমপান', 'Smoking'),
+  'watch_entertainment': ('বিনোদন পছন্দ', 'Entertainment'),
+  'fiqh': ('ফিকহ / চিন্তাধারা', 'Fiqh'),
+  'partner_district': ('পছন্দের জেলা', 'Preferred district'),
+  'partner_districts': ('পছন্দের জেলা', 'Preferred districts'),
+  'partner_division': ('পছন্দের বিভাগ', 'Preferred division'),
+  'partner_complexion': ('পছন্দের গায়ের রঙ', 'Preferred complexion'),
+  'highest_qualification': ('সর্বোচ্চ যোগ্যতা', 'Highest qualification'),
+};
+
+String? _fmt(String key, dynamic v) {
+  if (v == null) return null;
+  if (v is bool) return v ? t('yes') : null;
+  if (v is List) {
+    if (v.isEmpty) return null;
+    if (v.first is Map) return null;
+    return v.join(', ');
+  }
+  var s = '$v'.trim();
+  if (s.isEmpty || s == '0' && key != 'brothers' && key != 'sisters') return null;
+  final f = _fldByKey[key];
+  if (f != null && f.opt.isNotEmpty) {
+    final o = kOpts[f.opt]?.where((o) => o.v == s).firstOrNull;
+    if (o != null) return isBn ? o.bn : o.en;
+  }
+  if (key == 'complexion' || key == 'partner_complexion') {
+    final o = kOpts['complexion']!.where((o) => o.v == s).firstOrNull;
+    if (o != null) return isBn ? o.bn : o.en;
+  }
+  if (key == 'height_cm' || key == 'partner_height_cm_min' || key == 'partner_height_cm_max') {
+    final cm = num.tryParse(s);
+    if (cm != null) {
+      final inch = (cm / 2.54).round();
+      return '${inch ~/ 12}\'${inch % 12}" (${num2(cm)} cm)';
+    }
+  }
+  if (key == 'weight_kg') return '${num2(num.tryParse(s) ?? 0)} kg';
+  if (key == 'monthly_income' || key.startsWith('partner_income')) return '৳${num2(num.tryParse(s) ?? 0)}';
+  if (key == 'highest_qualification') {
+    final k = 'lvl_$s';
+    final x = EduData.str(k);
+    return x == k ? s : x;
+  }
+  if (key.endsWith('_date')) return s.length >= 10 ? s.substring(0, 10) : s;
+  if (RegExp(r'^[a-z_]+$').hasMatch(s) && s.contains('_')) {
+    // enum-like value not in a map, e.g. halal_only
+    return s.split('_').map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}').join(' ');
+  }
+  return s;
+}
+
+List<_Row> _rows(Map<String, dynamic> b, List<String> keys, {Set<String> wide = const {}}) {
+  final out = <_Row>[];
+  for (final k in keys) {
+    final v = _fmt(k, b[k]);
+    if (v == null) continue;
+    final f = _fldByKey[k];
+    final lab = f != null ? (isBn ? f.bn : f.en) : (_extraLabels[k] != null ? (isBn ? _extraLabels[k]!.$1 : _extraLabels[k]!.$2) : k);
+    final isWide = wide.contains(k) || v.length > 26;
+    out.add((lab, v, isWide ? 2 : 0));
+  }
+  return out;
+}
+
+_Row _subHead(String bn, String en) => (isBn ? bn : en, null, 1);
+
+List<(IconData, String, List<_Row>)> _realSections(Map<String, dynamic> b, Member m) {
+  String l(String bn, String en) => isBn ? bn : en;
+  final addr = [b['village_area'], b['upazila'], b['district'], b['division'], b['residing_country']].whereType<String>().where((x) => x.isNotEmpty).join(', ');
+  final general = <_Row>[
+    (l('বয়স', 'Age'), '${num2(m.age)} ${t('years')}', 0),
+    ..._rows(b, ['marital_status', 'height_cm', 'weight_kg', 'complexion', 'blood_group', 'health_status', 'nationality']),
+    if (addr.isNotEmpty) (l('ঠিকানা', 'Address'), addr, 2),
+    ..._rows(b, ['grew_up_in']),
+  ];
+  // education records (list of maps or JSON string handled loosely)
+  final recs = <_Row>[];
+  final ed = b['education_details'];
+  if (ed is List) {
+    for (final r in ed) {
+      if (r is! Map) continue;
+      final lv = '${r['level'] ?? ''}';
+      final k = 'lvl_$lv';
+      final label = EduData.str(k) == k ? lv : EduData.str(k);
+      final txt = [r['subject'], r['board_university'], r['passing_year'], r['result_value'], r['result_point']].where((x) => x != null && '$x'.isNotEmpty).join(' · ');
+      if (txt.isNotEmpty || label.isNotEmpty) recs.add((label, txt, 2));
+    }
+  }
+  final courses = <_Row>[];
+  final tc = b['training_courses'];
+  if (tc is List) {
+    for (final c in tc) {
+      if (c is Map && '${c['name'] ?? ''}'.isNotEmpty) courses.add((l('কোর্স', 'Course'), [c['name'], c['institute'], c['duration'], c['year'], c['result']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 2));
+    }
+  }
+  final career = <_Row>[
+    _subHead('শিক্ষা', 'Education'),
+    if (recs.isEmpty) ..._rows(b, ['highest_qualification']) else ...recs,
+    ..._rows(b, ['other_education']),
+    ...courses,
+    _subHead('পেশা', 'Occupation'),
+    ..._rows(b, ['occupation', 'monthly_income', 'profession_details', 'future_career_plan']),
+  ];
+  final family = _rows(b, ['father_name', 'father_profession', 'mother_name', 'mother_profession', 'brothers', 'sisters', 'family_financial_status', 'home_ownership', 'family_assets_details', 'relatives_details', 'family_special_note']);
+  final religion = <_Row>[
+    _subHead('ধর্ম', 'Religion'),
+    ..._rows(b, ['religion', 'sect', 'fiqh', 'prayers_info', 'quran_recitation', 'hijab_info', 'niqab_since', 'beard_info', 'beard_since', 'clothing_style', 'pants_above_ankle', 'purdah_details', 'family_religious_condition']),
+    _subHead('জীবনধারা', 'Lifestyle'),
+    ..._rows(b, ['diet', 'smoking', 'hobbies', 'watch_entertainment']),
+  ];
+  final marriage = <_Row>[
+    _subHead('বিবাহ', 'Marriage'),
+    ..._rows(b, ['marriage_thoughts', 'marriage_timeline', 'guardian_agree', 'residence_after_marriage', 'wife_in_veil', 'wife_study_allowed', 'wife_job_allowed', 'wants_to_work', 'continue_study', 'continue_job', 'children_count', 'divorce_reason', 'spouse_death_reason']),
+    _subHead('প্রত্যাশা', 'Expectations'),
+    if (b['partner_age_min'] != null || b['partner_age_max'] != null) (l('পছন্দের বয়স', 'Preferred age'), '${num2(b['partner_age_min'] ?? '')} – ${num2(b['partner_age_max'] ?? '')} ${t('years')}', 0),
+    ..._rows(b, ['partner_height_cm_min', 'partner_height_cm_max', 'partner_marital_status', 'partner_education', 'partner_economic_status', 'partner_family_type', 'partner_deen_practice', 'partner_district', 'partner_special_qualities', 'partner_deal_breakers', 'partner_expectations']),
+  ];
+  List<_Row> clean(List<_Row> r) {
+    // drop sub-headings with no rows under them
+    final o = <_Row>[];
+    for (var i = 0; i < r.length; i++) {
+      if (r[i].$3 == 1 && (i + 1 >= r.length || r[i + 1].$3 == 1)) continue;
+      o.add(r[i]);
+    }
+    return o;
+  }
+
+  return [
+    (Icons.person_outline_rounded, t('general_info'), general),
+    (Icons.school_outlined, t('edu_career'), clean(career)),
+    (Icons.groups_outlined, t('family'), family),
+    (Icons.menu_book_outlined, l('ধর্ম ও জীবনধারা', 'Religion & lifestyle'), clean(religion)),
+    (Icons.volunteer_activism_outlined, l('বিবাহ ও প্রত্যাশা', 'Marriage & expectations'), clean(marriage)),
+  ];
 }

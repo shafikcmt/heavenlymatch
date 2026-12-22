@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BiodataController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\PhotoController;
+use App\Http\Controllers\Api\V1\MobileController;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ────────────────────────────────────────────────────────────────────
@@ -56,5 +57,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('photo')->group(function () {
         Route::post('/request-access/{registrationId}', [PhotoController::class, 'requestAccess']);
         Route::post('/respond-access/{requestId}',      [PhotoController::class, 'respondAccess']);
+    });
+
+    // Mobile app (v1): reuses the website's controllers, so privacy rules are identical.
+    Route::prefix('v1')->group(function () {
+        Route::get('/browse/{list}',            [MobileController::class, 'browse']);
+        Route::get('/profile/{registrationId}', [MobileController::class, 'profile']);
     });
 });

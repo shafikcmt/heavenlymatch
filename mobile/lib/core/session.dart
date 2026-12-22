@@ -26,4 +26,22 @@ class Session {
       }
     } catch (_) {}
   }
+
+  static Future<String?> loadToken() async {
+    try {
+      return await _s.read(key: 'token');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveToken(String? token) async {
+    try {
+      if (token == null) {
+        await _s.delete(key: 'token');
+      } else {
+        await _s.write(key: 'token', value: token);
+      }
+    } catch (_) {}
+  }
 }
