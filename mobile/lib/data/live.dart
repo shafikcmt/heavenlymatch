@@ -135,3 +135,32 @@ class LiveChat {
     return null;
   }
 }
+
+/// Notifications (website NotificationController behind /api/v1/notifications).
+class LiveNotif {
+  /// Unread count shown on the bell; refreshed on home load and on the notifications screen.
+  static final unread = ValueNotifier<int>(0);
+
+  static Future<List<Map<String, dynamic>>> list() async {
+    final r = await Api.get('/v1/notifications');
+    unread.value = (r['unread_count'] ?? 0) as int;
+    return [for (final x in r['data'] as List) Map<String, dynamic>.from(x)];
+  }
+
+  static Future<void> refreshCount() async {
+    try {
+      final r = await Api.get('/v1/notifications');
+      unread.value = (r['unread_count'] ?? 0) as int;
+    } catch (_) {}
+  }
+
+  static Future<void> read(int id) async {
+    await Api.post('/v1/notifications/$id/read');
+    if (unread.value > 0) unread.value--;
+  }
+
+  static Future<void> readAll() async {
+    await Api.post('/v1/notifications/read-all');
+    unread.value = 0;
+  }
+}

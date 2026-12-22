@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
-import '../../data/mock.dart';
+import '../../data/live.dart';
 import '../../widgets/common.dart';
 
 /// Layout of the website's mobile view: white header (logo, language, bell),
@@ -73,15 +73,19 @@ class AppHeader extends StatelessWidget {
             height: 46,
             child: Stack(alignment: Alignment.center, children: [
               const Icon(Icons.notifications_none_rounded, size: 27, color: Hm.stone500),
-              Positioned(
-                right: 2,
-                top: 2,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
-                  decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.5)),
-                  child: Text(num2(notifs.where((n) => n.unread).length + 4),
-                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.2)),
-                ),
+              ValueListenableBuilder<int>(
+                valueListenable: LiveNotif.unread,
+                builder: (_, n, _) => n == 0
+                    ? const SizedBox.shrink()
+                    : Positioned(
+                        right: 2,
+                        top: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
+                          decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white, width: 1.5)),
+                          child: Text(n > 99 ? '৯৯+' : num2(n), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.2)),
+                        ),
+                      ),
               ),
             ]),
           ),

@@ -35,6 +35,9 @@ void main() {
       final sent = await LiveChat.send(id, 'test ${DateTime.now().millisecondsSinceEpoch}');
       expect(sent['id'], isA<int>());
     }
+    final nl = await LiveNotif.list();
+    expect(nl, isA<List>());
+    expect(LiveNotif.unread.value, isA<int>());
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

@@ -96,6 +96,7 @@ Notes:
 - Mobile app API phase 1: `Api\V1\MobileController` (`GET /api/v1/browse/{all|general|islamic|premium}`, `GET /api/v1/profile/{id}`) reuses the website's SearchController/ProfileViewController props (same privacy rules) behind Sanctum; Flutter app now uses real login (token in secure storage), live home/search lists and live profile view. Not yet live: interests, shortlist, chat, payments, wizard save. APK v1.0.5+6 (talks to https://heavenlymatch.net/api; override with `--dart-define=API_BASE=`).
 - Mobile API phase 2: `/api/v1/interests/{received|sent}`, `POST /interests`, `/interests/{id}/respond`, `DELETE /interests/{id}`, `/interests/remind`, `GET /shortlist`, `POST /shortlist/toggle` (reuse website controllers; responses whitelisted — website props include full Registration models, see §7). App: interests screen (Me → Interests), interest/shortlist buttons on profile, live shortlist tab. APK v1.0.6+7.
 - Mobile API phase 3: `/api/v1/conversations` (list), `/conversations/{id}` (thread, marks read), `POST /conversations/{id}/messages` (402 + offer when a chat coupon is needed), `/conversations/{id}/poll/{afterId}`; app inbox + chat are live (5s polling; gifts/buying chat pass not yet in app). APK v1.0.7+8.
+- Mobile API phase 4: `/api/v1/notifications` (list + unread_count), `POST /notifications/{id}/read`, `/notifications/read-all` (reuse NotificationController). App: live notifications screen with deep links, bell badge from real unread count, favorites screen now the real shortlist. APK v1.0.8+9.
 
 ## 6. Decisions / do-not-redo list
 
