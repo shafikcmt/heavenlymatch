@@ -117,3 +117,4 @@ Notes:
 2. `git fetch origin && git log --oneline origin/master | head -30` — see what shipped since 2026-12-22.
 3. Grep the code for any feature before building it (`rg -n "<keyword>" app resources lang`).
 4. Work on a dev branch; ship only on the "Merge and push same" phrase.
+- 2026-12-22: Mobile app (Flutter, mobile/) UI rebuilt to mirror the website's mobile layout (header, blue tab bar, cards, profile, inbox, plans); heart-only launcher icon; Remember-me login via secure storage.

@@ -1,0 +1,151 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
+import '../core/i18n.dart';
+import '../core/theme.dart';
+import '../data/mock.dart';
+import 'common.dart';
+
+/// Compact profile card — same layout as the website's mobile card:
+/// photo (letter avatar) with serial number, name + share, monospace ID,
+/// facts, then [Send interest] [message + last active] [shortlist] [favorite].
+class ProfileCard extends StatefulWidget {
+  final Member m;
+  final int index;
+  final bool contacted;
+  final bool showMode; // premium list shows General/Islamic next to the ID
+  const ProfileCard(this.m, {super.key, this.index = 0, this.contacted = false, this.showMode = false});
+  @override
+  State<ProfileCard> createState() => _ProfileCardState();
+}
+
+class _ProfileCardState extends State<ProfileCard> {
+  bool star = false, heart = false, sent = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.m;
+    final facts = '${num2(m.age)} ${t('years')} · ${num2(m.height)} · ${t(m.maritalKey)}';
+    return GestureDetector(
+      onTap: () {
+        tap();
+        context.push('/profile/${m.id}');
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.symmetric(horizontal: BorderSide(color: Hm.line.withValues(alpha: .8))),
+        ),
+        child: Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Stack(children: [
+              Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, height: 116, radius: 16, blurred: m.mode == Mode.islamic)),
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(7)),
+                  child: Text(num2(widget.index + 1), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                ),
+              ),
+              if (m.isNew)
+                Positioned(left: 6, top: 6, child: Pill(t('new_badge'), bg: Hm.magenta, fg: Colors.white)),
+            ]),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 5), child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500)),
+                  const Spacer(),
+                  const Icon(Icons.share_outlined, size: 21, color: Hm.primary600),
+                ]),
+                const SizedBox(height: 3),
+                Row(children: [
+                  Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),
+                  if (widget.showMode) ...[const SizedBox(width: 8), ModeTag(m.mode)],
+                ]),
+                const SizedBox(height: 6),
+                Text(facts, style: const TextStyle(fontSize: 14, color: Hm.ink)),
+                const SizedBox(height: 4),
+                _fact(Icons.work_outline_rounded, isBn ? m.occupationBn : m.occupationEn),
+                const SizedBox(height: 3),
+                _fact(Icons.place_outlined, '${isBn ? m.locBn : m.locEn}${isBn ? ', বাংলাদেশ' : ', Bangladesh'}'),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              flex: 5,
+              child: widget.contacted
+                  ? _contacted()
+                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 52, onTap: () => setState(() => sent = true)),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () {
+                tap();
+                context.push('/chat/${m.id}');
+              },
+              child: Container(
+                width: 78,
+                height: 52,
+                decoration: BoxDecoration(border: Border.all(color: const Color(0xFFD6D3D1), width: 2), borderRadius: BorderRadius.circular(14)),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Hm.stone500),
+                  const SizedBox(height: 1),
+                  Text(activeLabel(m.minsAgo), maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: m.minsAgo < 5 ? Hm.emerald600 : Hm.ink)),
+                ]),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _sq(Icons.star_rounded, Icons.star_border_rounded, star, Hm.amber500, () => setState(() => star = !star)),
+            const SizedBox(width: 8),
+            _sq(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400, () => setState(() => heart = !heart)),
+          ]),
+        ]),
+      ),
+    ).animate().fadeIn(duration: 380.ms, delay: (60 * (widget.index % 6)).ms).slideY(begin: .06, end: 0, curve: Curves.easeOutCubic);
+  }
+
+  Widget _contacted() => Container(
+        height: 52,
+        decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(14)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.check_circle_outline_rounded, size: 19, color: Hm.primary700),
+          const SizedBox(width: 6),
+          Flexible(child: Text(t('contacted'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700, fontSize: 14))),
+        ]),
+      );
+
+  Widget _fact(IconData i, String s) => Row(children: [
+        Icon(i, size: 17, color: Hm.slate400),
+        const SizedBox(width: 7),
+        Expanded(child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, color: Hm.stone500))),
+      ]);
+
+  Widget _sq(IconData on, IconData off, bool v, Color c, VoidCallback f) => GestureDetector(
+        onTap: () {
+          tap();
+          f();
+        },
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: v ? c.withValues(alpha: .12) : Colors.white,
+            border: Border.all(color: v ? c.withValues(alpha: .5) : Hm.line, width: 1.4),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w),
+            child: Icon(v ? on : off, key: ValueKey(v), size: 23, color: v ? c : Hm.stone500),
+          ),
+        ),
+      );
+}
