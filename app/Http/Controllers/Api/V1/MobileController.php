@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Dashboard\ContactController;
+use App\Http\Controllers\Dashboard\ContactHistoryController;
+use App\Http\Controllers\Dashboard\ContactRequestController;
 use App\Http\Controllers\Dashboard\InboxController;
 use App\Http\Controllers\Dashboard\InterestController;
 use App\Http\Controllers\Dashboard\NotificationController;
@@ -301,6 +304,8 @@ class MobileController extends Controller
             'title'      => $r['title'],
             'body'       => $r['body'],
             'from'       => is_array($r['data'] ?? null) ? ($r['data']['from'] ?? null) : null,
+            // Only same-site relative paths, so the app can deep-link without trusting free-form data.
+            'action_url' => (is_array($r['data'] ?? null) && is_string($r['data']['action_url'] ?? null) && str_starts_with($r['data']['action_url'], '/') && ! str_starts_with($r['data']['action_url'], '//')) ? $r['data']['action_url'] : null,
             'read'       => ! empty($r['read_at']),
             'created_at' => $r['created_at'] ?? null,
         ])->values()->all();
@@ -328,5 +333,58 @@ class MobileController extends Controller
         app(NotificationController::class)->markAllRead();
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * POST /api/v1/profile/{registrationId}/contact
+     * Same rules/quota as the website: 200 {groups, quota} | {request: pending|sent|rejected, notice}
+     * | 402 {upgrade|limit_reached, …}. A successful reveal is charged once.
+     */
+    public function revealContact(Request $request, string $registrationId)
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(ContactController::class)->reveal($registrationId);
+    }
+
+    /** GET /api/v1/contacts/{mine|viewers} — contact-view history. */
+    public function contactHistory(Request $request, string $box): JsonResponse
+    {
+        abort_unless(in_array($box, ['mine', 'viewers'], true), 404);
+        $c = app(ContactHistoryController::class);
+        $p = $this->props($request, fn () => $box === 'mine' ? $c->mine() : $c->viewers());
+        $i = $p['items'] ?? [];
+
+        $rows = collect($i['data'] ?? [])->map(fn (array $r) => [
+            'registration_id' => $r['registration_id'],
+            'name'            => $r['name'],
+            'gender'          => $r['gender'] ?? null,
+            'age'             => ! empty($r['birth_date']) ? (int) \Carbon\Carbon::parse($r['birth_date'])->diffInYears(now()) : null,
+            'district'        => $r['district'] ?? null,
+            'occupation'      => $r['occupation'] ?? null,
+            'height_cm'       => $r['height_cm'] ?? null,
+            'photo_url'       => $r['photo_url'] ?? null,
+            'viewed_at'       => $r['viewed_at'] ?? null,
+        ])->values()->all();
+
+        return response()->json([
+            'data' => $rows,
+            'meta' => ['current_page' => $i['current_page'] ?? 1, 'last_page' => $i['last_page'] ?? 1, 'total' => $i['total'] ?? 0],
+        ]);
+    }
+
+    /** GET /api/v1/contact-requests — requests others made to see MY contact details. */
+    public function contactRequests(Request $request): JsonResponse
+    {
+        $c = app(ContactRequestController::class);
+        $p = $this->props($request, fn () => $c->index());
+
+        return response()->json(['data' => $p['requests'] ?? []]);
+    }
+
+    /** POST /api/v1/contact-requests/{id}/respond {action: approve|reject} */
+    public function respondContactRequest(Request $request, int $id): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(ContactRequestController::class)->respond($request, $id));
     }
 }
