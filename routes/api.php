@@ -80,9 +80,22 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/notifications/{id}/read',            [MobileController::class, 'readNotification'])->whereNumber('id');
 
         Route::post('/profile/{registrationId}/contact',   [MobileController::class, 'revealContact']);
+        Route::get('/membership',                          [MobileController::class, 'membership']);
         Route::get('/contacts/{box}',                      [MobileController::class, 'contactHistory'])->whereIn('box', ['mine', 'viewers']);
         Route::get('/contact-requests',                    [MobileController::class, 'contactRequests']);
         Route::post('/contact-requests/{id}/respond',      [MobileController::class, 'respondContactRequest'])->whereNumber('id');
+
+        Route::get('/biodata/wizard/{step}',               [MobileController::class, 'wizard'])->whereNumber('step');
+        Route::post('/biodata/wizard/{step}',              [MobileController::class, 'saveWizard'])->whereNumber('step');
+        Route::post('/biodata/gender',                     [MobileController::class, 'wizardGender']);
+        Route::post('/biodata/mode',                       [MobileController::class, 'wizardMode']);
+
+        Route::get('/photos',                              [MobileController::class, 'photos']);
+        Route::post('/photos',                             [MobileController::class, 'uploadPhoto']);
+        Route::put('/photos/visibility',                   [MobileController::class, 'photoVisibility']);
+        Route::delete('/photos/{index}',                   [MobileController::class, 'deletePhoto'])->whereNumber('index');
+        Route::put('/photos/{index}/primary',              [MobileController::class, 'primaryPhoto'])->whereNumber('index');
+        Route::post('/photos/requests/{id}/respond',       [MobileController::class, 'respondPhotoRequest'])->whereNumber('id');
 
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);

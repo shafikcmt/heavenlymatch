@@ -1,13 +1,13 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/api.dart';
 import '../../data/live.dart';
 import 'contact_sheet.dart';
+import 'profile_sections.dart';
 import '../../data/mock.dart';
-import '../../data/wizard_schema.dart';
 import '../wizard/education_section.dart';
 import '../../widgets/common.dart';
 
@@ -330,7 +330,6 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-typedef _Row = (String, String?, int); // label, value, kind: 0 row, 1 sub-heading, 2 wide
 
 class _Body extends StatelessWidget {
   final Member m;
@@ -350,223 +349,43 @@ class _Body extends StatelessWidget {
         child: Center(child: loading ? const CircularProgressIndicator() : Text(err ?? '', style: const TextStyle(color: Hm.stone500))),
       );
     }
-    final secs = _realSections(Map<String, dynamic>.from(bio!['biodata'] ?? {}), m);
-    return _frame(secs, keys);
+    if (!Lang.ready || !EduData.ready) {
+      Lang.load().then((_) => EduData.load());
+      return const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()));
+    }
+    final b = Map<String, dynamic>.from(bio!['biodata'] ?? {});
+    final p = Map<String, dynamic>.from(bio!['profile'] ?? {});
+    final bd = DateTime.tryParse('${b['birth_date'] ?? ''}');
+    final age = bd == null ? null : (DateTime.now().difference(bd).inDays ~/ 365.25);
+    final secs = buildSections(p, b, age);
+    final header = ProfileTypeHeader(
+      islamic: p['platform_mode'] == 'islamic',
+      onShare: () {
+        Clipboard.setData(ClipboardData(text: 'https://heavenlymatch.net/profile/${m.id}'));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Lang.t('dashboard', 'share_copied'))));
+      },
+    );
+    return _frame(secs, keys, header, b['about_me'] as String?);
   }
 
-  static Widget _frame(List<(IconData, String, List<_Row>)> secs, List<GlobalKey> keys) {
+  static Widget _frame(List<DSection> secs, List<GlobalKey> keys, Widget header, String? about) {
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.primary200, width: 1.4)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (var i = 0; i < secs.length; i++) _Section(key: keys[i], icon: secs[i].$1, title: secs[i].$2, rows: secs[i].$3),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFB4CBF2))),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (about != null && about.trim().isNotEmpty) ...[
+              Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(Lang.t('dashboard', 'profile_section_about'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)))),
+              Text(about, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF334155))),
+            ],
+            for (var i = 0; i < secs.length; i++) DetailSection(key: keys[i], icon: secs[i].$1, title: secs[i].$2, items: secs[i].$3),
+          ]),
+        ),
       ]),
     );
   }
-}
-
-class _Section extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final List<_Row> rows;
-  const _Section({super.key, required this.icon, required this.title, required this.rows});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(width: 48, height: 48, decoration: const BoxDecoration(color: Hm.primary50, shape: BoxShape.circle), child: Icon(icon, color: Hm.primary700, size: 23)),
-          const SizedBox(width: 12),
-          Flexible(
-            child: IntrinsicWidth(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Hm.primary700)),
-                const SizedBox(height: 3),
-                Container(height: 2.5, color: Hm.primary200),
-              ]),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 10),
-        for (final r in rows) _line(r),
-      ]).animate().fadeIn(duration: 380.ms),
-    );
-  }
-
-  Widget _line(_Row r) {
-    if (r.$3 == 1) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Row(children: [
-          Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(20)), child: Text(r.$1, style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14))),
-          const SizedBox(width: 10),
-          const Expanded(child: Divider(color: Hm.primary100)),
-        ]),
-      );
-    }
-    if (r.$3 == 2) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${r.$1} :', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w600, fontSize: 14.5)),
-          const SizedBox(height: 3),
-          Text(r.$2 ?? '', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w600, color: Hm.ink)),
-        ]),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 132, child: Text(r.$1, style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w600, fontSize: 14.5))),
-        const Text(':  ', style: TextStyle(color: Hm.ink, fontWeight: FontWeight.w700)),
-        Expanded(child: Text(r.$2 ?? '', style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w700, color: Hm.ink))),
-      ]),
-    );
-  }
-}
-
-
-// ── real data → sections ─────────────────────────────────────────────────────
-Map<String, Fld>? _schemaIdx;
-Map<String, Fld> get _fldByKey => _schemaIdx ??= {for (final st in kSteps) for (final f in st.fields) if (f.key.isNotEmpty) f.key: f};
-
-const _extraLabels = <String, (String, String)>{
-  'nationality': ('জাতীয়তা', 'Nationality'),
-  'diet': ('খাদ্যাভ্যাস', 'Diet'),
-  'smoking': ('ধূমপান', 'Smoking'),
-  'watch_entertainment': ('বিনোদন পছন্দ', 'Entertainment'),
-  'fiqh': ('ফিকহ / চিন্তাধারা', 'Fiqh'),
-  'partner_district': ('পছন্দের জেলা', 'Preferred district'),
-  'partner_districts': ('পছন্দের জেলা', 'Preferred districts'),
-  'partner_division': ('পছন্দের বিভাগ', 'Preferred division'),
-  'partner_complexion': ('পছন্দের গায়ের রঙ', 'Preferred complexion'),
-  'highest_qualification': ('সর্বোচ্চ যোগ্যতা', 'Highest qualification'),
-};
-
-String? _fmt(String key, dynamic v) {
-  if (v == null) return null;
-  if (v is bool) return v ? t('yes') : null;
-  if (v is List) {
-    if (v.isEmpty) return null;
-    if (v.first is Map) return null;
-    return v.join(', ');
-  }
-  var s = '$v'.trim();
-  if (s.isEmpty || s == '0' && key != 'brothers' && key != 'sisters') return null;
-  final f = _fldByKey[key];
-  if (f != null && f.opt.isNotEmpty) {
-    final o = kOpts[f.opt]?.where((o) => o.v == s).firstOrNull;
-    if (o != null) return isBn ? o.bn : o.en;
-  }
-  if (key == 'complexion' || key == 'partner_complexion') {
-    final o = kOpts['complexion']!.where((o) => o.v == s).firstOrNull;
-    if (o != null) return isBn ? o.bn : o.en;
-  }
-  if (key == 'height_cm' || key == 'partner_height_cm_min' || key == 'partner_height_cm_max') {
-    final cm = num.tryParse(s);
-    if (cm != null) {
-      final inch = (cm / 2.54).round();
-      return '${inch ~/ 12}\'${inch % 12}" (${num2(cm)} cm)';
-    }
-  }
-  if (key == 'weight_kg') return '${num2(num.tryParse(s) ?? 0)} kg';
-  if (key == 'monthly_income' || key.startsWith('partner_income')) return '৳${num2(num.tryParse(s) ?? 0)}';
-  if (key == 'highest_qualification') {
-    final k = 'lvl_$s';
-    final x = EduData.str(k);
-    return x == k ? s : x;
-  }
-  if (key.endsWith('_date')) return s.length >= 10 ? s.substring(0, 10) : s;
-  if (RegExp(r'^[a-z_]+$').hasMatch(s) && s.contains('_')) {
-    // enum-like value not in a map, e.g. halal_only
-    return s.split('_').map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}').join(' ');
-  }
-  return s;
-}
-
-List<_Row> _rows(Map<String, dynamic> b, List<String> keys, {Set<String> wide = const {}}) {
-  final out = <_Row>[];
-  for (final k in keys) {
-    final v = _fmt(k, b[k]);
-    if (v == null) continue;
-    final f = _fldByKey[k];
-    final lab = f != null ? (isBn ? f.bn : f.en) : (_extraLabels[k] != null ? (isBn ? _extraLabels[k]!.$1 : _extraLabels[k]!.$2) : k);
-    final isWide = wide.contains(k) || v.length > 26;
-    out.add((lab, v, isWide ? 2 : 0));
-  }
-  return out;
-}
-
-_Row _subHead(String bn, String en) => (isBn ? bn : en, null, 1);
-
-List<(IconData, String, List<_Row>)> _realSections(Map<String, dynamic> b, Member m) {
-  String l(String bn, String en) => isBn ? bn : en;
-  final addr = [b['village_area'], b['upazila'], b['district'], b['division'], b['residing_country']].whereType<String>().where((x) => x.isNotEmpty).join(', ');
-  final general = <_Row>[
-    (l('বয়স', 'Age'), '${num2(m.age)} ${t('years')}', 0),
-    ..._rows(b, ['marital_status', 'height_cm', 'weight_kg', 'complexion', 'blood_group', 'health_status', 'nationality']),
-    if (addr.isNotEmpty) (l('ঠিকানা', 'Address'), addr, 2),
-    ..._rows(b, ['grew_up_in']),
-  ];
-  // education records (list of maps or JSON string handled loosely)
-  final recs = <_Row>[];
-  final ed = b['education_details'];
-  if (ed is List) {
-    for (final r in ed) {
-      if (r is! Map) continue;
-      final lv = '${r['level'] ?? ''}';
-      final k = 'lvl_$lv';
-      final label = EduData.str(k) == k ? lv : EduData.str(k);
-      final txt = [r['subject'], r['board_university'], r['passing_year'], r['result_value'], r['result_point']].where((x) => x != null && '$x'.isNotEmpty).join(' · ');
-      if (txt.isNotEmpty || label.isNotEmpty) recs.add((label, txt, 2));
-    }
-  }
-  final courses = <_Row>[];
-  final tc = b['training_courses'];
-  if (tc is List) {
-    for (final c in tc) {
-      if (c is Map && '${c['name'] ?? ''}'.isNotEmpty) courses.add((l('কোর্স', 'Course'), [c['name'], c['institute'], c['duration'], c['year'], c['result']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), 2));
-    }
-  }
-  final career = <_Row>[
-    _subHead('শিক্ষা', 'Education'),
-    if (recs.isEmpty) ..._rows(b, ['highest_qualification']) else ...recs,
-    ..._rows(b, ['other_education']),
-    ...courses,
-    _subHead('পেশা', 'Occupation'),
-    ..._rows(b, ['occupation', 'monthly_income', 'profession_details', 'future_career_plan']),
-  ];
-  final family = _rows(b, ['father_name', 'father_profession', 'mother_name', 'mother_profession', 'brothers', 'sisters', 'family_financial_status', 'home_ownership', 'family_assets_details', 'relatives_details', 'family_special_note']);
-  final religion = <_Row>[
-    _subHead('ধর্ম', 'Religion'),
-    ..._rows(b, ['religion', 'sect', 'fiqh', 'prayers_info', 'quran_recitation', 'hijab_info', 'niqab_since', 'beard_info', 'beard_since', 'clothing_style', 'pants_above_ankle', 'purdah_details', 'family_religious_condition']),
-    _subHead('জীবনধারা', 'Lifestyle'),
-    ..._rows(b, ['diet', 'smoking', 'hobbies', 'watch_entertainment']),
-  ];
-  final marriage = <_Row>[
-    _subHead('বিবাহ', 'Marriage'),
-    ..._rows(b, ['marriage_thoughts', 'marriage_timeline', 'guardian_agree', 'residence_after_marriage', 'wife_in_veil', 'wife_study_allowed', 'wife_job_allowed', 'wants_to_work', 'continue_study', 'continue_job', 'children_count', 'divorce_reason', 'spouse_death_reason']),
-    _subHead('প্রত্যাশা', 'Expectations'),
-    if (b['partner_age_min'] != null || b['partner_age_max'] != null) (l('পছন্দের বয়স', 'Preferred age'), '${num2(b['partner_age_min'] ?? '')} – ${num2(b['partner_age_max'] ?? '')} ${t('years')}', 0),
-    ..._rows(b, ['partner_height_cm_min', 'partner_height_cm_max', 'partner_marital_status', 'partner_education', 'partner_economic_status', 'partner_family_type', 'partner_deen_practice', 'partner_district', 'partner_special_qualities', 'partner_deal_breakers', 'partner_expectations']),
-  ];
-  List<_Row> clean(List<_Row> r) {
-    // drop sub-headings with no rows under them
-    final o = <_Row>[];
-    for (var i = 0; i < r.length; i++) {
-      if (r[i].$3 == 1 && (i + 1 >= r.length || r[i + 1].$3 == 1)) continue;
-      o.add(r[i]);
-    }
-    return o;
-  }
-
-  return [
-    (Icons.person_outline_rounded, t('general_info'), general),
-    (Icons.school_outlined, t('edu_career'), clean(career)),
-    (Icons.groups_outlined, t('family'), family),
-    (Icons.menu_book_outlined, l('ধর্ম ও জীবনধারা', 'Religion & lifestyle'), clean(religion)),
-    (Icons.volunteer_activism_outlined, l('বিবাহ ও প্রত্যাশা', 'Marriage & expectations'), clean(marriage)),
-  ];
 }

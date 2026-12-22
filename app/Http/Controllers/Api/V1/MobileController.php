@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Biodata\BiodataWizardController;
+use App\Http\Controllers\Biodata\PhotoUploadController;
+use App\Http\Requests\UploadPhotoRequest;
 use App\Http\Controllers\Dashboard\ContactController;
 use App\Http\Controllers\Dashboard\ContactHistoryController;
 use App\Http\Controllers\Dashboard\ContactRequestController;
@@ -97,6 +100,13 @@ class MobileController extends Controller
             return $res instanceof JsonResponse ? $res : response()->json(['ok' => true]);
         }
         $store = app('session.store');
+        $bag = $store->get('errors');
+        if ($bag instanceof \Illuminate\Support\ViewErrorBag && $bag->any()) {
+            $store->forget('errors');
+            $first = (string) $bag->getBag('default')->first();
+
+            return response()->json(['ok' => false, 'level' => 'error', 'message' => $first], 422);
+        }
         foreach (['error', 'warning', 'success', 'info'] as $level) {
             if ($store->has($level)) {
                 $msg = (string) $store->get($level);
@@ -386,5 +396,163 @@ class MobileController extends Controller
     public function respondContactRequest(Request $request, int $id): JsonResponse
     {
         return $this->flashed($request, fn () => app(ContactRequestController::class)->respond($request, $id));
+    }
+
+    /**
+     * GET /api/v1/biodata/wizard/{step} — the member's OWN biodata + the step's admin field
+     * overlay (visible/required/labels) and custom fields, exactly what the website wizard gets.
+     */
+    public function wizard(Request $request, int $step): JsonResponse
+    {
+        abort_unless($step >= 1 && $step <= 10, 404);
+        $c = app(BiodataWizardController::class);
+        $p = $this->props($request, fn () => $c->show($step));
+
+        $bio = $p['biodata'] ?? [];
+        // Moderation-only columns are not for the member's phone.
+        unset($bio['admin_note'], $bio['approved_by'], $bio['approved_at'], $bio['rejected_by'], $bio['featured_at']);
+
+        return response()->json([
+            'step'          => $p['step'] ?? $step,
+            'step_order'    => $p['stepOrder'] ?? [],
+            'hidden_steps'  => $p['hiddenSteps'] ?? [],
+            'biodata'       => $bio,
+            'user'          => $p['user'] ?? null,
+            'custom_fields' => $p['customFields'] ?? [],
+            'field_control' => $p['fieldControl'] ?? [],
+            'photo_urls'    => $p['photoUrls'] ?? [],
+            'max_photos'    => $p['maxPhotos'] ?? null,
+        ]);
+    }
+
+    /**
+     * POST /api/v1/biodata/wizard/{step}  (same fields as the website form; save_draft=1 for a lenient save)
+     * 200 {ok, next_step|null, submitted, completeness, status} | 422 {message, errors}.
+     */
+    public function saveWizard(Request $request, int $step): JsonResponse
+    {
+        abort_unless($step >= 1 && $step <= 10, 404);
+        Auth::shouldUse('sanctum');
+
+        $res = app(BiodataWizardController::class)->save($request, $step);
+        $store = app('session.store');
+
+        if ($store->has('error')) {
+            $msg = (string) $store->get('error');
+            $store->forget('error');
+            // "complete_required_first": the redirect target is the first incomplete step.
+            preg_match('~/biodata/wizard/(\d+)~', (string) ($res instanceof RedirectResponse ? $res->getTargetUrl() : ''), $mm);
+
+            return response()->json(['ok' => false, 'message' => $msg, 'go_to_step' => isset($mm[1]) ? (int) $mm[1] : null], 422);
+        }
+
+        $target = $res instanceof RedirectResponse ? $res->getTargetUrl() : '';
+        $next = preg_match('~/biodata/wizard/(\d+)~', $target, $m) ? (int) $m[1] : null;
+        $bio = $request->user()->biodata()->first();
+
+        return response()->json([
+            'ok'           => true,
+            'next_step'    => $request->boolean('save_draft') ? null : $next,
+            'submitted'    => ! $request->boolean('save_draft') && $next === null,
+            'completeness' => (int) ($bio?->completeness_score ?? 0),
+            'status'       => $bio?->status,
+            'message'      => (string) ($store->get('success') ?? ''),
+        ]);
+    }
+
+    /** POST /api/v1/biodata/gender {gender} */
+    public function wizardGender(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(BiodataWizardController::class)->changeGender($request));
+    }
+
+    /** POST /api/v1/biodata/mode {mode: general|islamic} */
+    public function wizardMode(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(BiodataWizardController::class)->changeMode($request));
+    }
+
+    /** GET /api/v1/photos — my photos (signed URLs; raw storage paths never leave the server). */
+    public function photos(Request $request): JsonResponse
+    {
+        $c = app(PhotoUploadController::class);
+        $p = $this->props($request, fn () => $c->index());
+        $photos = $p['photos'] ?? [];
+        $urls = $p['photoUrls'] ?? [];
+
+        return response()->json([
+            'photos' => collect($photos)->map(fn ($ph, $i) => [
+                'index'      => $i,
+                'url'        => $urls[$i] ?? null,
+                'is_primary' => (bool) ($ph['is_primary'] ?? false),
+            ])->values()->all(),
+            'visibility'  => $p['photoVisibility'] ?? null,
+            'max'         => $p['maxPhotos'] ?? 6,
+            'has_biodata' => (bool) ($p['hasBiodata'] ?? false),
+            'requests'    => $p['incomingRequests'] ?? [],
+        ]);
+    }
+
+    /** POST /api/v1/photos (multipart: photo | photos[]) */
+    public function uploadPhoto(UploadPhotoRequest $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->store($request));
+    }
+
+    /** DELETE /api/v1/photos/{index} */
+    public function deletePhoto(Request $request, int $index): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->destroy($index));
+    }
+
+    /** PUT /api/v1/photos/{index}/primary */
+    public function primaryPhoto(Request $request, int $index): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->setPrimary($index));
+    }
+
+    /** PUT /api/v1/photos/visibility {photo_visibility: public|members_only|blurred} */
+    public function photoVisibility(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->updateVisibility($request));
+    }
+
+    /** POST /api/v1/photos/requests/{id}/respond {action: granted|denied} */
+    public function respondPhotoRequest(Request $request, int $id): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(PhotoUploadController::class)->respondRequest($request, $id));
+    }
+
+    /** GET /v1/membership — read-only plan/quota/payment status (purchases happen on the website). */
+    public function membership(Request $request): JsonResponse
+    {
+        /** @var Registration $user */
+        $user = $request->user();
+        $plans = \App\Models\MembershipPlan::where('is_active', true)->orderBy('sort_order')->get([
+            'id', 'name', 'duration_months', 'price', 'currency', 'features', 'badge', 'color_hex', 'is_popular',
+            'contact_view_limit', 'message_limit', 'priority_placement', 'family_support', 'profile_boost_hours',
+        ]);
+        $latest = \App\Models\PaymentTransaction::where('registration_id', $user->registration_id)->latest()
+            ->first(['transaction_no', 'plan_name', 'amount', 'status', 'created_at', 'external_transaction_id']);
+
+        return response()->json([
+            'current' => [
+                'plan'    => $user->membership_plan_name,
+                'plan_id' => $user->membership_plan_id,
+                'status'  => $user->membership_status,
+                'expires' => $user->membership_expires_at?->toDateString(),
+                'active'  => (bool) $user->hasActiveMembership(),
+            ],
+            'contact_credits' => \App\Models\ContactCredit::remaining($user->registration_id),
+            'latest_payment'  => $latest ? [
+                'transaction_no' => $latest->transaction_no,
+                'plan_name'      => $latest->plan_name,
+                'amount'         => (float) $latest->amount,
+                'status'         => $latest->status,
+                'is_submitted'   => (bool) $latest->external_transaction_id,
+                'created_at'     => $latest->created_at->toDateTimeString(),
+            ] : null,
+            'plans' => $plans,
+        ]);
     }
 }
