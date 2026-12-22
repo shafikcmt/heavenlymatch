@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
@@ -357,16 +358,33 @@ class _Body extends StatelessWidget {
     final bd = DateTime.tryParse('${b['birth_date'] ?? ''}');
     final age = bd == null ? null : (DateTime.now().difference(bd).inDays ~/ 365.25);
     final secs = buildSections(p, b, age);
-    return _frame(secs, keys);
+    final header = ProfileTypeHeader(
+      islamic: p['platform_mode'] == 'islamic',
+      onShare: () {
+        Clipboard.setData(ClipboardData(text: 'https://heavenlymatch.net/profile/${m.id}'));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Lang.t('dashboard', 'share_copied'))));
+      },
+    );
+    return _frame(secs, keys, header, b['about_me'] as String?);
   }
 
-  static Widget _frame(List<DSection> secs, List<GlobalKey> keys) {
+  static Widget _frame(List<DSection> secs, List<GlobalKey> keys, Widget header, String? about) {
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.primary200, width: 1.4)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (var i = 0; i < secs.length; i++) DetailSection(key: keys[i], icon: secs[i].$1, title: secs[i].$2, items: secs[i].$3),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFB4CBF2))),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        header,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (about != null && about.trim().isNotEmpty) ...[
+              Padding(padding: const EdgeInsets.only(top: 10, bottom: 4), child: Text(Lang.t('dashboard', 'profile_section_about'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)))),
+              Text(about, style: const TextStyle(fontSize: 15, height: 1.55, color: Color(0xFF334155))),
+            ],
+            for (var i = 0; i < secs.length; i++) DetailSection(key: keys[i], icon: secs[i].$1, title: secs[i].$2, items: secs[i].$3),
+          ]),
+        ),
       ]),
     );
   }

@@ -39,7 +39,7 @@ void main() {
       'brothers': 1, 'sisters': 0, 'brothers_details': [{'position': 'elder', 'marital_status': 'married', 'profession': 'Business'}],
     };
     final secs = buildSections({'gender': 'male', 'platform_mode': 'islamic', 'profile_created_for': 'self'}, b, 32);
-    await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(backgroundColor: Colors.white, body: ListView(padding: const EdgeInsets.all(14), children: [for (final s in secs.take(3)) DetailSection(icon: s.$1, title: s.$2, items: s.$3)]))));
+    await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(backgroundColor: Colors.white, body: ListView(padding: const EdgeInsets.all(14), children: [ProfileTypeHeader(islamic: true, onShare: () {}), ProfileTypeHeader(islamic: false, onShare: () {}), for (final s in secs.take(1)) DetailSection(icon: s.$1, title: s.$2, items: s.$3)]))));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));

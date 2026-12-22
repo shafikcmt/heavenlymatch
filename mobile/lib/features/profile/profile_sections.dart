@@ -490,3 +490,121 @@ String _group(dynamic v) {
   }
   return sb.toString();
 }
+
+// ── ornamental header (website ProfileTypeBanner + biodata title row) ──
+class _VinePainter extends CustomPainter {
+  @override
+  void paint(Canvas c, Size size) {
+    final k = size.width / 320;
+    c.scale(k);
+    final stroke = Paint()..style = PaintingStyle.stroke..color = const Color(0xFF5F7F8C)..strokeCap = StrokeCap.round..strokeWidth = 1.3;
+    Path p(String d) {
+      // tiny SVG path parser for M/C only
+      final path = Path();
+      final t = d.split(RegExp(r'(?=[MC])'));
+      for (final seg in t) {
+        if (seg.trim().isEmpty) continue;
+        final n = RegExp(r'-?\d+(\.\d+)?').allMatches(seg).map((m) => double.parse(m[0]!)).toList();
+        if (seg[0] == 'M') {
+          path.moveTo(n[0], n[1]);
+        } else {
+          for (var i = 0; i + 5 < n.length + 0; i += 6) {
+            path.cubicTo(n[i], n[i + 1], n[i + 2], n[i + 3], n[i + 4], n[i + 5]);
+          }
+        }
+      }
+      return path;
+    }
+
+    void leaf(Canvas c, double x, double y, double r, double s, Color col) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(r * 3.14159265 / 180);
+      c.scale(s);
+      final lp = Path()..moveTo(0, 0)..cubicTo(4, -5, 11, -5, 15, 0)..cubicTo(11, 5, 4, 5, 0, 0)..close();
+      c.drawPath(lp, Paint()..color = col);
+      c.restore();
+    }
+
+    void vine(Canvas c) {
+      c.drawPath(p('M6 98 C14 66 40 52 74 52 C104 52 122 38 142 18 C148 12 154 10 160 6'), stroke..strokeWidth = 1.6);
+      stroke.strokeWidth = 1.3;
+      for (final d in ['M26 74 C22 56 44 46 56 58 C64 68 50 78 44 70 C40 64 48 60 51 64', 'M74 52 C70 34 90 22 104 32 C112 40 102 50 95 44 C91 40 97 35 100 38', 'M112 44 C112 28 128 20 138 28 C145 35 137 42 131 38']) {
+        c.drawPath(p(d), stroke);
+      }
+      stroke.strokeWidth = 1;
+      for (final d in ['M12 92 C28 94 38 86 40 80', 'M44 70 C58 74 68 66 74 52', 'M138 28 C146 22 150 16 152 8']) {
+        c.drawPath(p(d), stroke);
+      }
+      final dot = Paint()..color = const Color(0xFFB4472F);
+      for (final o in const [Offset(51, 64), Offset(100, 38), Offset(131, 38)]) {
+        c.drawCircle(o, 1.6, dot);
+      }
+      const g = Color(0xFF9A7A2A), gr = Color(0xFF6F8A4A);
+      for (final l in const [(16.0, 76.0, -55.0, 1.1), (30.0, 60.0, -120.0, .9), (60.0, 44.0, -80.0, 1.1), (88.0, 36.0, -140.0, .9), (104.0, 52.0, 30.0, 1.0), (120.0, 32.0, -70.0, 1.0), (146.0, 20.0, -60.0, .9)]) {
+        leaf(c, l.$1, l.$2, l.$3, l.$4, g);
+      }
+      leaf(c, 36, 90, 20, .9, gr);
+      leaf(c, 84, 56, 25, .9, gr);
+    }
+
+    vine(c);
+    c.translate(320, 0);
+    c.scale(-1, 1);
+    vine(c);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+class ProfileTypeHeader extends StatelessWidget {
+  final bool islamic;
+  final VoidCallback onShare;
+  const ProfileTypeHeader({super.key, required this.islamic, required this.onShare});
+
+  @override
+  Widget build(BuildContext context) {
+    final title = Lang.t('biodata', islamic ? 'profile_type_islamic' : 'profile_type_general');
+    return Container(
+      color: const Color(0xFFF5F8FF),
+      child: Column(children: [
+        if (islamic)
+          Stack(alignment: Alignment.bottomCenter, children: [
+            AspectRatio(aspectRatio: 320 / 94, child: CustomPaint(painter: _VinePainter())),
+            Padding(padding: const EdgeInsets.only(bottom: 0), child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF0B5D4B), letterSpacing: .3))),
+          ])
+        else
+          Container(
+            height: 56,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE6F6FB), Color(0xFFD8EFE8), Color(0xFFFFF3C4)])),
+            child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(20)), child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F3D5E)))),
+          ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: _rule))),
+          child: Stack(alignment: Alignment.center, children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: _blue, width: 2)),
+              child: Text(Lang.t('dashboard', 'biodata_title'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: _blue, letterSpacing: .3)),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: onShare,
+                child: Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(color: _tint, borderRadius: BorderRadius.circular(20)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.share_outlined, size: 15, color: _blue), const SizedBox(width: 6), Text(Lang.t('dashboard', 'share_label'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _blue))]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
