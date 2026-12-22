@@ -37,6 +37,8 @@ class BiodataController extends Controller
         $allowed = $request->except([
             'registration_id', 'status', 'admin_note', 'approved_at',
             'approved_by', 'rejected_at', 'rejected_by', 'profile_score',
+            // photos go through the upload endpoints (validated + stored); verification is admin-only
+            'photos', 'photo_verified',
         ]);
 
         $biodata->fill($allowed);
