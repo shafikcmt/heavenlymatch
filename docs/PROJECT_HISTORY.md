@@ -94,6 +94,7 @@ Notes:
 - #175 premium list: mode tag ("জেনারেল"/"ইসলামিক") sits next to the member ID, not over the photo.
 - Flutter app (`mobile/`, UI only, data from Laravel API): website-style mobile layout; biodata wizard follows the website incl. education-system-aware levels/groups/boards/results (`assets/data/education.json` generated from `eduOptions.ts`/`education.ts`); profile view is one continuous scroll with scroll-spy section tabs. APK v1.0.3+4. Wizard steps 1–10 now match the website (gender/mode-conditional fields, siblings, courses, marital sub-sections, partner location, contact preference, declarations); v1.0.4+5.
 - Mobile app API phase 1: `Api\V1\MobileController` (`GET /api/v1/browse/{all|general|islamic|premium}`, `GET /api/v1/profile/{id}`) reuses the website's SearchController/ProfileViewController props (same privacy rules) behind Sanctum; Flutter app now uses real login (token in secure storage), live home/search lists and live profile view. Not yet live: interests, shortlist, chat, payments, wizard save. APK v1.0.5+6 (talks to https://heavenlymatch.net/api; override with `--dart-define=API_BASE=`).
+- Mobile API phase 2: `/api/v1/interests/{received|sent}`, `POST /interests`, `/interests/{id}/respond`, `DELETE /interests/{id}`, `/interests/remind`, `GET /shortlist`, `POST /shortlist/toggle` (reuse website controllers; responses whitelisted — website props include full Registration models, see §7). App: interests screen (Me → Interests), interest/shortlist buttons on profile, live shortlist tab. APK v1.0.6+7.
 
 ## 6. Decisions / do-not-redo list
 
@@ -106,6 +107,7 @@ Notes:
 - Don't add model/AI names to repo files.
 
 ## 7. Open items / unverified
+- **Security (web):** `InterestController@received/sent` Inertia props serialize the full `Registration` (+biodata) of the other member (email, mobile, NID, 2FA secret, guardian contacts). The mobile API whitelists fields; the website responses should be trimmed too. `ProfileViewController` also sends moderation fields (`admin_note`, `approved_by`).
 
 - **Unconfirmed bug:** owner reported duplicate "জেলা" rows accumulating in the filter sheet on their Android phone (Xiaomi, Bangla). Could not reproduce locally; fixes #171–#173 were shipped but the owner has **not yet confirmed**. Ask for a screenshot + browser name if it returns.
 - "Last active" fallback times are approximate (login/updated_at) when real activity is missing.

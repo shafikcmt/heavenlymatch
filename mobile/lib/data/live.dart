@@ -72,3 +72,40 @@ class Live {
 
   static Future<Map<String, dynamic>> profile(String id) async => Map<String, dynamic>.from(await Api.get('/v1/profile/$id'));
 }
+
+/// Interests + shortlist (website controllers behind /api/v1).
+class LiveActions {
+  /// Returns the server's message; throws ApiException on failure.
+  static Future<String> _msg(Future<dynamic> f) async {
+    final r = await f;
+    return (r is Map ? (r['message'] ?? '') : '').toString();
+  }
+
+  static Future<String> sendInterest(String id) => _msg(Api.post('/v1/interests', {'receiver_id': id}));
+  static Future<String> respond(int id, bool accept) => _msg(Api.post('/v1/interests/$id/respond', {'action': accept ? 'accept' : 'reject'}));
+  static Future<String> withdraw(int id) => _msg(Api.delete('/v1/interests/$id'));
+  static Future<String> remind(String receiverId) => _msg(Api.post('/v1/interests/remind', {'receiver_id': receiverId}));
+
+  /// Returns (nowShortlisted, message).
+  static Future<(bool, String)> toggleShortlist(String id) async {
+    final r = await Api.post('/v1/shortlist/toggle', {'target_id': id});
+    return (r['shortlisted'] == true, (r['message'] ?? '').toString());
+  }
+
+  static Future<Map<String, dynamic>> interests(String box, String status) async => Map<String, dynamic>.from(await Api.get('/v1/interests/$box', query: {'status': status}));
+
+  static Future<List<Member>> shortlist() async {
+    await EduData.load();
+    final r = await Api.get('/v1/shortlist');
+    return [
+      for (final c in (r['data'] as List))
+        Live.fromCard({
+          ...Map<String, dynamic>.from(c),
+          'age': c['birth_date'] == null ? 0 : DateTime.now().difference(DateTime.parse(c['birth_date'])).inDays ~/ 365,
+          'is_verified': c['identity_verification_status'] == 'verified',
+          'is_shortlisted': true,
+          'blurred': false,
+        }),
+    ];
+  }
+}

@@ -57,6 +57,7 @@ class Api {
   }
 
   static Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _send('GET', path, query: query);
+  static Future<dynamic> delete(String path) => _send('DELETE', path);
   static Future<dynamic> post(String path, [Object? body]) => _send('POST', path, body: body ?? {});
 
   static Future<void> login(String email, String password) async {

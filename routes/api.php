@@ -63,5 +63,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('v1')->group(function () {
         Route::get('/browse/{list}',            [MobileController::class, 'browse']);
         Route::get('/profile/{registrationId}', [MobileController::class, 'profile']);
+
+        Route::get('/interests/{box}',            [MobileController::class, 'interests'])->whereIn('box', ['received', 'sent']);
+        Route::post('/interests',                 [MobileController::class, 'sendInterest']);
+        Route::post('/interests/remind',          [MobileController::class, 'remindInterest']);
+        Route::post('/interests/{id}/respond',    [MobileController::class, 'respondInterest'])->whereNumber('id');
+        Route::delete('/interests/{id}',          [MobileController::class, 'withdrawInterest'])->whereNumber('id');
+
+        Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
+        Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
     });
 });

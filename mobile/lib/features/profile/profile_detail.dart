@@ -34,7 +34,13 @@ class _ProfileDetailState extends State<ProfileDetail> {
     try {
       await EduData.load();
       final r = await Live.profile(widget.id);
-      if (mounted) setState(() => bio = r);
+      if (mounted) {
+        setState(() {
+          bio = r;
+          sent = r['interestSent'] == true;
+          fav = r['isShortlisted'] == true;
+        });
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() => bioErr = e.status == 404 ? (isBn ? 'প্রোফাইল পাওয়া যায়নি' : 'Profile not found') : (e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message));
     } finally {
@@ -199,7 +205,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   child: Row(children: [
                     Expanded(child: SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 52, onTap: () => _contact(context))),
                     const SizedBox(width: 7),
-                    _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, () => setState(() => fav = !fav), color: fav ? Hm.love400 : Hm.primary700),
+                    _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 7),
                     _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${m.id}')),
                     const SizedBox(width: 7),
@@ -207,7 +213,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   ]),
                 ),
                 const SizedBox(height: 12),
-                SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: () => setState(() => sent = true)),
+                SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: sent ? null : _sendInterest),
               ]),
             ),
           ),
@@ -217,6 +223,32 @@ class _ProfileDetailState extends State<ProfileDetail> {
         ]),
       ]),
     );
+  }
+
+  void _snack(String m) {
+    if (m.isNotEmpty && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  }
+
+  Future<void> _sendInterest() async {
+    tap();
+    try {
+      final msg = await LiveActions.sendInterest(widget.id);
+      if (mounted) setState(() => sent = true);
+      _snack(msg);
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
+  }
+
+  Future<void> _toggleShortlist() async {
+    tap();
+    try {
+      final r = await LiveActions.toggleShortlist(widget.id);
+      if (mounted) setState(() => fav = r.$1);
+      _snack(r.$2);
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
   }
 
   void _contact(BuildContext context) {
