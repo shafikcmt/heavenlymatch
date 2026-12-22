@@ -83,10 +83,25 @@ class _WizardScreenState extends State<WizardScreen> {
 
   /// Saves the current step on the server. `draft` = lenient save (nothing required).
   /// Returns true when the server accepted it.
+  /// Field errors from the last failed save, keyed by the app's local field key.
+  final Map<String, String> errs = {};
+  static const _errKey = {
+    'current_division': 'present_division', 'current_district': 'present_district', 'current_upazila': 'present_upazila', 'current_area': 'present_area',
+    'residing_country': 'present_country', 'residing_city': 'present_city',
+    'division': 'permanent_division', 'district': 'permanent_district', 'upazila': 'permanent_upazila', 'village_area': 'permanent_area',
+  };
+
+  void _clearErr(String k) {
+    if (errs.containsKey(k)) setState(() => errs.remove(k));
+  }
+
   Future<bool> _save({bool draft = false}) async {
     if (saving) return false;
     final s = steps[step];
-    setState(() => saving = true);
+    setState(() {
+      saving = true;
+      errs.clear();
+    });
     try {
       // The website shows step 7 (marriage) and 8 (partner) on one page and validates them together;
       // the app has them as two pages, so step 7 is saved leniently and step 8 enforces its own fields.
@@ -96,6 +111,17 @@ class _WizardScreenState extends State<WizardScreen> {
       if (draft) _snack(_l('খসড়া সংরক্ষিত হয়েছে', 'Draft saved'));
       return true;
     } on ApiException catch (e) {
+      final fe = e.data is Map ? (e.data as Map)['errors'] : null;
+      if (fe is Map && fe.isNotEmpty) {
+        setState(() {
+          errs.clear();
+          fe.forEach((k, m) {
+            final key = _errKey['$k'] ?? '$k'.split('.').first;
+            errs[key] = (m is List && m.isNotEmpty) ? '${m.first}' : '$m';
+          });
+        });
+        if (_sc.hasClients) _sc.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
       final goTo = e.data is Map ? (e.data as Map)['go_to_step'] : null;
       _snack(e.status == 0 ? _l('ইন্টারনেট সংযোগ নেই', 'No internet connection') : e.message);
       if (goTo is int) {
@@ -458,8 +484,11 @@ class _WizardScreenState extends State<WizardScreen> {
           minLines: area ? 3 : 1,
           maxLines: area ? 5 : 1,
           keyboardType: phone ? TextInputType.phone : (number ? TextInputType.number : null),
-          onChanged: (x) => v[k] = x,
-          decoration: InputDecoration(labelText: label, alignLabelWithHint: area, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob()),
+          onChanged: (x) {
+            v[k] = x;
+            _clearErr(k);
+          },
+          decoration: InputDecoration(labelText: label, alignLabelWithHint: area, filled: true, fillColor: Colors.white, border: _ob(errs.containsKey(k) ? Colors.red : Hm.line), enabledBorder: _ob(errs.containsKey(k) ? Colors.red : Hm.line), errorText: errs[k], errorMaxLines: 3),
         ),
       );
 
@@ -474,14 +503,18 @@ class _WizardScreenState extends State<WizardScreen> {
           tap();
           final r = await showPicker(context, label, opts, v[k]?.toString());
           if (r != null) {
-            setState(() => v[k] = r);
+            setState(() {
+              v[k] = r;
+              errs.remove(k);
+            });
             onPick?.call(r);
           }
         },
-        child: Container(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
           constraints: const BoxConstraints(minHeight: 60),
           padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: cur != null ? Hm.primary200 : Hm.line, width: 1.4)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: errs.containsKey(k) ? Colors.red : (cur != null ? Hm.primary200 : Hm.line), width: 1.4)),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -492,6 +525,8 @@ class _WizardScreenState extends State<WizardScreen> {
             const Icon(Icons.keyboard_arrow_down_rounded, color: Hm.stone500),
           ]),
         ),
+          if (errs[k] != null) Padding(padding: const EdgeInsets.fromLTRB(14, 4, 8, 0), child: Text(errs[k]!, style: const TextStyle(color: Colors.red, fontSize: 12.5))),
+        ]),
       ),
     );
   }

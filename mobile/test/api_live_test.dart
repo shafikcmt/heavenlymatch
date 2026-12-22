@@ -57,6 +57,12 @@ void main() {
     expect(fl['count'], isA<int>());
     final filtered = await Live.browse('general', query: {'division': 'Noakhali', 'complexion': 'fair,very_fair'});
     expect(filtered, isA<List>());
+    try {
+      await Api.post('/v1/biodata/wizard/2', {'weight_kg': 'abc'});
+      fail('expected validation error');
+    } on ApiException catch (e) {
+      expect((e.data as Map)['errors'], isA<Map>());
+    }
     final rf = await Api.get('/v1/referral');
     expect('${rf['code']}'.isNotEmpty, true);
     await Api.refreshMe();

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -448,7 +449,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           Row(children: [
             Expanded(child: OutlinedButton.icon(onPressed: () => _copy(link), icon: const Icon(Icons.link_rounded, size: 18), label: Text(isBn ? 'লিংক কপি' : 'Copy link'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), minimumSize: const Size(0, 46)))),
             const SizedBox(width: 10),
-            Expanded(child: OutlinedButton.icon(onPressed: () => _copy(isBn ? 'হেভেনলি ম্যাচে বিয়ের জন্য প্রোফাইল তৈরি করুন — আমার রেফার কোড: $code\n$link' : 'Create your matrimony profile on HeavenlyMatch — my referral code: $code\n$link'), icon: const Icon(Icons.share_outlined, size: 18), label: Text(isBn ? 'মেসেজ কপি' : 'Copy message'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), minimumSize: const Size(0, 46)))),
+            Expanded(child: OutlinedButton.icon(onPressed: () => SharePlus.instance.share(ShareParams(text: isBn ? 'হেভেনলি ম্যাচে বিয়ের জন্য প্রোফাইল তৈরি করুন — আমার রেফার কোড: $code\n$link' : 'Create your matrimony profile on HeavenlyMatch — my referral code: $code\n$link')), icon: const Icon(Icons.share_outlined, size: 18), label: Text(isBn ? 'শেয়ার করুন' : 'Share'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), minimumSize: const Size(0, 46)))),
           ]),
         ]),
       ),

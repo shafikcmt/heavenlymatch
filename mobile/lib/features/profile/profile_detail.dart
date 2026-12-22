@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
@@ -361,8 +361,7 @@ class _Body extends StatelessWidget {
     final header = ProfileTypeHeader(
       islamic: p['platform_mode'] == 'islamic',
       onShare: () {
-        Clipboard.setData(ClipboardData(text: 'https://heavenlymatch.net/profile/${m.id}'));
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(Lang.t('dashboard', 'share_copied'))));
+        SharePlus.instance.share(ShareParams(text: 'https://heavenlymatch.net/profile/${m.id}', subject: '${p['name'] ?? ''} — HeavenlyMatch'));
       },
     );
     return _frame(secs, keys, header, b['about_me'] as String?);
