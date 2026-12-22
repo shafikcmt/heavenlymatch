@@ -52,7 +52,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Stack(children: [
       Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: TextField(
             onChanged: (v) => setState(() => _q = v),
             decoration: InputDecoration(
@@ -67,7 +67,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
         if (_mode == 'matches')
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+            margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
@@ -77,7 +77,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ]),
           ).animate().fadeIn().slideY(begin: -.2, end: 0),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
           child: Row(children: [
             Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} সদস্য আপনার পছন্দ অনুযায়ী' : '${num2(list.length)} members match your preference') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
             if (_mode == 'matches')
@@ -105,8 +105,8 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ]),
       Positioned(
-        right: 16,
-        bottom: 18,
+        right: 12,
+        bottom: 14,
         child: GestureDetector(
           onTap: _openFilter,
           child: Container(

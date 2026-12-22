@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
       const _CompletionCard(),
     ];
     return ListView(
-      padding: const EdgeInsets.only(top: 16, bottom: 24),
+      padding: const EdgeInsets.only(top: 10, bottom: 16),
       children: [
         for (var i = 0; i < cards.length; i++)
           cards[i].animate().fadeIn(duration: 420.ms, delay: (90 * i).ms).slideY(begin: .07, end: 0, curve: Curves.easeOutCubic),
@@ -35,7 +35,7 @@ class _MembershipCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SectionCard(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(16)), child: const Center(child: CrownIcon(color: Hm.amber500, size: 26))),
@@ -165,7 +165,7 @@ class _CarouselCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(children: [
             Container(width: 40, height: 40, decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(13)), child: Icon(icon, color: iconColor, size: 21)),
             const SizedBox(width: 12),
@@ -178,7 +178,7 @@ class _CarouselCard extends StatelessWidget {
           height: 186,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (_, i) => _Tile(list[i], showMatch),
@@ -251,7 +251,7 @@ class _CompletionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SectionCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(14, 20, 14, 20),
       child: Column(children: [
         CardHeading(Icons.check_circle_outline_rounded, t('profile_completion')),
         const SizedBox(height: 22),

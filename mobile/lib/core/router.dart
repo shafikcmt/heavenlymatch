@@ -57,7 +57,7 @@ final appRouter = GoRouter(
         path: '/profile/:id',
         pageBuilder: (c, s) => _slide(s, ProfileDetail(id: s.pathParameters['id']!))),
     GoRoute(path: '/chat/:id', pageBuilder: (c, s) => _slide(s, ChatScreen(id: s.pathParameters['id']!))),
-    GoRoute(path: '/wizard', pageBuilder: (c, s) => _slide(s, const WizardScreen())),
+    GoRoute(path: '/wizard', pageBuilder: (c, s) => _slide(s, WizardScreen(initialStep: int.tryParse(s.uri.queryParameters['step'] ?? '') ?? 0))),
     GoRoute(path: '/notifications', pageBuilder: (c, s) => _slide(s, const NotificationsScreen())),
     GoRoute(path: '/favorites', pageBuilder: (c, s) => _slide(s, const FavoritesScreen())),
     GoRoute(path: '/referral', pageBuilder: (c, s) => _slide(s, const ReferralScreen())),

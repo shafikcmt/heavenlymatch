@@ -25,7 +25,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final periods = [t('months3'), t('months6'), t('year1')];
     return Column(children: [
       Expanded(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 26, 16, 16), children: [
+        child: ListView(padding: const EdgeInsets.fromLTRB(12, 22, 12, 16), children: [
           Column(children: [
             const Icon(Icons.star_border_rounded, size: 50, color: Hm.amber400),
             const SizedBox(height: 14),
@@ -102,7 +102,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         ]),
       ),
       Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         decoration: BoxDecoration(color: Colors.white, border: const Border(top: BorderSide(color: Hm.line)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 14, offset: const Offset(0, -3))]),
         child: SolidButton('${t('subscribe')} ${t(p.key)} · ৳${num2(p.price * _mult)}', color: Hm.primary700, height: 54, radius: 16, onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('demo_note'))))),
       ),
@@ -122,7 +122,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           duration: const Duration(milliseconds: 250),
           width: double.infinity,
           margin: const EdgeInsets.only(bottom: 18, top: 10),
-          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+          padding: const EdgeInsets.fromLTRB(18, 24, 18, 20),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(28),

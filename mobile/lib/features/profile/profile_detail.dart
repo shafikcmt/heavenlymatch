@@ -77,7 +77,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
           SliverToBoxAdapter(
             child: Container(
               color: Colors.white,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: Text(nameOf(m), style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: Hm.ink))),
@@ -108,10 +108,10 @@ class _ProfileDetailState extends State<ProfileDetail> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              padding: const EdgeInsets.fromLTRB(10, 14, 10, 0),
               child: Column(children: [
                 Container(
-                  padding: const EdgeInsets.all(7),
+                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))]),
                   child: Row(children: [
                     Expanded(child: SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 52, onTap: () => _contact(context))),
@@ -193,7 +193,7 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
     final items = [(Icons.person_outline_rounded, t('general_info')), (Icons.school_outlined, t('edu_career')), (Icons.groups_outlined, t('family'))];
     return Container(
       color: Hm.bg,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       child: Container(
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 4))]),
         child: Row(children: [
@@ -266,7 +266,7 @@ class _Body extends StatelessWidget {
         _Card(Icons.interests_outlined, t('hobbies'), [(isBn ? 'শখ' : 'Hobby', isBn ? 'বই পড়া, রান্না' : 'Reading, cooking')], 2),
       ];
     }
-    return Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 0), child: Column(children: secs));
+    return Padding(padding: const EdgeInsets.fromLTRB(10, 6, 10, 0), child: Column(children: secs));
   }
 }
 
@@ -296,7 +296,7 @@ class _Card extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 9),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 128, child: Text(r.$1, style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w600, fontSize: 14.5))),
+              SizedBox(width: 118, child: Text(r.$1, style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w600, fontSize: 14.5))),
               const Text(':  ', style: TextStyle(color: Hm.slate400)),
               Expanded(child: Text(r.$2, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Hm.ink))),
             ]),

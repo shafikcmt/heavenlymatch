@@ -311,7 +311,7 @@ class SectionCard extends StatelessWidget {
   final EdgeInsets padding;
   final EdgeInsets margin;
   final double radius;
-  const SectionCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.margin = const EdgeInsets.fromLTRB(16, 0, 16, 16), this.radius = 26});
+  const SectionCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.margin = const EdgeInsets.only(bottom: 10), this.radius = 0});
   @override
   Widget build(BuildContext context) => Container(
         margin: margin,
@@ -319,8 +319,7 @@ class SectionCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: Hm.line.withValues(alpha: .7)),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .035), blurRadius: 14, offset: const Offset(0, 5))],
+          border: Border.symmetric(horizontal: BorderSide(color: Hm.line.withValues(alpha: .8))),
         ),
         child: child,
       );

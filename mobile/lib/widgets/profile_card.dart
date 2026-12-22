@@ -32,12 +32,11 @@ class _ProfileCardState extends State<ProfileCard> {
         context.push('/profile/${m.id}');
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 16, offset: const Offset(0, 6))],
+          border: Border.symmetric(horizontal: BorderSide(color: Hm.line.withValues(alpha: .8))),
         ),
         child: Column(children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -55,7 +54,7 @@ class _ProfileCardState extends State<ProfileCard> {
               if (m.isNew)
                 Positioned(left: 6, top: 6, child: Pill(t('new_badge'), bg: Hm.magenta, fg: Colors.white)),
             ]),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
@@ -93,7 +92,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 context.push('/chat/${m.id}');
               },
               child: Container(
-                width: 82,
+                width: 78,
                 height: 52,
                 decoration: BoxDecoration(border: Border.all(color: const Color(0xFFD6D3D1), width: 2), borderRadius: BorderRadius.circular(14)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [

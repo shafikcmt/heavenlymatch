@@ -19,10 +19,9 @@ class MeScreen extends StatelessWidget {
       (Icons.settings_outlined, 'settings', '/settings', Hm.slate500),
     ];
     return ListView(padding: const EdgeInsets.fromLTRB(0, 8, 0, 0), children: [
-        Padding(padding: const EdgeInsets.fromLTRB(22, 20, 22, 14), child: Text(t('my_profile'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800))),
+        Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Text(t('my_profile'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800))),
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: Hm.line), boxShadow: Hm.softShadow),
+          decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: Hm.line))),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
             Container(
@@ -58,9 +57,9 @@ class MeScreen extends StatelessWidget {
               context.push(items[i].$3);
             },
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: Hm.softShadow),
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Hm.slate100))),
               child: Row(children: [
                 Container(
                   width: 40,
@@ -75,7 +74,7 @@ class MeScreen extends StatelessWidget {
             ),
           ).animate().fadeIn(delay: (50 * i).ms).slideX(begin: .06, end: 0),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
           child: OutlinedButton.icon(
             onPressed: () => context.go('/login'),
             icon: const Icon(Icons.logout_rounded),

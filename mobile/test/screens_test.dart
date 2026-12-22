@@ -32,6 +32,9 @@ void main() {
     'chat': '/chat/HM000124',
     'chat2': '/chat/HM000156',
     'wizard': '/wizard',
+    'wizard2': '/wizard?step=1',
+    'wizard4': '/wizard?step=3',
+    'wizard5': '/wizard?step=4',
     'notifications': '/notifications',
     'referral': '/referral',
     'settings': '/settings',
@@ -55,6 +58,8 @@ void main() {
             await precacheImage(AssetImage('assets/images/$a.png'), ctx);
           }
         });
+        appRouter.go('/home');
+        await tester.pump(const Duration(milliseconds: 50));
         appRouter.go(e.value);
         await tester.pump(const Duration(milliseconds: 100));
         for (var i = 0; i < 12; i++) {

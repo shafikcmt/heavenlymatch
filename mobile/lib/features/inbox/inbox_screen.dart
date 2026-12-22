@@ -19,12 +19,12 @@ class _InboxScreenState extends State<InboxScreen> {
   Widget build(BuildContext context) {
     final list = conversations.where((c) => q.isEmpty || nameOf(c.with_).toLowerCase().contains(q.toLowerCase())).toList();
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: Hm.line), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .03), blurRadius: 12, offset: const Offset(0, 4))]),
+      margin: const EdgeInsets.only(top: 8),
+      decoration: BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: Hm.line))),
       clipBehavior: Clip.antiAlias,
       child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t('inbox_title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
