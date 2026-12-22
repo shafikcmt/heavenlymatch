@@ -716,14 +716,41 @@ class _WizardScreenState extends State<WizardScreen> {
   }
 
   List<Widget> _photoStep() => [
-        _card(Column(children: [
-          const Icon(Icons.photo_camera_outlined, size: 46, color: Hm.slate400),
-          const SizedBox(height: 8),
-          Text(t('no_photo'), style: const TextStyle(color: Hm.stone500)),
-          const SizedBox(height: 12),
-          SolidButton(t('upload_photo'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () => context.push('/photos')),
-        ])),
+        _card(FutureBuilder<Map<String, dynamic>>(
+          key: ValueKey(_photoTick),
+          future: Api.get('/v1/photos').then((r) => Map<String, dynamic>.from(r)),
+          builder: (ctx, snap) {
+            final list = snap.hasData ? [for (final x in (snap.data!['photos'] as List? ?? [])) Map<String, dynamic>.from(x)] : <Map<String, dynamic>>[];
+            return Column(children: [
+              if (snap.connectionState == ConnectionState.waiting)
+                const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator())
+              else if (list.isEmpty) ...[
+                const Icon(Icons.photo_camera_outlined, size: 46, color: Hm.slate400),
+                const SizedBox(height: 8),
+                Text(t('no_photo'), style: const TextStyle(color: Hm.stone500)),
+              ] else
+                SizedBox(
+                  height: 92,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: list.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) => ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: AspectRatio(aspectRatio: 1, child: Image.network('${list[i]['url']}', fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: Hm.slate100, child: const Icon(Icons.broken_image_outlined)))),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              SolidButton(list.isEmpty ? t('upload_photo') : (isBn ? 'ছবি পরিচালনা করুন' : 'Manage photos'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () async {
+                await context.push('/photos');
+                if (mounted) setState(() => _photoTick++);
+              }),
+            ]);
+          },
+        )),
       ];
+  int _photoTick = 0;
 }
 
 class _TopBar extends StatelessWidget {
