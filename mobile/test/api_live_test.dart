@@ -57,6 +57,10 @@ void main() {
     expect(fl['count'], isA<int>());
     final filtered = await Live.browse('general', query: {'division': 'Noakhali', 'complexion': 'fair,very_fair'});
     expect(filtered, isA<List>());
+    final rf = await Api.get('/v1/referral');
+    expect('${rf['code']}'.isNotEmpty, true);
+    await Api.refreshMe();
+    expect(Api.me!['membership']['contacts'], isNotNull);
     final mem = await Api.get('/v1/membership');
     expect((mem['plans'] as List).isNotEmpty, true);
     expect(mem['current'], isA<Map>());

@@ -105,6 +105,15 @@ class Api {
     await Session.saveToken(token);
   }
 
+  /// Re-read the member summary (plan, contact quota …) after something changed it.
+  static Future<void> refreshMe() async {
+    try {
+      me = Map<String, dynamic>.from(await get('/auth/me'));
+    } on ApiException {
+      // keep the previous summary
+    }
+  }
+
   /// Restore a saved token; returns false when none / expired.
   static Future<bool> restore() async {
     token = await Session.loadToken();

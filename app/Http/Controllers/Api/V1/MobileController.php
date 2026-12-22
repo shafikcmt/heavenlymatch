@@ -629,4 +629,19 @@ class MobileController extends Controller
 
         return app(SearchController::class)->count($request);
     }
+
+    /** GET /v1/referral — referral code/link, totals and referred members (same data as the website page). */
+    public function referral(Request $request): JsonResponse
+    {
+        $p = $this->props($request, fn () => app(\App\Http\Controllers\Dashboard\ReferralController::class)->index());
+
+        return response()->json([
+            'code'    => $p['code'] ?? '',
+            'enabled' => (bool) ($p['enabled'] ?? false),
+            'percent' => $p['percent'] ?? 0,
+            'link'    => $p['link'] ?? '',
+            'totals'  => $p['totals'] ?? [],
+            'members' => $p['members'] ?? [],
+        ]);
+    }
 }

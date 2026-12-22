@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +30,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _load() async {
     LiveNotif.refreshCount();
+    Api.refreshMe().then((_) {
+      if (mounted) setState(() {});
+    });
     setState(() {
       loading = true;
       err = null;
@@ -51,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
-      const _MembershipCard(),
+      _MembershipCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (err != null)
@@ -113,6 +117,10 @@ class _MembershipCard extends StatelessWidget {
           decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(18), border: Border.all(color: Hm.line)),
           child: Column(children: [
             _stat(num2(days), t('days_left'), expText.isEmpty ? '' : '${t('expires')}: $expText', Hm.amber500.withValues(alpha: 1), const Color(0xFFB45309)),
+            if (active && ms['contacts'] is Map) ...[
+              const Divider(height: 1, color: Hm.line),
+              _contacts(Map<String, dynamic>.from(ms['contacts'] as Map)),
+            ],
           ]),
         ),
         const SizedBox(height: 14),
@@ -133,6 +141,29 @@ class _MembershipCard extends StatelessWidget {
             ]),
           ),
         ),
+      ]),
+    );
+  }
+
+  Widget _contacts(Map<String, dynamic> c) {
+    final unlimited = c['unlimited'] == true;
+    final used = (c['used'] ?? 0) as int, limit = (c['limit'] ?? 0) as int, rem = (c['remaining'] ?? 0) as int, credits = (c['credits'] ?? 0) as int;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Text(num2(used), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Hm.primary700)),
+          const SizedBox(width: 6),
+          Expanded(child: Text(isBn ? 'টি কনট্যাক্ট দেখা হয়েছে' : 'contacts viewed', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))),
+          Text(unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(rem)} বাকি' : '$rem left'), style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+        ]),
+        if (!unlimited && limit > 0) ...[
+          const SizedBox(height: 8),
+          ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (used / limit).clamp(0, 1).toDouble(), minHeight: 7, backgroundColor: Hm.slate100, color: Hm.primary600)),
+          const SizedBox(height: 4),
+          Text(isBn ? 'মোট ${num2(limit)}টির মধ্যে' : 'of $limit in total', style: const TextStyle(fontSize: 12, color: Hm.stone500)),
+        ],
+        if (credits > 0) Padding(padding: const EdgeInsets.only(top: 6), child: Text(isBn ? 'অতিরিক্ত ক্রেডিট: ${num2(credits)}' : 'Extra credits: $credits', style: const TextStyle(fontSize: 12.5, color: Hm.stone500))),
       ]),
     );
   }
@@ -171,15 +202,16 @@ class _Referral extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(13),
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
-          child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Colors.white), children: const [TextSpan(text: 'HM900001', style: TextStyle(fontWeight: FontWeight.w800))])),
+          child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Colors.white), children: [TextSpan(text: '${Api.me?['registration_id'] ?? ''}', style: TextStyle(fontWeight: FontWeight.w800))])),
         ),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(child: _btn(Icons.copy_rounded, t('copy_link'), Colors.white, Hm.primary700, () {
+            Clipboard.setData(ClipboardData(text: 'https://heavenlymatch.net/register?ref=${Api.me?['registration_id'] ?? ''}'));
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('copied'))));
           })),
           const SizedBox(width: 10),
-          Expanded(child: _btn(Icons.share_outlined, t('share'), const Color(0xFF1D68DC), Colors.white, () {})),
+          Expanded(child: _btn(Icons.share_outlined, t('share'), const Color(0xFF1D68DC), Colors.white, () => context.push('/referral'))),
         ]),
         const SizedBox(height: 10),
         Center(

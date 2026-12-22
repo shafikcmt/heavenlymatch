@@ -87,6 +87,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/settings/visibility',                [MobileController::class, 'settingsVisibility']);
         Route::put('/settings/password',                   [MobileController::class, 'settingsPassword']);
         Route::delete('/settings/account',                 [MobileController::class, 'deleteAccount']);
+        Route::get('/referral',                            [MobileController::class, 'referral']);
         Route::get('/membership',                          [MobileController::class, 'membership']);
         Route::get('/contacts/{box}',                      [MobileController::class, 'contactHistory'])->whereIn('box', ['mine', 'viewers']);
         Route::get('/contact-requests',                    [MobileController::class, 'contactRequests']);
