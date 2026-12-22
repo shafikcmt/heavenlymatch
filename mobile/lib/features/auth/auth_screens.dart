@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
+import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 
@@ -15,8 +16,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 2300), () {
-      if (mounted) context.go('/onboarding');
+    Future.delayed(const Duration(milliseconds: 2300), () async {
+      final saved = await Session.load();
+      if (mounted) context.go(saved != null ? '/home' : '/onboarding');
     });
   }
 
@@ -228,16 +230,45 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool _hide = true;
+  bool _hide = true, _remember = true;
+  final _email = TextEditingController(), _pass = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    Session.load().then((v) {
+      if (!mounted || v == null) return;
+      setState(() {
+        _email.text = v.$1;
+        _pass.text = v.$2;
+        _remember = true;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    await Session.save(_remember ? _email.text.trim() : null, _remember ? _pass.text : null);
+    if (mounted) context.go('/home');
+  }
+
   @override
   Widget build(BuildContext context) {
     return _AuthScaffold(
       title: t('welcome_back'),
       subtitle: t('login_sub'),
       children: [
-        TextField(keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: t('email'), prefixIcon: const Icon(Icons.mail_outline_rounded))),
+        TextField(controller: _email, autofillHints: const [AutofillHints.username, AutofillHints.email], keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: t('email'), prefixIcon: const Icon(Icons.mail_outline_rounded))),
         const SizedBox(height: 14),
         TextField(
+          controller: _pass,
+          autofillHints: const [AutofillHints.password],
           obscureText: _hide,
           decoration: InputDecoration(
             labelText: t('password'),
@@ -248,12 +279,22 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(onPressed: () {}, child: Text(t('forgot'))),
-        ),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() => _remember = !_remember),
+              child: Row(children: [
+                Checkbox(value: _remember, activeColor: Hm.primary600, onChanged: (v) => setState(() => _remember = v ?? false)),
+                Flexible(child: Text(t('remember_me'), style: const TextStyle(fontSize: 14))),
+              ]),
+            ),
+          ),
+          TextButton(onPressed: () {}, child: Text(t('forgot'))),
+        ]),
         const SizedBox(height: 8),
-        GradientButton(t('login'), onTap: () => context.go('/home')),
+        GradientButton(t('login'), onTap: _login),
         const SizedBox(height: 22),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(t('no_account'), style: const TextStyle(color: Hm.slate500)),

@@ -1,39 +1,32 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../../widgets/profile_card.dart';
 
+/// Browse list. The category (General / Islamic / Premium / Matches / Shortlist)
+/// is chosen from the blue tab bar in the shell, passed in as [mode].
 class SearchScreen extends StatefulWidget {
-  final String? mode; // general | islamic | premium | null
+  final String? mode;
   const SearchScreen({super.key, this.mode});
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String _tab = 'all';
   String _q = '';
   SearchFilters f = SearchFilters();
 
-  @override
-  void didUpdateWidget(SearchScreen old) {
-    super.didUpdateWidget(old);
-    if (widget.mode != old.mode && widget.mode != null) _tab = widget.mode!;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _tab = widget.mode ?? 'all';
-  }
+  String get _mode => widget.mode ?? 'general';
 
   List<Member> get _list {
     return members.where((m) {
-      if (_tab == 'general' && m.mode != Mode.general) return false;
-      if (_tab == 'islamic' && m.mode != Mode.islamic) return false;
-      if (_tab == 'premium' && !m.premium) return false;
+      if (_mode == 'general' && m.mode != Mode.general) return false;
+      if (_mode == 'islamic' && m.mode != Mode.islamic) return false;
+      if (_mode == 'premium' && !m.premium) return false;
+      if (_mode == 'shortlist' && !(m.premium || m.isNew)) return false;
       if (_q.isNotEmpty && !(m.id.toLowerCase().contains(_q.toLowerCase()) || m.nameEn.toLowerCase().contains(_q.toLowerCase()) || m.nameBn.contains(_q))) return false;
       if (m.age < f.age.start || m.age > f.age.end) return false;
       if (f.withPhoto && m.mode == Mode.islamic) return false;
@@ -41,113 +34,96 @@ class _SearchScreenState extends State<SearchScreen> {
     }).toList();
   }
 
+  Future<void> _openFilter() async {
+    tap();
+    final r = await showModalBottomSheet<SearchFilters>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FilterSheet(initial: f, mode: _mode, count: (x) => members.where((m) => m.age >= x.age.start && m.age <= x.age.end).length),
+    );
+    if (r != null) setState(() => f = r);
+  }
+
   @override
   Widget build(BuildContext context) {
     final list = _list;
-    final tabs = const ['all', 'general', 'islamic', 'premium'];
-    final labels = {
-      'all': t('all_profiles'),
-      'general': t('general_profiles'),
-      'islamic': t('islamic_profiles'),
-      'premium': t('premium_members'),
-    };
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+    return Stack(children: [
+      Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: TextField(
+            onChanged: (v) => setState(() => _q = v),
+            decoration: InputDecoration(
+              hintText: t('search_id'),
+              hintStyle: const TextStyle(color: Hm.stone500),
+              prefixIcon: const Icon(Icons.search_rounded, color: Hm.stone500),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Color(0xFFD6D3D1))),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Color(0xFFD6D3D1))),
+            ),
+          ),
+        ),
+        if (_mode == 'matches')
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
-              Expanded(
-                child: TextField(
-                  onChanged: (v) => setState(() => _q = v),
-                  decoration: InputDecoration(
-                    hintText: t('search_id'),
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Hm.slate200)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: const BorderSide(color: Hm.slate200)),
-                  ),
-                ),
+              Container(width: 40, height: 40, decoration: const BoxDecoration(color: Hm.tabBlue, shape: BoxShape.circle), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(isBn ? 'আপনার জন্য আজ ${num2(list.length)} টি নতুন ম্যাচ' : '${num2(list.length)} new matches for you today', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.tabBlue, fontSize: 15))),
+            ]),
+          ).animate().fadeIn().slideY(begin: -.2, end: 0),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 6),
+          child: Row(children: [
+            Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} সদস্য আপনার পছন্দ অনুযায়ী' : '${num2(list.length)} members match your preference') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
+            if (_mode == 'matches')
+              OutlinedButton.icon(
+                onPressed: _openFilter,
+                icon: const Icon(Icons.edit_outlined, size: 15),
+                label: Text(isBn ? 'সম্পাদনা করুন' : 'Edit', style: const TextStyle(fontSize: 12.5)),
+                style: OutlinedButton.styleFrom(foregroundColor: Hm.tabBlue, side: const BorderSide(color: Hm.tabBlue), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), visualDensity: VisualDensity.compact),
               ),
-              const SizedBox(width: 10),
-              GestureDetector(
-                onTap: () async {
-                  tap();
-                  final r = await showModalBottomSheet<SearchFilters>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => FilterSheet(initial: f, count: (x) => members.where((m) => m.age >= x.age.start && m.age <= x.age.end).length),
-                  );
-                  if (r != null) setState(() => f = r);
-                },
-                child: Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(gradient: Hm.brandGradient, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .3), blurRadius: 14, offset: const Offset(0, 6))]),
-                  child: Stack(alignment: Alignment.center, children: [
-                    const Icon(Icons.tune_rounded, color: Colors.white),
-                    if (f.active)
-                      Positioned(right: 12, top: 12, child: Container(width: 9, height: 9, decoration: BoxDecoration(color: Hm.amber400, shape: BoxShape.circle, border: Border.all(color: Hm.primary700, width: 1.5)))),
-                  ]),
+          ]),
+        ),
+        Expanded(
+          child: list.isEmpty
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.search_off_rounded, size: 64, color: Hm.slate400),
+                  const SizedBox(height: 10),
+                  Text(isBn ? 'কোনো প্রোফাইল পাওয়া যায়নি' : 'No profiles found', style: const TextStyle(color: Hm.stone500)),
+                ]))
+              : ListView.builder(
+                  key: ValueKey(_mode),
+                  padding: const EdgeInsets.only(bottom: 96),
+                  itemCount: list.length,
+                  itemBuilder: (_, i) => ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: list[i].id == 'HM000142'),
                 ),
-              ),
+        ),
+      ]),
+      Positioned(
+        right: 16,
+        bottom: 18,
+        child: GestureDetector(
+          onTap: _openFilter,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+            decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(30), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .35), blurRadius: 18, offset: const Offset(0, 8))]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Stack(clipBehavior: Clip.none, children: [
+                const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
+                if (f.active) Positioned(right: -3, top: -3, child: Container(width: 9, height: 9, decoration: BoxDecoration(color: Hm.amber400, shape: BoxShape.circle, border: Border.all(color: Hm.primary600, width: 1.5)))),
+              ]),
+              const SizedBox(width: 9),
+              Text(t('filter'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
             ]),
           ),
-          SizedBox(
-            height: 46,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: tabs.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final on = _tab == tabs[i];
-                return GestureDetector(
-                  onTap: () {
-                    tap();
-                    setState(() => _tab = tabs[i]);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: BoxDecoration(
-                      color: on ? Hm.primary700 : Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: on ? Hm.primary700 : Hm.slate200),
-                    ),
-                    child: Text(labels[tabs[i]]!, style: TextStyle(fontWeight: FontWeight.w600, color: on ? Colors.white : Hm.ink)),
-                  ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 2),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text('${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.slate500, fontSize: 13.5)),
-            ),
-          ),
-          Expanded(
-            child: list.isEmpty
-                ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.search_off_rounded, size: 64, color: Hm.slate400),
-                    const SizedBox(height: 10),
-                    Text(isBn ? 'কোনো প্রোফাইল পাওয়া যায়নি' : 'No profiles found', style: const TextStyle(color: Hm.slate500)),
-                  ]))
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    itemCount: list.length,
-                    itemBuilder: (_, i) => ProfileCard(list[i], index: i, contacted: list[i].id == 'HM000142'),
-                  ),
-          ),
-        ]),
+        ).animate().fadeIn(delay: 300.ms).scale(begin: const Offset(.8, .8), curve: Curves.easeOutBack),
       ),
-    );
+    ]);
   }
 }
 
@@ -160,12 +136,13 @@ class SearchFilters {
   SearchFilters copy() => SearchFilters(age: age, withPhoto: withPhoto, hideContacted: hideContacted, marital: marital);
 }
 
-/// Full-height filter sheet: essential filters on top, "More" list below,
-/// live count on the apply button.
+/// Full-height filter sheet: header badge (which list), essential filters,
+/// "More" list, live count on the apply button.
 class FilterSheet extends StatefulWidget {
   final SearchFilters initial;
+  final String mode;
   final int Function(SearchFilters) count;
-  const FilterSheet({super.key, required this.initial, required this.count});
+  const FilterSheet({super.key, required this.initial, required this.count, required this.mode});
   @override
   State<FilterSheet> createState() => _FilterSheetState();
 }
@@ -177,6 +154,8 @@ class _FilterSheetState extends State<FilterSheet> {
   @override
   Widget build(BuildContext context) {
     final n = widget.count(f);
+    final islamic = widget.mode == 'islamic';
+    final badge = islamic ? t('islamic_profiles') : (widget.mode == 'general' ? t('general_profiles') : t('all_profiles'));
     return DraggableScrollableSheet(
       initialChildSize: .94,
       minChildSize: .5,
@@ -194,6 +173,7 @@ class _FilterSheetState extends State<FilterSheet> {
             child: Row(children: [
               Text(t('filter'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(width: 10),
+              Pill(badge, bg: islamic ? Hm.emerald50 : Hm.primary50, fg: islamic ? Hm.emerald700 : Hm.primary700),
               const Spacer(),
               TextButton(onPressed: () => setState(() => f = SearchFilters()), child: Text(t('clear'), style: const TextStyle(color: Colors.red))),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
@@ -208,7 +188,7 @@ class _FilterSheetState extends State<FilterSheet> {
                     label: Text(t(k)),
                     selected: f.marital == k,
                     showCheckmark: false,
-                    selectedColor: Hm.primary700,
+                    selectedColor: Hm.primary600,
                     labelStyle: TextStyle(color: f.marital == k ? Colors.white : Hm.ink, fontWeight: FontWeight.w600),
                     side: const BorderSide(color: Hm.slate200),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -218,14 +198,7 @@ class _FilterSheetState extends State<FilterSheet> {
               _label('${t('age')}: ${num2(f.age.start.round())} – ${num2(f.age.end.round())}'),
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(rangeTickMarkShape: const RoundRangeSliderTickMarkShape(tickMarkRadius: 0)),
-                child: RangeSlider(
-                  values: f.age,
-                  min: 18,
-                  max: 60,
-                  divisions: 42,
-                  activeColor: Hm.primary700,
-                  onChanged: (v) => setState(() => f.age = v),
-                ),
+                child: RangeSlider(values: f.age, min: 18, max: 60, divisions: 42, activeColor: Hm.primary600, onChanged: (v) => setState(() => f.age = v)),
               ),
               _switch(t('with_photo'), f.withPhoto, (v) => setState(() => f.withPhoto = v)),
               _switch(t('hide_contacted'), f.hideContacted, (v) => setState(() => f.hideContacted = v)),
@@ -243,25 +216,22 @@ class _FilterSheetState extends State<FilterSheet> {
           Container(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
             decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Hm.slate100))),
-            child: GradientButton(isBn ? '${num2(n)} ${t('show_n')}' : '${t('show_n')} ${num2(n)}', onTap: () => Navigator.pop(context, f)),
+            child: SolidButton(isBn ? '${num2(n)} ${t('show_n')}' : '${t('show_n')} ${num2(n)}', color: Hm.primary600, height: 54, radius: 30, onTap: () => Navigator.pop(context, f)),
           ),
         ]),
       ),
     );
   }
 
-  Widget _label(String s) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 6),
-        child: Text(s, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Hm.ink)),
-      );
-  Widget _switch(String s, bool v, ValueChanged<bool> f) => SwitchListTile(
+  Widget _label(String s) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 6), child: Text(s, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Hm.ink)));
+  Widget _switch(String s, bool v, ValueChanged<bool> fn) => SwitchListTile(
         contentPadding: EdgeInsets.zero,
         title: Text(s),
         value: v,
-        activeThumbColor: Hm.primary700,
+        activeThumbColor: Hm.primary600,
         onChanged: (x) {
           tap();
-          f(x);
+          fn(x);
         },
       );
 }

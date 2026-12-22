@@ -42,7 +42,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/register', pageBuilder: (c, s) => _slide(s, const RegisterScreen())),
     GoRoute(path: '/otp', pageBuilder: (c, s) => _slide(s, const OtpScreen())),
     StatefulShellRoute.indexedStack(
-      builder: (c, s, nav) => Shell(nav),
+      builder: (c, s, nav) => Shell(nav, uri: s.uri),
       branches: [
         StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (c, s) => const HomeScreen())]),
         StatefulShellBranch(routes: [

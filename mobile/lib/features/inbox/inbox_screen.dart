@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 
+/// "বার্তা" — one white rounded panel: title, search, conversation rows.
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
   @override
@@ -13,93 +14,86 @@ class InboxScreen extends StatefulWidget {
 }
 
 class _InboxScreenState extends State<InboxScreen> {
-  int tab = 0;
+  String q = '';
   @override
   Widget build(BuildContext context) {
-    final tabs = ['tab_chats', 'tab_interests', 'tab_requests'];
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-            child: Row(children: [Text(t('inbox_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700))]),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: Hm.slate100, borderRadius: BorderRadius.circular(16)),
-            child: Row(children: [
-              for (var i = 0; i < tabs.length; i++)
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      tap();
-                      setState(() => tab = i);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: tab == i ? Colors.white : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: tab == i ? Hm.softShadow : null,
-                      ),
-                      child: Text(t(tabs[i]), style: TextStyle(fontWeight: FontWeight.w700, color: tab == i ? Hm.primary700 : Hm.slate500)),
-                    ),
-                  ),
-                ),
-            ]),
-          ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-              itemCount: conversations.length,
-              itemBuilder: (_, i) {
-                final c = conversations[i];
-                return GestureDetector(
-                  onTap: () {
-                    tap();
-                    context.push('/chat/${c.with_.id}');
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Hm.softShadow),
-                    child: Row(children: [
-                      Avatar(c.with_, size: 56, radius: 28, blurred: c.with_.mode == Mode.islamic),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Row(children: [
-                            Flexible(child: Text(nameOf(c.with_), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                            const SizedBox(width: 6),
-                            if (c.with_.minsAgo < 5) Container(width: 8, height: 8, decoration: const BoxDecoration(color: Hm.emerald600, shape: BoxShape.circle)),
+    final list = conversations.where((c) => q.isEmpty || nameOf(c.with_).toLowerCase().contains(q.toLowerCase())).toList();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: Hm.line), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .03), blurRadius: 12, offset: const Offset(0, 4))]),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('inbox_title'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            TextField(
+              onChanged: (v) => setState(() => q = v),
+              decoration: InputDecoration(
+                hintText: t('search_chats'),
+                hintStyle: const TextStyle(color: Hm.slate400),
+                prefixIcon: const Icon(Icons.search_rounded, color: Hm.stone500),
+                filled: true,
+                fillColor: Hm.bg,
+                contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Hm.line)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Hm.line)),
+              ),
+            ),
+          ]),
+        ),
+        const Divider(height: 1, color: Hm.line),
+        Expanded(
+          child: list.isEmpty
+              ? Center(child: Text(t('no_chats'), style: const TextStyle(color: Hm.slate400, fontSize: 15)))
+              : ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: list.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1, indent: 82, color: Hm.slate100),
+                  itemBuilder: (_, i) {
+                    final c = list[i];
+                    return InkWell(
+                      onTap: () {
+                        tap();
+                        context.push('/chat/${c.with_.id}');
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(children: [
+                          Stack(children: [
+                            Avatar(c.with_, size: 54, radius: 27, blurred: c.with_.mode == Mode.islamic),
+                            if (c.with_.minsAgo < 5) Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(color: Hm.emerald600, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)))),
                           ]),
-                          const SizedBox(height: 3),
-                          Text(isBn ? c.lastBn : c.lastEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: c.unread > 0 ? Hm.ink : Hm.slate500, fontWeight: c.unread > 0 ? FontWeight.w600 : FontWeight.w400)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(nameOf(c.with_), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                              const SizedBox(height: 3),
+                              Text(isBn ? c.lastBn : c.lastEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: c.unread > 0 ? Hm.ink : Hm.stone500, fontWeight: c.unread > 0 ? FontWeight.w600 : FontWeight.w400)),
+                            ]),
+                          ),
+                          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                            Text(activeLabel(c.with_.minsAgo), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
+                            const SizedBox(height: 6),
+                            if (c.locked)
+                              const Icon(Icons.lock_rounded, size: 16, color: Hm.amber500)
+                            else if (c.unread > 0)
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(12)),
+                                child: Text(num2(c.unread), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                              )
+                            else
+                              const SizedBox(height: 16),
+                          ]),
                         ]),
                       ),
-                      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text(activeLabel(c.with_.minsAgo), style: const TextStyle(fontSize: 11.5, color: Hm.slate500)),
-                        const SizedBox(height: 6),
-                        if (c.locked) const Icon(Icons.lock_rounded, size: 16, color: Hm.amber500)
-                        else if (c.unread > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(color: Hm.primary700, borderRadius: BorderRadius.circular(12)),
-                            child: Text(num2(c.unread), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                          ),
-                      ]),
-                    ]),
-                  ),
-                ).animate().fadeIn(delay: (60 * i).ms).slideX(begin: .08, end: 0);
-              },
-            ),
-          ),
-        ]),
-      ),
+                    ).animate().fadeIn(delay: (60 * i).ms).slideX(begin: .06, end: 0);
+                  },
+                ),
+        ),
+      ]),
     );
   }
 }

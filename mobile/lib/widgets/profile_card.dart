@@ -6,19 +6,21 @@ import '../core/theme.dart';
 import '../data/mock.dart';
 import 'common.dart';
 
-/// Compact profile card (list view). Mirrors the website's MobileProfileCard:
-/// photo, name + premium star, ID + mode tag, key facts, then actions.
+/// Compact profile card — same layout as the website's mobile card:
+/// photo (letter avatar) with serial number, name + share, monospace ID,
+/// facts, then [Send interest] [message + last active] [shortlist] [favorite].
 class ProfileCard extends StatefulWidget {
   final Member m;
   final int index;
   final bool contacted;
-  const ProfileCard(this.m, {super.key, this.index = 0, this.contacted = false});
+  final bool showMode; // premium list shows General/Islamic next to the ID
+  const ProfileCard(this.m, {super.key, this.index = 0, this.contacted = false, this.showMode = false});
   @override
   State<ProfileCard> createState() => _ProfileCardState();
 }
 
 class _ProfileCardState extends State<ProfileCard> {
-  bool star = false, heart = false;
+  bool star = false, heart = false, sent = false;
 
   @override
   Widget build(BuildContext context) {
@@ -30,57 +32,49 @@ class _ProfileCardState extends State<ProfileCard> {
         context.push('/profile/${m.id}');
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          boxShadow: Hm.softShadow,
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(children: [
-              Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, blurred: m.mode == Mode.islamic)),
-              if (m.isNew)
-                Positioned(
-                  left: 6,
-                  top: 6,
-                  child: Pill(t('new_badge'), bg: Hm.love600, fg: Colors.white),
+              Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, height: 116, radius: 16, blurred: m.mode == Mode.islamic)),
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(7)),
+                  child: Text(num2(widget.index + 1), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
                 ),
+              ),
+              if (m.isNew)
+                Positioned(left: 6, top: 6, child: Pill(t('new_badge'), bg: Hm.magenta, fg: Colors.white)),
             ]),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(
-                    child: Text(nameOf(m),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Hm.ink)),
-                  ),
-                  if (m.premium) const Padding(
-                    padding: EdgeInsets.only(left: 5),
-                    child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500),
-                  ),
-                  if (m.verified) const Padding(
-                    padding: EdgeInsets.only(left: 3),
-                    child: Icon(Icons.verified_rounded, size: 16, color: Hm.primary500),
-                  ),
+                  Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 5), child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500)),
+                  const Spacer(),
+                  const Icon(Icons.share_outlined, size: 21, color: Hm.primary600),
                 ]),
                 const SizedBox(height: 3),
                 Row(children: [
-                  Text(m.id,
-                      style: const TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .6)),
-                  const SizedBox(width: 8),
-                  ModeTag(m.mode),
+                  Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),
+                  if (widget.showMode) ...[const SizedBox(width: 8), ModeTag(m.mode)],
                 ]),
                 const SizedBox(height: 6),
-                Text(facts, style: const TextStyle(fontSize: 13, color: Hm.slate500)),
-                const SizedBox(height: 3),
+                Text(facts, style: const TextStyle(fontSize: 14, color: Hm.ink)),
+                const SizedBox(height: 4),
                 _fact(Icons.work_outline_rounded, isBn ? m.occupationBn : m.occupationEn),
-                const SizedBox(height: 2),
-                _fact(Icons.place_outlined, isBn ? m.locBn : m.locEn),
+                const SizedBox(height: 3),
+                _fact(Icons.place_outlined, '${isBn ? m.locBn : m.locEn}${isBn ? ', বাংলাদেশ' : ', Bangladesh'}'),
               ]),
             ),
           ]),
@@ -88,104 +82,70 @@ class _ProfileCardState extends State<ProfileCard> {
           Row(children: [
             Expanded(
               flex: 5,
-              child: _pillButton(
-                widget.contacted ? Icons.check_circle_outline_rounded : Icons.lock_open_rounded,
-                widget.contacted ? t('contacted') : t('contact_now'),
-                primary: !widget.contacted,
-                onTap: () => context.push('/profile/${m.id}'),
+              child: widget.contacted
+                  ? _contacted()
+                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 52, onTap: () => setState(() => sent = true)),
+            ),
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () {
+                tap();
+                context.push('/chat/${m.id}');
+              },
+              child: Container(
+                width: 82,
+                height: 52,
+                decoration: BoxDecoration(border: Border.all(color: const Color(0xFFD6D3D1), width: 2), borderRadius: BorderRadius.circular(14)),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Hm.stone500),
+                  const SizedBox(height: 1),
+                  Text(activeLabel(m.minsAgo), maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: m.minsAgo < 5 ? Hm.emerald600 : Hm.ink)),
+                ]),
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(
-              flex: 3,
-              child: GestureDetector(
-                onTap: () {
-                  tap();
-                  context.push('/chat/${m.id}');
-                },
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Hm.slate200, width: 1.4),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const Icon(Icons.chat_bubble_outline_rounded, size: 17, color: Hm.slate500),
-                    const SizedBox(height: 1),
-                    Text(activeLabel(m.minsAgo),
-                        style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: m.minsAgo < 5 ? Hm.emerald600 : Hm.slate500)),
-                  ]),
-                ),
-              ),
-            ),
+            _sq(Icons.star_rounded, Icons.star_border_rounded, star, Hm.amber500, () => setState(() => star = !star)),
             const SizedBox(width: 8),
-            _squareToggle(Icons.star_rounded, Icons.star_border_rounded, star, Hm.amber500,
-                () => setState(() => star = !star)),
-            const SizedBox(width: 8),
-            _squareToggle(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400,
-                () => setState(() => heart = !heart)),
+            _sq(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400, () => setState(() => heart = !heart)),
           ]),
         ]),
       ),
     ).animate().fadeIn(duration: 380.ms, delay: (60 * (widget.index % 6)).ms).slideY(begin: .06, end: 0, curve: Curves.easeOutCubic);
   }
 
-  Widget _fact(IconData i, String s) => Row(children: [
-        Icon(i, size: 15, color: Hm.slate400),
-        const SizedBox(width: 6),
-        Expanded(
-            child: Text(s,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13.5, color: Hm.ink))),
-      ]);
-
-  Widget _pillButton(IconData i, String s, {required bool primary, required VoidCallback onTap}) =>
-      GestureDetector(
-        onTap: () {
-          tap();
-          onTap();
-        },
-        child: Container(
-          height: 48,
-          decoration: BoxDecoration(
-            color: primary ? Hm.primary50 : Hm.primary50,
-            border: Border.all(color: primary ? Hm.primary200 : Hm.primary200, width: 1.2),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(i, size: 19, color: Hm.primary700),
-            const SizedBox(width: 7),
-            Flexible(
-              child: Text(s,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Hm.primary700)),
-            ),
-          ]),
-        ),
+  Widget _contacted() => Container(
+        height: 52,
+        decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(14)),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.check_circle_outline_rounded, size: 19, color: Hm.primary700),
+          const SizedBox(width: 6),
+          Flexible(child: Text(t('contacted'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700, fontSize: 14))),
+        ]),
       );
 
-  Widget _squareToggle(IconData on, IconData off, bool v, Color c, VoidCallback f) => GestureDetector(
+  Widget _fact(IconData i, String s) => Row(children: [
+        Icon(i, size: 17, color: Hm.slate400),
+        const SizedBox(width: 7),
+        Expanded(child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5, color: Hm.stone500))),
+      ]);
+
+  Widget _sq(IconData on, IconData off, bool v, Color c, VoidCallback f) => GestureDetector(
         onTap: () {
           tap();
           f();
         },
         child: Container(
-          width: 48,
-          height: 48,
+          width: 52,
+          height: 52,
           decoration: BoxDecoration(
             color: v ? c.withValues(alpha: .12) : Colors.white,
-            border: Border.all(color: v ? c.withValues(alpha: .5) : Hm.slate200, width: 1.4),
+            border: Border.all(color: v ? c.withValues(alpha: .5) : Hm.line, width: 1.4),
             borderRadius: BorderRadius.circular(14),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
             transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w),
-            child: Icon(v ? on : off, key: ValueKey(v), size: 22, color: v ? c : Hm.slate500),
+            child: Icon(v ? on : off, key: ValueKey(v), size: 23, color: v ? c : Hm.stone500),
           ),
         ),
       );

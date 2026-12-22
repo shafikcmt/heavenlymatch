@@ -40,6 +40,7 @@ dependencies:
   shimmer: ^4.0.0
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:
@@ -77,5 +78,5 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/images/app_icon.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/app_icon.png"
+  adaptive_icon_foreground: "assets/images/app_icon_fg.png"
   remove_alpha_ios: true

@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
-import '../../data/mock.dart';
 import '../../widgets/common.dart';
 
 class MeScreen extends StatelessWidget {
@@ -19,56 +18,39 @@ class MeScreen extends StatelessWidget {
       (Icons.notifications_none_rounded, 'notifications', '/notifications', Hm.primary700),
       (Icons.settings_outlined, 'settings', '/settings', Hm.slate500),
     ];
-    return Scaffold(
-      body: ListView(padding: EdgeInsets.zero, children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(0, 8, 0, 0), children: [
+        Padding(padding: const EdgeInsets.fromLTRB(22, 20, 22, 14), child: Text(t('my_profile'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800))),
         Container(
-          padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 20, 20, 28),
-          decoration: const BoxDecoration(
-            gradient: Hm.brandGradient,
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-          ),
+          margin: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26), border: Border.all(color: Hm.line), boxShadow: Hm.softShadow),
+          clipBehavior: Clip.antiAlias,
           child: Column(children: [
-            Row(children: [
-              Stack(children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Avatar(members[2], size: 78, radius: 39),
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: const BoxDecoration(color: Hm.love600, shape: BoxShape.circle),
-                    child: const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
-                  ),
-                ),
+            Container(
+              height: 250,
+              width: double.infinity,
+              color: const Color(0xFFF5F5F4),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.photo_camera_outlined, size: 44, color: Hm.slate400),
+                const SizedBox(height: 10),
+                Text(t('no_photo'), style: const TextStyle(color: Hm.stone500, fontSize: 14)),
+                const SizedBox(height: 14),
+                SizedBox(width: 200, child: SolidButton(t('upload_photo'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () => context.push('/photos'))),
               ]),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(isBn ? 'শফিকুল ইসলাম' : 'Shafiqul Islam', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 3),
-                  Text('HM000016', style: TextStyle(color: Colors.white.withValues(alpha: .85), letterSpacing: .8, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Pill(t('verified'), bg: Colors.white.withValues(alpha: .2), fg: Colors.white, icon: Icons.verified_rounded),
-                    const SizedBox(width: 6),
-                    Pill(t('mode_general'), bg: Colors.white.withValues(alpha: .2), fg: Colors.white),
-                  ]),
-                ]),
-              ),
-            ]),
-            const SizedBox(height: 20),
-            Row(children: [
-              _stat(num2(128), isBn ? 'প্রোফাইল ভিউ' : 'Views'),
-              _stat(num2(14), isBn ? 'আগ্রহ' : 'Interests'),
-              _stat('${num2(68)}%', isBn ? 'সম্পূর্ণ' : 'Complete'),
-            ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(isBn ? 'মোঃ শফিকুল ইসলাম' : 'Md Shafiqul Islam', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text('HM900001', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700)),
+                ])),
+                Pill(t('verified'), icon: Icons.verified_rounded),
+              ]),
+            ),
           ]),
-        ),
-        const SizedBox(height: 14),
+        ).animate().fadeIn(duration: 400.ms).slideY(begin: .06, end: 0),
+        const SizedBox(height: 10),
         for (var i = 0; i < items.length; i++)
           GestureDetector(
             onTap: () {
@@ -106,14 +88,6 @@ class MeScreen extends StatelessWidget {
             ),
           ),
         ),
-      ]),
-    );
+    ]);
   }
-
-  Widget _stat(String v, String l) => Expanded(
-        child: Column(children: [
-          Text(v, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
-          Text(l, style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 12.5)),
-        ]),
-      );
 }

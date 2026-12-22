@@ -30,7 +30,13 @@ class Hm {
   static const slate200 = Color(0xFFE2E8F0);
   static const slate100 = Color(0xFFF1F5F9);
   static const slate50 = Color(0xFFF8FAFC);
-  static const bg = Color(0xFFF6F8FC);
+  static const bg = Color(0xFFFAFAF9);
+  static const magenta = Color(0xFF9D04A0); // interest button (website love-600)
+  static const tabBlue = Color(0xFF02359E);
+  static const red = Color(0xFFEF4444);
+  static const crimson = Color(0xFFE11D48);
+  static const line = Color(0xFFE7E5E4);
+  static const stone500 = Color(0xFF78716C);
 
   static const brandGradient = LinearGradient(
     colors: [primary700, primary500],
