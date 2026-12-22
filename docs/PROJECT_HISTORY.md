@@ -1,0 +1,119 @@
+# HeavenlyMatch — Project History & Handoff
+
+Written 2026-12-22 so a new Claude account/session can continue development **without redoing or duplicating** earlier work.
+Source of truth for "what exists" is the code + `git log`; this file explains the *why*, the conventions and what is still open.
+
+## 1. Sessions that worked on this project
+
+Only **one** Claude Code (cloud) session touched this repository:
+
+| Session | Dates | Repo / branch |
+|---|---|---|
+| "Matrimony website tech strategy" (`session_01VhR2E6uKs57ivy3TRVCZVd`, started from the Android app) | 2026-12-03 → 2026-12-22 (ongoing, ~175 PRs) | `shafikcmt/heavenlymatch`, dev branch `ccr-0dad49ae-b2n6ev` |
+
+Notes:
+- That session was compacted several times (long context). Earlier history is visible only through `git log` (PR titles below), not chat.
+- The owner's account has many *unrelated* Claude sessions (ERP, MoslaMart, portfolio, etc.). Ignore them for this project.
+- One related, separate repo: `shafikcmt/facebook-page-manager` (session "Facebook পেজ ম্যানেজার প্রজেক্ট অডিট", 2026-12-14) — a guide for connecting the **HeavenlyMatch Facebook page** there. Not part of this codebase.
+- Before 2026-12-03 the code was written by the owner locally (Jun–Aug 2026 commits: admin biodata field control, design tokens, membership plans, payment gateway admin, PWA, etc.).
+
+## 2. Working agreement with the owner
+
+- Owner speaks **Bangla / Banglish**; reply in Bangla. Requests mostly arrive as phone screenshots + short Bangla text.
+- Mobile-first: always check at ~390px width.
+- Workflow per request: implement → verify (`npx tsc --noEmit`, `npm run build`, `php -l`, Playwright at phone size) → commit + push to the dev branch → report in Bangla, say honestly what was *not* verified.
+- **Ship to `master` ONLY when the owner writes exactly "Merge and push same".** That phrase also authorises creating the PR. Never open PRs otherwise.
+- Ship routine:
+  1. `git fetch -q origin master && git merge origin/master --no-edit`.
+  2. Conflicts recur in `public/build/*` (fix: `rm -rf public/build && npm run build`), and sometimes `resources/js/components/profile/ProfileFilterBar.tsx` and `lang/{bn,en}/dashboard.php` (master holds earlier *squashed* versions of the same work → `git checkout --ours <file>`, then check `git diff origin/master --stat -- <file>` and that nothing was lost).
+  3. `npx tsc --noEmit`, `npm run build`, `php -l lang/*/*.php routes/*.php config/*.php app/Http/Controllers/*/*.php`.
+  4. Commit merge, `git push -q origin <dev-branch>`.
+  5. Create PR via `gh api repos/shafikcmt/heavenlymatch/pulls --input /tmp/body.json` (title, head, base `master`, body), then squash-merge `gh api -X PUT .../pulls/N/merge -f merge_method=squash`. If it says "Base branch was modified", wait a few seconds and retry.
+- Only `gh api` (REST) works for GitHub; no `gh pr`.
+- Commit messages end with the attribution lines the harness gives; never put model names in repo files.
+- Never send the owner's email or personal data to outside services.
+
+## 3. Production & infrastructure
+
+- Live: **https://heavenlymatch.net** on a VPS with Docker + Cloudflare Tunnel.
+- `.github/workflows/deploy.yml`: on push to `master`, a self-hosted runner backs up the DB, builds, runs `php artisan migrate --force`, `schema:check`, and demo seeding (`demo:seed --once`, `demo:photos`). So **migrations run automatically on deploy**.
+- `public/build` is tracked in git → rebuild before shipping.
+- Local dev env of Claude's sandbox: mysqld and `php artisan serve` die often; restart with `pgrep mysqld >/dev/null || (setsid nohup mysqld_safe >/dev/null 2>&1 &)` then `php artisan serve --host=127.0.0.1 --port=8000`. Playwright: `NODE_PATH=$(npm root -g) node x.js`, use `devices['Pixel 5']`, wrap runs in `timeout`.
+- Demo logins (local/staging seed): `demo.groom@heavenlymatch.test` (HM900001) / `demo.bride@heavenlymatch.test` (HM900002), password `password123`; admin `admin@heavenlymatch.test` via `/admin/login`; Islamic demo members HM910001–HM910006.
+
+## 4. Architecture quick map (check here BEFORE building anything)
+
+- Laravel 11 + Inertia v2 + React 18/TS + Tailwind + MySQL. Pages `resources/js/pages/*`, shared components `resources/js/components/*`.
+- i18n: `lang/{bn,en}/<ns>.php`; namespaces shared to Inertia via `HandleInertiaRequests::NAMESPACES`; use `t('ns','key')` from `useTranslation()`. Always add keys to **both** languages. Bangla digits via `toBnDigits`.
+- Brand colour Deep Royal Blue `#02359E` (primary scale); `love` scale pink/magenta in `tailwind.config.js`.
+- Services (`app/Services`): `BiodataFieldService`, `ContactState`, `CouponService`, `EmailOtpService`, `MatchingEngine`, `MembershipService`, `PhoneOtpService`, `PhotoPrivacyService`, `ProfileCompletionService`, `ReferralService`, `UserAccessService`.
+- Settings: `SystemSetting` (cached key/value) — pricing, referral, branding/logo.
+- Middleware: `CheckBiodataCompletion` (soft block when <30%), `TouchLastActive` (writes `biodatas.last_active_at` at most every 2 min).
+- Modes: every member is **General** or **Islamic** (`platform_mode`); Islamic members only browse Islamic. Listings: `/search` (default), `/search/general`, `/search/islamic`, `/search/premium`, plus Matches (`MatchController`). `SearchController::listingQuery()` builds the filtered query; `count()` powers the live "N জন দেখুন" count.
+- Money rules (`CouponService`): **Chat pass ৳100 per target** (sender buys; the receiver can read but must buy ৳100 to reply — `chatRequired`, banner `coupon_reply_msg`); **contact credit ৳200**; gifts bought in the compose box (`ComposeModal`, owned gifts show "জমা আছে N টি").
+- Referral programme (PR #163): codes at Register, `/referral` page, commissions in `ReferralCommission`.
+- Biodata wizard: `resources/js/pages/Biodata/Wizard.tsx` + `BiodataWizardController`; admin can control fields (`BiodataField*`). Display: `Profile/Show.tsx`, `Dashboard/Profile.tsx`, `LabeledNotes.tsx` (hobbies: শখ, পছন্দ-অপছন্দ, রুচিবোধ, স্বপ্ন — stored as "Key: answer" lines).
+- Filter sheet: `components/profile/ProfileFilterBar.tsx` (full-screen on mobile; list-style rows; pickers open **in place inside the sheet**; header badge shows Islamic/General/All).
+- Cards: `components/mobile/MobileProfileCard.tsx` (compact), `ProfileCard.tsx`, `ProfileCard3D.tsx`.
+- `resources/views/app.blade.php` has `translate="no"` + notranslate meta (Chrome auto-translate was breaking the UI).
+
+## 5. Timeline (from `git log`, PR numbers in parentheses)
+
+**Before the Claude session (Jun–Aug 2026, owner):** registration with email OTP + duplicate check; admin users overhaul; biodata review list; completion gating; admin Biodata Field Control; conditional education; address workflow; AI "Rewrite my text"; mode badges; home redesign; admin payment-gateway + membership plans CRUD; design tokens; legacy cleanup; PWA/device checker; mobile fixes.
+
+**Dec 3–4:** account settings menu, single-page profile view, mobile drawer/hamburger removal, photo slider, signup/delete-account 500 fixes (#1–#18).
+
+**Dec 5:** General/Islamic category tabs, "New" badge, multi-photo upload + slideshow, ID/keyword search tab, language switcher, favorites tab, message composer with gift emoji, branded error pages, profile page restyle (trust/safety cards, share icon, contact details gated by plan, contact history tabs) (#19–#54).
+
+**Dec 6:** Play Store prep (PWA, Privacy/Terms, delete-account page, assetlinks), app-feel polish (haptics, splash, skeletons), education overhaul (multiple systems, GPA/point rules, popup selects above keyboard) (#55–#73).
+
+**Dec 7:** siblings details cards, family step reorder, merged wizard steps, profile header progress bar, wizard submit/error feedback (#74–#95).
+
+**Dec 8:** islamic demo seeder, profile type switch with review alert, profile banners (Islamic arch / General ribbon), contact step (profile manager vs guardian, preference self/guardian/both), contact packs/carry-over, dashboard fixes (#96–#112).
+
+**Dec 9:** contact requests/approval, viewed contacts stay unlocked, partner location/complexion multi-select, hobbies as guided questions, courses & training, wizard scroll-to-error, photo-visibility must be chosen, many keyboard-safe pickers (#113–#136).
+
+**Dec 10:** hobbies single block, education tweaks (GPA validation messages, course result, other education), father-profession details, occupation picker & AI suggestions, admin-managed logo, HeavenlyMatch logos site-wide, Analytics & SEO admin page, logo-palette retheme, slimmer profile header, Islamic banner restored (#137–#160).
+
+**Dec 13:** profile education/occupation, daily match banner, interest reminders, chat/contact coupons (#161).
+
+**Dec 18:** membership card + referral promo, remind button, referral programme, premium members list, new-member badges, app icons (#162–#163).
+
+**Dec 20:** Premium tab, card actions redesign, "contacted" state, serial numbers, plan crown in menu, hobby/likes/dislikes boxes, courses reorder (#164–#165).
+
+**Dec 21 (this stretch):**
+- #166 sibling `children_count` is free text (Bangla keyboard); new "friend" option for profile-created-for (migration `2026_12_21_000001`).
+- #167 hobbies: 4 form boxes, combined blue-labelled display.
+- #168 chat-reply coupon notice, tappable gift cards with stock, first filter-sheet redesign.
+- #169 live result count, multi-value filters (division, district, complexion, family type…), `with_photo`, `hide_contacted`, compose order (textarea → suggestions → gifts), last-active on shortlist.
+- #170 `TouchLastActive` middleware, "N মিনিট/ঘণ্টা/দিন আগে" labels, list-style filter rows with "More" section.
+- #171 pickers apply instantly, Bangla place names, last-active fallback (`last_active_at → last_login_at → updated_at`).
+- #172 picker commits once on close; browser auto-translate disabled.
+- #173 pickers open in place inside the sheet (no stacked overlay).
+- #174 filter-sheet header badge (Islamic / General / All).
+- #175 premium list: mode tag ("জেনারেল"/"ইসলামিক") sits next to the member ID, not over the photo.
+
+## 6. Decisions / do-not-redo list
+
+- Hobbies: **4** form boxes (শখ, পছন্দ-অপছন্দ combined, রুচিবোধ, স্বপ্ন); display merges likes+dislikes. Earlier 5-box and single-block versions were rejected.
+- Filter design: competitor screenshots the owner sent (purple = a Bangladeshi matrimony app, green = Half-Din) are **not** our UI; always read the real component first.
+- Shortlist = the *compact profile cards* (message box with "last active"), not the shortlist page (a message button was also added there; remove if owner dislikes).
+- Sibling children count: text, not numeric.
+- Sect filter intentionally not applied in backend (existing behaviour).
+- Platform filter is only applied when the viewer is not Islamic and no forced list mode.
+- Don't add model/AI names to repo files.
+
+## 7. Open items / unverified
+
+- **Unconfirmed bug:** owner reported duplicate "জেলা" rows accumulating in the filter sheet on their Android phone (Xiaomi, Bangla). Could not reproduce locally; fixes #171–#173 were shipped but the owner has **not yet confirmed**. Ask for a screenshot + browser name if it returns.
+- "Last active" fallback times are approximate (login/updated_at) when real activity is missing.
+- Live result count exists on Search only, not Matches.
+- Not visually verified on a device: chat-offer banner, gift tap area, referral page, Register referral field, premium-card mode tag (no premium members in local demo data).
+- Earlier infra to-dos: set `APP_URL=https://heavenlymatch.net`, Cloudflare www→non-www redirect, remove any uploaded admin logo if unwanted, optional Bangladeshi demo photos via `database/demo-photos`, analytics setup sequence GA4 → Microsoft Clarity → Facebook Pixel.
+
+## 8. How a new session should start
+
+1. Read `CLAUDE.md` and this file.
+2. `git fetch origin && git log --oneline origin/master | head -30` — see what shipped since 2026-12-22.
+3. Grep the code for any feature before building it (`rg -n "<keyword>" app resources lang`).
+4. Work on a dev branch; ship only on the "Merge and push same" phrase.
