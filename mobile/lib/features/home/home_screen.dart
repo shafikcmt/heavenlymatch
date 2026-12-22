@@ -28,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
+    LiveNotif.refreshCount();
     setState(() {
       loading = true;
       err = null;

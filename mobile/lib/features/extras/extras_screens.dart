@@ -1,59 +1,199 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../../widgets/profile_card.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
   @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  List<Map<String, dynamic>> rows = [];
+  bool loading = true;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await LiveNotif.list();
+      if (mounted) {
+        setState(() {
+          rows = r;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  IconData _icon(String t) => switch (t) {
+        'message' => Icons.chat_bubble_outline_rounded,
+        'interest' || 'interest_reminder' || 'interest_accepted' => Icons.favorite_border_rounded,
+        'contact' || 'contact_request' => Icons.phone_outlined,
+        'membership' || 'payment' => Icons.workspace_premium_outlined,
+        _ => Icons.notifications_none_rounded,
+      };
+
+  String _ago(String? iso) {
+    final d = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
+    if (d == null) return '';
+    final n = DateTime.now().difference(d);
+    if (n.inMinutes < 1) return isBn ? 'এইমাত্র' : 'just now';
+    if (n.inHours < 1) return isBn ? '${num2(n.inMinutes)} মিনিট আগে' : '${n.inMinutes} min ago';
+    if (n.inDays < 1) return isBn ? '${num2(n.inHours)} ঘণ্টা আগে' : '${n.inHours} h ago';
+    return isBn ? '${num2(n.inDays)} দিন আগে' : '${n.inDays} d ago';
+  }
+
+  Future<void> _tap(Map<String, dynamic> n) async {
+    tap();
+    if (n['read'] != true) {
+      try {
+        await LiveNotif.read(n['id'] as int);
+        if (mounted) setState(() => n['read'] = true);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    final type = '${n['type']}';
+    final from = n['from'];
+    if (type == 'message') {
+      context.push('/chat/${from ?? ''}');
+    } else if (type.startsWith('interest')) {
+      context.push('/interests');
+    } else if (from is String && from.startsWith('HM')) {
+      context.push('/profile/$from');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(t('notifications'))),
-        body: ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: notifs.length,
-          itemBuilder: (_, i) {
-            final n = notifs[i];
-            return Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: n.unread ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: n.unread ? null : Hm.softShadow),
-              child: Row(children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Icon(n.icon, color: Hm.primary700),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(isBn ? n.bn : n.en, style: TextStyle(fontWeight: n.unread ? FontWeight.w700 : FontWeight.w500, height: 1.35)),
-                    const SizedBox(height: 3),
-                    Text(isBn ? n.when : n.when.replaceAll('মিনিট', 'min').replaceAll('ঘণ্টা', 'h').replaceAll('দিন', 'd'), style: const TextStyle(fontSize: 12, color: Hm.slate500)),
-                  ]),
-                ),
-                if (n.unread) Container(width: 9, height: 9, decoration: const BoxDecoration(color: Hm.love600, shape: BoxShape.circle)),
-              ]),
-            ).animate().fadeIn(delay: (60 * i).ms).slideY(begin: .08, end: 0);
-          },
+        appBar: AppBar(
+          title: Text(t('notifications')),
+          actions: [
+            if (rows.any((r) => r['read'] != true))
+              TextButton(
+                onPressed: () async {
+                  try {
+                    await LiveNotif.readAll();
+                    if (mounted) setState(() => rows = [for (final r in rows) {...r, 'read': true}]);
+                  } catch (_) {}
+                },
+                child: Text(isBn ? 'সব পড়া হয়েছে' : 'Mark all read'),
+              ),
+          ],
         ),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : err != null
+                ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+                : rows.isEmpty
+                    ? Center(child: Text(isBn ? 'কোনো নোটিফিকেশন নেই' : 'No notifications', style: const TextStyle(color: Hm.stone500)))
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: rows.length,
+                          itemBuilder: (_, i) {
+                            final n = rows[i];
+                            final unread = n['read'] != true;
+                            return GestureDetector(
+                              onTap: () => _tap(n),
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(color: unread ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: unread ? null : Hm.softShadow),
+                                child: Row(children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                                    child: Icon(_icon('${n['type']}'), color: Hm.primary700),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                      Text('${n['title']}', style: TextStyle(fontWeight: unread ? FontWeight.w700 : FontWeight.w500, height: 1.35)),
+                                      if ('${n['body'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${n['body']}', style: const TextStyle(fontSize: 13, color: Hm.stone500, height: 1.35))),
+                                      const SizedBox(height: 3),
+                                      Text(_ago(n['created_at'] as String?), style: const TextStyle(fontSize: 12, color: Hm.slate500)),
+                                    ]),
+                                  ),
+                                  if (unread) Container(width: 9, height: 9, decoration: const BoxDecoration(color: Hm.love600, shape: BoxShape.circle)),
+                                ]),
+                              ).animate().fadeIn(delay: (40 * i).ms).slideY(begin: .08, end: 0),
+                            );
+                          },
+                        ),
+                      ),
       );
 }
 
-class FavoritesScreen extends StatelessWidget {
+class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
+  @override
+  State<FavoritesScreen> createState() => _FavoritesScreenState();
+}
+
+class _FavoritesScreenState extends State<FavoritesScreen> {
+  List<Member> list = [];
+  bool loading = true;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await LiveActions.shortlist();
+      if (mounted) {
+        setState(() {
+          list = r;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(t('favorites'))),
-        body: ListView.builder(
-          padding: const EdgeInsets.only(top: 8, bottom: 24),
-          itemCount: 3,
-          itemBuilder: (_, i) => ProfileCard(members[i + 3], index: i),
-        ),
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : err != null
+                ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+                : list.isEmpty
+                    ? Center(child: Text(isBn ? 'শর্টলিস্ট খালি' : 'Your shortlist is empty', style: const TextStyle(color: Hm.stone500)))
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.only(top: 8, bottom: 24),
+                          itemCount: list.length,
+                          itemBuilder: (_, i) => ProfileCard(list[i], index: i),
+                        ),
+                      ),
       );
 }
 

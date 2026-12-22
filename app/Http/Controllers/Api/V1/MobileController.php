@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Dashboard\InboxController;
 use App\Http\Controllers\Dashboard\InterestController;
+use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\Dashboard\SearchController;
 use App\Http\Controllers\Dashboard\ShortlistController;
 use App\Http\Controllers\ProfileViewController;
@@ -284,5 +285,48 @@ class MobileController extends Controller
         Auth::shouldUse('sanctum');
 
         return app(InboxController::class)->poll($id, $afterId);
+    }
+
+    /** GET /api/v1/notifications */
+    public function notifications(Request $request): JsonResponse
+    {
+        $c = app(NotificationController::class);
+        $p = $this->props($request, fn () => $c->index());
+        $n = $p['notifications'] ?? [];
+
+        // `data` is free-form (from/id…); expose only what the app needs to deep-link.
+        $rows = collect($n['data'] ?? [])->map(fn (array $r) => [
+            'id'         => $r['id'],
+            'type'       => $r['type'],
+            'title'      => $r['title'],
+            'body'       => $r['body'],
+            'from'       => is_array($r['data'] ?? null) ? ($r['data']['from'] ?? null) : null,
+            'read'       => ! empty($r['read_at']),
+            'created_at' => $r['created_at'] ?? null,
+        ])->values()->all();
+
+        return response()->json([
+            'data'         => $rows,
+            'meta'         => ['current_page' => $n['current_page'] ?? 1, 'last_page' => $n['last_page'] ?? 1, 'total' => $n['total'] ?? 0],
+            'unread_count' => $p['unreadCount'] ?? 0,
+        ]);
+    }
+
+    /** POST /api/v1/notifications/{id}/read */
+    public function readNotification(Request $request, int $id): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+        app(NotificationController::class)->markRead((string) $id);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** POST /api/v1/notifications/read-all */
+    public function readAllNotifications(Request $request): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+        app(NotificationController::class)->markAllRead();
+
+        return response()->json(['ok' => true]);
     }
 }

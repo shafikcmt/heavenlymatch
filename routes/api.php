@@ -75,6 +75,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/conversations/{id}/messages',        [MobileController::class, 'sendMessage'])->whereNumber('id');
         Route::get('/conversations/{id}/poll/{afterId}',   [MobileController::class, 'pollMessages'])->whereNumber(['id', 'afterId']);
 
+        Route::get('/notifications',                       [MobileController::class, 'notifications']);
+        Route::post('/notifications/read-all',             [MobileController::class, 'readAllNotifications']);
+        Route::post('/notifications/{id}/read',            [MobileController::class, 'readNotification'])->whereNumber('id');
+
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
     });
