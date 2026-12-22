@@ -92,6 +92,7 @@ Notes:
 - #173 pickers open in place inside the sheet (no stacked overlay).
 - #174 filter-sheet header badge (Islamic / General / All).
 - #175 premium list: mode tag ("জেনারেল"/"ইসলামিক") sits next to the member ID, not over the photo.
+- Flutter app (`mobile/`, UI only, data from Laravel API): website-style mobile layout; biodata wizard follows the website incl. education-system-aware levels/groups/boards/results (`assets/data/education.json` generated from `eduOptions.ts`/`education.ts`); profile view is one continuous scroll with scroll-spy section tabs. APK v1.0.3+4.
 
 ## 6. Decisions / do-not-redo list
 

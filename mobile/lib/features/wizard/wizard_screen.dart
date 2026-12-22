@@ -6,6 +6,8 @@ import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/wizard_schema.dart';
 import '../../widgets/common.dart';
+import 'picker.dart';
+import 'education_section.dart';
 
 String _l(String bn, String en) => isBn ? bn : en;
 String _optLabel(Opt o) => isBn ? o.bn : o.en;
@@ -174,12 +176,11 @@ class _WizardScreenState extends State<WizardScreen> {
       w.add(_choiceCard(_l('এই বায়োডাটা কার?', 'Whose biodata is this?'), _l('সঠিক না হলে বদলে নিন, প্রশ্নগুলো সেই অনুযায়ী আসবে।', 'Change if wrong; questions adapt.'), 'gender', [('male', '👨 ${_l('পাত্র (বর)', 'Groom')}'), ('female', '👩 ${_l('পাত্রী (কনে)', 'Bride')}')]));
       w.add(_choiceCard(_l('প্রোফাইলের ধরন', 'Profile type'), _l('ইসলামিক বা জেনারেল — যেকোনো সময় বদলাতে পারবেন।', 'Islamic or General — change any time.'), 'mode', [('general', '🌐 ${_l('জেনারেল', 'General')}'), ('islamic', '☪️ ${_l('ইসলামিক', 'Islamic')}')]));
     }
-    var visibleAlive = true;
     for (final f in s.fields) {
       if (f.only.isNotEmpty && f.only != v['gender']) continue;
       if (f.key == 'permanent' && v['permanent_same_as_present'] == true) continue;
       if (f.key == 'health_issue_details' && (v['health_status'] == null || v['health_status'] == 'healthy')) continue;
-      if (visibleAlive == false) continue;
+      if (f.key == 'education_medium') continue;
       if (s.id == 7 && f.key == 'marriage_thoughts') w.add(_section(_l('বিবাহ ভাবনা', 'Marriage thoughts')));
       if (s.id == 6 && f.key == 'father_name') w.add(_section(_l('পিতার তথ্য', 'Father')));
       if (s.id == 6 && f.key == 'mother_name') w.add(_section(_l('মাতার তথ্য', 'Mother')));
@@ -297,7 +298,7 @@ class _WizardScreenState extends State<WizardScreen> {
       case 'addr':
         return _address(f.key, label);
       case 'edu':
-        return _education(label);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [_section(label), EducationSection(v: v, onChanged: () {})]);
       default:
         return const SizedBox();
     }
@@ -376,67 +377,6 @@ class _WizardScreenState extends State<WizardScreen> {
     ]));
   }
 
-  // ── education ─────────────────────────────────────────────
-  Widget _education(String title) {
-    final recs = (v['edu'] as List<Map<String, String>>?) ?? (v['edu'] = <Map<String, String>>[{}]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(title),
-      for (var i = 0; i < recs.length; i++)
-        _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Text('${_l('শিক্ষাগত রেকর্ড', 'Education record')} ${num2(i + 1)}', style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.primary700)),
-            const Spacer(),
-            if (recs.length > 1) IconButton(onPressed: () => setState(() => recs.removeAt(i)), icon: const Icon(Icons.delete_outline_rounded, color: Hm.red)),
-          ]),
-          const SizedBox(height: 8),
-          _recSel(recs[i], 'level', _l('শিক্ষাগত স্তর', 'Level'), kOpts['edu_level']!),
-          _recText(recs[i], 'institute', _l('প্রতিষ্ঠান / বিশ্ববিদ্যালয়', 'Institution')),
-          _recText(recs[i], 'subject', _l('বিষয় / গ্রুপ', 'Subject / group')),
-          Row(children: [
-            Expanded(child: _recSel(recs[i], 'year', _l('পাশের সাল', 'Passing year'), [for (var y = 2030; y >= 1980; y--) Opt('$y', '$y', '$y')])),
-            const SizedBox(width: 10),
-            Expanded(child: _recText(recs[i], 'result', _l('ফলাফল (GPA)', 'Result (GPA)'))),
-          ]),
-        ])),
-      GestureDetector(
-        onTap: () => setState(() => recs.add({})),
-        child: Container(
-          height: 50,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: Hm.primary600, width: 1.6)),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.add_rounded, color: Hm.primary600), const SizedBox(width: 6), Text(_l('আরও শিক্ষাগত রেকর্ড যোগ করুন', 'Add another record'), style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700))]),
-        ),
-      ),
-    ]);
-  }
-
-  Widget _recSel(Map<String, String> r, String k, String label, List<Opt> opts) {
-    final cur = opts.where((o) => o.v == r[k]).firstOrNull;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: GestureDetector(
-        onTap: () async {
-          final x = await showPicker(context, label, opts, r[k]);
-          if (x != null) setState(() => r[k] = x);
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 60),
-          padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line, width: 1.4)),
-          child: Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(fontSize: cur != null ? 12 : 15, color: Hm.stone500)), if (cur != null) Text(_optLabel(cur), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))])),
-            const Icon(Icons.keyboard_arrow_down_rounded, color: Hm.stone500),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _recText(Map<String, String> r, String k, String label) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextFormField(initialValue: r[k], onChanged: (x) => r[k] = x, decoration: InputDecoration(labelText: label, filled: true, fillColor: Colors.white, border: _ob(), enabledBorder: _ob())),
-      );
-
   List<Widget> _photoStep() => [
         _card(Column(children: [
           const Icon(Icons.photo_camera_outlined, size: 46, color: Hm.slate400),
@@ -446,76 +386,6 @@ class _WizardScreenState extends State<WizardScreen> {
           SolidButton(t('upload_photo'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () => context.push('/photos')),
         ])),
       ];
-}
-
-/// Searchable single-choice bottom sheet.
-Future<String?> showPicker(BuildContext context, String title, List<Opt> opts, String? cur) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => _Picker(title, opts, cur),
-  );
-}
-
-class _Picker extends StatefulWidget {
-  final String title;
-  final List<Opt> opts;
-  final String? cur;
-  const _Picker(this.title, this.opts, this.cur);
-  @override
-  State<_Picker> createState() => _PickerState();
-}
-
-class _PickerState extends State<_Picker> {
-  String q = '';
-  @override
-  Widget build(BuildContext context) {
-    final list = widget.opts.where((o) => q.isEmpty || o.bn.toLowerCase().contains(q.toLowerCase()) || o.en.toLowerCase().contains(q.toLowerCase())).toList();
-    return DraggableScrollableSheet(
-      initialChildSize: widget.opts.length > 8 ? .85 : .55,
-      minChildSize: .4,
-      maxChildSize: .92,
-      expand: false,
-      builder: (_, sc) => Material(
-        color: Colors.white,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-        clipBehavior: Clip.antiAlias,
-        child: Column(children: [
-          const SizedBox(height: 10),
-          Container(width: 42, height: 4, decoration: BoxDecoration(color: Hm.slate200, borderRadius: BorderRadius.circular(4))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
-            child: Row(children: [Expanded(child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))), IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded))]),
-          ),
-          if (widget.opts.length > 7)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: TextField(onChanged: (x) => setState(() => q = x), decoration: InputDecoration(hintText: _l('খুঁজুন', 'Search'), prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Hm.bg, contentPadding: const EdgeInsets.symmetric(vertical: 12), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none))),
-            ),
-          Expanded(
-            child: ListView.builder(
-              controller: sc,
-              itemCount: list.length,
-              itemBuilder: (_, i) {
-                final o = list[i];
-                final on = o.v == widget.cur;
-                return ListTile(
-                  title: Text(_optLabel(o), style: TextStyle(fontWeight: on ? FontWeight.w800 : FontWeight.w500, color: on ? Hm.primary700 : Hm.ink)),
-                  trailing: on ? const Icon(Icons.check_circle_rounded, color: Hm.primary700) : null,
-                  onTap: () {
-                    tap();
-                    Navigator.pop(context, o.v);
-                  },
-                );
-              },
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
 }
 
 class _TopBar extends StatelessWidget {
