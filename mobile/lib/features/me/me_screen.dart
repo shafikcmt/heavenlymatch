@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -15,6 +16,7 @@ class MeScreen extends StatelessWidget {
       (Icons.mail_outline_rounded, 'tab_interests', '/interests', Hm.love600),
       (Icons.photo_library_outlined, 'my_photos', '/photos', Hm.primary700),
       (Icons.favorite_border_rounded, 'favorites', '/favorites', Hm.love600),
+      (Icons.visibility_outlined, 'who_viewed', '/who-viewed', Hm.primary700),
       (Icons.history_rounded, 'contact_history', '/contacts', Hm.primary700),
       (Icons.lock_open_rounded, 'contact_requests', '/contact-requests', Hm.primary700),
       (Icons.card_giftcard_rounded, 'referral', '/referral', Hm.love600),
@@ -43,11 +45,17 @@ class MeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(isBn ? 'মোঃ শফিকুল ইসলাম' : 'Md Shafiqul Islam', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  Text('${Api.me?['name'] ?? ''}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text('HM900001', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700)),
+                  Text('${Api.me?['registration_id'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700)),
                 ])),
-                Pill(t('verified'), icon: Icons.verified_rounded),
+                if (Api.me?['identity_status'] == 'verified')
+                  Pill(t('verified'), icon: Icons.verified_rounded)
+                else
+                  GestureDetector(
+                    onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/verify/identity'), mode: LaunchMode.externalApplication),
+                    child: Pill(isBn ? 'যাচাই করুন' : 'Verify ID', icon: Icons.shield_outlined),
+                  ),
               ]),
             ),
           ]),

@@ -119,9 +119,14 @@ class LiveActions {
 
 /// Inbox + chat (website InboxController behind /api/v1/conversations).
 class LiveChat {
+  /// Unread messages across all conversations (bottom-nav badge).
+  static final unread = ValueNotifier<int>(0);
+
   static Future<({List<Map<String, dynamic>> rows, String myId})> conversations() async {
     final r = await Api.get('/v1/conversations');
-    return (rows: [for (final x in r['data'] as List) Map<String, dynamic>.from(x)], myId: '${r['my_id']}');
+    final rows = [for (final x in r['data'] as List) Map<String, dynamic>.from(x)];
+    unread.value = rows.fold<int>(0, (a, x) => a + ((x['unread_count'] ?? 0) as int));
+    return (rows: rows, myId: '${r['my_id']}');
   }
 
   static Future<Map<String, dynamic>> thread(int id) async => Map<String, dynamic>.from(await Api.get('/v1/conversations/$id'));

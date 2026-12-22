@@ -34,9 +34,9 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 6, 14, 6),
+      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 4, 10, 4),
       child: Row(children: [
-        const Logo(height: 38),
+        const Logo(height: 34),
         const Spacer(),
         PopupMenuButton<String>(
           onSelected: (v) {
@@ -50,15 +50,15 @@ class AppHeader extends StatelessWidget {
             PopupMenuItem(value: 'en', child: Text('English')),
           ],
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line, width: 1.2)),
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: Hm.slate50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.line)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.language_rounded, size: 21, color: Hm.stone500),
-              const SizedBox(width: 8),
-              Text(isBn ? 'বাংলা' : 'English', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-              const SizedBox(width: 4),
-              const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Hm.stone500),
+              const Icon(Icons.language_rounded, size: 18, color: Hm.stone500),
+              const SizedBox(width: 6),
+              Text(isBn ? 'বাংলা' : 'English', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Hm.ink)),
+              const SizedBox(width: 2),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: Hm.stone500),
             ]),
           ),
         ),
@@ -72,7 +72,7 @@ class AppHeader extends StatelessWidget {
             width: 46,
             height: 46,
             child: Stack(alignment: Alignment.center, children: [
-              const Icon(Icons.notifications_none_rounded, size: 27, color: Hm.stone500),
+              const Icon(Icons.notifications_none_rounded, size: 25, color: Hm.stone500),
               ValueListenableBuilder<int>(
                 valueListenable: LiveNotif.unread,
                 builder: (_, n, _) => n == 0
@@ -118,7 +118,7 @@ class BrowseTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 50,
+      height: 46,
       color: Hm.tabBlue,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -136,10 +136,10 @@ class BrowseTabs extends StatelessWidget {
               alignment: Alignment.center,
               child: Stack(alignment: Alignment.bottomCenter, children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .88), fontWeight: FontWeight.w700, fontSize: 15)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w700 : FontWeight.w500, fontSize: 14.5)),
                 ),
-                AnimatedContainer(duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic, height: 3, width: on ? 60 : 0, color: Colors.white),
+                AnimatedContainer(duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic, height: 3, width: on ? 36 : 0, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3))),
               ]),
             ),
           );
@@ -166,12 +166,12 @@ class _BottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(top: BorderSide(color: Hm.line, width: .8)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 16, offset: const Offset(0, -3))],
+        
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: 64,
           child: Row(children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
@@ -181,16 +181,7 @@ class _BottomNav extends StatelessWidget {
                     tap();
                     nav.goBranch(i, initialLocation: i == nav.currentIndex);
                   },
-                  child: Stack(alignment: Alignment.topCenter, children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                      height: 3,
-                      width: nav.currentIndex == i ? 58 : 0,
-                      decoration: const BoxDecoration(color: Hm.tabBlue, borderRadius: BorderRadius.vertical(bottom: Radius.circular(3))),
-                    ),
-                    Center(child: _item(i, items[i])),
-                  ]),
+                  child: Center(child: _item(i, items[i])),
                 ),
               ),
           ]),
@@ -212,30 +203,35 @@ class _BottomNav extends StatelessWidget {
         child: const Silhouette(size: 30),
       );
     } else {
-      icon = Icon(active ? it.$2 : it.$1, size: 26, color: c);
+      icon = Icon(active ? it.$2 : it.$1, size: 24, color: c);
     }
     return Column(mainAxisSize: MainAxisSize.min, children: [
       AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
         decoration: BoxDecoration(color: active && i != 4 ? Hm.primary50 : Colors.transparent, borderRadius: BorderRadius.circular(18)),
         child: Stack(clipBehavior: Clip.none, children: [
-          AnimatedScale(scale: active ? 1.1 : 1, duration: const Duration(milliseconds: 260), child: icon),
+          icon,
           if (i == 2)
             Positioned(
               right: -10,
               top: -6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1),
-                decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(10)),
-                child: Text(num2(6), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+              child: ValueListenableBuilder<int>(
+                valueListenable: LiveChat.unread,
+                builder: (_, n, _) => n == 0
+                    ? const SizedBox.shrink()
+                    : Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1),
+                        decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(10)),
+                        child: Text(n > 99 ? '99+' : num2(n), style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      ),
               ),
             ),
         ]),
       ),
       const SizedBox(height: 1),
-      Text(t(it.$3), style: TextStyle(fontSize: 11.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: c)),
+      Text(t(it.$3), style: TextStyle(fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: c)),
     ]);
   }
 }
