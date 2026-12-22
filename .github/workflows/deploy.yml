@@ -3,6 +3,9 @@ name: Deploy (VPS)
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - 'mobile/**'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency: { group: deploy-heavenlymatch, cancel-in-progress: false }
