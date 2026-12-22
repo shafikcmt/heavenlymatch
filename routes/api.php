@@ -70,6 +70,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/interests/{id}/respond',    [MobileController::class, 'respondInterest'])->whereNumber('id');
         Route::delete('/interests/{id}',          [MobileController::class, 'withdrawInterest'])->whereNumber('id');
 
+        Route::get('/conversations',                       [MobileController::class, 'conversations']);
+        Route::get('/conversations/{id}',                  [MobileController::class, 'thread'])->whereNumber('id');
+        Route::post('/conversations/{id}/messages',        [MobileController::class, 'sendMessage'])->whereNumber('id');
+        Route::get('/conversations/{id}/poll/{afterId}',   [MobileController::class, 'pollMessages'])->whereNumber(['id', 'afterId']);
+
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
     });

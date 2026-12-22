@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Dashboard\InboxController;
 use App\Http\Controllers\Dashboard\InterestController;
 use App\Http\Controllers\Dashboard\SearchController;
 use App\Http\Controllers\Dashboard\ShortlistController;
@@ -209,5 +210,79 @@ class MobileController extends Controller
             ->exists();
 
         return response()->json([...$r->getData(true), 'shortlisted' => $now], $r->getStatusCode());
+    }
+
+    /** GET /api/v1/conversations */
+    public function conversations(Request $request): JsonResponse
+    {
+        $c = app(InboxController::class);
+        $p = $this->props($request, fn () => $c->index());
+        $i = $p['conversations'] ?? [];
+
+        $rows = collect($i['data'] ?? [])->map(fn (array $r) => [
+            'id'           => $r['id'],
+            'other'        => $r['other_participant'] ?? null,
+            'unread_count' => $r['unread_count'] ?? 0,
+            'updated_at'   => $r['updated_at'] ?? null,
+            'last_message' => isset($r['latest_message']) ? [
+                'body'       => $r['latest_message']['body'] ?? '',
+                'sender_id'  => $r['latest_message']['sender_id'] ?? null,
+                'created_at' => $r['latest_message']['created_at'] ?? null,
+            ] : null,
+        ])->values()->all();
+
+        return response()->json([
+            'data' => $rows,
+            'meta' => ['current_page' => $i['current_page'] ?? 1, 'last_page' => $i['last_page'] ?? 1, 'total' => $i['total'] ?? 0],
+            'my_id' => $p['myId'] ?? null,
+        ]);
+    }
+
+    /** GET /api/v1/conversations/{id} — messages (marks the other side's as read). */
+    public function thread(Request $request, int $id): JsonResponse
+    {
+        $c = app(InboxController::class);
+        $p = $this->props($request, fn () => $c->show($id));
+        $o = $p['other'] ?? [];
+        $bio = $o['biodata'] ?? [];
+        $viewer = $request->user();
+        $photos = app(PhotoPrivacyService::class);
+        $rid = $o['registration_id'] ?? null;
+        $reg = $rid ? Registration::where('registration_id', $rid)->first() : null;
+
+        return response()->json([
+            'conversation_id' => $id,
+            'my_id'           => $p['myId'] ?? $viewer->registration_id,
+            'other'           => [
+                'registration_id' => $rid,
+                'name'            => $o['name'] ?? '',
+                'gender'          => $o['gender'] ?? null,
+                'platform_mode'   => $o['platform_mode'] ?? 'general',
+                'photo_url'       => ! empty($bio['photos']) && $rid ? $photos->photoUrl($rid, 0, $viewer->registration_id) : null,
+                'blurred'         => $reg ? $photos->shouldBlur($reg, $viewer) : true,
+            ],
+            'messages'        => collect($p['messages'] ?? [])->map(fn ($m) => [
+                'id' => $m['id'], 'sender_id' => $m['sender_id'], 'body' => $m['body'],
+                'read_at' => $m['read_at'] ?? null, 'created_at' => $m['created_at'] ?? null,
+            ])->values()->all(),
+            // Non-null when the member must use a chat coupon / upgrade before sending.
+            'chat_offer'      => $p['chatOffer'] ?? null,
+        ]);
+    }
+
+    /** POST /api/v1/conversations/{id}/messages  {body} — 402 + offer when a coupon is required. */
+    public function sendMessage(Request $request, int $id): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(InboxController::class)->send($request, $id);
+    }
+
+    /** GET /api/v1/conversations/{id}/poll/{afterId} — new messages from the other member. */
+    public function pollMessages(Request $request, int $id, int $afterId): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(InboxController::class)->poll($id, $afterId);
     }
 }

@@ -26,6 +26,15 @@ void main() {
     final sent = await LiveActions.interests('sent', 'pending');
     expect(sent['data'], isA<List>());
     expect((sent['data'] as List).every((r) => !(r['person'] as Map).containsKey('email')), isTrue);
+    final convs = await LiveChat.conversations();
+    expect(convs.rows, isA<List>());
+    if (convs.rows.isNotEmpty) {
+      final id = convs.rows.first['id'] as int;
+      final th = await LiveChat.thread(id);
+      expect((th['other'] as Map).containsKey('email'), isFalse);
+      final sent = await LiveChat.send(id, 'test ${DateTime.now().millisecondsSinceEpoch}');
+      expect(sent['id'], isA<int>());
+    }
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

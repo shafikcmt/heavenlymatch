@@ -109,3 +109,29 @@ class LiveActions {
     ];
   }
 }
+
+/// Inbox + chat (website InboxController behind /api/v1/conversations).
+class LiveChat {
+  static Future<({List<Map<String, dynamic>> rows, String myId})> conversations() async {
+    final r = await Api.get('/v1/conversations');
+    return (rows: [for (final x in r['data'] as List) Map<String, dynamic>.from(x)], myId: '${r['my_id']}');
+  }
+
+  static Future<Map<String, dynamic>> thread(int id) async => Map<String, dynamic>.from(await Api.get('/v1/conversations/$id'));
+
+  static Future<Map<String, dynamic>> send(int id, String body) async => Map<String, dynamic>.from(await Api.post('/v1/conversations/$id/messages', {'body': body}));
+
+  static Future<List<Map<String, dynamic>>> poll(int id, int after) async {
+    final r = await Api.get('/v1/conversations/$id/poll/$after');
+    return [for (final x in (r as List)) Map<String, dynamic>.from(x)];
+  }
+
+  /// Finds the conversation id with a member (by registration id), or null.
+  static Future<int?> idWith(String registrationId) async {
+    final c = await conversations();
+    for (final r in c.rows) {
+      if ((r['other'] as Map?)?['registration_id'] == registrationId) return r['id'] as int;
+    }
+    return null;
+  }
+}

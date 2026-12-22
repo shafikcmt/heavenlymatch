@@ -5,7 +5,8 @@ import 'session.dart';
 class ApiException implements Exception {
   final int status;
   final String message;
-  ApiException(this.status, this.message);
+  final dynamic data;
+  ApiException(this.status, this.message, [this.data]);
   @override
   String toString() => message;
 }
@@ -44,7 +45,7 @@ class Api {
           final first = (json['errors'] as Map).values.first;
           if (first is List && first.isNotEmpty) msg = '${first.first}';
         }
-        throw ApiException(res.statusCode, msg);
+        throw ApiException(res.statusCode, msg, json);
       }
       return json;
     } on SocketException {
