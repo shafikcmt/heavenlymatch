@@ -33,10 +33,16 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _err;
   Timer? _deb;
   int _gen = 0;
+  int _page = 1, _last = 1;
+  bool _more = false;
+  final _sc = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _sc.addListener(() {
+      if (_sc.hasClients && _sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
+    });
     _load();
   }
 
@@ -49,6 +55,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _deb?.cancel();
+    _sc.dispose();
     super.dispose();
   }
 
@@ -61,8 +68,13 @@ class _SearchScreenState extends State<SearchScreen> {
     try {
       final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
       final q = <String, dynamic>{if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()};
-      final r = _mode == 'shortlist' ? await LiveActions.shortlist() : await Live.browse(list, query: q);
-      if (mounted && gen == _gen) setState(() => _items = r);
+      if (_mode == 'shortlist') {
+        final r = await LiveActions.shortlist();
+        if (mounted && gen == _gen) setState(() { _items = r; _page = 1; _last = 1; });
+      } else {
+        final (r, last) = await Live.browsePage(list, query: q);
+        if (mounted && gen == _gen) setState(() { _items = r; _page = 1; _last = last; });
+      }
     } on ApiException catch (e) {
       if (mounted && gen == _gen) setState(() => _err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
     } finally {
@@ -71,6 +83,24 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   List<Member> get _list => _items;
+
+  Future<void> _loadMore() async {
+    if (_more || _loading || _mode == 'shortlist' || _page >= _last) return;
+    final gen = _gen;
+    setState(() => _more = true);
+    try {
+      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
+      final (r, last) = await Live.browsePage(list, query: {if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()}, page: _page + 1);
+      if (mounted && gen == _gen) {
+        final seen = _items.map((m) => m.id).toSet();
+        setState(() { _items = [..._items, for (final m in r) if (!seen.contains(m.id)) m]; _page++; _last = last; });
+      }
+    } on ApiException {
+      // keep what we have; the next scroll retries
+    } finally {
+      if (mounted) setState(() => _more = false);
+    }
+  }
 
   Future<void> _openFilter() async {
     tap();
@@ -156,9 +186,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 ]))
               : ListView.builder(
                   key: ValueKey(_mode),
+                  controller: _sc,
                   padding: const EdgeInsets.only(bottom: 96),
-                  itemCount: list.length,
-                  itemBuilder: (_, i) => ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true),
+                  itemCount: list.length + (_more ? 1 : 0),
+                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true),
                 ),
         ),
       ]),
