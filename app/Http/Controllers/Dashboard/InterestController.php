@@ -20,6 +20,10 @@ use Throwable;
 
 class InterestController extends Controller
 {
+    /** Only the columns the list UIs need — never ship whole Registration/Biodata rows to the client. */
+    private const PERSON_COLS = 'registration_id,name,gender,platform_mode,identity_verification_status';
+    private const BIO_COLS = 'registration_id,birth_date,marital_status,district,division,occupation,height_cm,highest_qualification,residing_country,photos';
+
     public function received(Request $request): Response
     {
         /** @var Registration $user */
@@ -30,7 +34,11 @@ class InterestController extends Controller
 
         $myId = $user->registration_id;
 
-        $interests = ConnectionRequest::with(['sender.biodata', 'conversation'])
+        $interests = ConnectionRequest::with([
+                'sender:'.self::PERSON_COLS,
+                'sender.biodata:'.self::BIO_COLS,
+                'conversation',
+            ])
             ->where('receiver_id', $myId)
             ->where('status', $status)
             ->latest()
@@ -59,7 +67,11 @@ class InterestController extends Controller
 
         $myId = $user->registration_id;
 
-        $interests = ConnectionRequest::with(['receiver.biodata', 'conversation'])
+        $interests = ConnectionRequest::with([
+                'receiver:'.self::PERSON_COLS,
+                'receiver.biodata:'.self::BIO_COLS,
+                'conversation',
+            ])
             ->where('sender_id', $myId)
             ->where('status', $status)
             ->latest()

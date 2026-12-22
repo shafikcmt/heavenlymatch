@@ -108,6 +108,14 @@ class ProfileViewController extends Controller
             $biodataData['birth_date'] = $biodata->birth_date?->format('Y-m-d');
 
             $isOwner = $viewerId === $registrationId;
+            if (! $isOwner) {
+                // Moderation-only columns are never meant for other members.
+                unset(
+                    $biodataData['admin_note'], $biodataData['approved_by'], $biodataData['approved_at'],
+                    $biodataData['rejected_by'], $biodataData['rejected_at'], $biodataData['rejection_reason'],
+                    $biodataData['featured_at'], $biodataData['profile_score'],
+                );
+            }
             if (! $isOwner && ! $isConnected) {
                 unset(
                     $biodataData['guardian_mobile'],

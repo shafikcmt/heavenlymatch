@@ -112,7 +112,7 @@ Notes:
 - Don't add model/AI names to repo files.
 
 ## 7. Open items / unverified
-- **Security (web):** `InterestController@received/sent` Inertia props serialize the full `Registration` (+biodata) of the other member (email, mobile, NID, 2FA secret, guardian contacts). The mobile API whitelists fields; the website responses should be trimmed too. `ProfileViewController` also sends moderation fields (`admin_note`, `approved_by`).
+- **Security (web) — FIXED (dev branch):** `InterestController@received/sent` now eager-load only the needed Registration/Biodata columns, and `ProfileViewController` strips moderation fields (`admin_note`, `approved_by`, …) for non-owners. Mobile API still whitelists independently.
 
 - **Unconfirmed bug:** owner reported duplicate "জেলা" rows accumulating in the filter sheet on their Android phone (Xiaomi, Bangla). Could not reproduce locally; fixes #171–#173 were shipped but the owner has **not yet confirmed**. Ask for a screenshot + browser name if it returns.
 - "Last active" fallback times are approximate (login/updated_at) when real activity is missing.
