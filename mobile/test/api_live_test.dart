@@ -53,9 +53,24 @@ void main() {
       expect((ph['photos'] as List).first.containsKey('path'), isFalse);
       await Api.delete('/v1/photos/${n - 1}');
     }
+    final fl = await Api.get('/v1/browse-count/general', query: {'age_min': 20, 'age_max': 25});
+    expect(fl['count'], isA<int>());
+    final filtered = await Live.browse('general', query: {'division': 'Noakhali', 'complexion': 'fair,very_fair'});
+    expect(filtered, isA<List>());
+    final rf = await Api.get('/v1/referral');
+    expect('${rf['code']}'.isNotEmpty, true);
+    await Api.refreshMe();
+    expect(Api.me!['membership']['contacts'], isNotNull);
     final mem = await Api.get('/v1/membership');
     expect((mem['plans'] as List).isNotEmpty, true);
     expect(mem['current'], isA<Map>());
+    await Api.post('/v1/settings/mark/ignore', {'target_id': 'HM900012'});
+    var st = await Api.get('/v1/settings');
+    expect((st['ignored'] as List).length, 1);
+    await Api.delete('/v1/settings/mark/HM900012');
+    st = await Api.get('/v1/settings');
+    expect((st['ignored'] as List).isEmpty, true);
+    expect(() => Api.delete('/v1/settings/account', {'password': 'wrong'}), throwsA(isA<ApiException>()));
     expect(() => Api.login('demo.groom@heavenlymatch.test', 'wrong'), throwsA(isA<ApiException>()));
   });
 }

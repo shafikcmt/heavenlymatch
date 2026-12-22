@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -365,55 +366,141 @@ class _ContactRequestsScreenState extends State<ContactRequestsScreen> {
       );
 }
 
-class ReferralScreen extends StatelessWidget {
+class ReferralScreen extends StatefulWidget {
   const ReferralScreen({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(t('referral'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+  State<ReferralScreen> createState() => _ReferralScreenState();
+}
+
+class _ReferralScreenState extends State<ReferralScreen> {
+  Map<String, dynamic>? d;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.get('/v1/referral');
+      if (mounted) setState(() { d = Map<String, dynamic>.from(r); err = null; });
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    }
+  }
+
+  String _dg(Object v) => isBn ? '$v'.replaceAllMapped(RegExp(r'\d'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]) : '$v';
+  String _money(dynamic v) => '৳${_dg(num2((num.tryParse('$v') ?? 0).round()))}';
+  void _copy(String v) {
+    Clipboard.setData(ClipboardData(text: v));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isBn ? 'কপি হয়েছে' : 'Copied')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final x = d;
+    return Scaffold(
+      appBar: AppBar(title: Text(t('referral'))),
+      body: x == null
+          ? Center(child: err != null ? Padding(padding: const EdgeInsets.all(24), child: Text(err!, style: const TextStyle(color: Hm.stone500))) : const CircularProgressIndicator())
+          : RefreshIndicator(onRefresh: _load, child: _body(x)),
+    );
+  }
+
+  Widget _body(Map<String, dynamic> x) {
+    final code = '${x['code']}', link = '${x['link']}';
+    final tot = Map<String, dynamic>.from(x['totals'] ?? {});
+    final members = [for (final m in (x['members'] as List? ?? [])) Map<String, dynamic>.from(m)];
+    final earned = num.tryParse('${tot['earned'] ?? 0}') ?? 0, paid = num.tryParse('${tot['paid'] ?? 0}') ?? 0;
+    final enabled = x['enabled'] == true;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(gradient: Hm.loveGradient, borderRadius: BorderRadius.circular(26), boxShadow: [BoxShadow(color: Hm.love600.withValues(alpha: .3), blurRadius: 24, offset: const Offset(0, 10))]),
+        child: Column(children: [
+          const Icon(Icons.card_giftcard_rounded, size: 46, color: Colors.white),
+          const SizedBox(height: 8),
+          Text(isBn ? 'রেফারেলের মাধ্যমে আয় করুন' : 'Earn with referrals', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(
+            enabled
+                ? (isBn ? 'আপনার কোড বা লিংক দিয়ে কেউ প্রোফাইল তৈরি করে সদস্যপদ নিলে সদস্যপদের মূল্যের ${_dg(x['percent'])}% আপনি আয় করবেন।' : 'When someone creates a profile with your code or link and buys a membership, you earn ${x['percent']}% of the price.')
+                : (isBn ? 'রেফারেল প্রোগ্রাম এখন বন্ধ আছে।' : 'The referral programme is currently paused.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, height: 1.5, fontSize: 13.5),
+          ),
+          const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(gradient: Hm.loveGradient, borderRadius: BorderRadius.circular(26), boxShadow: [BoxShadow(color: Hm.love600.withValues(alpha: .3), blurRadius: 24, offset: const Offset(0, 12))]),
-            child: Column(children: [
-              const Icon(Icons.card_giftcard_rounded, size: 52, color: Colors.white),
-              const SizedBox(height: 10),
-              Text(t('refer_title'), style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(isBn ? 'প্রতিটি সফল নিবন্ধনে কমিশন পান' : 'Earn commission on every signup', style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                child: Row(children: [
-                  Expanded(child: Text('SHAFIQ16', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 2, color: Hm.love600))),
-                  TextButton(
-                    onPressed: () {
-                      Clipboard.setData(const ClipboardData(text: 'SHAFIQ16'));
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('copy'))));
-                    },
-                    child: Text(t('copy')),
-                  ),
-                ]),
-              ),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(isBn ? 'আপনার রেফার কোড' : 'Your referral code', style: const TextStyle(fontSize: 12, color: Hm.slate500)),
+                Text(code, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 2, color: Hm.love600)),
+              ])),
+              TextButton(onPressed: () => _copy(code), child: Text(isBn ? 'কোড কপি' : 'Copy code')),
             ]),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 10),
           Row(children: [
-            for (final s in [('৫', isBn ? 'আমন্ত্রিত' : 'Invited'), ('৩', isBn ? 'যোগ দিয়েছেন' : 'Joined'), ('৳৩০০', isBn ? 'আয়' : 'Earned')])
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: Hm.softShadow),
-                  child: Column(children: [
-                    Text(isBn ? s.$1 : s.$1.replaceAll('৫', '5').replaceAll('৩', '3').replaceAll('০', '0'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Hm.primary700)),
-                    Text(s.$2, style: const TextStyle(color: Hm.slate500, fontSize: 12.5)),
-                  ]),
-                ),
-              ),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _copy(link), icon: const Icon(Icons.link_rounded, size: 18), label: Text(isBn ? 'লিংক কপি' : 'Copy link'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), minimumSize: const Size(0, 46)))),
+            const SizedBox(width: 10),
+            Expanded(child: OutlinedButton.icon(onPressed: () => _copy(isBn ? 'হেভেনলি ম্যাচে বিয়ের জন্য প্রোফাইল তৈরি করুন — আমার রেফার কোড: $code\n$link' : 'Create your matrimony profile on HeavenlyMatch — my referral code: $code\n$link'), icon: const Icon(Icons.share_outlined, size: 18), label: Text(isBn ? 'মেসেজ কপি' : 'Copy message'), style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70), minimumSize: const Size(0, 46)))),
           ]),
         ]),
-      );
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFDE68A))),
+        child: Text(
+          isBn ? 'গুরুত্বপূর্ণ: আয় গণনা হবে শুধু তখনই যখন নতুন সদস্য আপনার লিংকে ক্লিক করে অথবা রেজিস্ট্রেশনের সময় আপনার কোড দেয়। প্রোফাইল তৈরির পর কোড যুক্ত করা যায় না।' : 'Important: earnings count only when the new member signs up through your link or enters your code during registration. A code cannot be added after the profile is created.',
+          style: const TextStyle(color: Color(0xFF78350F), fontSize: 13, height: 1.5),
+        ),
+      ),
+      const SizedBox(height: 14),
+      Row(children: [
+        for (final s in [(Icons.groups_outlined, isBn ? 'রেফার করেছেন' : 'Referred', _dg(tot['referred'] ?? 0)), (Icons.verified_outlined, isBn ? 'সদস্য হয়েছেন' : 'Became members', _dg(tot['members'] ?? 0)), (Icons.account_balance_wallet_outlined, isBn ? 'মোট আয়' : 'Total earned', _money(earned))])
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: Hm.softShadow),
+              child: Column(children: [
+                Icon(s.$1, size: 20, color: Hm.primary700),
+                const SizedBox(height: 4),
+                Text(s.$3, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Hm.primary700)),
+                Text(s.$2, textAlign: TextAlign.center, style: const TextStyle(color: Hm.slate500, fontSize: 12)),
+              ]),
+            ),
+          ),
+      ]),
+      const SizedBox(height: 8),
+      Center(child: Text('${isBn ? 'পরিশোধ হয়েছে' : 'Paid out'}: ${_money(paid)} · ${isBn ? 'বাকি' : 'Pending'}: ${_money(earned - paid)}', style: const TextStyle(color: Hm.slate500, fontSize: 12.5))),
+      const SizedBox(height: 14),
+      Container(
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), boxShadow: Hm.softShadow),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.all(14), child: Text(isBn ? 'যাদের রেফার করেছেন' : 'Members you referred', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
+          if (members.isEmpty)
+            Padding(padding: const EdgeInsets.fromLTRB(14, 6, 14, 22), child: Center(child: Text(isBn ? 'এখনো কেউ আপনার কোডে যুক্ত হননি।' : 'Nobody has joined with your code yet.', style: const TextStyle(color: Hm.slate400))))
+          else
+            for (final m in members)
+              ListTile(
+                title: Text('${m['name']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${m['registration_id']} · ${m['joined_at'] ?? ''}'),
+                trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(m['is_member'] == true ? (isBn ? 'সদস্য হয়েছেন' : 'Member') : (isBn ? 'এখনো সদস্য নয়' : 'Not yet a member'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: m['is_member'] == true ? const Color(0xFF059669) : Hm.slate400)),
+                  if ((num.tryParse('${m['commission']}') ?? 0) > 0) Text('+${_money(m['commission'])}', style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.primary700)),
+                ]),
+              ),
+        ]),
+      ),
+    ]);
+  }
 }
 
 class PhotosScreen extends StatefulWidget {
@@ -580,7 +667,92 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool push = true, hide = false;
+  bool hide = false, loaded = false;
+  List<Map<String, dynamic>> blocked = [], ignored = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.get('/v1/settings');
+      if (!mounted) return;
+      setState(() {
+        hide = r['user']?['hidden'] == true;
+        blocked = [for (final x in (r['blocked'] as List? ?? [])) Map<String, dynamic>.from(x)];
+        ignored = [for (final x in (r['ignored'] as List? ?? [])) Map<String, dynamic>.from(x)];
+        loaded = true;
+      });
+    } on ApiException {
+      if (mounted) setState(() => loaded = true);
+    }
+  }
+
+  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<bool> _call(Future<dynamic> Function() f) async {
+    try {
+      final r = await f();
+      if (r is Map && '${r['message'] ?? ''}'.isNotEmpty) _snack('${r['message']}');
+      return true;
+    } on ApiException catch (e) {
+      _snack(e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+      return false;
+    }
+  }
+
+  Future<void> _toggleHide(bool v) async {
+    final ok = await _call(() => Api.post('/v1/settings/visibility', {'action': v ? 'hide' : 'show'}));
+    if (ok) setState(() => hide = v);
+  }
+
+  Future<void> _unmark(Map<String, dynamic> p) async {
+    if (await _call(() => Api.delete('/v1/settings/mark/${p['registration_id']}'))) _load();
+  }
+
+  Future<List<String>?> _ask(String title, List<String> labels, {String ok = 'OK', bool danger = false}) {
+    final cs = [for (final _ in labels) TextEditingController()];
+    return showDialog<List<String>>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(title),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < labels.length; i++) TextField(controller: cs[i], obscureText: true, decoration: InputDecoration(labelText: labels[i])),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text(isBn ? 'বাতিল' : 'Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, [for (final x in cs) x.text]), child: Text(ok, style: TextStyle(color: danger ? Colors.red : Hm.primary700))),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _password() async {
+    final v = await _ask(isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password', [isBn ? 'বর্তমান পাসওয়ার্ড' : 'Current password', isBn ? 'নতুন পাসওয়ার্ড' : 'New password', isBn ? 'নতুন পাসওয়ার্ড আবার' : 'Confirm new password'], ok: isBn ? 'সেভ' : 'Save');
+    if (v == null) return;
+    await _call(() => Api.put('/v1/settings/password', {'current_password': v[0], 'password': v[1], 'password_confirmation': v[2]}));
+  }
+
+  Future<void> _delete() async {
+    final v = await _ask(isBn ? 'অ্যাকাউন্ট মুছুন' : 'Delete account', [isBn ? 'নিশ্চিত করতে পাসওয়ার্ড দিন' : 'Enter password to confirm'], ok: isBn ? 'মুছে ফেলুন' : 'Delete', danger: true);
+    if (v == null) return;
+    if (await _call(() => Api.delete('/v1/settings/account', {'password': v[0]}))) {
+      await Api.logout();
+      if (mounted) context.go('/login');
+    }
+  }
+
+  Widget _people(String title, List<Map<String, dynamic>> l) => l.isEmpty
+      ? const SizedBox.shrink()
+      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 8, bottom: 2), child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.stone500))),
+          for (final p in l)
+            ListTile(contentPadding: EdgeInsets.zero, dense: true, title: Text('${p['name']}'), subtitle: Text('${p['registration_id']}'), trailing: TextButton(onPressed: () => _unmark(p), child: Text(isBn ? 'আনব্লক' : 'Remove'))),
+        ]);
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(t('settings'))),
@@ -610,19 +782,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ]),
           ]),
           _group(t('privacy'), [
-            SwitchListTile(contentPadding: EdgeInsets.zero, value: hide, activeThumbColor: Hm.primary700, onChanged: (v) => setState(() => hide = v), title: Text(isBn ? 'আমার প্রোফাইল লুকান' : 'Hide my profile')),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'ব্লক করা তালিকা' : 'Blocked list'), trailing: const Icon(Icons.chevron_right_rounded)),
+            if (!loaded) const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
+            SwitchListTile(contentPadding: EdgeInsets.zero, value: hide, activeThumbColor: Hm.primary700, onChanged: loaded ? _toggleHide : null, title: Text(isBn ? 'আমার প্রোফাইল লুকান' : 'Hide my profile')),
+            _people(isBn ? 'ব্লক করা' : 'Blocked', blocked),
+            _people(isBn ? 'উপেক্ষা করা' : 'Ignored', ignored),
           ]),
-          _group(t('notifications'), [
-            SwitchListTile(contentPadding: EdgeInsets.zero, value: push, activeThumbColor: Hm.primary700, onChanged: (v) => setState(() => push = v), title: Text(isBn ? 'পুশ নোটিফিকেশন' : 'Push notifications')),
-          ]),
-          _group(t('help'), [
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'গোপনীয়তা নীতি' : 'Privacy policy'), trailing: const Icon(Icons.chevron_right_rounded)),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(isBn ? 'শর্তাবলী' : 'Terms'), trailing: const Icon(Icons.chevron_right_rounded)),
-            ListTile(contentPadding: EdgeInsets.zero, title: Text(t('delete_account'), style: const TextStyle(color: Colors.red)), trailing: const Icon(Icons.chevron_right_rounded, color: Colors.red)),
+          _group(isBn ? 'নিরাপত্তা' : 'Security', [
+            ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/privacy'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'গোপনীয়তা নীতি' : 'Privacy policy'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
+            ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/terms'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'শর্তাবলী' : 'Terms'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
+            ListTile(contentPadding: EdgeInsets.zero, onTap: _password, title: Text(isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password'), trailing: const Icon(Icons.chevron_right_rounded)),
+            ListTile(contentPadding: EdgeInsets.zero, onTap: _delete, title: Text(t('delete_account'), style: const TextStyle(color: Colors.red)), trailing: const Icon(Icons.chevron_right_rounded, color: Colors.red)),
           ]),
           const SizedBox(height: 10),
-          Center(child: Text('HeavenlyMatch 1.0.0', style: const TextStyle(color: Hm.slate400, fontSize: 12.5))),
+          Center(child: Text('HeavenlyMatch', style: const TextStyle(color: Hm.slate400, fontSize: 12.5))),
         ]),
       );
 

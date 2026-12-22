@@ -121,9 +121,13 @@ class AuthController extends Controller
             'photo_visibility' => $user->photo_visibility,
             'account_status'   => $user->account_status,
             'membership'       => [
-                'plan_id' => $user->membership_plan_id,
-                'status'  => $user->membership_status,
-                'expires' => $user->membership_expires_at,
+                'plan_id'   => $user->membership_plan_id,
+                'plan_name' => $user->membership_plan_name,
+                'status'    => $user->membership_status,
+                'expires'   => $user->membership_expires_at,
+                'is_active' => (bool) $user->hasActiveMembership(),
+                // Contact-view quota (same numbers as the website dashboard); null without an active plan.
+                'contacts'  => $user->hasActiveMembership() ? \App\Http\Controllers\Dashboard\ContactController::quota($user) : null,
             ],
             'biodata_complete' => (bool) ($user->biodata?->is_completed),
             'biodata_status'   => $user->biodata?->status,

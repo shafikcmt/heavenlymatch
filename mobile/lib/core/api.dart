@@ -58,7 +58,7 @@ class Api {
   }
 
   static Future<dynamic> get(String path, {Map<String, dynamic>? query}) => _send('GET', path, query: query);
-  static Future<dynamic> delete(String path) => _send('DELETE', path);
+  static Future<dynamic> delete(String path, [Object? body]) => _send('DELETE', path, body: body);
   static Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body ?? {});
 
   /// multipart/form-data upload of one file.
@@ -103,6 +103,15 @@ class Api {
     token = r['token'] as String;
     me = Map<String, dynamic>.from(r);
     await Session.saveToken(token);
+  }
+
+  /// Re-read the member summary (plan, contact quota …) after something changed it.
+  static Future<void> refreshMe() async {
+    try {
+      me = Map<String, dynamic>.from(await get('/auth/me'));
+    } on ApiException {
+      // keep the previous summary
+    }
   }
 
   /// Restore a saved token; returns false when none / expired.

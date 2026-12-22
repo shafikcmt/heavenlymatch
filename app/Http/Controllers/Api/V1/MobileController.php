@@ -555,4 +555,93 @@ class MobileController extends Controller
             'plans' => $plans,
         ]);
     }
+
+    /** GET /v1/settings — account summary + blocked / ignored lists. */
+    public function settings(Request $request): JsonResponse
+    {
+        /** @var Registration $user */
+        $user = $request->user();
+        $list = fn (string $type) => \App\Models\ProfileBlock::where('user_id', $user->registration_id)->where('type', $type)->latest()->get()
+            ->map(fn ($b) => [
+                'registration_id' => $b->target_id,
+                'name'            => Registration::where('registration_id', $b->target_id)->value('name') ?? $b->target_id,
+            ])->values();
+
+        return response()->json([
+            'user' => [
+                'registration_id'    => $user->registration_id,
+                'name'               => $user->name,
+                'photo_visibility'   => $user->photo_visibility,
+                'preferred_language' => $user->preferred_language ?? 'en',
+                'hidden'             => $user->account_status === 'inactive',
+                'account_status'     => $user->account_status,
+            ],
+            'blocked' => $list('block'),
+            'ignored' => $list('ignore'),
+        ]);
+    }
+
+    public function markProfile(Request $request, string $type): JsonResponse
+    {
+        abort_unless(in_array($type, ['block', 'ignore'], true), 404);
+        $c = app(\App\Http\Controllers\Dashboard\SettingsController::class);
+
+        return $this->flashed($request, fn () => $type === 'block' ? $c->block($request) : $c->ignore($request));
+    }
+
+    public function unmarkProfile(Request $request, string $targetId): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(\App\Http\Controllers\Dashboard\SettingsController::class)->unmark($request, $targetId));
+    }
+
+    public function settingsVisibility(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(\App\Http\Controllers\Dashboard\SettingsController::class)->visibility($request));
+    }
+
+    public function settingsPassword(Request $request): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(\App\Http\Controllers\Dashboard\SettingsController::class)->updatePassword($request));
+    }
+
+    /** DELETE /v1/settings/account — password-confirmed deletion (same effect as the website). */
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        /** @var Registration $user */
+        $user = $request->user();
+        $request->validate(['password' => ['required', 'string']]);
+        if (! \Illuminate\Support\Facades\Hash::check($request->input('password'), $user->password)) {
+            return response()->json(['ok' => false, 'level' => 'error', 'message' => __('settings.error_delete_password')], 422);
+        }
+        $user->tokens()->delete();
+        $user->anonymizeForDeletion();
+        $user->delete();
+
+        return response()->json(['ok' => true, 'level' => 'success', 'message' => __('settings.account_deleted')]);
+    }
+
+    /** GET /v1/browse-count/{list} — live "N profiles match" for the filter sheet (same rules as the listing). */
+    public function browseCount(Request $request, string $list): JsonResponse
+    {
+        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium'], true), 404);
+        Auth::shouldUse('sanctum');
+        $request->merge(['list_mode' => $list === 'all' ? '' : $list]);
+
+        return app(SearchController::class)->count($request);
+    }
+
+    /** GET /v1/referral — referral code/link, totals and referred members (same data as the website page). */
+    public function referral(Request $request): JsonResponse
+    {
+        $p = $this->props($request, fn () => app(\App\Http\Controllers\Dashboard\ReferralController::class)->index());
+
+        return response()->json([
+            'code'    => $p['code'] ?? '',
+            'enabled' => (bool) ($p['enabled'] ?? false),
+            'percent' => $p['percent'] ?? 0,
+            'link'    => $p['link'] ?? '',
+            'totals'  => $p['totals'] ?? [],
+            'members' => $p['members'] ?? [],
+        ]);
+    }
 }
