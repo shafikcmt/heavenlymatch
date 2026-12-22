@@ -207,7 +207,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     const SizedBox(width: 7),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 7),
-                    _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${m.id}')),
+                    _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${bio?['conversationId'] ?? m.id}')),
                     const SizedBox(width: 7),
                     _sq(Icons.more_vert_rounded, () {}),
                   ]),

@@ -3,6 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../core/api.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 
@@ -15,9 +17,52 @@ class InboxScreen extends StatefulWidget {
 
 class _InboxScreenState extends State<InboxScreen> {
   String q = '';
+  List<Map<String, dynamic>> rows = [];
+  String myId = '';
+  bool loading = true;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await LiveChat.conversations();
+      if (mounted) {
+        setState(() {
+          rows = r.rows;
+          myId = r.myId;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Member _m(Map<String, dynamic> c) {
+    final o = Map<String, dynamic>.from(c['other'] ?? {});
+    return Live.fromCard({...o, 'age': 0, 'is_premium': false, 'blurred': false});
+  }
+
+  String _ago(String? iso) {
+    final d = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
+    if (d == null) return '';
+    final n = DateTime.now().difference(d);
+    if (n.inMinutes < 1) return isBn ? 'এইমাত্র' : 'now';
+    if (n.inHours < 1) return isBn ? '${num2(n.inMinutes)} মি.' : '${n.inMinutes}m';
+    if (n.inDays < 1) return isBn ? '${num2(n.inHours)} ঘ.' : '${n.inHours}h';
+    return isBn ? '${num2(n.inDays)} দিন' : '${n.inDays}d';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final list = conversations.where((c) => q.isEmpty || nameOf(c.with_).toLowerCase().contains(q.toLowerCase())).toList();
+    final list = rows.where((c) => q.isEmpty || '${(c['other'] as Map?)?['name']}'.toLowerCase().contains(q.toLowerCase())).toList();
     return Container(
       margin: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: Hm.line))),
@@ -45,44 +90,49 @@ class _InboxScreenState extends State<InboxScreen> {
         ),
         const Divider(height: 1, color: Hm.line),
         Expanded(
-          child: list.isEmpty
+          child: loading
+              ? const Center(child: CircularProgressIndicator())
+              : err != null
+                  ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+                  : list.isEmpty
               ? Center(child: Text(t('no_chats'), style: const TextStyle(color: Hm.slate400, fontSize: 15)))
-              : ListView.separated(
+              : RefreshIndicator(onRefresh: _load, child: ListView.separated(
                   padding: EdgeInsets.zero,
                   itemCount: list.length,
                   separatorBuilder: (_, _) => const Divider(height: 1, indent: 82, color: Hm.slate100),
                   itemBuilder: (_, i) {
                     final c = list[i];
+                    final w = _m(c);
+                    final last = c['last_message'] as Map?;
+                    final unread = (c['unread_count'] ?? 0) as int;
                     return InkWell(
-                      onTap: () {
+                      onTap: () async {
                         tap();
-                        context.push('/chat/${c.with_.id}');
+                        await context.push('/chat/${c['id']}');
+                        _load();
                       },
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         child: Row(children: [
                           Stack(children: [
-                            Avatar(c.with_, size: 54, radius: 27, blurred: c.with_.mode == Mode.islamic),
-                            if (c.with_.minsAgo < 5) Positioned(right: 0, bottom: 0, child: Container(width: 13, height: 13, decoration: BoxDecoration(color: Hm.emerald600, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)))),
-                          ]),
+                            Avatar(w, size: 54, radius: 27),
+                                          ]),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(nameOf(c.with_), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                              Text(w.nameBn.isEmpty ? '${(c['other'] as Map?)?['name']}' : nameOf(w), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                               const SizedBox(height: 3),
-                              Text(isBn ? c.lastBn : c.lastEn, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: c.unread > 0 ? Hm.ink : Hm.stone500, fontWeight: c.unread > 0 ? FontWeight.w600 : FontWeight.w400)),
+                              Text('${last?['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: unread > 0 ? Hm.ink : Hm.stone500, fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400)),
                             ]),
                           ),
                           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                            Text(activeLabel(c.with_.minsAgo), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
+                            Text(_ago(last?['created_at'] as String? ?? c['updated_at'] as String?), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
                             const SizedBox(height: 6),
-                            if (c.locked)
-                              const Icon(Icons.lock_rounded, size: 16, color: Hm.amber500)
-                            else if (c.unread > 0)
+                            if (unread > 0)
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                 decoration: BoxDecoration(color: Hm.red, borderRadius: BorderRadius.circular(12)),
-                                child: Text(num2(c.unread), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                                child: Text(num2(unread), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
                               )
                             else
                               const SizedBox(height: 16),
@@ -91,7 +141,7 @@ class _InboxScreenState extends State<InboxScreen> {
                       ),
                     ).animate().fadeIn(delay: (60 * i).ms).slideX(begin: .06, end: 0);
                   },
-                ),
+                )),
         ),
       ]),
     );
