@@ -47,7 +47,7 @@ class _InboxScreenState extends State<InboxScreen> {
 
   Member _m(Map<String, dynamic> c) {
     final o = Map<String, dynamic>.from(c['other'] ?? {});
-    return Live.fromCard({...o, 'age': 0, 'is_premium': false, 'blurred': false});
+    return Live.fromCard({...o, 'age': 0, 'is_premium': o['premium_tier'] != null, 'blurred': false});
   }
 
   String _ago(String? iso) {
