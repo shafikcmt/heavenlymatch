@@ -1,14 +1,12 @@
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../pay/pay_sheet.dart';
 
-const _kUpgradeUrl = 'https://heavenlymatch.net/upgrade';
-
-/// Membership page — read-only: current plan, contact credits, latest payment and
-/// the plan list. Purchases happen on the website (Play Store billing policy).
+/// Membership page: current plan, contact credits, latest payment, the plan list and contact
+/// packs, with in-app purchase (manual payment proof now; online gateways later).
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({super.key});
   @override
@@ -17,6 +15,7 @@ class UpgradeScreen extends StatefulWidget {
 
 class _UpgradeScreenState extends State<UpgradeScreen> {
   Map<String, dynamic>? d;
+  List<Map<String, dynamic>> packs = [];
   String? err;
 
   @override
@@ -28,6 +27,10 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   Future<void> _load() async {
     try {
       final r = await Api.get('/v1/membership');
+      try {
+        final o = await Api.get('/v1/pay/options');
+        packs = [for (final x in (o['packs'] as List? ?? [])) Map<String, dynamic>.from(x)];
+      } catch (_) {}
       if (mounted) setState(() { d = Map<String, dynamic>.from(r); err = null; });
     } on ApiException catch (e) {
       if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
@@ -94,23 +97,40 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         ],
         const SizedBox(height: 18),
         for (final p in plans) _planCard(p, '${p['id']}' == '${cur['plan_id']}' && active),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFFDE68A))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(isBn ? 'প্ল্যান কিনতে বা নবায়ন করতে আমাদের ওয়েবসাইটে যান:' : 'To buy or renew a plan, please use our website:', style: const TextStyle(color: Color(0xFF78350F), fontWeight: FontWeight.w700, height: 1.5)),
-            const SizedBox(height: 4),
-            const SelectableText('heavenlymatch.net/upgrade', style: TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: 10),
-            SolidButton(isBn ? 'লিংক কপি করুন' : 'Copy link', icon: Icons.copy_rounded, height: 46, radius: 23, onTap: () {
-              Clipboard.setData(const ClipboardData(text: _kUpgradeUrl));
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isBn ? 'লিংক কপি হয়েছে' : 'Link copied')));
-            }),
-          ]),
-        ),
+        if (packs.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(isBn ? 'কনট্যাক্ট প্যাক' : 'Contact packs', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(isBn ? 'প্ল্যান ছাড়াই নির্দিষ্ট সংখ্যক প্রোফাইলের যোগাযোগ দেখুন।' : 'View a set number of contacts without a plan.', style: const TextStyle(color: Hm.stone500)),
+          const SizedBox(height: 10),
+          for (final k in packs)
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.slate100, width: 1.2)),
+              child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${k['name']}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  Text(isBn ? '${_digits(k['profile_count'])} টি প্রোফাইল' : '${k['profile_count']} profiles', style: const TextStyle(color: Hm.stone500)),
+                ])),
+                Text(_money(k['price']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                const SizedBox(width: 12),
+                _buyBtn(() => _buy('${k['name']}', k['price'] as num, {'pack_id': k['id']})),
+              ]),
+            ),
+        ],
       ]),
     );
+  }
+
+  Widget _buyBtn(VoidCallback f) => GestureDetector(
+        onTap: () { tap(); f(); },
+        child: Container(padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10), decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(12)), child: Text(isBn ? 'কিনুন' : 'Buy', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+      );
+
+  Future<void> _buy(String title, num price, Map<String, dynamic> checkout) async {
+    final ok = await showPaySheet(context, title: title, price: price, checkout: checkout);
+    if (ok) _load();
   }
 
   Widget _planCard(Map<String, dynamic> p, bool current) {
@@ -137,6 +157,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         for (final f in feats)
           Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.check_rounded, size: 18, color: col), const SizedBox(width: 8), Expanded(child: Text(f, style: const TextStyle(height: 1.4)))])),
         if (current) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('current_plan'), style: TextStyle(fontWeight: FontWeight.w800, color: col))),
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () { tap(); _buy('${p['name']}', num.tryParse('${p['price']}') ?? 0, {'plan_id': p['id']}); },
+          child: Container(height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(14)), child: Text(current ? (isBn ? 'নবায়ন করুন' : 'Renew') : (isBn ? 'এই প্ল্যান নিন' : 'Choose this plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
+        ),
       ]),
     );
   }

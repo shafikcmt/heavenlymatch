@@ -561,6 +561,50 @@ class _VinePainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter old) => false;
 }
 
+/// The website's General-profile banner: overlapping translucent diamonds (blue / teal / yellow)
+/// on a soft gradient (ProfileTypeBanner.tsx, viewBox 400x56, slice).
+class _DiamondBanner extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sc = size.width / 400 > size.height / 56 ? size.width / 400 : size.height / 56;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate((size.width - 400 * sc) / 2, (size.height - 56 * sc) / 2);
+    canvas.scale(sc);
+    final bg = Rect.fromLTWH(0, 0, 400, 56);
+    canvas.drawRect(bg, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE6F6FB), Color(0xFFD8EFE8), Color(0xFFFFF3C4)], stops: [0, .55, 1]).createShader(bg));
+    const pal = [0xFFBFE3EE, 0xFF8FD0F5, 0xFF5BB8D6, 0xFFA7E0E8, 0xFFFDE9A2, 0xFFFFD24D, 0xFFC9E6D8, 0xFF86CFC4, 0xFFE8F4FB, 0xFF7EC8E3, 0xFFF6E27A, 0xFF9AD9E6];
+    const sz = 34.0;
+    const step = sz * 0.72;
+    var n = 0;
+    for (var col = 0; col < 18; col++) {
+      for (var row = 0; row < 4; row++) {
+        final x = col * step + (row % 2 == 1 ? step / 2 : 0) - 6;
+        final y = row * step * 0.62 - 2;
+        final c = Color(pal[(col * 5 + row * 3 + n++) % pal.length]);
+        final o = 0.55 + ((col + row) % 3) * 0.15;
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.translate(sz / 2, sz / 2);
+        canvas.rotate(0.7853981634);
+        canvas.translate(-sz / 2, -sz / 2);
+        canvas.drawRect(const Rect.fromLTWH(0, 0, sz, sz), Paint()..color = c.withValues(alpha: o));
+        final path = Path()
+          ..moveTo(0, sz)
+          ..arcToPoint(const Offset(sz, 0), radius: const Radius.circular(sz))
+          ..lineTo(sz, sz)
+          ..close();
+        canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: .22 * o));
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
 class ProfileTypeHeader extends StatelessWidget {
   final bool islamic;
   final VoidCallback onShare;
@@ -581,8 +625,7 @@ class ProfileTypeHeader extends StatelessWidget {
           Container(
             height: 56,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE6F6FB), Color(0xFFD8EFE8), Color(0xFFFFF3C4)])),
-            child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(20)), child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F3D5E)))),
+            child: CustomPaint(painter: _DiamondBanner(), child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(20)), child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F3D5E)))))),
           ),
         Container(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),

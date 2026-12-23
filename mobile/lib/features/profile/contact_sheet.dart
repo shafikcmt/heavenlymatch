@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../pay/pay_sheet.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/live.dart';
 import '../../widgets/common.dart';
 
@@ -69,8 +71,17 @@ class _ContactSheetState extends State<_ContactSheet> {
       final limit = r['limit_reached'] == true;
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [const Icon(Icons.lock_rounded, color: Hm.amber500), const SizedBox(width: 8), Expanded(child: Text(limit ? _l('আপনার প্ল্যানের কনট্যাক্ট দেখার সীমা শেষ।', 'You have reached your plan\'s contact-view limit.') : '${r['message'] ?? t('contact_locked')}', style: const TextStyle(height: 1.4)))]),
-        const SizedBox(height: 10),
-        Text(_l('প্ল্যান/কুপন কেনা পরের ধাপে অ্যাপে আসবে — আপাতত heavenlymatch.net থেকে কিনুন।', 'Buying a plan/pass is coming to the app — for now use heavenlymatch.net.'), style: const TextStyle(color: Hm.stone500, fontSize: 13)),
+        const SizedBox(height: 14),
+        if (!limit && r['coupon'] == 'contact')
+          SolidButton(_l('কুপন কিনুন ৳${num2(r['price'] ?? 200)}', 'Buy coupon ৳${r['price'] ?? 200}'), icon: Icons.shopping_bag_outlined, color: Hm.primary700, onTap: () async {
+            final ok = await showPaySheet(context, title: _l('কনট্যাক্ট কুপন', 'Contact coupon'), subtitle: widget.id, price: (r['price'] ?? 200) as num, checkout: {'coupon': 'contact', 'target_id': widget.id});
+            if (ok && mounted) Navigator.pop(context);
+          })
+        else
+          SolidButton(_l('প্ল্যান দেখুন', 'See plans'), icon: Icons.workspace_premium_outlined, color: Hm.primary700, onTap: () {
+            Navigator.pop(context);
+            GoRouter.of(context).go('/upgrade');
+          }),
       ]);
     }
     if (r['request'] != null) {

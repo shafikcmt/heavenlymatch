@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../pay/pay_sheet.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../profile/profile_sections.dart' show Lang;
@@ -72,18 +72,25 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     }
   }
 
-  void _buyInfo(Map<String, dynamic> g) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('${g['emoji']}  ${isBn ? g['name_bn'] : g['name_en']}'),
-        content: Text(isBn ? 'গিফট কিনতে ৳${g['price']} পেমেন্ট লাগে, যা ওয়েবসাইট থেকে করতে হয়। কেনা হলে এখানে "জমা আছে" দেখাবে।' : 'A gift costs ৳${g['price']}, paid on the website. Once approved it shows here as owned.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(isBn ? 'বন্ধ' : 'Close')),
-          TextButton(onPressed: () { Navigator.pop(context); launchUrl(Uri.parse('https://heavenlymatch.net/profile/${widget.m.id}'), mode: LaunchMode.externalApplication); }, child: Text(isBn ? 'ওয়েবসাইট খুলুন' : 'Open website')),
-        ],
-      ),
+  Future<void> _buyGift(Map<String, dynamic> g) async {
+    final ok = await showPaySheet(context, title: '${g['emoji']}  ${isBn ? g['name_bn'] : g['name_en']}', subtitle: isBn ? 'গিফটের মূল্য' : 'Gift price', price: g['price'] as num, giftId: g['id'] as int);
+    if (ok && mounted) {
+      final r = await Api.get('/v1/gifts');
+      if (mounted) setState(() => gifts = [for (final x in r['gifts'] as List) Map<String, dynamic>.from(x)]);
+    }
+  }
+
+  Future<void> _buyCoupon() async {
+    final o = offer!;
+    final kind = '${o['coupon'] ?? 'chat'}';
+    final ok = await showPaySheet(
+      context,
+      title: isBn ? (kind == 'chat' ? 'মেসেজ কুপন' : 'কনট্যাক্ট কুপন') : (kind == 'chat' ? 'Message coupon' : 'Contact coupon'),
+      subtitle: widget.m.id,
+      price: (o['price'] ?? 100) as num,
+      checkout: {'coupon': kind, 'target_id': widget.m.id},
     );
+    if (ok && mounted) setState(() => offer = null);
   }
 
   @override
@@ -171,7 +178,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
                     Text('${offer!['message']}', style: const TextStyle(color: Color(0xFF78350F), fontSize: 13.5, height: 1.45)),
                     const SizedBox(height: 8),
                     GestureDetector(
-                      onTap: () => launchUrl(Uri.parse('${offer!['url']}'), mode: LaunchMode.externalApplication),
+                      onTap: _buyCoupon,
                       child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: Hm.primary700, borderRadius: BorderRadius.circular(10)), child: Text(l('coupon_buy_btn').replaceAll(':price', '${offer!['price']}'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
                     ),
                   ]),
@@ -193,7 +200,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
         if (owned > 0) {
           setState(() => giftId = sel ? null : g['id'] as int);
         } else {
-          _buyInfo(g);
+          _buyGift(g);
         }
       },
       child: Container(
