@@ -109,13 +109,13 @@ class MembershipCard extends StatelessWidget {
     final used = (c?['used'] ?? 0) as int, limit = (c?['limit'] ?? 0) as int, rem = (c?['remaining'] ?? 0) as int;
     final planName = '${ms['plan_name'] ?? ''}'.trim();
     Widget stat(Widget big, String label, String right, {bool top = false}) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
           decoration: BoxDecoration(border: top ? const Border(top: BorderSide(color: Hm.line)) : null),
           child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             big,
             const SizedBox(width: 6),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Hm.ink))),
-            Text(right, style: const TextStyle(fontSize: 13, color: Hm.stone500)),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Hm.ink))),
+            Text(right, style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
           ]),
         );
     return SectionCard(
@@ -136,10 +136,10 @@ class MembershipCard extends StatelessWidget {
           Container(
             decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
             child: Column(children: [
-              stat(Text(num2(days), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFFB45309))), isBn ? 'দিন বাকি' : 'days left', isBn ? 'মেয়াদ: ${_fmtDate(exp)} পর্যন্ত' : 'Valid until ${_fmtDate(exp)}'),
+              stat(Text(num2(days), style: const TextStyle(fontSize: 21, height: 1.15, fontWeight: FontWeight.w800, color: Color(0xFFB45309))), isBn ? 'দিন বাকি' : 'days left', isBn ? 'মেয়াদ: ${_fmtDate(exp)} পর্যন্ত' : 'Valid until ${_fmtDate(exp)}'),
               if (c != null)
                 stat(
-                  Text(unlimited ? '∞' : num2(rem), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Hm.primary700)),
+                  Text(unlimited ? '∞' : num2(rem), style: const TextStyle(fontSize: 21, height: 1.15, fontWeight: FontWeight.w800, color: Hm.primary700)),
                   isBn ? 'যোগাযোগ দেখা বাকি' : 'contact views left',
                   unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(used)} / ${num2(limit)} ব্যবহৃত' : '$used / $limit used'),
                   top: true,
