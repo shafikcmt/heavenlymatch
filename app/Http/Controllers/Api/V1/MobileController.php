@@ -109,6 +109,10 @@ class MobileController extends Controller
                 $p['biodata']['featured_at'], $p['biodata']['profile_score']);
         }
 
+        // Same "already in contact" rule the list cards use (contact viewed or interest accepted).
+        $me = $request->user()?->registration_id;
+        $p['contacted'] = $me && $me !== $registrationId && isset(\App\Services\ContactState::forViewer($me, [$registrationId])[$registrationId]);
+
         return response()->json($p);
     }
 

@@ -20,6 +20,7 @@ class ProfileDetail extends StatefulWidget {
 
 class _ProfileDetailState extends State<ProfileDetail> {
   bool sent = false, fav = false, unlocked = false;
+  bool get _contacted => bio?['contacted'] == true || Live.raw[widget.id]?['contacted'] == true;
   int active = 0;
   final _sc = ScrollController();
   final _chipSc = ScrollController();
@@ -195,7 +196,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))]),
                   child: Row(children: [
-                    Expanded(child: SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 52, onTap: () => _contact(context))),
+                    Expanded(child: SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 52, onTap: () => _contact(context))),
                     const SizedBox(width: 7),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 7),
@@ -204,8 +205,10 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     _sq(Icons.more_vert_rounded, _more),
                   ]),
                 ),
-                const SizedBox(height: 12),
-                SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: sent ? null : _sendInterest),
+                if (!_contacted) ...[
+                  const SizedBox(height: 12),
+                  SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: sent ? null : _sendInterest),
+                ],
               ]),
             ),
           ),
@@ -335,7 +338,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!own) SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
+        if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
