@@ -205,10 +205,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     _sq(Icons.more_vert_rounded, _more),
                   ]),
                 ),
-                if (!_contacted) ...[
-                  const SizedBox(height: 12),
-                  SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: sent ? null : _sendInterest),
-                ],
               ]),
             ),
           ),
@@ -223,17 +219,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   void _snack(String m) {
     if (m.isNotEmpty && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
-
-  Future<void> _sendInterest() async {
-    tap();
-    try {
-      final msg = await LiveActions.sendInterest(widget.id);
-      if (mounted) setState(() => sent = true);
-      _snack(msg);
-    } on ApiException catch (e) {
-      _snack(e.message);
-    }
   }
 
   Future<void> _toggleShortlist() async {

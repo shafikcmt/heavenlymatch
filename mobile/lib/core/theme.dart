@@ -13,10 +13,10 @@ class Hm {
   static const primary800 = Color(0xFF022A7D);
   static const primary900 = Color(0xFF031F5C);
 
-  static const love50 = Color(0xFFFDF0FB);
-  static const love100 = Color(0xFFFBE0F7);
-  static const love400 = Color(0xFFF138D8);
-  static const love600 = Color(0xFF9D04A0);
+  static const love50 = Color(0xFFEEF4FF);
+  static const love100 = Color(0xFFDCE8FF);
+  static const love400 = Color(0xFF5B8DEF);
+  static const love600 = Color(0xFF0A47B8);
 
   static const emerald50 = Color(0xFFECFDF5);
   static const emerald600 = Color(0xFF059669);
@@ -31,7 +31,7 @@ class Hm {
   static const slate100 = Color(0xFFF1F5F9);
   static const slate50 = Color(0xFFF8FAFC);
   static const bg = Color(0xFFFAFAF9);
-  static const magenta = Color(0xFF9D04A0); // interest button (website love-600)
+  static const magenta = Color(0xFF0A47B8); // formerly pink accent, now brand blue
   static const tabBlue = Color(0xFF02359E);
   static const red = Color(0xFFEF4444);
   static const crimson = Color(0xFFE11D48);

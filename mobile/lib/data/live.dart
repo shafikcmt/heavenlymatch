@@ -4,7 +4,7 @@ import '../features/wizard/education_section.dart';
 import 'mock.dart';
 
 const _blueT = [Color(0xFF4D8AEE), Color(0xFF02359E)];
-const _pinkT = [Color(0xFFF593E6), Color(0xFF9D04A0)];
+const _pinkT = [Color(0xFF8DB4F5), Color(0xFF0A47B8)];
 
 String _ftIn(num? cm) {
   if (cm == null || cm <= 0) return '';

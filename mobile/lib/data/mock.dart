@@ -46,7 +46,7 @@ class Member {
 }
 
 const _blue = [Color(0xFF4D8AEE), Color(0xFF02359E)];
-const _pink = [Color(0xFFF593E6), Color(0xFF9D04A0)];
+const _pink = [Color(0xFF8DB4F5), Color(0xFF0A47B8)];
 const _teal = [Color(0xFF5EEAD4), Color(0xFF0F766E)];
 const _sand = [Color(0xFFFCD34D), Color(0xFFB45309)];
 const _violet = [Color(0xFFA78BFA), Color(0xFF5B21B6)];
