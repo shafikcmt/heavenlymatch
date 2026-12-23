@@ -153,14 +153,18 @@ class MembershipCard extends StatelessWidget {
             tap();
             context.go('/upgrade');
           },
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(14)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(t('manage_plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15.5)),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_outward_rounded, size: 18, color: Colors.white),
-            ]),
+          child: Align(
+            alignment: Alignment.center,
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(12)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(t('manage_plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                const SizedBox(width: 7),
+                const Icon(Icons.arrow_outward_rounded, size: 16, color: Colors.white),
+              ]),
+            ),
           ),
         ),
       ]),
@@ -174,9 +178,39 @@ class MembershipCard extends StatelessWidget {
   }
 }
 
+/// One compact button on the dashboard; the details (code, copy, share) open in a sheet.
 class _Referral extends StatelessWidget {
   @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () {
+          tap();
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            backgroundColor: Colors.white,
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+            builder: (_) => Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 16 + MediaQuery.of(context).viewInsets.bottom), child: SingleChildScrollView(child: _ReferralBody())),
+          );
+        },
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            const Icon(Icons.card_giftcard_rounded, color: Hm.primary700, size: 21),
+            const SizedBox(width: 10),
+            Expanded(child: Text(t('referral_earn'), style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 15))),
+            const Icon(Icons.chevron_right_rounded, color: Hm.primary700),
+          ]),
+        ),
+      );
+}
+
+class _ReferralBody extends StatelessWidget {
+  @override
   Widget build(BuildContext context) {
+    final code = '${Api.me?['registration_id'] ?? ''}';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -195,9 +229,20 @@ class _Referral extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.fromLTRB(13, 4, 4, 4),
           decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Hm.line), borderRadius: BorderRadius.circular(12)),
-          child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.stone500), children: [TextSpan(text: '${Api.me?['registration_id'] ?? ''}', style: TextStyle(fontWeight: FontWeight.w800, color: Hm.ink))])),
+          child: Row(children: [
+            Expanded(child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.stone500), children: [TextSpan(text: code, style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.ink))]))),
+            TextButton.icon(
+              onPressed: () {
+                tap();
+                Clipboard.setData(ClipboardData(text: code));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isBn ? 'রেফার কোড কপি হয়েছে' : 'Referral code copied')));
+              },
+              icon: const Icon(Icons.copy_rounded, size: 17),
+              label: Text(isBn ? 'কপি' : 'Copy'),
+            ),
+          ]),
         ),
         const SizedBox(height: 10),
         Row(children: [
