@@ -91,7 +91,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     final name = isBn ? widget.m.nameBn : widget.m.nameEn;
     final picked = gifts.where((g) => g['id'] == giftId).firstOrNull;
     final canSend = !busy && (_ctl.text.trim().isNotEmpty || giftId != null);
-    return Padding(
+    final sheet = Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
@@ -145,26 +145,43 @@ class _ComposeSheetState extends State<_ComposeSheet> {
               return Wrap(spacing: 8, runSpacing: 8, children: [for (final g in gifts) SizedBox(width: w, child: _giftTile(g))]);
             }),
           ],
-          if (offer != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFFDE68A))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${offer!['message']}', style: const TextStyle(color: Color(0xFF78350F), fontSize: 13.5, height: 1.45)),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: () => launchUrl(Uri.parse('${offer!['url']}'), mode: LaunchMode.externalApplication),
-                  child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: Hm.primary700, borderRadius: BorderRadius.circular(10)), child: Text(l('coupon_buy_btn').replaceAll(':price', '${offer!['price']}'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
-                ),
-              ]),
-            ),
-          ],
           const SizedBox(height: 16),
           Opacity(opacity: canSend ? 1 : .5, child: SolidButton(picked == null ? l('compose_send') : '${picked['emoji']}  ${l('compose_send')}', icon: Icons.send_outlined, color: Hm.primary600, height: 50, radius: 14, onTap: canSend ? _send : null)),
         ]),
       ),
     );
+    return Stack(children: [
+      sheet,
+      if (offer != null)
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 78,
+          child: Material(
+            elevation: 10,
+            shadowColor: Colors.black45,
+            borderRadius: BorderRadius.circular(16),
+            color: const Color(0xFFFFFBEB),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFDE68A))),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${offer!['message']}', style: const TextStyle(color: Color(0xFF78350F), fontSize: 13.5, height: 1.45)),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () => launchUrl(Uri.parse('${offer!['url']}'), mode: LaunchMode.externalApplication),
+                      child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: Hm.primary700, borderRadius: BorderRadius.circular(10)), child: Text(l('coupon_buy_btn').replaceAll(':price', '${offer!['price']}'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
+                    ),
+                  ]),
+                ),
+                IconButton(visualDensity: VisualDensity.compact, onPressed: () => setState(() => offer = null), icon: const Icon(Icons.close_rounded, size: 20, color: Color(0xFF92400E))),
+              ]),
+            ),
+          ),
+        ),
+    ]);
   }
 
   Widget _giftTile(Map<String, dynamic> g) {
