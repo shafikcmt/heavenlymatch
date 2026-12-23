@@ -51,7 +51,16 @@ class MobileController extends Controller
     /** GET /api/v1/browse/{list}  — list: all | general | islamic | premium (same filters as the website). */
     public function browse(Request $request, string $list): JsonResponse
     {
-        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium', 'matches'], true), 404);
+        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium', 'matches', 'nearby'], true), 404);
+        if ($list === 'nearby') {
+            // Members living in the same district (else division) as the viewer.
+            $bio = $request->user()?->biodata;
+            if ($bio?->district) {
+                $request->merge(['district' => $bio->district]);
+            } elseif ($bio?->division) {
+                $request->merge(['division' => $bio->division]);
+            }
+        }
         $c = app(SearchController::class);
         $p = $this->props($request, fn () => match ($list) {
             // Compatibility-ranked list from the member's own partner preferences (same as the website's Matches page).
@@ -59,7 +68,7 @@ class MobileController extends Controller
             'general' => $c->general($request),
             'islamic' => $c->islamic($request),
             'premium' => $c->premium($request),
-            default   => $c->index($request),
+            default   => $c->index($request),   // all + nearby
         });
 
         $r = $p['results'] ?? [];
@@ -227,6 +236,44 @@ class MobileController extends Controller
             'data' => $s['data'] ?? [],
             'meta' => ['current_page' => $s['current_page'] ?? 1, 'last_page' => $s['last_page'] ?? 1, 'total' => $s['total'] ?? 0],
         ]);
+    }
+
+    /**
+     * GET /api/v1/people/{kind} — kind: favorites (my hearts) | shortlisted-me (who shortlisted me).
+     * Same row shape as /shortlist so the app can reuse one card.
+     */
+    public function people(Request $request, string $kind): JsonResponse
+    {
+        abort_unless(in_array($kind, ['favorites', 'shortlisted-me'], true), 404);
+        Auth::shouldUse('sanctum');
+        $me = $request->user()->registration_id;
+        $photos = app(PhotoPrivacyService::class);
+
+        $q = \Illuminate\Support\Facades\DB::table($kind === 'favorites' ? 'favorites' : 'shortlists');
+        $col = $kind === 'favorites' ? ['favorites.user_id', 'favorites.favorite_id', 'favorites.created_at'] : ['shortlists.shortlisted_id', 'shortlists.user_id', 'shortlists.created_at'];
+        $rows = $q->join('registrations', 'registrations.registration_id', '=', $col[1])
+            ->leftJoin('biodatas', 'biodatas.registration_id', '=', 'registrations.registration_id')
+            ->where($col[0], $me)
+            ->select([
+                'registrations.registration_id', 'registrations.name', 'registrations.gender', 'registrations.platform_mode',
+                'registrations.photo_visibility', 'registrations.identity_verification_status',
+                'biodatas.district', 'biodatas.division', 'biodatas.occupation', 'biodatas.height_cm', 'biodatas.birth_date',
+                'biodatas.marital_status', 'biodatas.photos', 'biodatas.highest_qualification', 'biodatas.last_active_at',
+            ])
+            ->orderByDesc($col[2])
+            ->limit(100)
+            ->get()
+            ->map(function ($row) use ($photos, $me) {
+                $decoded = is_string($row->photos) ? json_decode($row->photos, true) : $row->photos;
+                $list = is_array($decoded) ? $decoded : [];
+                $row->has_photo = ! empty($list);
+                $row->photo_url = $row->has_photo ? $photos->photoUrl($row->registration_id, 0, $me) : null;
+                unset($row->photos);
+
+                return $row;
+            });
+
+        return response()->json(['data' => $rows, 'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => $rows->count()]]);
     }
 
     /** POST /api/v1/report/{registrationId}  {reason, description?} */

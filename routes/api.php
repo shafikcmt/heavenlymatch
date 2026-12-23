@@ -106,6 +106,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/photos/requests/{id}/respond',       [MobileController::class, 'respondPhotoRequest'])->whereNumber('id');
 
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
+        Route::get('/people/{kind}',              [MobileController::class, 'people']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
         Route::post('/report/{registrationId}',   [MobileController::class, 'reportProfile']);
         Route::get('/gifts',                      [MobileController::class, 'gifts']);

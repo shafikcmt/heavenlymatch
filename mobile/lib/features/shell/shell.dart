@@ -96,10 +96,12 @@ class AppHeader extends StatelessWidget {
 }
 
 /// Royal-blue tab strip (Dashboard / General / Islamic / Premium / Matches / Shortlist).
-class BrowseTabs extends StatelessWidget {
+class BrowseTabs extends StatefulWidget {
   final Uri uri;
   final int index;
   const BrowseTabs({super.key, required this.uri, required this.index});
+  @override
+  State<BrowseTabs> createState() => _BrowseTabsState();
 
   static const tabs = [
     ('dashboard', 'tab_dashboard', '/home'),
@@ -108,11 +110,32 @@ class BrowseTabs extends StatelessWidget {
     ('premium', 'premium_members', '/search?mode=premium'),
     ('matches', 'tab_matches', '/search?mode=matches'),
     ('shortlist', 'tab_shortlist', '/search?mode=shortlist'),
+    ('favorites', 'tab_favorites', '/search?mode=favorites'),
+    ('shortlisted_me', 'tab_shortlisted_me', '/search?mode=shortlisted_me'),
+    ('nearby', 'tab_nearby', '/search?mode=nearby'),
   ];
+
+}
+
+class _BrowseTabsState extends State<BrowseTabs> {
+  Uri get uri => widget.uri;
+  int get index => widget.index;
+  static const tabs = BrowseTabs.tabs;
+  final _keys = List.generate(BrowseTabs.tabs.length, (_) => GlobalKey());
 
   String get _active {
     if (index == 1) return uri.queryParameters['mode'] ?? 'find';
     return 'dashboard';
+  }
+
+  @override
+  void didUpdateWidget(covariant BrowseTabs old) {
+    super.didUpdateWidget(old);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final i = tabs.indexWhere((x) => x.$1 == _active);
+      final c = i < 0 ? null : _keys[i].currentContext;
+      if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 280), alignment: .5);
+    });
   }
 
   @override
@@ -126,20 +149,26 @@ class BrowseTabs extends StatelessWidget {
         itemBuilder: (_, i) {
           final on = tabs[i].$1 == _active;
           return GestureDetector(
+            key: _keys[i],
             behavior: HitTestBehavior.opaque,
             onTap: () {
               tap();
               context.go(tabs[i].$3);
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
+              decoration: BoxDecoration(color: on ? Colors.white.withValues(alpha: .18) : Colors.transparent, borderRadius: BorderRadius.circular(22)),
               child: Stack(alignment: Alignment.bottomCenter, children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w700 : FontWeight.w500, fontSize: 14.5)),
+                  padding: const EdgeInsets.only(bottom: 3),
+                  child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w800 : FontWeight.w500, fontSize: 14.5)),
                 ),
-                AnimatedContainer(duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic, height: 3, width: on ? 36 : 0, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3))),
+                Positioned(
+                  left: 0, right: 0, bottom: 0,
+                  child: AnimatedOpacity(duration: const Duration(milliseconds: 250), opacity: on ? 1 : 0, child: Container(height: 3.5, decoration: BoxDecoration(color: const Color(0xFFFFD54F), borderRadius: BorderRadius.circular(3)))),
+                ),
               ]),
             ),
           );

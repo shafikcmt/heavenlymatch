@@ -101,6 +101,22 @@ class LiveActions {
 
   static Future<Map<String, dynamic>> interests(String box, String status) async => Map<String, dynamic>.from(await Api.get('/v1/interests/$box', query: {'status': status}));
 
+  /// 'favorites' (my hearts) or 'shortlisted-me' (members who shortlisted me).
+  static Future<List<Member>> people(String kind) async {
+    await EduData.load();
+    final r = await Api.get('/v1/people/$kind');
+    return [
+      for (final c in (r['data'] as List))
+        Live.fromCard({
+          ...Map<String, dynamic>.from(c),
+          'age': c['birth_date'] == null ? 0 : DateTime.now().difference(DateTime.parse(c['birth_date'])).inDays ~/ 365,
+          'is_verified': c['identity_verification_status'] == 'verified',
+          'is_favorite': kind == 'favorites',
+          'blurred': false,
+        }),
+    ];
+  }
+
   static Future<List<Member>> shortlist() async {
     await EduData.load();
     final r = await Api.get('/v1/shortlist');
