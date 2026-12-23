@@ -90,6 +90,76 @@ class _ChatScreenState extends State<ChatScreen> {
         if (_sc.hasClients) _sc.animateTo(_sc.position.maxScrollExtent + 120, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       });
 
+  Future<void> _reload() async {
+    if (cid == null) return;
+    final r = await LiveChat.thread(cid!);
+    if (!mounted) return;
+    setState(() => msgs
+      ..clear()
+      ..addAll([for (final x in r['messages'] as List) _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId)]));
+    _toEnd();
+  }
+
+  Future<void> _gift() async {
+    if (m == null) return;
+    tap();
+    List<Map<String, dynamic>> gifts;
+    try {
+      final r = await Api.get('/v1/gifts');
+      gifts = [for (final g in r['gifts'] as List) Map<String, dynamic>.from(g)];
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
+    if (!mounted) return;
+    final pick = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(isBn ? 'উপহার পাঠান' : 'Send a gift', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            Text(isBn ? 'যে উপহার আপনার আছে সেগুলো পাঠানো যায়। নতুন উপহার ওয়েবসাইট থেকে কিনুন।' : 'You can send gifts you own. Buy new ones on the website.', style: const TextStyle(color: Hm.stone500, fontSize: 13)),
+            const SizedBox(height: 14),
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              for (final g in gifts)
+                GestureDetector(
+                  onTap: (g['owned'] as int) > 0 ? () => Navigator.pop(context, g['id'] as int) : null,
+                  child: Opacity(
+                    opacity: (g['owned'] as int) > 0 ? 1 : .4,
+                    child: Container(
+                      width: 92,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
+                      child: Column(children: [
+                        Text('${g['emoji']}', style: const TextStyle(fontSize: 30)),
+                        const SizedBox(height: 4),
+                        Text(isBn ? '${g['name_bn']}' : '${g['name_en']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        Text('× ${num2(g['owned'])}', style: const TextStyle(fontSize: 12, color: Hm.stone500)),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+          ]),
+        ),
+      ),
+    );
+    if (pick == null) return;
+    setState(() => sending = true);
+    try {
+      await Api.post('/v1/compose/send', {'target_id': m!.id, 'gift_id': pick});
+      await _reload();
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
   Future<void> _send(String s) async {
     s = s.trim();
     if (s.isEmpty || sending || cid == null) return;
@@ -170,6 +240,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: EdgeInsets.fromLTRB(12, 8, 8, 8 + MediaQuery.of(context).padding.bottom),
                       color: Colors.white,
                       child: Row(children: [
+                        IconButton(onPressed: _gift, icon: const Icon(Icons.card_giftcard_rounded, color: Hm.love600)),
                         Expanded(
                           child: TextField(
                             controller: _ctl,
