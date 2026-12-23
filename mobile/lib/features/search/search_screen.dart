@@ -283,24 +283,28 @@ class SearchFilters {
   RangeValues height; // inches
   bool withPhoto, hideContacted;
   Set<String> marital, division, district, complexion, education, occupation, familyType, financial, religion, sect, country;
+  /// Islamic-profile (deeni) filters, keyed by the server's filter name — see [_deenDefs].
+  Map<String, Set<String>> deen;
   SearchFilters({
+    Map<String, Set<String>>? deen,
     this.age = const RangeValues(18, 60),
     this.height = const RangeValues(48, 84),
     this.withPhoto = false,
     this.hideContacted = false,
     Set<String>? marital, Set<String>? division, Set<String>? district, Set<String>? complexion, Set<String>? education, Set<String>? occupation,
     Set<String>? familyType, Set<String>? financial, Set<String>? religion, Set<String>? sect, Set<String>? country,
-  })  : marital = marital ?? {}, division = division ?? {}, district = district ?? {}, complexion = complexion ?? {}, education = education ?? {}, occupation = occupation ?? {},
+  })  : deen = deen ?? {}, marital = marital ?? {}, division = division ?? {}, district = district ?? {}, complexion = complexion ?? {}, education = education ?? {}, occupation = occupation ?? {},
         familyType = familyType ?? {}, financial = financial ?? {}, religion = religion ?? {}, sect = sect ?? {}, country = country ?? {};
 
   bool get _ageSet => age.start > 18 || age.end < 60;
   bool get _hSet => height.start > 48 || height.end < 84;
-  bool get active => _ageSet || _hSet || withPhoto || hideContacted || [marital, division, district, complexion, education, occupation, familyType, financial, religion, sect, country].any((x) => x.isNotEmpty);
+  bool get active => _ageSet || _hSet || withPhoto || hideContacted || [marital, division, district, complexion, education, occupation, familyType, financial, religion, sect, country, ...deen.values].any((x) => x.isNotEmpty);
 
   SearchFilters copy() => SearchFilters(
         age: age, height: height, withPhoto: withPhoto, hideContacted: hideContacted,
         marital: {...marital}, division: {...division}, district: {...district}, complexion: {...complexion}, education: {...education}, occupation: {...occupation},
         familyType: {...familyType}, financial: {...financial}, religion: {...religion}, sect: {...sect}, country: {...country},
+        deen: {for (final e in deen.entries) e.key: {...e.value}},
       );
 
   Map<String, dynamic> toQuery() {
@@ -323,6 +327,7 @@ class SearchFilters {
       if (country.isNotEmpty) 'residing_country': j(country),
       if (withPhoto) 'with_photo': 1,
       if (hideContacted) 'hide_contacted': 1,
+      for (final e in deen.entries) if (e.value.isNotEmpty) e.key: j(e.value),
     };
   }
 }
@@ -339,6 +344,14 @@ const _optFam = [Opt('joint', 'যৌথ পরিবার', 'Joint family'), O
 const _optFin = [Opt('upper', 'উচ্চবিত্ত', 'Upper'), Opt('upper_middle', 'উচ্চ-মধ্যবিত্ত', 'Upper-middle'), Opt('middle', 'মধ্যবিত্ত', 'Middle'), Opt('lower_middle', 'নিম্ন-মধ্যবিত্ত', 'Lower-middle'), Opt('lower', 'নিম্নবিত্ত', 'Lower')];
 const _optRel = [Opt('Islam', 'ইসলাম', 'Islam'), Opt('Hindu', 'হিন্দু', 'Hindu'), Opt('Other', 'অন্যান্য', 'Other')];
 const _optSect = [Opt('sunni', 'সুন্নি', 'Sunni'), Opt('hanafi', 'হানাফি', 'Hanafi'), Opt('shafi', 'শাফেয়ি', "Shafi'i"), Opt('maliki', 'মালিকি', 'Maliki'), Opt('hanbali', 'হাম্বলি', 'Hanbali'), Opt('ahle_hadis', 'আহলে হাদীস', 'Ahle Hadis')];
+/// Islamic-profile filters. To add one: add its column to ISLAMIC_FILTERS in SearchController.php and a line here.
+const _yesNo = [Opt('1', 'হ্যাঁ', 'Yes'), Opt('0', 'না', 'No')];
+const _deenDefs = <(String, String, String, List<Opt>)>[
+  ('is_islamically_educated', 'ইসলামিক শিক্ষা আছে', 'Has Islamic education', _yesNo),
+  ('is_practicing', 'দ্বীন মেনে চলেন', 'Practicing', _yesNo),
+  ('prayers_info', 'নামাজ', 'Prayers', [Opt('5_times', 'নিয়মিত ৫ ওয়াক্ত', 'Regular, 5 times'), Opt('4_times', '৪ ওয়াক্ত', '4 times'), Opt('sometimes', 'মাঝে মাঝে', 'Sometimes'), Opt('rarely', 'কম', 'Rarely')]),
+  ('quran_recitation', 'কুরআন তিলাওয়াত', 'Quran recitation', [Opt('fluent', 'সহীহ ভাবে পারেন', 'Fluent'), Opt('basic', 'মোটামুটি', 'Basic'), Opt('learning', 'শিখছেন', 'Learning')]),
+];
 const _optCountry = [Opt('Bangladesh', 'বাংলাদেশ', 'Bangladesh'), Opt('UK', 'যুক্তরাজ্য', 'UK'), Opt('USA', 'যুক্তরাষ্ট্র', 'USA'), Opt('Canada', 'কানাডা', 'Canada'), Opt('Australia', 'অস্ট্রেলিয়া', 'Australia'), Opt('UAE', 'সংযুক্ত আরব আমিরাত', 'UAE'), Opt('Qatar', 'কাতার', 'Qatar'), Opt('Saudi Arabia', 'সৌদি আরব', 'Saudi Arabia')];
 
 String _ftIn(num inch) {
@@ -470,6 +483,10 @@ class _FilterSheetState extends State<FilterSheet> {
               _row(t('complexion'), f.complexion, _optComp),
               _row(t('education'), f.education, _optEdu),
               _row(t('occupation'), f.occupation, _optOcc),
+              if (widget.mode == 'islamic') ...[
+                _label(isBn ? 'ইসলামিক' : 'Islamic'),
+                for (final d in _deenDefs) _row(isBn ? d.$2 : d.$3, f.deen.putIfAbsent(d.$1, () => <String>{}), d.$4),
+              ],
               _switch(t('hide_contacted'), f.hideContacted, (v) => _upd(() => f.hideContacted = v)),
               _label(t('more')),
               _row(isBn ? 'পরিবারের ধরন' : 'Family type', f.familyType, _optFam),

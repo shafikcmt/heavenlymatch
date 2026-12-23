@@ -93,6 +93,14 @@ class SearchController extends Controller
     }
 
     /** Shared filter query for the listing page and the live result counter. */
+    /** Islamic-profile filters the apps may send: request key => [biodata column, bool|enum]. */
+    private const ISLAMIC_FILTERS = [
+        'is_practicing'           => ['is_practicing', 'bool'],
+        'is_islamically_educated' => ['is_islamically_educated', 'bool'],
+        'prayers_info'            => ['prayers_info', 'enum'],
+        'quran_recitation'        => ['quran_recitation', 'enum'],
+    ];
+
     private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
     {
         $filters = $request->only([
@@ -103,6 +111,7 @@ class SearchController extends Controller
             'complexion', 'family_type', 'platform_mode',
             'income_min', 'income_max', 'keyword', 'id', 'sort',
             'mother_tongue', 'family_financial_status', 'hide_contacted', 'with_photo',
+            ...array_keys(self::ISLAMIC_FILTERS),
         ]);
         // Multi-select values arrive comma-separated ("Dhaka,Gazipur").
         $many = fn (?string $v): array => array_values(array_filter(array_map('trim', explode(',', (string) $v)), fn ($x) => $x !== ''));
@@ -187,6 +196,22 @@ class SearchController extends Controller
         // is intentionally left unfiltered here.
         if (!empty($filters['religion']) && ($vals = $many($filters['religion']))) {
             $query->whereIn('religion', $this->religionValues($vals));
+        }
+
+        // Deeni filters: one whitelist (ISLAMIC_FILTERS) → column + type. Add a line there to add a filter.
+        foreach (self::ISLAMIC_FILTERS as $key => [$col, $type]) {
+            if (! isset($filters[$key]) || $filters[$key] === '') {
+                continue;
+            }
+            $vals = $many($filters[$key]);
+            if ($type === 'bool') {
+                // "1" / "0"; both selected means no restriction.
+                if (count(array_unique($vals)) === 1) {
+                    $query->where($col, $vals[0] === '1' ? 1 : 0);
+                }
+            } elseif ($vals) {
+                $query->whereIn($col, $vals);
+            }
         }
 
         if (!empty($filters['mother_tongue'])) {

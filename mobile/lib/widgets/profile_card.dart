@@ -94,9 +94,9 @@ class _ProfileCardState extends State<ProfileCard> {
           boxShadow: [BoxShadow(color: Hm.primary900.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4))],
         ),
         child: Column(children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          IntrinsicHeight(child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 116), child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Stack(children: [
-              Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, height: 116, radius: 16, blurred: m.mode == Mode.islamic)),
+              Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, height: double.infinity, radius: 16, blurred: m.mode == Mode.islamic)),
               if (m.isNew)
                 Positioned(left: 6, top: 6, child: Pill(t('new_badge'), bg: Hm.magenta, fg: Colors.white)),
             ]),
@@ -127,7 +127,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 _fact(Icons.place_outlined, '${isBn ? m.locBn : m.locEn}${isBn ? ', বাংলাদেশ' : ', Bangladesh'}'),
               ]),
             ),
-          ]),
+          ]))),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
