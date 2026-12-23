@@ -51,9 +51,11 @@ class MobileController extends Controller
     /** GET /api/v1/browse/{list}  — list: all | general | islamic | premium (same filters as the website). */
     public function browse(Request $request, string $list): JsonResponse
     {
-        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium'], true), 404);
+        abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium', 'matches'], true), 404);
         $c = app(SearchController::class);
         $p = $this->props($request, fn () => match ($list) {
+            // Compatibility-ranked list from the member's own partner preferences (same as the website's Matches page).
+            'matches' => app(\App\Http\Controllers\Dashboard\MatchController::class)->index($request),
             'general' => $c->general($request),
             'islamic' => $c->islamic($request),
             'premium' => $c->premium($request),
@@ -61,6 +63,9 @@ class MobileController extends Controller
         });
 
         $r = $p['results'] ?? [];
+        if ($list === 'matches') {
+            $r = ['data' => $p['matches'] ?? [], 'current_page' => 1, 'last_page' => 1, 'total' => count($p['matches'] ?? [])];
+        }
         $rows = $r['data'] ?? [];
         // Heart state for the cards (same table the website's favourite button writes).
         $ids = array_values(array_filter(array_map(fn ($x) => is_array($x) ? ($x['registration_id'] ?? null) : null, $rows)));

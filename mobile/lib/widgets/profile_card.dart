@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../core/i18n.dart';
+import '../features/chat/compose_sheet.dart';
 import '../core/theme.dart';
 import '../data/mock.dart';
 import '../data/live.dart';
@@ -95,15 +96,6 @@ class _ProfileCardState extends State<ProfileCard> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(children: [
               Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 92, height: 116, radius: 16, blurred: m.mode == Mode.islamic)),
-              Positioned(
-                left: 6,
-                bottom: 6,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: BorderRadius.circular(7)),
-                  child: Text(num2(widget.index + 1), style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                ),
-              ),
               if (m.isNew)
                 Positioned(left: 6, top: 6, child: Pill(t('new_badge'), bg: Hm.magenta, fg: Colors.white)),
             ]),
@@ -142,7 +134,7 @@ class _ProfileCardState extends State<ProfileCard> {
             GestureDetector(
               onTap: () {
                 tap();
-                context.push('/chat/${m.id}');
+                showComposeSheet(context, m);
               },
               child: Container(
                 width: 74,

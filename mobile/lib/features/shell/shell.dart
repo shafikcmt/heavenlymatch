@@ -12,7 +12,7 @@ class Shell extends StatelessWidget {
   final Uri uri;
   const Shell(this.nav, {super.key, required this.uri});
 
-  bool get _showTabs => nav.currentIndex == 0 || nav.currentIndex == 1 || nav.currentIndex == 4;
+  bool get _showTabs => nav.currentIndex == 0 || (nav.currentIndex == 1 && uri.queryParameters['mode'] != null);
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,7 @@ class BrowseTabs extends StatelessWidget {
   ];
 
   String get _active {
-    if (index == 1) return uri.queryParameters['mode'] ?? 'general';
+    if (index == 1) return uri.queryParameters['mode'] ?? 'find';
     return 'dashboard';
   }
 

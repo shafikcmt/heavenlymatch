@@ -24,8 +24,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String _q = '';
-  bool _idMode = false;
+  final String _q = '';
   SearchFilters f = SearchFilters();
 
   String get _mode => widget.mode ?? 'general';
@@ -38,12 +37,32 @@ class _SearchScreenState extends State<SearchScreen> {
   int _page = 1, _last = 1;
   bool _more = false;
   final _sc = ScrollController();
+  final _firstKey = GlobalKey();
+  final _passed = ValueNotifier<int>(0);
+  bool _showCount = false;
+  Timer? _hideCount;
+  double _lastOff = 0;
 
   @override
   void initState() {
     super.initState();
     _sc.addListener(() {
-      if (_sc.hasClients && _sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
+      if (!_sc.hasClients) return;
+      if (_sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
+      // Floating "profiles scrolled past" counter: shows while scrolling down, fades when idle.
+      final off = _sc.position.pixels;
+      final h = ((_firstKey.currentContext?.size?.height ?? 238) + 12);
+      final n = (off / h).floor();
+      final down = off > _lastOff;
+      _lastOff = off;
+      if (n != _passed.value) _passed.value = n;
+      if (down && n > 0) {
+        if (!_showCount) setState(() => _showCount = true);
+        _hideCount?.cancel();
+        _hideCount = Timer(const Duration(milliseconds: 1100), () { if (mounted) setState(() => _showCount = false); });
+      } else if (!down && _showCount) {
+        setState(() => _showCount = false);
+      }
     });
     _load();
   }
@@ -57,6 +76,8 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _deb?.cancel();
+    _hideCount?.cancel();
+    _passed.dispose();
     _sc.dispose();
     super.dispose();
   }
@@ -68,7 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
       _err = null;
     });
     try {
-      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
+      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', 'matches' => 'matches', _ => 'all' };
       final q = <String, dynamic>{if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()};
       if (_mode == 'shortlist') {
         final r = await LiveActions.shortlist();
@@ -145,30 +166,8 @@ class _SearchScreenState extends State<SearchScreen> {
       Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: _idMode
-              ? TextField(
-                  autofocus: true,
-                  onChanged: (v) {
-                    _q = v;
-                    _deb?.cancel();
-                    _deb = Timer(const Duration(milliseconds: 450), _load);
-                  },
-                  decoration: InputDecoration(
-                    hintText: t('search_id'),
-                    hintStyle: const TextStyle(color: Hm.stone500),
-                    prefixIcon: const Icon(Icons.badge_outlined, color: Hm.stone500),
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Hm.stone500),
-                      onPressed: () {
-                        setState(() { _idMode = false; if (_q.isNotEmpty) { _q = ''; _load(); } });
-                      },
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
-                  ),
-                )
-              : Row(children: [
+          child: Row(children: [
+
                   Expanded(
                     child: GestureDetector(
                       onTap: _openCategory,
@@ -185,38 +184,15 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Tooltip(
-                    message: t('search_id'),
-                    child: GestureDetector(
-                      onTap: () { tap(); setState(() => _idMode = true); },
-                      child: Container(
-                        width: 52, height: 52,
-                        decoration: BoxDecoration(color: Hm.primary50, shape: BoxShape.circle, border: Border.all(color: Hm.primary200)),
-                        child: const Icon(Icons.badge_outlined, color: Hm.primary700, size: 22),
-                      ),
-                    ),
-                  ),
                 ]),
         ),
-        if (_mode == 'matches')
-          Container(
-            margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(16)),
-            child: Row(children: [
-              Container(width: 40, height: 40, decoration: const BoxDecoration(color: Hm.tabBlue, shape: BoxShape.circle), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(isBn ? 'আপনার জন্য আজ ${num2(list.length)} টি নতুন ম্যাচ' : '${num2(list.length)} new matches for you today', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.tabBlue, fontSize: 15))),
-            ]),
-          ).animate().fadeIn().slideY(begin: -.2, end: 0),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
           child: Row(children: [
-            Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} সদস্য আপনার পছন্দ অনুযায়ী' : '${num2(list.length)} members match your preference') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
+            Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} জন সদস্য আপনার প্রত্যাশা অনুযায়ী' : '${num2(list.length)} members match your preferences') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
             if (_mode == 'matches')
               OutlinedButton.icon(
-                onPressed: _openFilter,
+                onPressed: () async { tap(); await context.push('/wizard?step=7'); if (mounted) _load(); },
                 icon: const Icon(Icons.edit_outlined, size: 15),
                 label: Text(isBn ? 'সম্পাদনা করুন' : 'Edit', style: const TextStyle(fontSize: 12.5)),
                 style: OutlinedButton.styleFrom(foregroundColor: Hm.tabBlue, side: const BorderSide(color: Hm.tabBlue), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), visualDensity: VisualDensity.compact),
@@ -245,10 +221,29 @@ class _SearchScreenState extends State<SearchScreen> {
                   controller: _sc,
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: list.length + (_more ? 1 : 0),
-                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true),
+                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: i == 0 ? _firstKey : null, child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
                 ),
         ),
       ]),
+      Positioned(
+        right: 0,
+        top: 96,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _showCount ? 1 : 0,
+            duration: const Duration(milliseconds: 220),
+            child: ValueListenableBuilder<int>(
+              valueListenable: _passed,
+              builder: (_, n, _) => Container(
+                constraints: const BoxConstraints(minWidth: 40),
+                padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: const BorderRadius.horizontal(left: Radius.circular(20))),
+                child: Text(num2(n), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, height: 1.1)),
+              ),
+            ),
+          ),
+        ),
+      ),
       Positioned(
         right: 12,
         bottom: 14,
