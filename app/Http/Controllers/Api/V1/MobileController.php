@@ -224,6 +224,12 @@ class MobileController extends Controller
         ]);
     }
 
+    /** POST /api/v1/report/{registrationId}  {reason, description?} */
+    public function reportProfile(Request $request, string $registrationId): JsonResponse
+    {
+        return $this->flashed($request, fn () => app(\App\Http\Controllers\ReportController::class)->store($request, $registrationId));
+    }
+
     /** GET /api/v1/gifts — catalogue + what the member owns (buying stays on the website). */
     public function gifts(Request $request): JsonResponse
     {
