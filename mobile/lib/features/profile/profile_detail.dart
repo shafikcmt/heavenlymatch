@@ -213,7 +213,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 6),
-                    _sq(Icons.chat_bubble_outline_rounded, () => showComposeSheet(context, m)),
+                    _sq(Icons.chat_bubble_outline_rounded, () => showComposeSheet(context, m, chatId: bio?['conversationId'])),
                     const SizedBox(width: 6),
                     _sq(Icons.more_vert_rounded, _more),
                   ]),

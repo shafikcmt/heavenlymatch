@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
@@ -9,7 +10,7 @@ import '../profile/profile_sections.dart' show Lang;
 
 /// The website's "send message" window (ComposeModal): text box, quick messages,
 /// gift grid, send. Returns true when something was sent.
-Future<bool> showComposeSheet(BuildContext context, Member m) async {
+Future<bool> showComposeSheet(BuildContext context, Member m, {Object? chatId}) async {
   await Lang.load();
   if (!context.mounted) return false;
   final r = await showModalBottomSheet<bool>(
@@ -18,14 +19,15 @@ Future<bool> showComposeSheet(BuildContext context, Member m) async {
     useSafeArea: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _ComposeSheet(m),
+    builder: (_) => _ComposeSheet(m, chatId),
   );
   return r == true;
 }
 
 class _ComposeSheet extends StatefulWidget {
   final Member m;
-  const _ComposeSheet(this.m);
+  final Object? chatId;
+  const _ComposeSheet(this.m, this.chatId);
   @override
   State<_ComposeSheet> createState() => _ComposeSheetState();
 }
@@ -107,6 +109,15 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             Expanded(child: Text(l('compose_title').replaceAll(':name', name), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink))),
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.slate400)),
           ]),
+          if (widget.chatId != null)
+            GestureDetector(
+              onTap: () {
+                final id = widget.chatId;
+                Navigator.pop(context);
+                GoRouter.of(context).push('/chat/$id');
+              },
+              child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
+            ),
           const SizedBox(height: 6),
           TextField(
             controller: _ctl,

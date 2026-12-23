@@ -55,7 +55,9 @@ class MeScreen extends StatelessWidget {
           color: const Color(0xFFF3F7FF),
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           child: Row(children: [
-            Stack(clipBehavior: Clip.none, children: [
+            GestureDetector(
+              onTap: () { tap(); context.push('/photos'); },
+              child: Stack(clipBehavior: Clip.none, children: [
               Container(
                 width: 64, height: 64,
                 margin: const EdgeInsets.only(top: 8),
@@ -67,7 +69,7 @@ class MeScreen extends StatelessWidget {
                     : Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
               ),
               if (premium) Positioned(top: -10, left: 16, child: TierCrown('${me['premium_tier'] ?? 'gold'}', size: 32)),
-            ]),
+            ])),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (premium) Row(children: [TierCrown('${me['premium_tier'] ?? 'gold'}', size: 15), const SizedBox(width: 4), Text(isBn ? tierStyle(me['premium_tier'] as String?).bn : tierStyle(me['premium_tier'] as String?).en, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: tierStyle(me['premium_tier'] as String?).color))]),
