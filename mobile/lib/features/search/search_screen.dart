@@ -37,7 +37,7 @@ class _SearchScreenState extends State<SearchScreen> {
   int _page = 1, _last = 1;
   bool _more = false;
   final _sc = ScrollController();
-  final _firstKey = GlobalKey();
+  final _itemKeys = <int, GlobalKey>{};
   final _passed = ValueNotifier<int>(0);
   bool _showCount = false;
   Timer? _hideCount;
@@ -51,8 +51,19 @@ class _SearchScreenState extends State<SearchScreen> {
       if (_sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
       // Floating "profiles scrolled past" counter: shows while scrolling down, fades when idle.
       final off = _sc.position.pixels;
-      final h = ((_firstKey.currentContext?.size?.height ?? 238) + 12);
-      final n = (off / h).floor();
+      // Index of the first card still (partly) on screen == number of cards fully scrolled past.
+      var n = _passed.value;
+      final listBox = _sc.position.context.storageContext.findRenderObject() as RenderBox?;
+      if (listBox != null && listBox.attached) {
+        int? first;
+        _itemKeys.forEach((i, k) {
+          final rb = k.currentContext?.findRenderObject() as RenderBox?;
+          if (rb == null || !rb.attached) return;
+          final bottom = rb.localToGlobal(Offset(0, rb.size.height), ancestor: listBox).dy;
+          if (bottom > 0 && (first == null || i < first!)) first = i;
+        });
+        if (first != null) n = first!;
+      }
       final down = off > _lastOff;
       _lastOff = off;
       if (n != _passed.value) _passed.value = n;
@@ -221,12 +232,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   controller: _sc,
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: list.length + (_more ? 1 : 0),
-                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: i == 0 ? _firstKey : null, child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
+                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: _itemKeys.putIfAbsent(i, GlobalKey.new), child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
                 ),
         ),
       ]),
       Positioned(
-        right: 0,
+        left: 0,
         top: 96,
         child: IgnorePointer(
           child: AnimatedOpacity(
@@ -236,8 +247,8 @@ class _SearchScreenState extends State<SearchScreen> {
               valueListenable: _passed,
               builder: (_, n, _) => Container(
                 constraints: const BoxConstraints(minWidth: 40),
-                padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: const BorderRadius.horizontal(left: Radius.circular(20))),
+                padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: const BorderRadius.horizontal(right: Radius.circular(20))),
                 child: Text(num2(n), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, height: 1.1)),
               ),
             ),

@@ -102,12 +102,17 @@ class MobileController extends Controller
     {
         $c = app(ProfileViewController::class);
         $p = $this->props($request, fn () => $c->show($registrationId));
+        $p['premium_tier'] = Registration::where('registration_id', $registrationId)->first()?->membershipTier();
         // Moderation-only fields must never reach a member's phone.
         if (is_array($p['biodata'] ?? null)) {
             unset($p['biodata']['admin_note'], $p['biodata']['approved_by'], $p['biodata']['approved_at'],
                 $p['biodata']['rejected_by'], $p['biodata']['rejected_at'], $p['biodata']['rejection_reason'],
                 $p['biodata']['featured_at'], $p['biodata']['profile_score']);
         }
+
+        // Same "already in contact" rule the list cards use (contact viewed or interest accepted).
+        $me = $request->user()?->registration_id;
+        $p['contacted'] = $me && $me !== $registrationId && isset(\App\Services\ContactState::forViewer($me, [$registrationId])[$registrationId]);
 
         return response()->json($p);
     }
@@ -274,6 +279,82 @@ class MobileController extends Controller
             });
 
         return response()->json(['data' => $rows, 'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => $rows->count()]]);
+    }
+
+    /**
+     * GET /api/v1/pay/options — everything the in-app purchase sheet needs (gateways with their
+     * instructions, coupon prices, contact packs). New gateway types plug in via `type`.
+     */
+    public function payOptions(Request $request): JsonResponse
+    {
+        return response()->json([
+            'enabled'  => \App\Models\SystemSetting::bool('system.enable_membership_payment', true),
+            'gateways' => \App\Models\PaymentGateway::where('is_active', true)->orderBy('sort_order')->get(['id', 'name', 'slug', 'type', 'merchant_id', 'instructions']),
+            'coupons'  => ['chat' => \App\Services\CouponService::chatPrice(), 'contact' => \App\Services\CouponService::contactPrice()],
+            'packs'    => \App\Models\ContactPack::where('is_active', true)->orderBy('sort_order')->orderBy('profile_count')->get(['id', 'name', 'profile_count', 'price', 'currency', 'description', 'is_popular']),
+        ]);
+    }
+
+    /**
+     * POST /api/v1/pay/checkout  {plan_id | pack_id | coupon(+target_id), gateway_id}
+     * Creates the pending transaction exactly like the website and returns it for the proof step.
+     */
+    public function payCheckout(Request $request): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+        $res = app(\App\Http\Controllers\Payment\PaymentController::class)->checkout($request);
+        $url = $res instanceof RedirectResponse ? $res->getTargetUrl() : '';
+        if (! preg_match('#/upgrade/manual/([A-Za-z0-9]+)#', $url, $m)) {
+            $store = app('session.store');
+            $msg = $store->pull('error') ?? __('common.error');
+            $store->forget('info');
+
+            return response()->json(['message' => $msg], 422);
+        }
+        $txn = \App\Models\PaymentTransaction::with('gateway')->where('transaction_no', $m[1])->where('registration_id', $request->user()->registration_id)->firstOrFail();
+
+        return response()->json($this->txnPayload($txn));
+    }
+
+    /** POST /api/v1/pay/{txn}/submit  {sender_number, external_transaction_id} */
+    public function paySubmit(Request $request, string $txn): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+        $res = app(\App\Http\Controllers\Payment\PaymentController::class)->manualSubmit($request, $txn);
+        // Duplicate TrxID comes back as a redirect with errors in the session.
+        $store = app('session.store');
+        $errors = $store->get('errors');
+        if ($errors instanceof \Illuminate\Support\ViewErrorBag && $errors->any()) {
+            $store->forget('errors');
+
+            return response()->json(['message' => (string) $errors->getBag('default')->first(), 'errors' => $errors->getBag('default')->getMessages()], 422);
+        }
+        $store->forget('success');
+        $store->forget('info');
+
+        return response()->json(['ok' => true, 'message' => __('pricing.payment_pending')]);
+    }
+
+    private function txnPayload(\App\Models\PaymentTransaction $t): array
+    {
+        return [
+            'transaction_no'  => $t->transaction_no,
+            'plan_name'       => $t->plan_name,
+            'amount'          => (float) $t->amount,
+            'gateway_name'    => $t->gateway_name,
+            'gateway_type'    => $t->gateway?->type ?? 'manual',
+            'merchant_number' => $t->gateway?->merchant_id ?? \App\Models\SystemSetting::get('payment.merchant_number', ''),
+            'instructions'    => $t->gateway?->instructions ?? '',
+            'submitted'       => (bool) $t->external_transaction_id,
+        ];
+    }
+
+    /** POST /api/v1/gifts/{gift}/purchase — same manual-proof purchase as the website. */
+    public function giftPurchase(Request $request, \App\Models\Gift $gift): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(\App\Http\Controllers\Dashboard\ComposeController::class)->purchase($request, $gift);
     }
 
     /** POST /api/v1/report/{registrationId}  {reason, description?} */

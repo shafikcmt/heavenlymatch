@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import '../core/i18n.dart';
 import '../features/chat/compose_sheet.dart';
 import '../core/theme.dart';
@@ -104,9 +105,16 @@ class _ProfileCardState extends State<ProfileCard> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Hm.ink))),
-                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 5), child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500)),
+                  if (m.premium) Padding(padding: const EdgeInsets.only(left: 5), child: TierCrown(m.tier, size: 19)),
                   const Spacer(),
-                  const Icon(Icons.share_outlined, size: 21, color: Hm.primary600),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      tap();
+                      SharePlus.instance.share(ShareParams(text: 'https://heavenlymatch.net/profile/${m.id}', subject: '${nameOf(m)} — HeavenlyMatch'));
+                    },
+                    child: const Padding(padding: EdgeInsets.fromLTRB(14, 6, 2, 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
+                  ),
                 ]),
                 const SizedBox(height: 3),
                 Row(children: [

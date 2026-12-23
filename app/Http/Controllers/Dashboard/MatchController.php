@@ -105,6 +105,7 @@ class MatchController extends Controller
                 'is_featured'           => (bool) $candidate->is_featured,
                 'is_verified'           => $reg?->identity_verification_status === 'verified',
                 'is_premium'            => $reg?->hasActiveMembership() ?? false,
+                'premium_tier'          => $reg?->membershipTier(),
                 'is_boosted'            => false,
                 'platform_mode'         => $reg?->platform_mode ?? 'general',
                 'photo_visibility'      => $reg?->photo_visibility ?? 'members_only',

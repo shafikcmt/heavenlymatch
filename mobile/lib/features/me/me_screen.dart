@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
-import '../../widgets/common.dart' show tap;
+import '../../widgets/common.dart' show tap, TierCrown, tierStyle;
 
 class MeScreen extends StatelessWidget {
   const MeScreen({super.key});
@@ -28,13 +28,10 @@ class MeScreen extends StatelessWidget {
     ];
     final more = <(IconData, String, String)>[
       (Icons.edit_note_rounded, t('edit_biodata'), '/wizard'),
-      (Icons.photo_library_outlined, t('my_photos'), '/photos'),
       (Icons.mail_outline_rounded, t('tab_interests'), '/interests'),
       (Icons.favorite_border_rounded, t('favorites'), '/favorites'),
-      (Icons.visibility_outlined, t('who_viewed'), '/who-viewed'),
       (Icons.lock_open_rounded, t('contact_requests'), '/contact-requests'),
       (Icons.card_giftcard_rounded, t('referral'), '/referral'),
-      (Icons.notifications_none_rounded, t('notifications'), '/notifications'),
       (Icons.settings_outlined, t('settings'), '/settings'),
     ];
 
@@ -64,13 +61,16 @@ class MeScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(top: 8),
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Hm.primary200, Hm.primary700]), border: Border.all(color: Colors.white, width: 2.5)),
                 alignment: Alignment.center,
-                child: Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                clipBehavior: Clip.antiAlias,
+                child: me['photo_url'] != null
+                    ? Image.network('${me['photo_url']}', width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)))
+                    : Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
               ),
-              if (premium) const Positioned(top: -8, left: 17, child: Icon(Icons.workspace_premium_rounded, size: 28, color: Hm.primary700)),
+              if (premium) Positioned(top: -10, left: 16, child: TierCrown('${me['premium_tier'] ?? 'gold'}', size: 32)),
             ]),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (premium) Row(children: [const Icon(Icons.star_rounded, size: 14, color: Hm.primary700), const SizedBox(width: 3), Text(isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Hm.primary700))]),
+              if (premium) Row(children: [TierCrown('${me['premium_tier'] ?? 'gold'}', size: 15), const SizedBox(width: 4), Text(isBn ? tierStyle(me['premium_tier'] as String?).bn : tierStyle(me['premium_tier'] as String?).en, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: tierStyle(me['premium_tier'] as String?).color))]),
               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink)),
               Text(rid, style: const TextStyle(fontSize: 14, color: Hm.stone500, letterSpacing: .5)),
             ])),
@@ -96,25 +96,6 @@ class MeScreen extends StatelessWidget {
       head(isBn ? 'আরও' : 'More'),
       for (final x in more) row(x.$1, x.$2, x.$3),
       const Divider(height: 24, color: Hm.line),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(18, 2, 18, 4),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: GestureDetector(
-            onTap: () { tap(); lang.value = lang.value == 'bn' ? 'en' : 'bn'; },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.line)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.language_rounded, size: 20, color: Hm.slate500),
-                const SizedBox(width: 8),
-                Text(isBn ? 'বাংলা' : 'English', style: const TextStyle(fontWeight: FontWeight.w700)),
-                const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Hm.slate500),
-              ]),
-            ),
-          ),
-        ),
-      ),
       InkWell(
         onTap: () async {
           await Api.logout();

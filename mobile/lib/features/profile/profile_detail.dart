@@ -20,6 +20,7 @@ class ProfileDetail extends StatefulWidget {
 
 class _ProfileDetailState extends State<ProfileDetail> {
   bool sent = false, fav = false, unlocked = false;
+  bool get _contacted => bio?['contacted'] == true || Live.raw[widget.id]?['contacted'] == true;
   int active = 0;
   final _sc = ScrollController();
   final _chipSc = ScrollController();
@@ -158,29 +159,29 @@ class _ProfileDetailState extends State<ProfileDetail> {
           SliverToBoxAdapter(
             child: Container(
               color: Colors.white,
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 14),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(nameOf(m), style: const TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: Hm.ink))),
+                  Flexible(child: Text(nameOf(m), style: const TextStyle(fontSize: 25, height: 1.15, fontWeight: FontWeight.w800, color: Hm.ink))),
                   if (m.verified) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.verified_rounded, color: Hm.primary600, size: 22)),
-                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.star_rounded, color: Hm.amber500, size: 24)),
+                  if (m.premium || bio?['premium_tier'] != null) Padding(padding: const EdgeInsets.only(left: 6), child: TierCrown('${bio?['premium_tier'] ?? m.tier ?? 'gold'}', size: 26)),
                 ]),
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: .5)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text('${num2(m.match)}%', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14)),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 0),
                       TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: (m.match / 100).clamp(0, 1).toDouble()),
                         duration: const Duration(milliseconds: 1000),
                         curve: Curves.easeOutCubic,
-                        builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 9, backgroundColor: Hm.slate100, valueColor: const AlwaysStoppedAnimation(Hm.primary600))),
+                        builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 8, backgroundColor: Hm.slate100, valueColor: const AlwaysStoppedAnimation(Hm.primary600))),
                       ),
-                      const SizedBox(height: 2),
-                      Text(t('biodata_complete'), style: const TextStyle(fontSize: 12, color: Hm.stone500)),
+                      const SizedBox(height: 1),
+                      Text(t('biodata_complete'), style: const TextStyle(fontSize: 11.5, height: 1.1, color: Hm.stone500)),
                     ]),
                   ),
                 ]),
@@ -189,23 +190,21 @@ class _ProfileDetailState extends State<ProfileDetail> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 14, 10, 0),
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 0),
               child: Column(children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))]),
                   child: Row(children: [
-                    Expanded(child: SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 52, onTap: () => _contact(context))),
-                    const SizedBox(width: 7),
+                    Expanded(child: SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 36, radius: 11, onTap: () => _contact(context))),
+                    const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                     _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${bio?['conversationId'] ?? m.id}')),
-                    const SizedBox(width: 7),
+                    const SizedBox(width: 6),
                     _sq(Icons.more_vert_rounded, _more),
                   ]),
                 ),
-                const SizedBox(height: 12),
-                SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 54, radius: 16, onTap: sent ? null : _sendInterest),
               ]),
             ),
           ),
@@ -220,17 +219,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   void _snack(String m) {
     if (m.isNotEmpty && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-  }
-
-  Future<void> _sendInterest() async {
-    tap();
-    try {
-      final msg = await LiveActions.sendInterest(widget.id);
-      if (mounted) setState(() => sent = true);
-      _snack(msg);
-    } on ApiException catch (e) {
-      _snack(e.message);
-    }
   }
 
   Future<void> _toggleShortlist() async {
@@ -335,7 +323,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!own) SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
+        if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -389,7 +377,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
           tap();
           f();
         },
-        child: Container(width: 52, height: 52, decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(14)), child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w), child: Icon(i, key: ValueKey(i), color: color, size: 23))),
+        child: Container(width: 44, height: 36, decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(12)), child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w), child: Icon(i, key: ValueKey(i), color: color, size: 21))),
       );
 
   Widget _circle(IconData i, VoidCallback f) => GestureDetector(
@@ -409,9 +397,9 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
   final double top;
   _TabsDelegate(this.active, this.on, this.keys, this.sc, this.top);
   @override
-  double get minExtent => 72 + top;
+  double get minExtent => 56 + top;
   @override
-  double get maxExtent => 72 + top;
+  double get maxExtent => 56 + top;
   @override
   bool shouldRebuild(_TabsDelegate o) => o.active != active || o.top != top;
   @override
@@ -425,7 +413,7 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
     ];
     return Container(
       color: Hm.bg.withValues(alpha: overlaps ? 1 : 1),
-      padding: EdgeInsets.fromLTRB(10, top + 8, 10, 8),
+      padding: EdgeInsets.fromLTRB(10, top + 2, 10, 6),
       child: Container(
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 14, offset: const Offset(0, 4))]),
         child: ListView.builder(

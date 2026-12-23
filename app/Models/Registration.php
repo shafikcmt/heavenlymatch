@@ -189,6 +189,17 @@ class Registration extends Authenticatable implements MustVerifyEmail
         return $this->email;
     }
 
+    /** gold | diamond | platinum for an active member (unknown plan names count as gold), else null. */
+    public function membershipTier(): ?string
+    {
+        if (! $this->hasActiveMembership()) {
+            return null;
+        }
+        $n = strtolower((string) $this->membership_plan_name);
+
+        return str_contains($n, 'platinum') ? 'platinum' : (str_contains($n, 'diamond') ? 'diamond' : 'gold');
+    }
+
     public function hasActiveMembership(): bool
     {
         return ($this->membership_status === 'active')
