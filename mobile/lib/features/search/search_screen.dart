@@ -24,8 +24,7 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  String _q = '';
-  bool _idMode = false;
+  final String _q = '';
   SearchFilters f = SearchFilters();
 
   String get _mode => widget.mode ?? 'general';
@@ -167,30 +166,8 @@ class _SearchScreenState extends State<SearchScreen> {
       Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-          child: _idMode
-              ? TextField(
-                  autofocus: true,
-                  onChanged: (v) {
-                    _q = v;
-                    _deb?.cancel();
-                    _deb = Timer(const Duration(milliseconds: 450), _load);
-                  },
-                  decoration: InputDecoration(
-                    hintText: t('search_id'),
-                    hintStyle: const TextStyle(color: Hm.stone500),
-                    prefixIcon: const Icon(Icons.badge_outlined, color: Hm.stone500),
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Hm.stone500),
-                      onPressed: () {
-                        setState(() { _idMode = false; if (_q.isNotEmpty) { _q = ''; _load(); } });
-                      },
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(32), borderSide: const BorderSide(color: Hm.primary600, width: 1.5)),
-                  ),
-                )
-              : Row(children: [
+          child: Row(children: [
+
                   Expanded(
                     child: GestureDetector(
                       onTap: _openCategory,
@@ -204,18 +181,6 @@ class _SearchScreenState extends State<SearchScreen> {
                           Expanded(child: Text(isBn ? 'ক্যাটাগরি অনুযায়ী খুঁজুন' : 'Search by category', style: const TextStyle(color: Hm.stone500, fontSize: 15.5))),
                           if (_q.isNotEmpty) Text(_q, style: const TextStyle(color: Hm.primary700, fontSize: 12, fontWeight: FontWeight.w700)),
                         ]),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Tooltip(
-                    message: t('search_id'),
-                    child: GestureDetector(
-                      onTap: () { tap(); setState(() => _idMode = true); },
-                      child: Container(
-                        width: 52, height: 52,
-                        decoration: BoxDecoration(color: Hm.primary50, shape: BoxShape.circle, border: Border.all(color: Hm.primary200)),
-                        child: const Icon(Icons.badge_outlined, color: Hm.primary700, size: 22),
                       ),
                     ),
                   ),

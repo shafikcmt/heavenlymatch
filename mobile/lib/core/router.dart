@@ -9,6 +9,7 @@ import '../features/interests/interests_screen.dart';
 import '../features/me/me_screen.dart';
 import '../features/profile/profile_detail.dart';
 import '../features/search/search_screen.dart';
+import '../features/search/find_screen.dart';
 import '../features/shell/shell.dart';
 import '../features/upgrade/upgrade_screen.dart';
 import '../features/wizard/wizard_screen.dart';
@@ -47,7 +48,7 @@ final appRouter = GoRouter(
       branches: [
         StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (c, s) => const HomeScreen())]),
         StatefulShellBranch(routes: [
-          GoRoute(path: '/search', builder: (c, s) => SearchScreen(mode: s.uri.queryParameters['mode'])),
+          GoRoute(path: '/search', builder: (c, s) => s.uri.queryParameters['mode'] == null ? const FindScreen() : SearchScreen(mode: s.uri.queryParameters['mode'])),
         ]),
         StatefulShellBranch(routes: [GoRoute(path: '/inbox', builder: (c, s) => const InboxScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/upgrade', builder: (c, s) => const UpgradeScreen())]),
