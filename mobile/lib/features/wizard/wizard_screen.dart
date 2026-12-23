@@ -540,16 +540,17 @@ class _WizardScreenState extends State<WizardScreen> {
           tap();
           final now = DateTime.now();
           final d = await showDatePicker(context: context, initialDate: DateTime.tryParse(cur ?? '') ?? now, firstDate: DateTime(1960), lastDate: now);
-          if (d != null) setState(() => v[k] = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}');
+          if (d != null) setState(() { v[k] = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}'; errs.remove(k); });
         },
         child: Container(
           constraints: const BoxConstraints(minHeight: 60),
           padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: cur != null ? Hm.primary200 : Hm.line, width: 1.4)),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: errs.containsKey(k) ? Colors.red : (cur != null ? Hm.primary200 : Hm.line), width: 1.4)),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: cur != null ? 12 : 15, color: cur != null ? Hm.stone500 : Hm.slate500)),
               if (cur != null) Text(cur, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              if (errs.containsKey(k)) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${errs[k]}', style: const TextStyle(fontSize: 12, color: Colors.red))),
             ])),
             const Icon(Icons.calendar_month_outlined, color: Hm.stone500),
           ]),
