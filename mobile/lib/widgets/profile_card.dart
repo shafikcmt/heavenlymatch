@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../core/i18n.dart';
+import '../features/chat/compose_sheet.dart';
 import '../core/theme.dart';
 import '../data/mock.dart';
 import '../data/live.dart';
@@ -142,7 +143,7 @@ class _ProfileCardState extends State<ProfileCard> {
             GestureDetector(
               onTap: () {
                 tap();
-                context.push('/chat/${m.id}');
+                showComposeSheet(context, m);
               },
               child: Container(
                 width: 74,
