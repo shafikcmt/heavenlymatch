@@ -85,8 +85,8 @@ class _ProfileCardState extends State<ProfileCard> {
         context.push('/profile/${m.id}');
       },
       child: Container(
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
@@ -104,9 +104,7 @@ class _ProfileCardState extends State<ProfileCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Hm.ink))),
-                  if (m.premium) Padding(padding: const EdgeInsets.only(left: 5), child: TierCrown(m.tier, size: 19)),
-                  const Spacer(),
+                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -130,13 +128,13 @@ class _ProfileCardState extends State<ProfileCard> {
               ]),
             ),
           ]),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(children: [
             Expanded(
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 48, onTap: _interest),
+                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
             ),
             const SizedBox(width: 8),
             GestureDetector(
@@ -146,8 +144,8 @@ class _ProfileCardState extends State<ProfileCard> {
               },
               child: Container(
                 width: 74,
-                height: 48,
-                decoration: BoxDecoration(border: Border.all(color: Hm.line, width: 1.2), borderRadius: BorderRadius.circular(14)),
+                height: 38,
+                decoration: BoxDecoration(border: Border.all(color: Hm.line, width: 1.2), borderRadius: BorderRadius.circular(11)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Hm.stone500),
                   const SizedBox(height: 1),
@@ -166,8 +164,8 @@ class _ProfileCardState extends State<ProfileCard> {
   }
 
   Widget _contacted() => Container(
-        height: 48,
-        decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(14)),
+        height: 38,
+        decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(11)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.check_circle_outline_rounded, size: 19, color: Hm.primary700),
           const SizedBox(width: 6),
@@ -187,12 +185,12 @@ class _ProfileCardState extends State<ProfileCard> {
           f();
         },
         child: Container(
-          width: 48,
-          height: 48,
+          width: 44,
+          height: 38,
           decoration: BoxDecoration(
             color: v ? c.withValues(alpha: .12) : Colors.white,
             border: Border.all(color: v ? c.withValues(alpha: .5) : Hm.line, width: 1.4),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(11),
           ),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
