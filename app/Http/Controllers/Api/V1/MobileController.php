@@ -224,6 +224,22 @@ class MobileController extends Controller
         ]);
     }
 
+    /** GET /api/v1/gifts — catalogue + what the member owns (buying stays on the website). */
+    public function gifts(Request $request): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(\App\Http\Controllers\Dashboard\ComposeController::class)->gifts();
+    }
+
+    /** POST /api/v1/compose/send  {target_id, body?, gift_id?} */
+    public function composeSend(Request $request): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(\App\Http\Controllers\Dashboard\ComposeController::class)->send($request);
+    }
+
     /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
     public function whoViewed(Request $request): JsonResponse
     {
