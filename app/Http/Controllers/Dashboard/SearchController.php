@@ -101,6 +101,20 @@ class SearchController extends Controller
         'quran_recitation'        => ['quran_recitation', 'enum'],
     ];
 
+    /** Lower-cased spelling variants of a division/district name (Comilla/Cumilla, Chattagram/Chattogram …). */
+    private function placeVariants(array $names): array
+    {
+        $groups = [['comilla', 'cumilla'], ['chattagram', 'chattogram', 'chittagong'], ['barisal', 'barishal'], ['jessore', 'jashore'], ['bogra', 'bogura'], ['dacca', 'dhaka'], ['rajshahi'], ['khulna'], ['sylhet'], ['rangpur'], ['mymensingh']];
+        $out = [];
+        foreach ($names as $n) {
+            $n = strtolower(trim(preg_replace('/\s*\[.*\]$/', '', $n)));
+            $hit = collect($groups)->first(fn ($g) => in_array($n, $g, true));
+            $out = array_merge($out, $hit ?? [$n]);
+        }
+
+        return array_values(array_unique(array_filter($out)));
+    }
+
     private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
     {
         $filters = $request->only([
@@ -112,6 +126,7 @@ class SearchController extends Controller
             'income_min', 'income_max', 'keyword', 'id', 'sort',
             'mother_tongue', 'family_financial_status', 'hide_contacted', 'with_photo',
             ...array_keys(self::ISLAMIC_FILTERS),
+            'nearby_district', 'nearby_division',
         ]);
         // Multi-select values arrive comma-separated ("Dhaka,Gazipur").
         $many = fn (?string $v): array => array_values(array_filter(array_map('trim', explode(',', (string) $v)), fn ($x) => $x !== ''));
@@ -278,6 +293,24 @@ class SearchController extends Controller
         [$query, $filters] = $this->listingQuery($request, $user, $forceMode, $premiumOnly);
 
         // Sorting
+        // "Nearby": permanent OR present address in the viewer's district (listed first) or division.
+        if (! empty($filters['nearby_district']) || ! empty($filters['nearby_division'])) {
+            $split = fn (string $v): array => array_values(array_filter(array_map('trim', explode(',', $v)), fn ($x) => $x !== ''));
+            $dist = $this->placeVariants($split((string) ($filters['nearby_district'] ?? '')));
+            $div  = $this->placeVariants($split((string) ($filters['nearby_division'] ?? '')));
+            $in   = fn (array $v) => implode(',', array_fill(0, count($v), '?'));
+            $query->where(function ($w) use ($dist, $div) {
+                foreach ([['district', $dist], ['current_district', $dist], ['division', $div], ['current_division', $div]] as [$col, $vals]) {
+                    if ($vals) {
+                        $w->orWhereIn(\DB::raw("LOWER(biodatas.$col)"), $vals);
+                    }
+                }
+            });
+            if ($dist) {
+                $query->orderByRaw("(LOWER(biodatas.district) IN ({$in($dist)}) OR LOWER(biodatas.current_district) IN ({$in($dist)})) DESC", [...$dist, ...$dist]);
+            }
+        }
+
         $sort = $filters['sort'] ?? 'newest';
         match ($sort) {
             'last_active' => $query->orderByDesc('last_active_at'),

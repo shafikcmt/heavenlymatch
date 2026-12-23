@@ -68,6 +68,7 @@ ThemeData buildTheme() {
   return ThemeData(
     useMaterial3: true,
     fontFamily: 'HindSiliguri',
+    fontFamilyFallback: const ['BnDigits'],
     colorScheme: scheme,
     scaffoldBackgroundColor: Hm.bg,
     splashFactory: InkRipple.splashFactory,
@@ -79,6 +80,7 @@ ThemeData buildTheme() {
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontFamily: 'HindSiliguri',
+        fontFamilyFallback: ['BnDigits'],
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: Hm.ink,

@@ -53,13 +53,12 @@ class MobileController extends Controller
     {
         abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium', 'matches', 'nearby'], true), 404);
         if ($list === 'nearby') {
-            // Members living in the same district (else division) as the viewer.
+            // Members whose permanent or present address is in the viewer's district (shown first) or division.
             $bio = $request->user()?->biodata;
-            if ($bio?->district) {
-                $request->merge(['district' => $bio->district]);
-            } elseif ($bio?->division) {
-                $request->merge(['division' => $bio->division]);
-            }
+            $request->merge([
+                'nearby_district' => implode(',', array_filter([$bio?->district, $bio?->current_district])),
+                'nearby_division' => implode(',', array_filter([$bio?->division, $bio?->current_division])),
+            ]);
         }
         $c = app(SearchController::class);
         $p = $this->props($request, fn () => match ($list) {
