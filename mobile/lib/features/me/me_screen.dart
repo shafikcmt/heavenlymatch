@@ -64,7 +64,10 @@ class MeScreen extends StatelessWidget {
                 margin: const EdgeInsets.only(top: 8),
                 decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Hm.primary200, Hm.primary700]), border: Border.all(color: Colors.white, width: 2.5)),
                 alignment: Alignment.center,
-                child: Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+                clipBehavior: Clip.antiAlias,
+                child: me['photo_url'] != null
+                    ? Image.network('${me['photo_url']}', width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)))
+                    : Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
               ),
               if (premium) const Positioned(top: -8, left: 17, child: Icon(Icons.workspace_premium_rounded, size: 28, color: Hm.primary700)),
             ]),
