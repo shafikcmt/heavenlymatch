@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../chat/compose_sheet.dart';
 import '../../core/api.dart';
 import '../../data/live.dart';
 import 'contact_sheet.dart';
@@ -200,7 +201,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 6),
-                    _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${bio?['conversationId'] ?? m.id}')),
+                    _sq(Icons.chat_bubble_outline_rounded, () => showComposeSheet(context, m)),
                     const SizedBox(width: 6),
                     _sq(Icons.more_vert_rounded, _more),
                   ]),

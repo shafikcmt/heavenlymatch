@@ -110,8 +110,8 @@ class _ComposeSheetState extends State<_ComposeSheet> {
           const SizedBox(height: 6),
           TextField(
             controller: _ctl,
-            minLines: 3,
-            maxLines: 5,
+            minLines: 5,
+            maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
             decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.all(14), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
