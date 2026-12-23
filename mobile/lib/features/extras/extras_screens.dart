@@ -95,6 +95,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         appBar: AppBar(
           title: Text(t('notifications')),
           actions: [
+            IconButton(tooltip: t('who_viewed'), onPressed: () => context.push('/who-viewed'), icon: const Icon(Icons.visibility_outlined)),
             if (rows.any((r) => r['read'] != true))
               TextButton(
                 onPressed: () async {

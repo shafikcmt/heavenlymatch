@@ -28,13 +28,10 @@ class MeScreen extends StatelessWidget {
     ];
     final more = <(IconData, String, String)>[
       (Icons.edit_note_rounded, t('edit_biodata'), '/wizard'),
-      (Icons.photo_library_outlined, t('my_photos'), '/photos'),
       (Icons.mail_outline_rounded, t('tab_interests'), '/interests'),
       (Icons.favorite_border_rounded, t('favorites'), '/favorites'),
-      (Icons.visibility_outlined, t('who_viewed'), '/who-viewed'),
       (Icons.lock_open_rounded, t('contact_requests'), '/contact-requests'),
       (Icons.card_giftcard_rounded, t('referral'), '/referral'),
-      (Icons.notifications_none_rounded, t('notifications'), '/notifications'),
       (Icons.settings_outlined, t('settings'), '/settings'),
     ];
 
@@ -99,25 +96,6 @@ class MeScreen extends StatelessWidget {
       head(isBn ? 'আরও' : 'More'),
       for (final x in more) row(x.$1, x.$2, x.$3),
       const Divider(height: 24, color: Hm.line),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(18, 2, 18, 4),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: GestureDetector(
-            onTap: () { tap(); lang.value = lang.value == 'bn' ? 'en' : 'bn'; },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.line)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.language_rounded, size: 20, color: Hm.slate500),
-                const SizedBox(width: 8),
-                Text(isBn ? 'বাংলা' : 'English', style: const TextStyle(fontWeight: FontWeight.w700)),
-                const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Hm.slate500),
-              ]),
-            ),
-          ),
-        ),
-      ),
       InkWell(
         onTap: () async {
           await Api.logout();
