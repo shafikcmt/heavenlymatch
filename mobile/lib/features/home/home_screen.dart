@@ -178,33 +178,10 @@ class MembershipCard extends StatelessWidget {
   }
 }
 
-/// One compact button on the dashboard; the details (code, copy, share) open in a sheet.
+/// Referral card: open by default; the title is a centred button that opens the full referral page.
 class _Referral extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: () {
-          tap();
-          showModalBottomSheet(
-            context: context,
-            isScrollControlled: true,
-            useSafeArea: true,
-            backgroundColor: Colors.white,
-            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-            builder: (_) => Padding(padding: EdgeInsets.fromLTRB(16, 18, 16, 16 + MediaQuery.of(context).viewInsets.bottom), child: SingleChildScrollView(child: _ReferralBody())),
-          );
-        },
-        child: Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(14)),
-          child: Row(children: [
-            const Icon(Icons.card_giftcard_rounded, color: Hm.primary700, size: 21),
-            const SizedBox(width: 10),
-            Expanded(child: Text(t('referral_earn'), style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 15))),
-            const Icon(Icons.chevron_right_rounded, color: Hm.primary700),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) => _ReferralBody();
 }
 
 class _ReferralBody extends StatelessWidget {
@@ -219,11 +196,21 @@ class _ReferralBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.card_giftcard_rounded, color: Hm.primary700, size: 20),
-          const SizedBox(width: 8),
-          Text(t('referral_earn'), style: const TextStyle(color: Hm.ink, fontWeight: FontWeight.w700, fontSize: 16)),
-        ]),
+        GestureDetector(
+          onTap: () {
+            tap();
+            context.push('/referral');
+          },
+          child: Container(
+            height: 46,
+            decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(13)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.card_giftcard_rounded, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Text(t('referral_earn'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+            ]),
+          ),
+        ),
         const SizedBox(height: 8),
         Text(t('referral_desc'), style: const TextStyle(color: Hm.stone500, fontSize: 13.5, height: 1.5)),
         const SizedBox(height: 12),
