@@ -32,7 +32,7 @@ const Map<String, List<String>> _strings = {
   'tab_matches': ['ম্যাচ', 'Matches'],
   'tab_shortlist': ['শর্টলিস্ট', 'Shortlist'],
   'tab_favorites': ['পছন্দের তালিকা', 'Favourites'],
-  'tab_shortlisted_me': ['যারা আমাকে শর্টলিস্ট করেছে', 'Shortlisted me'],
+  'tab_shortlisted_me': ['আমাকে শর্টলিস্ট করেছে', 'Shortlisted me'],
   'tab_nearby': ['আমার কাছাকাছি', 'Nearby'],
   'membership': ['সদস্যপদ', 'Membership'],
   'active': ['সক্রিয়', 'Active'],

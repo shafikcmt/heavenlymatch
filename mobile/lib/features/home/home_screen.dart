@@ -107,28 +107,45 @@ class MembershipCard extends StatelessWidget {
     final c = ms['contacts'] is Map ? Map<String, dynamic>.from(ms['contacts'] as Map) : null;
     final unlimited = c?['unlimited'] == true;
     final used = (c?['used'] ?? 0) as int, limit = (c?['limit'] ?? 0) as int, rem = (c?['remaining'] ?? 0) as int;
-    Widget line(String k, String v, {Color? vc}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(children: [
-            Text(k, style: const TextStyle(color: Hm.stone500, fontSize: 14)),
-            const Spacer(),
-            Text(v, style: TextStyle(color: vc ?? Hm.ink, fontSize: 14.5, fontWeight: FontWeight.w700)),
+    final planName = '${ms['plan_name'] ?? ''}'.trim();
+    Widget stat(Widget big, String label, String right, {bool top = false}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(border: top ? const Border(top: BorderSide(color: Hm.line)) : null),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            big,
+            const SizedBox(width: 6),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: Hm.ink))),
+            Text(right, style: const TextStyle(fontSize: 13, color: Hm.stone500)),
           ]),
         );
     return SectionCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t('membership'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Hm.ink)),
-        const SizedBox(height: 6),
-        line(isBn ? 'প্ল্যান' : 'Plan', active ? (isBn ? 'প্রিমিয়াম' : 'Premium') : (isBn ? 'ফ্রি' : 'Free')),
-        if (active) line(isBn ? 'অবস্থা' : 'Status', t('active'), vc: const Color(0xFF2E7D32)),
-        if (expText.isNotEmpty) line(t('expires'), isBn ? '${num2(expText)} · ${num2(days)} দিন বাকি' : '$expText · $days days left'),
-        if (active && c != null) ...[
-          line(isBn ? 'কনট্যাক্ট' : 'Contacts', unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(used)} / ${num2(limit)} · ${num2(rem)} বাকি' : '$used / $limit · $rem left')),
-          if (!unlimited && limit > 0) ...[
-            const SizedBox(height: 4),
-            ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (used / limit).clamp(0, 1).toDouble(), minHeight: 6, backgroundColor: Hm.slate100, color: Hm.primary600)),
-          ],
+        Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(12)), child: const Center(child: CrownIcon(color: Hm.amber500, size: 22))),
+          const SizedBox(width: 12),
+          Text(t('membership'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink)),
+        ]),
+        const SizedBox(height: 14),
+        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
+          Text(active ? (planName.isNotEmpty ? planName : (isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member')) : (isBn ? 'ফ্রি সদস্য' : 'Free member'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Hm.ink)),
+          if (active) Pill(t('active'), bg: Hm.primary50, fg: Hm.primary700),
+        ]),
+        if (active && expText.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            decoration: BoxDecoration(color: Hm.bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
+            child: Column(children: [
+              stat(Text(num2(days), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFFB45309))), isBn ? 'দিন বাকি' : 'days left', isBn ? 'মেয়াদ: ${_fmtDate(exp)} পর্যন্ত' : 'Valid until ${_fmtDate(exp)}'),
+              if (c != null)
+                stat(
+                  Text(unlimited ? '∞' : num2(rem), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Hm.primary700)),
+                  isBn ? 'যোগাযোগ দেখা বাকি' : 'contact views left',
+                  unlimited ? (isBn ? 'সীমাহীন' : 'Unlimited') : (isBn ? '${num2(used)} / ${num2(limit)} ব্যবহৃত' : '$used / $limit used'),
+                  top: true,
+                ),
+            ]),
+          ),
         ],
         const SizedBox(height: 14),
         GestureDetector(
@@ -148,6 +165,12 @@ class MembershipCard extends StatelessWidget {
         ),
       ]),
     );
+  }
+
+  static String _fmtDate(DateTime d) {
+    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const bn = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+    return '${num2(d.day)} ${(isBn ? bn : m)[d.month - 1]} ${num2(d.year)}';
   }
 }
 
