@@ -1,106 +1,134 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
-import '../../widgets/common.dart';
+import '../../widgets/common.dart' show tap;
 
 class MeScreen extends StatelessWidget {
   const MeScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
-    final items = [
-      (Icons.edit_note_rounded, 'edit_biodata', '/wizard', Hm.primary700),
-      (Icons.mail_outline_rounded, 'tab_interests', '/interests', Hm.love600),
-      (Icons.photo_library_outlined, 'my_photos', '/photos', Hm.primary700),
-      (Icons.favorite_border_rounded, 'favorites', '/favorites', Hm.love600),
-      (Icons.visibility_outlined, 'who_viewed', '/who-viewed', Hm.primary700),
-      (Icons.history_rounded, 'contact_history', '/contacts', Hm.primary700),
-      (Icons.lock_open_rounded, 'contact_requests', '/contact-requests', Hm.primary700),
-      (Icons.card_giftcard_rounded, 'referral', '/referral', Hm.love600),
-      (Icons.notifications_none_rounded, 'notifications', '/notifications', Hm.primary700),
-      (Icons.settings_outlined, 'settings', '/settings', Hm.slate500),
+    final me = Api.me ?? const {};
+    final name = '${me['name'] ?? ''}';
+    final rid = '${me['registration_id'] ?? ''}';
+    final premium = (me['membership'] is Map) && me['membership']['status'] == 'active';
+    // Same list and order as the website's account drawer.
+    final account = <(IconData, String, String)>[
+      (Icons.person_outline_rounded, t('my_profile'), '/profile/$rid'),
+      (Icons.phone_outlined, isBn ? 'আমি যাদের দেখেছি' : 'People I viewed', '/contacts?tab=0'),
+      (Icons.phone_callback_outlined, isBn ? 'যারা আমার দেখেছে' : 'Viewed my contact', '/contacts?tab=1'),
+      (Icons.manage_accounts_outlined, isBn ? 'অ্যাকাউন্ট তথ্য' : 'Account info', '/settings?s=account'),
+      (Icons.shield_outlined, isBn ? 'প্রাইভেসি সেটিংস' : 'Privacy settings', '/settings?s=privacy'),
+      (Icons.block_rounded, isBn ? 'ব্লক করা প্রোফাইল' : 'Blocked profiles', '/settings?s=privacy'),
+      (Icons.cancel_outlined, isBn ? 'উপেক্ষা করা প্রোফাইল' : 'Ignored profiles', '/settings?s=privacy'),
+      (Icons.lock_outline_rounded, isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change password', '/settings?s=password'),
+      (Icons.visibility_off_outlined, isBn ? 'ডিঅ্যাক্টিভেট / প্রোফাইল হাইড' : 'Deactivate / hide profile', '/settings?s=privacy'),
     ];
-    return ListView(padding: const EdgeInsets.fromLTRB(0, 8, 0, 0), children: [
-        Padding(padding: const EdgeInsets.fromLTRB(14, 14, 14, 12), child: Text(t('my_profile'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800))),
-        Container(
-          decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: Hm.line))),
-          clipBehavior: Clip.antiAlias,
-          child: Column(children: [
-            Container(
-              height: 250,
-              width: double.infinity,
-              color: const Color(0xFFF5F5F4),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.photo_camera_outlined, size: 44, color: Hm.slate400),
-                const SizedBox(height: 10),
-                Text(t('no_photo'), style: const TextStyle(color: Hm.stone500, fontSize: 14)),
-                const SizedBox(height: 14),
-                SizedBox(width: 200, child: SolidButton(t('upload_photo'), icon: Icons.photo_camera_outlined, height: 46, radius: 23, onTap: () => context.push('/photos'))),
-              ]),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${Api.me?['name'] ?? ''}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text('${Api.me?['registration_id'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.primary700)),
-                ])),
-                if (Api.me?['identity_status'] == 'verified')
-                  Pill(t('verified'), icon: Icons.verified_rounded)
-                else
-                  GestureDetector(
-                    onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/verify/identity'), mode: LaunchMode.externalApplication),
-                    child: Pill(isBn ? 'যাচাই করুন' : 'Verify ID', icon: Icons.shield_outlined),
-                  ),
-              ]),
-            ),
+    final more = <(IconData, String, String)>[
+      (Icons.edit_note_rounded, t('edit_biodata'), '/wizard'),
+      (Icons.photo_library_outlined, t('my_photos'), '/photos'),
+      (Icons.mail_outline_rounded, t('tab_interests'), '/interests'),
+      (Icons.favorite_border_rounded, t('favorites'), '/favorites'),
+      (Icons.visibility_outlined, t('who_viewed'), '/who-viewed'),
+      (Icons.lock_open_rounded, t('contact_requests'), '/contact-requests'),
+      (Icons.card_giftcard_rounded, t('referral'), '/referral'),
+      (Icons.notifications_none_rounded, t('notifications'), '/notifications'),
+      (Icons.settings_outlined, t('settings'), '/settings'),
+    ];
+
+    Widget row(IconData i, String label, String path, {Color? color}) => InkWell(
+          onTap: () { tap(); context.push(path); },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            child: Row(children: [
+              Icon(i, size: 22, color: color ?? Hm.slate400),
+              const SizedBox(width: 18),
+              Expanded(child: Text(label, style: TextStyle(fontSize: 15.5, color: color ?? const Color(0xFF334155)))),
+            ]),
+          ),
+        );
+    Widget head(String s) => Padding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 4), child: Text(s, style: const TextStyle(fontSize: 12.5, color: Hm.slate400)));
+
+    return ListView(padding: EdgeInsets.zero, children: [
+      InkWell(
+        onTap: () { tap(); context.push('/profile/$rid'); },
+        child: Container(
+          color: const Color(0xFFF3F7FF),
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          child: Row(children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 64, height: 64,
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Hm.primary200, Hm.primary700]), border: Border.all(color: Colors.white, width: 2.5)),
+                alignment: Alignment.center,
+                child: Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+              ),
+              if (premium) const Positioned(top: -8, left: 17, child: Icon(Icons.workspace_premium_rounded, size: 28, color: Hm.primary700)),
+            ]),
+            const SizedBox(width: 14),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (premium) Row(children: [const Icon(Icons.star_rounded, size: 14, color: Hm.primary700), const SizedBox(width: 3), Text(isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Hm.primary700))]),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink)),
+              Text(rid, style: const TextStyle(fontSize: 14, color: Hm.stone500, letterSpacing: .5)),
+            ])),
+            if (me['identity_status'] == 'verified') const Icon(Icons.verified_rounded, color: Hm.primary600),
           ]),
-        ).animate().fadeIn(duration: 400.ms).slideY(begin: .06, end: 0),
-        const SizedBox(height: 10),
-        for (var i = 0; i < items.length; i++)
-          GestureDetector(
-            onTap: () {
-              tap();
-              context.push(items[i].$3);
-            },
+        ),
+      ),
+      const Divider(height: 1, color: Hm.line),
+      head(t('my_profile')),
+      for (final x in account) row(x.$1, x.$2, x.$3),
+      InkWell(
+        onTap: () { tap(); context.push('/settings?s=delete'); },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Row(children: [
+            const Icon(Icons.delete_outline_rounded, size: 22, color: Colors.red),
+            const SizedBox(width: 18),
+            Text(isBn ? 'অ্যাকাউন্ট ডিলিট' : 'Delete account', style: const TextStyle(fontSize: 15.5, color: Colors.red)),
+          ]),
+        ),
+      ),
+      const Divider(height: 24, color: Hm.line),
+      head(isBn ? 'আরও' : 'More'),
+      for (final x in more) row(x.$1, x.$2, x.$3),
+      const Divider(height: 24, color: Hm.line),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 2, 18, 4),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: GestureDetector(
+            onTap: () { tap(); lang.value = lang.value == 'bn' ? 'en' : 'bn'; },
             child: Container(
-              margin: EdgeInsets.zero,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-              decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Hm.slate100))),
-              child: Row(children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: items[i].$4.withValues(alpha: .1), borderRadius: BorderRadius.circular(12)),
-                  child: Icon(items[i].$1, color: items[i].$4, size: 22),
-                ),
-                const SizedBox(width: 14),
-                Expanded(child: Text(t(items[i].$2), style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600))),
-                const Icon(Icons.chevron_right_rounded, color: Hm.slate400),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), border: Border.all(color: Hm.line)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.language_rounded, size: 20, color: Hm.slate500),
+                const SizedBox(width: 8),
+                Text(isBn ? 'বাংলা' : 'English', style: const TextStyle(fontWeight: FontWeight.w700)),
+                const Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: Hm.slate500),
               ]),
-            ),
-          ).animate().fadeIn(delay: (50 * i).ms).slideX(begin: .06, end: 0),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 24),
-          child: OutlinedButton.icon(
-            onPressed: () async {
-              await Api.logout();
-              if (context.mounted) context.go('/login');
-            },
-            icon: const Icon(Icons.logout_rounded),
-            label: Text(t('logout')),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              foregroundColor: Colors.red,
-              side: const BorderSide(color: Color(0xFFFECACA)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
           ),
         ),
+      ),
+      InkWell(
+        onTap: () async {
+          await Api.logout();
+          if (context.mounted) context.go('/login');
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+          child: Row(children: [
+            const Icon(Icons.logout_rounded, size: 22, color: Hm.slate400),
+            const SizedBox(width: 18),
+            Text(t('logout'), style: const TextStyle(fontSize: 15.5, color: Color(0xFF334155))),
+          ]),
+        ),
+      ),
     ]);
   }
 }

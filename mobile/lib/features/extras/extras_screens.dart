@@ -207,10 +207,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 }
 
 class ContactHistoryScreen extends StatelessWidget {
-  const ContactHistoryScreen({super.key});
+  final int tab;
+  const ContactHistoryScreen({super.key, this.tab = 0});
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
+        initialIndex: tab.clamp(0, 1),
         child: Scaffold(
           appBar: AppBar(
             title: Text(t('contact_history')),
@@ -662,18 +664,39 @@ class _PhotosScreenState extends State<PhotosScreen> {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final String? section;
+  const SettingsScreen({super.key, this.section});
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  final _privacyKey = GlobalKey();
+
+  void _goSection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      switch (widget.section) {
+        case 'privacy':
+          final c = _privacyKey.currentContext;
+          if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
+        case 'password':
+          _password();
+        case 'delete':
+          _delete();
+        case 'account':
+          launchUrl(Uri.parse('https://heavenlymatch.net/settings/account'), mode: LaunchMode.externalApplication);
+      }
+    });
+  }
+
   bool hide = false, loaded = false;
   List<Map<String, dynamic>> blocked = [], ignored = [];
 
   @override
   void initState() {
     super.initState();
+    _goSection();
     _load();
   }
 
@@ -782,7 +805,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
             ]),
           ]),
-          _group(t('privacy'), [
+          _group(key: _privacyKey, t('privacy'), [
             if (!loaded) const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
             SwitchListTile(contentPadding: EdgeInsets.zero, value: hide, activeThumbColor: Hm.primary700, onChanged: loaded ? _toggleHide : null, title: Text(isBn ? 'আমার প্রোফাইল লুকান' : 'Hide my profile')),
             _people(isBn ? 'ব্লক করা' : 'Blocked', blocked),
@@ -809,7 +832,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ]),
       );
 
-  Widget _group(String title, List<Widget> children) => Container(
+  Widget _group(String title, List<Widget> children, {Key? key}) => Container(
+        key: key,
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: Hm.softShadow),

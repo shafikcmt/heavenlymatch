@@ -67,7 +67,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/photos', pageBuilder: (c, s) => _slide(s, const PhotosScreen())),
     GoRoute(path: '/contact-requests', pageBuilder: (c, s) => _slide(s, const ContactRequestsScreen())),
     GoRoute(path: '/who-viewed', pageBuilder: (c, s) => _slide(s, const WhoViewedScreen())),
-    GoRoute(path: '/contacts', pageBuilder: (c, s) => _slide(s, const ContactHistoryScreen())),
-    GoRoute(path: '/settings', pageBuilder: (c, s) => _slide(s, const SettingsScreen())),
+    GoRoute(path: '/contacts', pageBuilder: (c, s) => _slide(s, ContactHistoryScreen(tab: int.tryParse(s.uri.queryParameters['tab'] ?? '') ?? 0))),
+    GoRoute(path: '/settings', pageBuilder: (c, s) => _slide(s, SettingsScreen(section: s.uri.queryParameters['s']))),
   ],
 );
