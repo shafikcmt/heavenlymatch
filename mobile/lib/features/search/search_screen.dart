@@ -89,7 +89,7 @@ class _SearchScreenState extends State<SearchScreen> {
       _err = null;
     });
     try {
-      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', _ => 'all' };
+      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', 'matches' => 'matches', _ => 'all' };
       final q = <String, dynamic>{if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()};
       if (_mode == 'shortlist') {
         final r = await LiveActions.shortlist();
@@ -186,24 +186,13 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ]),
         ),
-        if (_mode == 'matches')
-          Container(
-            margin: const EdgeInsets.fromLTRB(12, 2, 12, 6),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(16)),
-            child: Row(children: [
-              Container(width: 40, height: 40, decoration: const BoxDecoration(color: Hm.tabBlue, shape: BoxShape.circle), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(isBn ? 'আপনার জন্য আজ ${num2(list.length)} টি নতুন ম্যাচ' : '${num2(list.length)} new matches for you today', style: const TextStyle(fontWeight: FontWeight.w700, color: Hm.tabBlue, fontSize: 15))),
-            ]),
-          ).animate().fadeIn().slideY(begin: -.2, end: 0),
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
           child: Row(children: [
-            Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} সদস্য আপনার পছন্দ অনুযায়ী' : '${num2(list.length)} members match your preference') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
+            Expanded(child: Text(_mode == 'matches' ? (isBn ? '${num2(list.length)} জন সদস্য আপনার প্রত্যাশা অনুযায়ী' : '${num2(list.length)} members match your preferences') : '${num2(list.length)} ${t('found_n')}', style: const TextStyle(color: Hm.stone500, fontSize: 14, fontWeight: FontWeight.w500))),
             if (_mode == 'matches')
               OutlinedButton.icon(
-                onPressed: _openFilter,
+                onPressed: () async { tap(); await context.push('/wizard?step=7'); if (mounted) _load(); },
                 icon: const Icon(Icons.edit_outlined, size: 15),
                 label: Text(isBn ? 'সম্পাদনা করুন' : 'Edit', style: const TextStyle(fontSize: 12.5)),
                 style: OutlinedButton.styleFrom(foregroundColor: Hm.tabBlue, side: const BorderSide(color: Hm.tabBlue), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), visualDensity: VisualDensity.compact),
