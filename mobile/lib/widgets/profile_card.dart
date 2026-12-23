@@ -114,6 +114,17 @@ class _ProfileCardState extends State<ProfileCard> {
                     child: const Padding(padding: EdgeInsets.fromLTRB(14, 6, 2, 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
                   ),
                 ]),
+                if (m.premium) Builder(builder: (_) {
+                  final st = tierStyle(m.tier);
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
+                      const SizedBox(width: 4),
+                      CrownIcon(color: st.color, size: 12, filled: true),
+                    ]),
+                  );
+                }),
                 const SizedBox(height: 3),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),

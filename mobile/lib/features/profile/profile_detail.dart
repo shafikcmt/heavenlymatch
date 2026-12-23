@@ -167,18 +167,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   if (m.verified) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.verified_rounded, color: Hm.primary600, size: 22)),
                   if (m.premium || bio?['premium_tier'] != null) Padding(padding: const EdgeInsets.only(left: 6), child: TierCrown('${bio?['premium_tier'] ?? m.tier ?? 'gold'}', size: 26)),
                 ]),
-                if (m.premium || bio?['premium_tier'] != null) Builder(builder: (_) {
-                  final tier = '${bio?['premium_tier'] ?? m.tier ?? 'gold'}';
-                  final st = tierStyle(tier);
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: st.color)),
-                      const SizedBox(width: 4),
-                      CrownIcon(color: st.color, size: 12, filled: true),
-                    ]),
-                  );
-                }),
                 const SizedBox(height: 2),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: .5)),
