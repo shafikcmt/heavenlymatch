@@ -61,9 +61,19 @@ class MobileController extends Controller
         });
 
         $r = $p['results'] ?? [];
+        $rows = $r['data'] ?? [];
+        // Heart state for the cards (same table the website's favourite button writes).
+        $ids = array_values(array_filter(array_map(fn ($x) => is_array($x) ? ($x['registration_id'] ?? null) : null, $rows)));
+        $favs = $ids ? \Illuminate\Support\Facades\DB::table('favorites')->where('user_id', $request->user()->registration_id)->whereIn('favorite_id', $ids)->pluck('favorite_id')->flip()->all() : [];
+        foreach ($rows as &$row) {
+            if (is_array($row)) {
+                $row['is_favorite'] = isset($favs[$row['registration_id'] ?? '']);
+            }
+        }
+        unset($row);
 
         return response()->json([
-            'data' => $r['data'] ?? [],
+            'data' => $rows,
             'meta' => [
                 'current_page' => $r['current_page'] ?? 1,
                 'last_page'    => $r['last_page'] ?? 1,
@@ -212,6 +222,45 @@ class MobileController extends Controller
             'data' => $s['data'] ?? [],
             'meta' => ['current_page' => $s['current_page'] ?? 1, 'last_page' => $s['last_page'] ?? 1, 'total' => $s['total'] ?? 0],
         ]);
+    }
+
+    /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
+    public function whoViewed(Request $request): JsonResponse
+    {
+        $p = $this->props($request, fn () => app(ProfileViewController::class)->whoViewed());
+        $rows = collect($p['viewers']['data'] ?? [])->map(function ($v) {
+            $v = (array) $v;
+            $u = (array) ($v['viewer'] ?? []);
+            $b = (array) ($u['biodata'] ?? []);
+
+            return [
+                'registration_id' => $u['registration_id'] ?? null,
+                'name'            => $u['name'] ?? '',
+                'gender'          => $u['gender'] ?? null,
+                'birth_date'      => $b['birth_date'] ?? null,
+                'district'        => $b['district'] ?? null,
+                'occupation'      => $b['occupation'] ?? null,
+                'viewed_at'       => $v['viewed_at'] ?? null,
+            ];
+        })->filter(fn ($r) => $r['registration_id'])->values();
+
+        return response()->json([
+            'data'       => $rows,
+            'is_premium' => (bool) ($p['isPremium'] ?? false),
+            'total'      => (int) ($p['totalViews'] ?? 0),
+        ]);
+    }
+
+    /** POST /api/v1/favorites/toggle  {target_id} */
+    public function toggleFavorite(Request $request): JsonResponse
+    {
+        $r = $this->flashed($request, fn () => app(\App\Http\Controllers\Dashboard\FavoriteController::class)->toggle($request));
+        $now = \Illuminate\Support\Facades\DB::table('favorites')
+            ->where('user_id', $request->user()->registration_id)
+            ->where('favorite_id', (string) $request->input('target_id'))
+            ->exists();
+
+        return response()->json([...$r->getData(true), 'favorite' => $now], $r->getStatusCode());
     }
 
     /** POST /api/v1/shortlist/toggle  {target_id} */

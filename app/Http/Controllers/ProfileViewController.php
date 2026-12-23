@@ -247,7 +247,7 @@ class ProfileViewController extends Controller
 
         $viewers = ProfileView::where('profile_id', $user->registration_id)
             ->with('viewer.biodata')
-            ->latest()
+            ->latest('viewed_at')
             ->when(!$isPremium, fn($q) => $q->limit(5))
             ->paginate($isPremium ? 20 : 5);
 

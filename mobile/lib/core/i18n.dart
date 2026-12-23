@@ -199,6 +199,7 @@ const Map<String, List<String>> _strings = {
   'my_photos': ['আমার ছবি', 'My photos'],
   'favorites': ['পছন্দের তালিকা', 'Favorites'],
   'contact_history': ['যোগাযোগের ইতিহাস', 'Contact history'],
+  'who_viewed': ['কারা আমার প্রোফাইল দেখেছেন', 'Who viewed my profile'],
   'referral': ['রেফারেল ও আয়', 'Refer & earn'],
   'settings': ['সেটিংস', 'Settings'],
   'privacy': ['গোপনীয়তা', 'Privacy'],

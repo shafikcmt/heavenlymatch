@@ -65,6 +65,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/referral', pageBuilder: (c, s) => _slide(s, const ReferralScreen())),
     GoRoute(path: '/photos', pageBuilder: (c, s) => _slide(s, const PhotosScreen())),
     GoRoute(path: '/contact-requests', pageBuilder: (c, s) => _slide(s, const ContactRequestsScreen())),
+    GoRoute(path: '/who-viewed', pageBuilder: (c, s) => _slide(s, const WhoViewedScreen())),
     GoRoute(path: '/contacts', pageBuilder: (c, s) => _slide(s, const ContactHistoryScreen())),
     GoRoute(path: '/settings', pageBuilder: (c, s) => _slide(s, const SettingsScreen())),
   ],

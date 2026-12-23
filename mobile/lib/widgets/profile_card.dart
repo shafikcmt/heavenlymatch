@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../core/i18n.dart';
 import '../core/theme.dart';
 import '../data/mock.dart';
+import '../data/live.dart';
+import '../core/api.dart';
 import 'common.dart';
 
 /// Compact profile card — same layout as the website's mobile card:
@@ -20,7 +22,56 @@ class ProfileCard extends StatefulWidget {
 }
 
 class _ProfileCardState extends State<ProfileCard> {
-  bool star = false, heart = false, sent = false;
+  late bool star, heart, sent;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final r = Live.raw[widget.m.id] ?? const {};
+    star = r['is_shortlisted'] == true;
+    heart = r['is_favorite'] == true;
+    sent = r['interest_sent'] == true;
+  }
+
+  void _toast(String m) {
+    if (m.isEmpty || !mounted) return;
+    ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating));
+  }
+
+  Future<void> _interest() async {
+    if (_busy) return;
+    if (sent) { _toast(isBn ? 'আগ্রহ আগেই পাঠানো হয়েছে' : 'Interest already sent'); return; }
+    _busy = true;
+    setState(() => sent = true);
+    try {
+      _toast(await LiveActions.sendInterest(widget.m.id));
+    } on ApiException catch (e) {
+      if (mounted) setState(() => sent = false);
+      _toast(e.message);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _toggle(bool shortlist) async {
+    final before = shortlist ? star : heart;
+    setState(() => shortlist ? star = !before : heart = !before);
+    try {
+      if (shortlist) {
+        final (now, msg) = await LiveActions.toggleShortlist(widget.m.id);
+        if (mounted) setState(() => star = now);
+        _toast(msg);
+      } else {
+        final r = await Api.post('/v1/favorites/toggle', {'target_id': widget.m.id});
+        if (mounted) setState(() => heart = r['favorite'] == true);
+        _toast('${r['message'] ?? ''}');
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => shortlist ? star = before : heart = before);
+      _toast(e.message);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +83,13 @@ class _ProfileCardState extends State<ProfileCard> {
         context.push('/profile/${m.id}');
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.symmetric(horizontal: BorderSide(color: Hm.line.withValues(alpha: .8))),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Hm.line),
+          boxShadow: [BoxShadow(color: Hm.primary900.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4))],
         ),
         child: Column(children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -58,7 +111,7 @@ class _ProfileCardState extends State<ProfileCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Hm.ink))),
                   if (m.premium) const Padding(padding: EdgeInsets.only(left: 5), child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500)),
                   const Spacer(),
                   const Icon(Icons.share_outlined, size: 21, color: Hm.primary600),
@@ -83,7 +136,7 @@ class _ProfileCardState extends State<ProfileCard> {
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 52, onTap: () => setState(() => sent = true)),
+                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 48, onTap: _interest),
             ),
             const SizedBox(width: 8),
             GestureDetector(
@@ -92,9 +145,9 @@ class _ProfileCardState extends State<ProfileCard> {
                 context.push('/chat/${m.id}');
               },
               child: Container(
-                width: 78,
-                height: 52,
-                decoration: BoxDecoration(border: Border.all(color: const Color(0xFFD6D3D1), width: 2), borderRadius: BorderRadius.circular(14)),
+                width: 74,
+                height: 48,
+                decoration: BoxDecoration(border: Border.all(color: Hm.line, width: 1.2), borderRadius: BorderRadius.circular(14)),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Hm.stone500),
                   const SizedBox(height: 1),
@@ -103,9 +156,9 @@ class _ProfileCardState extends State<ProfileCard> {
               ),
             ),
             const SizedBox(width: 8),
-            _sq(Icons.star_rounded, Icons.star_border_rounded, star, Hm.amber500, () => setState(() => star = !star)),
+            _sq(Icons.star_rounded, Icons.star_border_rounded, star, Hm.amber500, () => _toggle(true)),
             const SizedBox(width: 8),
-            _sq(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400, () => setState(() => heart = !heart)),
+            _sq(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400, () => _toggle(false)),
           ]),
         ]),
       ),
@@ -113,7 +166,7 @@ class _ProfileCardState extends State<ProfileCard> {
   }
 
   Widget _contacted() => Container(
-        height: 52,
+        height: 48,
         decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(14)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.check_circle_outline_rounded, size: 19, color: Hm.primary700),
@@ -134,8 +187,8 @@ class _ProfileCardState extends State<ProfileCard> {
           f();
         },
         child: Container(
-          width: 52,
-          height: 52,
+          width: 48,
+          height: 48,
           decoration: BoxDecoration(
             color: v ? c.withValues(alpha: .12) : Colors.white,
             border: Border.all(color: v ? c.withValues(alpha: .5) : Hm.line, width: 1.4),

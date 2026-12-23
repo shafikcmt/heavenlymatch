@@ -144,15 +144,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     ),
                   ),
                 Positioned(
-                  right: 14,
-                  bottom: 14,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                    decoration: BoxDecoration(color: Colors.black.withValues(alpha: .6), borderRadius: BorderRadius.circular(20)),
-                    child: Text('${num2(1)} / ${num2(3)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-                Positioned(
                   bottom: 18,
                   left: 0,
                   right: 0,
@@ -180,10 +171,10 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text('${num2(88)}%', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14)),
+                      Text('${num2(m.match)}%', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14)),
                       const SizedBox(height: 2),
                       TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: .88),
+                        tween: Tween(begin: 0, end: (m.match / 100).clamp(0, 1).toDouble()),
                         duration: const Duration(milliseconds: 1000),
                         curve: Curves.easeOutCubic,
                         builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 9, backgroundColor: Hm.slate100, valueColor: const AlwaysStoppedAnimation(Hm.primary600))),

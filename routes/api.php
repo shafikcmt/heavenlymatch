@@ -107,5 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/shortlist',                  [MobileController::class, 'shortlist']);
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
+        Route::get('/who-viewed',                 [MobileController::class, 'whoViewed']);
+        Route::post('/favorites/toggle',          [MobileController::class, 'toggleFavorite']);
     });
 });

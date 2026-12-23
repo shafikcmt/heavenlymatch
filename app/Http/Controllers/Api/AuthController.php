@@ -132,6 +132,11 @@ class AuthController extends Controller
             ],
             'biodata_complete' => (bool) ($user->biodata?->is_completed),
             'biodata_status'   => $user->biodata?->status,
+            'completeness'     => (int) ($user->biodata?->completeness_score ?? 0),
+            // Own data only: lets the app show the same status banners as the website dashboard.
+            'rejection_reason' => $user->biodata?->status === 'rejected' ? $user->biodata?->rejection_reason : null,
+            'identity_status'  => $user->identity_verification_status,
+            'hidden'           => ($user->account_status ?? '') === 'hidden',
         ]);
     }
 }

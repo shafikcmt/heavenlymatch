@@ -788,6 +788,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _people(isBn ? 'ব্লক করা' : 'Blocked', blocked),
             _people(isBn ? 'উপেক্ষা করা' : 'Ignored', ignored),
           ]),
+          _group(isBn ? 'সহায়তা ও তথ্য' : 'Help & info', [
+            for (final x in [
+              ('how-it-works', isBn ? 'কীভাবে কাজ করে' : 'How it works'),
+              ('pricing', isBn ? 'প্ল্যান ও মূল্য' : 'Plans & pricing'),
+              ('blog', isBn ? 'ব্লগ ও পরামর্শ' : 'Blog & tips'),
+              ('about', isBn ? 'আমাদের সম্পর্কে' : 'About us'),
+              ('contact', isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & support'),
+            ])
+              ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/${x.$1}'), mode: LaunchMode.externalApplication), title: Text(x.$2), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
+          ]),
           _group(isBn ? 'নিরাপত্তা' : 'Security', [
             ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/privacy'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'গোপনীয়তা নীতি' : 'Privacy policy'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
             ListTile(contentPadding: EdgeInsets.zero, onTap: () => launchUrl(Uri.parse('https://heavenlymatch.net/terms'), mode: LaunchMode.externalApplication), title: Text(isBn ? 'শর্তাবলী' : 'Terms'), trailing: const Icon(Icons.open_in_new_rounded, size: 18)),
@@ -809,4 +819,111 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Material(type: MaterialType.transparency, child: Column(children: children)),
         ]),
       );
+}
+
+
+/// Who viewed my profile — same list (and free-plan limit) as the website.
+class WhoViewedScreen extends StatefulWidget {
+  const WhoViewedScreen({super.key});
+  @override
+  State<WhoViewedScreen> createState() => _WhoViewedScreenState();
+}
+
+class _WhoViewedScreenState extends State<WhoViewedScreen> {
+  List<Map<String, dynamic>> rows = [];
+  bool loading = true, premium = false;
+  int total = 0;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await Api.get('/v1/who-viewed');
+      if (mounted) {
+        setState(() {
+          rows = [for (final x in r['data'] as List) Map<String, dynamic>.from(x)];
+          premium = r['is_premium'] == true;
+          total = (r['total'] ?? 0) as int;
+          err = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => err = e.status == 0 ? (isBn ? 'ইন্টারনেট সংযোগ নেই' : 'No internet connection') : e.message);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  String _ago(String? iso) {
+    final d = DateTime.tryParse(iso ?? '');
+    if (d == null) return '';
+    final m = DateTime.now().toUtc().difference(d.toUtc()).inMinutes;
+    if (m < 60) return isBn ? '${num2(m < 1 ? 1 : m)} মিনিট আগে' : '${m < 1 ? 1 : m}m ago';
+    if (m < 1440) return isBn ? '${num2(m ~/ 60)} ঘণ্টা আগে' : '${m ~/ 60}h ago';
+    return isBn ? '${num2(m ~/ 1440)} দিন আগে' : '${m ~/ 1440}d ago';
+  }
+
+  String _age(String? bd) {
+    final d = DateTime.tryParse(bd ?? '');
+    if (d == null) return '';
+    final n = DateTime.now();
+    var a = n.year - d.year;
+    if (n.month < d.month || (n.month == d.month && n.day < d.day)) a--;
+    return isBn ? '${num2(a)} বছর' : '$a yrs';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(isBn ? 'কারা আমার প্রোফাইল দেখেছেন' : 'Who viewed my profile')),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : err != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Text(err!, style: const TextStyle(color: Hm.stone500)), const SizedBox(height: 8), OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry'))]))
+              : RefreshIndicator(
+                  onRefresh: _load,
+                  child: ListView(padding: const EdgeInsets.all(12), children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
+                      child: Row(children: [
+                        const Icon(Icons.visibility_outlined, color: Hm.primary700),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(isBn ? 'মোট ${num2(total)} বার আপনার প্রোফাইল দেখা হয়েছে' : 'Your profile was viewed $total times', style: const TextStyle(fontWeight: FontWeight.w600))),
+                      ]),
+                    ),
+                    const SizedBox(height: 10),
+                    if (rows.isEmpty)
+                      Padding(padding: const EdgeInsets.all(40), child: Center(child: Text(isBn ? 'এখনও কেউ দেখেননি' : 'No views yet', style: const TextStyle(color: Hm.stone500))))
+                    else
+                      for (final r in rows)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.line)),
+                          child: ListTile(
+                            onTap: () => context.push('/profile/${r['registration_id']}'),
+                            leading: CircleAvatar(backgroundColor: r['gender'] == 'male' ? Hm.primary50 : Hm.love50, child: Text('${r['name']}'.isEmpty ? '?' : '${r['name']}'.characters.first, style: TextStyle(fontWeight: FontWeight.w800, color: r['gender'] == 'male' ? Hm.primary700 : Hm.love600))),
+                            title: Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            subtitle: Text([_age(r['birth_date'] as String?), r['district'], r['occupation']].where((x) => x != null && '$x'.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            trailing: Text(_ago(r['viewed_at'] as String?), style: const TextStyle(fontSize: 12, color: Hm.stone500)),
+                          ),
+                        ),
+                    if (!premium && total > rows.length)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(16), border: Border.all(color: Hm.primary200)),
+                          child: Text(isBn ? 'ফ্রি সদস্য হিসেবে সর্বশেষ ${num2(rows.length)} জন দেখতে পাচ্ছেন। সবাইকে দেখতে প্রিমিয়াম প্ল্যান নিন।' : 'Free members see the latest ${rows.length} viewers. Get a premium plan to see everyone.', style: const TextStyle(color: Hm.primary700, height: 1.4)),
+                        ),
+                      ),
+                  ]),
+                ),
+    );
+  }
 }

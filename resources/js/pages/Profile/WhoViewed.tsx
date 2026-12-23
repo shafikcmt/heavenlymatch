@@ -15,7 +15,7 @@ interface ViewerEntry {
     gender: string
     biodata?: { district?: string; occupation?: string; birth_date?: string }
   }
-  created_at: string
+  viewed_at: string
 }
 
 interface Props {
@@ -87,7 +87,7 @@ export default function WhoViewed({ viewers, isPremium, totalViews }: Props) {
                         .filter(Boolean).join(' · ')}
                     </p>
                   </div>
-                  <p className="text-xs text-slate-400 flex-shrink-0">{ago(entry.created_at)}</p>
+                  <p className="text-xs text-slate-400 flex-shrink-0">{ago(entry.viewed_at)}</p>
                 </div>
               )
             })}

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/api.dart';
+import '../profile/profile_sections.dart' show Lang;
 import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
@@ -30,7 +31,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
+    Lang.load().then((_) { if (mounted) setState(() {}); });
     LiveNotif.refreshCount();
+    LiveChat.conversations().then((_) {}, onError: (_) {});
     Api.refreshMe().then((_) {
       if (mounted) setState(() {});
     });
@@ -56,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cards = <Widget>[
+      const _StatusCard(),
       MembershipCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
@@ -368,16 +372,73 @@ class _CompletionCard extends StatelessWidget {
   const _CompletionCard();
   @override
   Widget build(BuildContext context) {
+    final me = Api.me ?? const {};
+    final pct = ((me['completeness'] ?? 0) as num).toInt().clamp(0, 100);
+    final color = pct >= 80 ? Hm.emerald600 : pct >= 50 ? Hm.amber500 : Hm.primary600;
     return SectionCard(
       padding: const EdgeInsets.fromLTRB(14, 20, 14, 20),
       child: Column(children: [
         CardHeading(Icons.check_circle_outline_rounded, t('profile_completion')),
         const SizedBox(height: 22),
-        Ring(.9, size: 150, stroke: 14, color: Hm.crimson, track: const Color(0xFFF1F5F9), child: Text('${num2(90)}%', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800))),
+        Ring(pct / 100, size: 150, stroke: 14, color: color, track: const Color(0xFFF1F5F9), child: Text('${num2(pct)}%', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800))),
         const SizedBox(height: 16),
-        Text(t('complete_hint'), textAlign: TextAlign.center, style: const TextStyle(color: Hm.stone500, fontSize: 14, height: 1.5)),
-        const SizedBox(height: 14),
-        SolidButton(t('complete_now'), icon: Icons.edit_outlined, onTap: () => context.push('/wizard')),
+        Text(pct >= 100 ? (isBn ? 'আপনার বায়োডাটা সম্পূর্ণ' : 'Your biodata is complete') : t('complete_hint'), textAlign: TextAlign.center, style: const TextStyle(color: Hm.stone500, fontSize: 14, height: 1.5)),
+        if (pct < 100) ...[
+          const SizedBox(height: 14),
+          SolidButton(t('complete_now'), icon: Icons.edit_outlined, onTap: () => context.push('/wizard')),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Greeting + account-state card, same states as the website dashboard
+/// (pending review / needs update with admin's reason / hidden).
+class _StatusCard extends StatelessWidget {
+  const _StatusCard();
+  @override
+  Widget build(BuildContext context) {
+    final me = Api.me ?? const {};
+    final status = '${me['biodata_status'] ?? ''}';
+    final hidden = me['hidden'] == true;
+    final name = '${me['name'] ?? ''}'.split(' ').first;
+    String l(String k) => Lang.t('dashboard', k);
+    (Color, Color, IconData, String, String, String?)? st;
+    if (hidden) {
+      st = (const Color(0xFFF8FAFC), Hm.slate500, Icons.visibility_off_outlined, l('state_hidden_title'), l('state_hidden_note'), null);
+    } else if (status == 'pending') {
+      st = (const Color(0xFFF0F9FF), const Color(0xFF0369A1), Icons.hourglass_top_rounded, l('state_pending_title'), l('state_pending_note'), null);
+    } else if (status == 'rejected') {
+      st = (const Color(0xFFFEF2F2), const Color(0xFFB91C1C), Icons.error_outline_rounded, l('state_rejected_title'), l('state_rejected_note'), '${me['rejection_reason'] ?? ''}');
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (name.isNotEmpty) Text(isBn ? 'আসসালামু আলাইকুম, $name' : 'Hello, $name', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Hm.ink)),
+        if (st != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: st.$1, borderRadius: BorderRadius.circular(16), border: Border.all(color: st.$2.withValues(alpha: .25))),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(st.$3, color: st.$2, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(st.$4, style: TextStyle(fontWeight: FontWeight.w700, color: st.$2, fontSize: 14.5)),
+                  const SizedBox(height: 4),
+                  Text(st.$5, style: TextStyle(color: st.$2.withValues(alpha: .9), fontSize: 13, height: 1.45)),
+                  if (st.$6 != null && st.$6!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)), child: Text(st.$6!, style: const TextStyle(color: Hm.ink, fontSize: 13.5, height: 1.4))),
+                    const SizedBox(height: 8),
+                    GestureDetector(onTap: () => context.push('/wizard'), child: Text(l('state_rejected_cta'), style: TextStyle(color: st.$2, fontWeight: FontWeight.w800, decoration: TextDecoration.underline))),
+                  ],
+                ]),
+              ),
+            ]),
+          ),
+        ],
       ]),
     );
   }
