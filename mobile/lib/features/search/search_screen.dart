@@ -38,12 +38,32 @@ class _SearchScreenState extends State<SearchScreen> {
   int _page = 1, _last = 1;
   bool _more = false;
   final _sc = ScrollController();
+  final _firstKey = GlobalKey();
+  final _passed = ValueNotifier<int>(0);
+  bool _showCount = false;
+  Timer? _hideCount;
+  double _lastOff = 0;
 
   @override
   void initState() {
     super.initState();
     _sc.addListener(() {
-      if (_sc.hasClients && _sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
+      if (!_sc.hasClients) return;
+      if (_sc.position.pixels > _sc.position.maxScrollExtent - 400) _loadMore();
+      // Floating "profiles scrolled past" counter: shows while scrolling down, fades when idle.
+      final off = _sc.position.pixels;
+      final h = ((_firstKey.currentContext?.size?.height ?? 238) + 12);
+      final n = (off / h).floor();
+      final down = off > _lastOff;
+      _lastOff = off;
+      if (n != _passed.value) _passed.value = n;
+      if (down && n > 0) {
+        if (!_showCount) setState(() => _showCount = true);
+        _hideCount?.cancel();
+        _hideCount = Timer(const Duration(milliseconds: 1100), () { if (mounted) setState(() => _showCount = false); });
+      } else if (!down && _showCount) {
+        setState(() => _showCount = false);
+      }
     });
     _load();
   }
@@ -57,6 +77,8 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _deb?.cancel();
+    _hideCount?.cancel();
+    _passed.dispose();
     _sc.dispose();
     super.dispose();
   }
@@ -245,10 +267,29 @@ class _SearchScreenState extends State<SearchScreen> {
                   controller: _sc,
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: list.length + (_more ? 1 : 0),
-                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true),
+                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: i == 0 ? _firstKey : null, child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
                 ),
         ),
       ]),
+      Positioned(
+        right: 0,
+        top: 96,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: _showCount ? 1 : 0,
+            duration: const Duration(milliseconds: 220),
+            child: ValueListenableBuilder<int>(
+              valueListenable: _passed,
+              builder: (_, n, _) => Container(
+                constraints: const BoxConstraints(minWidth: 40),
+                padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: .62), borderRadius: const BorderRadius.horizontal(left: Radius.circular(20))),
+                child: Text(num2(n), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, height: 1.1)),
+              ),
+            ),
+          ),
+        ),
+      ),
       Positioned(
         right: 12,
         bottom: 14,
