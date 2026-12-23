@@ -185,8 +185,8 @@ class SearchController extends Controller
 
         // Religion filter (previously read into $filters but not applied). Sect
         // is intentionally left unfiltered here.
-        if (!empty($filters['religion'])) {
-            $query->where('religion', $filters['religion']);
+        if (!empty($filters['religion']) && ($vals = $many($filters['religion']))) {
+            $query->whereIn('religion', $this->religionValues($vals));
         }
 
         if (!empty($filters['mother_tongue'])) {
@@ -541,10 +541,24 @@ class SearchController extends Controller
      *
      * @param  array<string,string>  $filters
      */
+    /** Several religions at once; "Hindu" (filter bar) and "Hinduism" (wizard) are the same value. */
+    private function religionValues(array $vals): array
+    {
+        $out = [];
+        foreach ($vals as $v) {
+            $out[] = $v;
+            if (in_array($v, ['Hindu', 'Hinduism'], true)) {
+                array_push($out, 'Hindu', 'Hinduism');
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
     private function applyValueFilters($query, array $filters): void
     {
         if (! empty($filters['religion'])) {
-            $query->where('religion', $filters['religion']);
+            $query->whereIn('religion', $this->religionValues(array_values(array_filter(array_map('trim', explode(',', (string) $filters['religion']))))));
         }
         if (! empty($filters['education'])) {
             $query->where('highest_qualification', $filters['education']);
