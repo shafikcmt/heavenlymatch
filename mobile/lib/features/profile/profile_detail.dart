@@ -211,6 +211,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
           ),
           SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),
           SliverToBoxAdapter(child: _Body(m, _keys, bio, loadingBio, bioErr)),
+          if (bio != null) SliverToBoxAdapter(child: _bottomBlock(context)),
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
         ]),
       ]),
@@ -241,6 +242,64 @@ class _ProfileDetailState extends State<ProfileDetail> {
     } on ApiException catch (e) {
       _snack(e.message);
     }
+  }
+
+  /// Same as the website's profile bottom: contact button + verification & safety card.
+  Widget _bottomBlock(BuildContext context) {
+    final own = widget.id == '${Api.me?['registration_id']}';
+    final tr = Map<String, dynamic>.from((bio?['profileTrust'] as Map?) ?? const {});
+    String l(String k) => Lang.t('dashboard', k);
+    final chips = [
+      if (tr['isIdentityVerified'] == true) (Icons.verified_user_outlined, l('trust_id_verified')),
+      if (tr['isEmailVerified'] == true) (Icons.mail_outline_rounded, l('trust_email_verified')),
+      if (tr['biodataApproved'] == true) (Icons.check_circle_outline_rounded, l('trust_profile_approved')),
+      if (tr['isPremium'] == true) (Icons.star_outline_rounded, l('trust_premium')),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!own) SolidButton(t('contact_btn'), icon: Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: const Color(0xFFF3F7FF), borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200.withValues(alpha: .7))),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.shield_outlined, color: Hm.primary700, size: 22),
+              const SizedBox(width: 10),
+              Text(l('trust_safety_title'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Hm.ink)),
+            ]),
+            if (chips.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final c in chips)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: Hm.primary200)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(c.$1, size: 17, color: Hm.primary700),
+                      const SizedBox(width: 6),
+                      Text(c.$2, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700)),
+                    ]),
+                  ),
+              ]),
+            ],
+            if (!own) ...[
+              const SizedBox(height: 12),
+              for (final k in const ['safety_tip_financial', 'safety_tip_respectful', 'safety_tip_guardian', 'safety_tip_report'])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(padding: const EdgeInsets.only(top: 7), child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Hm.primary500, shape: BoxShape.circle))),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(l(k), style: const TextStyle(fontSize: 14, height: 1.5, color: Hm.stone500))),
+                  ]),
+                ),
+            ],
+          ]),
+        ),
+      ]),
+    );
   }
 
   void _contact(BuildContext context) {
