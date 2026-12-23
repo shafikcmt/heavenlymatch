@@ -89,7 +89,6 @@ class _ComposeSheetState extends State<_ComposeSheet> {
   @override
   Widget build(BuildContext context) {
     final name = isBn ? widget.m.nameBn : widget.m.nameEn;
-    final sorted = [...gifts]..sort((a, b) => ((b['owned'] ?? 0) as int).compareTo((a['owned'] ?? 0) as int));
     final picked = gifts.where((g) => g['id'] == giftId).firstOrNull;
     final canSend = !busy && (_ctl.text.trim().isNotEmpty || giftId != null);
     return Padding(
@@ -102,37 +101,10 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.slate400)),
           ]),
           const SizedBox(height: 6),
-          if (gifts.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFF7ED), Color(0xFFFDF2F8)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFFBD5E1))),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  const Icon(Icons.card_giftcard_rounded, size: 19, color: Hm.love600),
-                  const SizedBox(width: 8),
-                  Text(l('compose_gift'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Hm.ink)),
-                  const SizedBox(width: 8),
-                  Flexible(child: Text(isBn ? 'একটি উপহারে মন জয় করুন' : 'Win a heart with a gift', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Hm.stone500))),
-                ]),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 118,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(right: 12),
-                    itemCount: sorted.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) => SizedBox(width: 96, child: _giftTile(sorted[i])),
-                  ),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 12),
-          ],
           TextField(
             controller: _ctl,
-            minLines: 2,
-            maxLines: 4,
+            minLines: 3,
+            maxLines: 5,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
             decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.all(14), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
@@ -160,6 +132,19 @@ class _ComposeSheetState extends State<_ComposeSheet> {
               },
             ),
           ),
+          if (gifts.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Row(children: [
+              const Icon(Icons.card_giftcard_rounded, size: 15, color: Hm.slate400),
+              const SizedBox(width: 6),
+              Text(l('compose_gift'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.slate400)),
+            ]),
+            const SizedBox(height: 8),
+            LayoutBuilder(builder: (_, c) {
+              final w = (c.maxWidth - 16) / 3;
+              return Wrap(spacing: 8, runSpacing: 8, children: [for (final g in gifts) SizedBox(width: w, child: _giftTile(g))]);
+            }),
+          ],
           if (offer != null) ...[
             const SizedBox(height: 12),
             Container(
@@ -196,9 +181,9 @@ class _ComposeSheetState extends State<_ComposeSheet> {
       },
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
-        decoration: BoxDecoration(color: sel ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: sel ? Hm.primary600 : (owned > 0 ? const Color(0xFF86EFAC) : Hm.slate200), width: sel ? 2 : 1.2)),
+        decoration: BoxDecoration(color: sel ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: sel ? Hm.primary600 : Hm.slate200, width: sel ? 1.6 : 1)),
         child: Column(children: [
-          Text('${g['emoji']}', style: const TextStyle(fontSize: 34, height: 1.1)),
+          Text('${g['emoji']}', style: const TextStyle(fontSize: 30, height: 1.1)),
           const SizedBox(height: 4),
           Text(isBn ? '${g['name_bn']}' : '${g['name_en']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
           const SizedBox(height: 4),
