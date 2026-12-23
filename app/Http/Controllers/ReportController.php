@@ -28,7 +28,7 @@ class ReportController extends Controller
             'reporter_id'  => $user->registration_id,
             'reported_id'  => $target->registration_id,
             'reason'       => $validated['reason'],
-            'description'  => $validated['description'] ?? null,
+            'details'      => $validated['description'] ?? null,
             'status'       => 'open',
             'created_at'   => now(),
             'updated_at'   => now(),

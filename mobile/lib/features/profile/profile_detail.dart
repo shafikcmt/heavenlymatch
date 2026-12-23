@@ -201,7 +201,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     const SizedBox(width: 7),
                     _sq(Icons.chat_bubble_outline_rounded, () => context.push('/chat/${bio?['conversationId'] ?? m.id}')),
                     const SizedBox(width: 7),
-                    _sq(Icons.more_vert_rounded, () {}),
+                    _sq(Icons.more_vert_rounded, _more),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -239,6 +239,83 @@ class _ProfileDetailState extends State<ProfileDetail> {
       final r = await LiveActions.toggleShortlist(widget.id);
       if (mounted) setState(() => fav = r.$1);
       _snack(r.$2);
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
+  }
+
+  Future<void> _more() async {
+    tap();
+    if (widget.id == '${Api.me?['registration_id']}') return;
+    final a = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          ListTile(leading: const Icon(Icons.flag_outlined, color: Hm.primary700), title: Text(Lang.t('dashboard', 'report_profile')), onTap: () => Navigator.pop(context, 'report')),
+          ListTile(leading: const Icon(Icons.visibility_off_outlined, color: Hm.stone500), title: Text(isBn ? 'উপেক্ষা করুন' : 'Ignore'), onTap: () => Navigator.pop(context, 'ignore')),
+          ListTile(leading: const Icon(Icons.block_rounded, color: Hm.red), title: Text(isBn ? 'ব্লক করুন' : 'Block', style: const TextStyle(color: Hm.red)), onTap: () => Navigator.pop(context, 'block')),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (a == null || !mounted) return;
+    if (a == 'report') return _report();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(a == 'block' ? (isBn ? 'ব্লক করবেন?' : 'Block this member?') : (isBn ? 'উপেক্ষা করবেন?' : 'Ignore this member?')),
+        content: Text(a == 'block' ? (isBn ? 'ব্লক করলে আপনারা একে অপরকে দেখতে বা বার্তা পাঠাতে পারবেন না। সেটিংস থেকে খোলা যাবে।' : 'You will not see or message each other. You can undo it in Settings.') : (isBn ? 'এই সদস্য আপনার তালিকায় আর আসবে না। সেটিংস থেকে ফেরানো যাবে।' : 'This member will no longer appear in your lists. You can undo it in Settings.')),
+        actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: Text(isBn ? 'বাতিল' : 'Cancel')), TextButton(onPressed: () => Navigator.pop(context, true), child: Text(isBn ? 'নিশ্চিত' : 'Confirm'))],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final r = await Api.post('/v1/settings/mark/$a', {'target_id': widget.id});
+      _snack('${r['message'] ?? ''}');
+      if (mounted && context.canPop()) context.pop();
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
+  }
+
+  Future<void> _report() async {
+    String? reason;
+    final ctl = TextEditingController();
+    const reasons = [('fake_profile', 'report_reason_fake'), ('inappropriate_photos', 'report_reason_photo'), ('harassment', 'report_reason_harassment'), ('spam', 'report_reason_spam'), ('scam', 'report_reason_scam'), ('underage', 'report_reason_underage'), ('other', 'report_reason_other')];
+    final send = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => Padding(
+          padding: EdgeInsets.fromLTRB(18, 16, 18, 16 + MediaQuery.of(ctx).viewInsets.bottom),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(Lang.t('dashboard', 'report_profile'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final r in reasons)
+                  ChoiceChip(label: Text(Lang.t('dashboard', r.$2)), selected: reason == r.$1, onSelected: (_) => set(() => reason = r.$1)),
+              ]),
+              const SizedBox(height: 12),
+              TextField(controller: ctl, maxLines: 3, maxLength: 1000, decoration: InputDecoration(hintText: Lang.t('dashboard', 'report_detail_ph'))),
+              const SizedBox(height: 8),
+              SolidButton(Lang.t('dashboard', 'report_submit'), color: Hm.primary600, height: 48, onTap: reason == null ? null : () => Navigator.pop(ctx, true)),
+            ]),
+          ),
+        ),
+      ),
+    );
+    final text = ctl.text.trim();
+    ctl.dispose();
+    if (send != true || reason == null) return;
+    try {
+      final r = await Api.post('/v1/report/${widget.id}', {'reason': reason, if (text.isNotEmpty) 'description': text});
+      _snack('${r['message'] ?? ''}');
     } on ApiException catch (e) {
       _snack(e.message);
     }
