@@ -117,22 +117,22 @@ class _ProfileCardState extends State<ProfileCard> {
                 if (m.premium) Builder(builder: (_) {
                   final st = tierStyle(m.tier);
                   return Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                    padding: EdgeInsets.zero,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
+                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
                       const SizedBox(width: 4),
                       CrownIcon(color: st.color, size: 12, filled: true),
                     ]),
                   );
                 }),
-                const SizedBox(height: 3),
+                SizedBox(height: m.premium ? 1 : 3),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),
                   if (widget.showMode) ...[const SizedBox(width: 8), ModeTag(m.mode)],
                 ]),
-                const SizedBox(height: 6),
+                SizedBox(height: m.premium ? 3 : 6),
                 Text(facts, style: const TextStyle(fontSize: 14, color: Hm.ink)),
-                const SizedBox(height: 4),
+                SizedBox(height: m.premium ? 2 : 4),
                 _fact(Icons.work_outline_rounded, isBn ? m.occupationBn : m.occupationEn),
                 const SizedBox(height: 3),
                 _fact(Icons.place_outlined, '${isBn ? m.locBn : m.locEn}${isBn ? ', বাংলাদেশ' : ', Bangladesh'}'),

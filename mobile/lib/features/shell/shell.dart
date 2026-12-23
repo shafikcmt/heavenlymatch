@@ -155,18 +155,17 @@ class _BrowseTabsState extends State<BrowseTabs> {
               tap();
               context.go(tabs[i].$3);
             },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              alignment: Alignment.center,
-              child: Stack(alignment: Alignment.center, children: [
-                Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w800 : FontWeight.w500, fontSize: 14.5)),
-                // White indicator flush with the bottom edge of the bar (like Material tabs).
-                Positioned(
-                  left: -16, right: -16, bottom: 0,
-                  child: AnimatedOpacity(duration: const Duration(milliseconds: 250), opacity: on ? 1 : 0, child: Container(height: 3, decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(3))))),
-                ),
-              ]),
-            ),
+            child: Stack(alignment: Alignment.center, children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w800 : FontWeight.w500, fontSize: 14.5)),
+              ),
+              // White indicator sitting on the bar's bottom edge, full width of the tab.
+              Positioned(
+                left: 0, right: 0, bottom: 0,
+                child: AnimatedOpacity(duration: const Duration(milliseconds: 250), opacity: on ? 1 : 0, child: Container(height: 3, decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(3))))),
+              ),
+            ]),
           );
         },
       ),
