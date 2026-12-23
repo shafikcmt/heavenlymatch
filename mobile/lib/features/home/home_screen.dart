@@ -445,13 +445,9 @@ class _ServicesCard extends StatelessWidget {
     (Icons.event_available_outlined, 'ইভেন্ট ম্যানেজমেন্ট', 'Event Management', Color(0xFF0E9F6E)),
     (Icons.celebration_outlined, 'স্টেজ ও হলুদ ডেকোরেশন', 'Stage & Holud Decor', Color(0xFFE0A100)),
     (Icons.lightbulb_outline_rounded, 'আলোকসজ্জা', 'Lighting', Color(0xFFF59E0B)),
-    (Icons.apartment_rounded, 'কমিউনিটি সেন্টার / হল', 'Community Centre / Hall', Color(0xFF0369A1)),
+    (Icons.apartment_rounded, 'কমিউনিটি সেন্টার', 'Community Centre', Color(0xFF0369A1)),
     (Icons.restaurant_outlined, 'ক্যাটারিং', 'Catering', Color(0xFFDC2626)),
     (Icons.brush_outlined, 'ব্রাইডাল মেকআপ', 'Bridal Makeup', Color(0xFFDB2777)),
-    (Icons.spa_outlined, 'মেহেদি আর্টিস্ট', 'Mehndi Artist', Color(0xFF15803D)),
-    (Icons.checkroom_outlined, 'বিয়ের পোশাক', 'Wedding Wear', Color(0xFF9333EA)),
-    (Icons.diamond_outlined, 'গহনা', 'Jewellery', Color(0xFFCA8A04)),
-    (Icons.menu_book_outlined, 'কাজী / নিকাহ রেজিস্ট্রার', 'Kazi / Nikah Registrar', Color(0xFF475569)),
     (Icons.directions_car_outlined, 'বিয়ের গাড়ি ভাড়া', 'Wedding Car Rental', Color(0xFF0891B2)),
     (Icons.mail_outline_rounded, 'বিয়ের কার্ড', 'Wedding Cards', Color(0xFFEA580C)),
   ];
@@ -499,20 +495,20 @@ class _ServicesCard extends StatelessWidget {
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 1.02,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 1.32,
           children: [
             for (final it in _items)
               GestureDetector(
                 onTap: () => _open(context, isBn ? it.$2 : it.$3),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                   decoration: BoxDecoration(color: it.$4.withValues(alpha: .07), borderRadius: BorderRadius.circular(14), border: Border.all(color: it.$4.withValues(alpha: .18))),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Container(width: 40, height: 40, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Icon(it.$1, color: it.$4, size: 22)),
-                    const SizedBox(height: 7),
-                    Text(isBn ? it.$2 : it.$3, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink)),
+                    Container(width: 32, height: 32, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Icon(it.$1, color: it.$4, size: 18)),
+                    const SizedBox(height: 5),
+                    Text(isBn ? it.$2 : it.$3, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, height: 1.15, fontWeight: FontWeight.w700, color: Hm.ink)),
                   ]),
                 ),
               ),
