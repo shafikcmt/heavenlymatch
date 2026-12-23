@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
-import '../../widgets/common.dart' show tap;
+import '../../widgets/common.dart' show tap, TierCrown, tierStyle;
 
 class MeScreen extends StatelessWidget {
   const MeScreen({super.key});
@@ -66,11 +66,11 @@ class MeScreen extends StatelessWidget {
                     ? Image.network('${me['photo_url']}', width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)))
                     : Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
               ),
-              if (premium) const Positioned(top: -8, left: 17, child: Icon(Icons.workspace_premium_rounded, size: 28, color: Hm.primary700)),
+              if (premium) Positioned(top: -10, left: 16, child: TierCrown('${me['premium_tier'] ?? 'gold'}', size: 32)),
             ]),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (premium) Row(children: [const Icon(Icons.star_rounded, size: 14, color: Hm.primary700), const SizedBox(width: 3), Text(isBn ? 'প্রিমিয়াম সদস্য' : 'Premium member', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Hm.primary700))]),
+              if (premium) Row(children: [TierCrown('${me['premium_tier'] ?? 'gold'}', size: 15), const SizedBox(width: 4), Text(isBn ? tierStyle(me['premium_tier'] as String?).bn : tierStyle(me['premium_tier'] as String?).en, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: tierStyle(me['premium_tier'] as String?).color))]),
               Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink)),
               Text(rid, style: const TextStyle(fontSize: 14, color: Hm.stone500, letterSpacing: .5)),
             ])),

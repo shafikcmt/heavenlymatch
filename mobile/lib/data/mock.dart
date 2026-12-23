@@ -14,6 +14,7 @@ class Member {
   final String eduBn, eduEn;
   final Mode mode;
   final bool premium, verified, isNew;
+  final String? tier; // gold | diamond | platinum
   final int match;
   final int minsAgo;
   final List<Color> tone;
@@ -35,6 +36,7 @@ class Member {
     required this.eduEn,
     this.mode = Mode.general,
     this.premium = false,
+    this.tier,
     this.verified = true,
     this.isNew = false,
     required this.match,

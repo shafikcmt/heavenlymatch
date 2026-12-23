@@ -119,6 +119,7 @@ class AuthController extends Controller
             'gender'           => $user->gender,
             'platform_mode'    => $user->platform_mode,
             'photo_visibility' => $user->photo_visibility,
+            'premium_tier'     => $user->membershipTier(),
             'photo_url'        => ! empty($user->biodata?->photos) ? app(\App\Services\PhotoPrivacyService::class)->photoUrl($user->registration_id, 0, $user->registration_id) : null,
             'account_status'   => $user->account_status,
             'membership'       => [

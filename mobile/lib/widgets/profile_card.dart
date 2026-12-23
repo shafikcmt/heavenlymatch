@@ -105,7 +105,7 @@ class _ProfileCardState extends State<ProfileCard> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Hm.ink))),
-                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 5), child: Icon(Icons.star_rounded, size: 18, color: Hm.amber500)),
+                  if (m.premium) Padding(padding: const EdgeInsets.only(left: 5), child: TierCrown(m.tier, size: 19)),
                   const Spacer(),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,

@@ -164,7 +164,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                 Row(children: [
                   Flexible(child: Text(nameOf(m), style: const TextStyle(fontSize: 25, height: 1.15, fontWeight: FontWeight.w800, color: Hm.ink))),
                   if (m.verified) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.verified_rounded, color: Hm.primary600, size: 22)),
-                  if (m.premium) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.star_rounded, color: Hm.amber500, size: 24)),
+                  if (m.premium || bio?['premium_tier'] != null) Padding(padding: const EdgeInsets.only(left: 6), child: TierCrown('${bio?['premium_tier'] ?? m.tier ?? 'gold'}', size: 26)),
                 ]),
                 const SizedBox(height: 2),
                 Row(children: [

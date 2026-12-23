@@ -50,6 +50,7 @@ class Live {
       eduEn: edu,
       mode: c['platform_mode'] == 'islamic' ? Mode.islamic : Mode.general,
       premium: c['is_premium'] == true,
+      tier: c['premium_tier'] as String?,
       verified: c['is_verified'] == true,
       isNew: c['is_new'] == true,
       match: (c['match_score'] ?? c['completeness_score'] ?? 0) as int,

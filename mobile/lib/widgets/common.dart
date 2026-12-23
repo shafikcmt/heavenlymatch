@@ -352,3 +352,23 @@ String activeLabel(int mins) {
 }
 
 String nameOf(Member m) => isBn ? m.nameBn : m.nameEn;
+
+
+/// Membership tier look: gold / diamond / platinum (unknown active plans count as gold).
+({Color color, String bn, String en}) tierStyle(String? tier) => switch (tier) {
+      'platinum' => (color: const Color(0xFF6B7A99), bn: 'প্ল্যাটিনাম সদস্য', en: 'Platinum member'),
+      'diamond' => (color: const Color(0xFF1AA3E8), bn: 'ডায়মন্ড সদস্য', en: 'Diamond member'),
+      _ => (color: const Color(0xFFE0A100), bn: 'গোল্ড সদস্য', en: 'Gold member'),
+    };
+
+/// Crown badge for premium members; colour tells the plan category. Used beside names and above round photos.
+class TierCrown extends StatelessWidget {
+  final String? tier;
+  final double size;
+  const TierCrown(this.tier, {super.key, this.size = 20});
+  @override
+  Widget build(BuildContext context) {
+    final st = tierStyle(tier);
+    return Tooltip(message: isBn ? st.bn : st.en, child: CrownIcon(color: st.color, size: size, filled: true));
+  }
+}

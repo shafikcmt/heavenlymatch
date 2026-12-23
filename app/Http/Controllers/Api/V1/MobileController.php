@@ -102,6 +102,7 @@ class MobileController extends Controller
     {
         $c = app(ProfileViewController::class);
         $p = $this->props($request, fn () => $c->show($registrationId));
+        $p['premium_tier'] = Registration::where('registration_id', $registrationId)->first()?->membershipTier();
         // Moderation-only fields must never reach a member's phone.
         if (is_array($p['biodata'] ?? null)) {
             unset($p['biodata']['admin_note'], $p['biodata']['approved_by'], $p['biodata']['approved_at'],
