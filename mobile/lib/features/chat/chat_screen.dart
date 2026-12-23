@@ -61,7 +61,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final r = await LiveChat.thread(cid!);
       myId = '${r['my_id']}';
       final o = Map<String, dynamic>.from(r['other']);
-      m = Live.fromCard({...o, 'age': 0, 'is_premium': false});
+      m = Live.fromCard({...o, 'age': 0, 'is_premium': o['premium_tier'] != null});
       offer = r['chat_offer'] == null ? null : Map<String, dynamic>.from(r['chat_offer']);
       msgs
         ..clear()

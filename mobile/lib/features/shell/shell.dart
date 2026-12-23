@@ -156,18 +156,14 @@ class _BrowseTabsState extends State<BrowseTabs> {
               context.go(tabs[i].$3);
             },
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: on ? Colors.white.withValues(alpha: .18) : Colors.transparent, borderRadius: BorderRadius.circular(22)),
-              child: Stack(alignment: Alignment.bottomCenter, children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 3),
-                  child: Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w800 : FontWeight.w500, fontSize: 14.5)),
-                ),
+              child: Stack(alignment: Alignment.center, children: [
+                Text(t(tabs[i].$2), style: TextStyle(color: Colors.white.withValues(alpha: on ? 1 : .72), fontWeight: on ? FontWeight.w800 : FontWeight.w500, fontSize: 14.5)),
+                // White indicator flush with the bottom edge of the bar (like Material tabs).
                 Positioned(
-                  left: 0, right: 0, bottom: 0,
-                  child: AnimatedOpacity(duration: const Duration(milliseconds: 250), opacity: on ? 1 : 0, child: Container(height: 3.5, decoration: BoxDecoration(color: const Color(0xFFFFD54F), borderRadius: BorderRadius.circular(3)))),
+                  left: -16, right: -16, bottom: 0,
+                  child: AnimatedOpacity(duration: const Duration(milliseconds: 250), opacity: on ? 1 : 0, child: Container(height: 3, decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(3))))),
                 ),
               ]),
             ),

@@ -437,9 +437,11 @@ class MobileController extends Controller
         $p = $this->props($request, fn () => $c->index());
         $i = $p['conversations'] ?? [];
 
+        $tiers = Registration::whereIn('registration_id', collect($i['data'] ?? [])->map(fn ($r) => $r['other_participant']['registration_id'] ?? null)->filter()->all())
+            ->get()->mapWithKeys(fn ($u) => [$u->registration_id => $u->membershipTier()])->all();
         $rows = collect($i['data'] ?? [])->map(fn (array $r) => [
             'id'           => $r['id'],
-            'other'        => $r['other_participant'] ?? null,
+            'other'        => isset($r['other_participant']) ? $r['other_participant'] + ['premium_tier' => $tiers[$r['other_participant']['registration_id'] ?? ''] ?? null] : null,
             'unread_count' => $r['unread_count'] ?? 0,
             'updated_at'   => $r['updated_at'] ?? null,
             'last_message' => isset($r['latest_message']) ? [
@@ -476,6 +478,7 @@ class MobileController extends Controller
                 'name'            => $o['name'] ?? '',
                 'gender'          => $o['gender'] ?? null,
                 'platform_mode'   => $o['platform_mode'] ?? 'general',
+                'premium_tier'    => $reg?->membershipTier(),
                 'photo_url'       => ! empty($bio['photos']) && $rid ? $photos->photoUrl($rid, 0, $viewer->registration_id) : null,
                 'blurred'         => $reg ? $photos->shouldBlur($reg, $viewer) : true,
             ],

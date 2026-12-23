@@ -68,7 +68,8 @@ class Avatar extends StatelessWidget {
     final letterColor = Color.lerp(m.tone.first, m.tone.last, .35)!;
     final name = isBn ? m.nameBn : m.nameEn;
     final letter = name.replaceFirst(RegExp(r'^(মো\.|Md\.)\s*'), '').characters.first;
-    return ClipRRect(
+    final round = radius * 2 >= size && m.premium;
+    final clipped = ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(
         width: size,
@@ -87,6 +88,9 @@ class Avatar extends StatelessWidget {
         ]),
       ),
     );
+    // Premium members: tier crown sitting on top of round photos.
+    if (!round) return clipped;
+    return Stack(clipBehavior: Clip.none, children: [clipped, Positioned(top: -size * .2, left: size * .5 - size * .17, child: TierCrown(m.tier, size: size * .34))]);
   }
 }
 
