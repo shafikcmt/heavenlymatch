@@ -62,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const _StatusCard(),
       const MembershipCard(),
       SectionCard(padding: const EdgeInsets.all(12), child: _Referral()),
+      const _ServicesCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (err != null)
@@ -76,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ]),
         )
       else ...[
-        if (daily.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_rounded, iconColor: Hm.love600, iconBg: Hm.love50, title: t('daily_matches'), list: daily, onAll: () => context.go('/search?mode=matches')),
         if (general.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_outlined, iconColor: const Color(0xFF7C3AED), iconBg: const Color(0xFFF3EEFF), title: t('general_profiles'), list: general, onAll: () => context.go('/search?mode=general')),
         if (islamic.isNotEmpty) _CarouselCard(icon: Icons.mosque_outlined, iconColor: Hm.emerald700, iconBg: Hm.emerald50, title: t('islamic_profiles'), list: islamic, onAll: () => context.go('/search?mode=islamic')),
       ],
@@ -430,6 +430,94 @@ class _StatusCard extends StatelessWidget {
             ]),
           ),
         ],
+      ]),
+    );
+  }
+}
+
+
+/// "Heavenly Services": wedding-related vendors shown as an advert block on the dashboard.
+class _ServicesCard extends StatelessWidget {
+  const _ServicesCard();
+  static const _items = <(IconData, String, String, Color)>[
+    (Icons.photo_camera_outlined, 'ওয়েডিং ফটোগ্রাফি', 'Wedding Photography', Color(0xFF0A47B8)),
+    (Icons.videocam_outlined, 'ভিডিওগ্রাফি', 'Videography', Color(0xFF7C3AED)),
+    (Icons.event_available_outlined, 'ইভেন্ট ম্যানেজমেন্ট', 'Event Management', Color(0xFF0E9F6E)),
+    (Icons.celebration_outlined, 'স্টেজ ও হলুদ ডেকোরেশন', 'Stage & Holud Decor', Color(0xFFE0A100)),
+    (Icons.lightbulb_outline_rounded, 'আলোকসজ্জা', 'Lighting', Color(0xFFF59E0B)),
+    (Icons.apartment_rounded, 'কমিউনিটি সেন্টার / হল', 'Community Centre / Hall', Color(0xFF0369A1)),
+    (Icons.restaurant_outlined, 'ক্যাটারিং', 'Catering', Color(0xFFDC2626)),
+    (Icons.brush_outlined, 'ব্রাইডাল মেকআপ', 'Bridal Makeup', Color(0xFFDB2777)),
+    (Icons.spa_outlined, 'মেহেদি আর্টিস্ট', 'Mehndi Artist', Color(0xFF15803D)),
+    (Icons.checkroom_outlined, 'বিয়ের পোশাক', 'Wedding Wear', Color(0xFF9333EA)),
+    (Icons.diamond_outlined, 'গহনা', 'Jewellery', Color(0xFFCA8A04)),
+    (Icons.menu_book_outlined, 'কাজী / নিকাহ রেজিস্ট্রার', 'Kazi / Nikah Registrar', Color(0xFF475569)),
+    (Icons.directions_car_outlined, 'বিয়ের গাড়ি ভাড়া', 'Wedding Car Rental', Color(0xFF0891B2)),
+    (Icons.mail_outline_rounded, 'বিয়ের কার্ড', 'Wedding Cards', Color(0xFFEA580C)),
+  ];
+
+  void _open(BuildContext context, String name) {
+    tap();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.storefront_outlined, size: 40, color: Hm.primary700),
+          const SizedBox(height: 10),
+          Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            isBn ? 'এই সার্ভিসের সেরা প্রতিষ্ঠানগুলোর বিজ্ঞাপন খুব শীঘ্রই এখানে আসছে।' : 'Ads from top providers of this service are coming here very soon.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Hm.stone500, height: 1.5),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.storefront_rounded, color: Hm.primary700, size: 22)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(isBn ? 'হেভেনলি সার্ভিস' : 'Heavenly Services', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink)),
+              Text(isBn ? 'আপনার বিয়ের সব আয়োজন এক জায়গায়' : 'Everything for your wedding, in one place', style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.02,
+          children: [
+            for (final it in _items)
+              GestureDetector(
+                onTap: () => _open(context, isBn ? it.$2 : it.$3),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                  decoration: BoxDecoration(color: it.$4.withValues(alpha: .07), borderRadius: BorderRadius.circular(14), border: Border.all(color: it.$4.withValues(alpha: .18))),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(width: 40, height: 40, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Icon(it.$1, color: it.$4, size: 22)),
+                    const SizedBox(height: 7),
+                    Text(isBn ? it.$2 : it.$3, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
       ]),
     );
   }
