@@ -89,10 +89,10 @@ class _SearchScreenState extends State<SearchScreen> {
       _err = null;
     });
     try {
-      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', 'matches' => 'matches', _ => 'all' };
+      final list = switch (_mode) { 'general' => 'general', 'islamic' => 'islamic', 'premium' => 'premium', 'matches' => 'matches', 'nearby' => 'nearby', _ => 'all' };
       final q = <String, dynamic>{if (_q.trim().isNotEmpty) 'keyword': _q.trim(), ...f.toQuery()};
-      if (_mode == 'shortlist') {
-        final r = await LiveActions.shortlist();
+      if (_mode == 'shortlist' || _mode == 'favorites' || _mode == 'shortlisted_me') {
+        final r = _mode == 'shortlist' ? await LiveActions.shortlist() : await LiveActions.people(_mode == 'favorites' ? 'favorites' : 'shortlisted-me');
         if (mounted && gen == _gen) setState(() { _items = r; _page = 1; _last = 1; });
       } else {
         final (r, last) = await Live.browsePage(list, query: q);
@@ -108,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
   List<Member> get _list => _items;
 
   Future<void> _loadMore() async {
-    if (_more || _loading || _mode == 'shortlist' || _page >= _last) return;
+    if (_more || _loading || _mode == 'shortlist' || _mode == 'favorites' || _mode == 'shortlisted_me' || _page >= _last) return;
     final gen = _gen;
     setState(() => _more = true);
     try {
