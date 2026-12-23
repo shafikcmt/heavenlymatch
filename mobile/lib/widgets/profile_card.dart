@@ -104,7 +104,7 @@ class _ProfileCardState extends State<ProfileCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, height: m.premium ? 1.0 : 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -116,10 +116,10 @@ class _ProfileCardState extends State<ProfileCard> {
                 ]),
                 if (m.premium) Builder(builder: (_) {
                   final st = tierStyle(m.tier);
-                  return Padding(
-                    padding: EdgeInsets.zero,
+                  return Transform.translate(
+                    offset: const Offset(0, -3),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
+                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
                       const SizedBox(width: 4),
                       CrownIcon(color: st.color, size: 12, filled: true),
                     ]),

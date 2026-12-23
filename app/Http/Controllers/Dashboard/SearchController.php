@@ -101,18 +101,34 @@ class SearchController extends Controller
         'quran_recitation'        => ['quran_recitation', 'enum'],
     ];
 
-    /** Lower-cased spelling variants of a division/district name (Comilla/Cumilla, Chattagram/Chattogram …). */
+    /** Spelling-insensitive key for a place name: Jhalakathi / Jhalokati / Jhalakati, Comilla / Cumilla … share one key. */
+    private function placeKey(string $n): string
+    {
+        $n = strtolower(preg_replace('/\s*[\[(].*$/', '', trim($n)));
+        $n = preg_replace('/[^a-z]/', '', $n);
+        $aliases = ['dacca' => 'dhaka', 'chittagong' => 'chattogram', 'bogra' => 'bogura', 'barisal' => 'barishal', 'jessore' => 'jashore', 'comilla' => 'cumilla', 'chattagram' => 'chattogram', 'noakhali' => 'noakhali'];
+        $n = $aliases[$n] ?? $n;
+        $n = str_replace(['chh', 'ch', 'sh', 'th', 'dh', 'jh', 'gh', 'kh', 'bh', 'ph'], ['c', 'c', 's', 't', 'd', 'j', 'g', 'k', 'b', 'f'], $n);
+        $n = preg_replace('/[aeiouy]/', 'a', $n);
+
+        return preg_replace('/(.)\1+/', '$1', $n);
+    }
+
+    /** Every stored spelling (lower-case) of the given place names, found by comparing placeKey() with what is in the table. */
     private function placeVariants(array $names): array
     {
-        $groups = [['comilla', 'cumilla'], ['chattagram', 'chattogram', 'chittagong'], ['barisal', 'barishal'], ['jessore', 'jashore'], ['bogra', 'bogura'], ['dacca', 'dhaka'], ['rajshahi'], ['khulna'], ['sylhet'], ['rangpur'], ['mymensingh']];
-        $out = [];
-        foreach ($names as $n) {
-            $n = strtolower(trim(preg_replace('/\s*\[.*\]$/', '', $n)));
-            $hit = collect($groups)->first(fn ($g) => in_array($n, $g, true));
-            $out = array_merge($out, $hit ?? [$n]);
+        if (! $names) {
+            return [];
         }
+        $keys = array_map(fn ($n) => $this->placeKey($n), $names);
+        $stored = collect(['district', 'current_district', 'division', 'current_division'])
+            ->flatMap(fn ($c) => Biodata::query()->whereNotNull($c)->distinct()->pluck($c))
+            ->unique()
+            ->filter(fn ($v) => in_array($this->placeKey((string) $v), $keys, true))
+            ->map(fn ($v) => strtolower(trim((string) $v)))
+            ->all();
 
-        return array_values(array_unique(array_filter($out)));
+        return array_values(array_unique(array_merge(array_map(fn ($n) => strtolower(trim($n)), $names), $stored)));
     }
 
     private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
