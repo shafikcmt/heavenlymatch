@@ -38,13 +38,23 @@ class _ComposeSheetState extends State<_ComposeSheet> {
   int? giftId;
   bool busy = false;
   Map<String, dynamic>? offer;
+  Map<String, dynamic>? last; // my previous message to this member + read state
+  Object? chatId;
 
   String l(String k) => Lang.t('dashboard', k);
 
   @override
   void initState() {
     super.initState();
+    chatId = widget.chatId;
     _ctl.addListener(() => setState(() {}));
+    Api.get('/v1/compose/status/${widget.m.id}').then((r) {
+      if (!mounted) return;
+      setState(() {
+        last = r['last'] == null ? null : Map<String, dynamic>.from(r['last']);
+        chatId ??= r['conversation_id'];
+      });
+    }, onError: (_) {});
     Api.get('/v1/gifts').then((r) {
       if (mounted) setState(() => gifts = [for (final g in r['gifts'] as List) Map<String, dynamic>.from(g)]);
     }, onError: (_) {});
@@ -109,24 +119,47 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             Expanded(child: Text(l('compose_title').replaceAll(':name', name), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink))),
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.slate400)),
           ]),
-          if (widget.chatId != null)
+          if (chatId != null)
             GestureDetector(
               onTap: () {
-                final id = widget.chatId;
+                final id = chatId;
                 Navigator.pop(context);
                 GoRouter.of(context).push('/chat/$id');
               },
               child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
             ),
+          if (last != null) _lastStatus(),
           const SizedBox(height: 6),
+          Stack(children: [
           TextField(
             controller: _ctl,
             minLines: 5,
             maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.all(14), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
+            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 58), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
           ),
+          Positioned(
+            right: 8,
+            bottom: 8,
+            child: GestureDetector(
+              onTap: canSend ? () { tap(); _send(); } : null,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(color: canSend ? Hm.primary600 : Hm.slate200, borderRadius: BorderRadius.circular(21)),
+                child: busy
+                    ? const SizedBox(width: 42, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))))
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(picked == null ? l('compose_send') : '${picked['emoji']}  ${l('compose_send')}', style: TextStyle(color: canSend ? Colors.white : Hm.slate400, fontWeight: FontWeight.w700)),
+                        const SizedBox(width: 6),
+                        Icon(Icons.send_rounded, size: 17, color: canSend ? Colors.white : Hm.slate400),
+                      ]),
+              ),
+            ),
+          ),
+          ]),
           const SizedBox(height: 14),
           Text(l('compose_suggest'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.slate400)),
           const SizedBox(height: 8),
@@ -163,8 +196,6 @@ class _ComposeSheetState extends State<_ComposeSheet> {
               return Wrap(spacing: 8, runSpacing: 8, children: [for (final g in gifts) SizedBox(width: w, child: _giftTile(g))]);
             }),
           ],
-          const SizedBox(height: 16),
-          Opacity(opacity: canSend ? 1 : .5, child: SolidButton(picked == null ? l('compose_send') : '${picked['emoji']}  ${l('compose_send')}', icon: Icons.send_outlined, color: Hm.primary600, height: 50, radius: 14, onTap: canSend ? _send : null)),
         ]),
       ),
     );
@@ -200,6 +231,27 @@ class _ComposeSheetState extends State<_ComposeSheet> {
           ),
         ),
     ]);
+  }
+
+  Widget _lastStatus() {
+    final read = last!['read_at'] != null;
+    final body = '${last!['body'] ?? ''}'.trim();
+    final c = read ? Hm.emerald600 : Hm.slate400;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6, top: 2),
+      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+      decoration: BoxDecoration(color: read ? const Color(0xFFECFDF5) : Hm.slate50, borderRadius: BorderRadius.circular(12), border: Border.all(color: read ? const Color(0xFFA7F3D0) : Hm.slate200)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(read ? Icons.done_all_rounded : Icons.done_rounded, size: 18, color: c),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(read ? (isBn ? 'আপনার আগের মেসেজটি দেখেছেন' : 'Your last message was read') : (isBn ? 'আগের মেসেজ পাঠানো হয়েছে, এখনও দেখেননি' : 'Last message sent, not read yet'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: read ? Hm.emerald700 : const Color(0xFF475569))),
+            if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Hm.stone500, height: 1.3))),
+          ]),
+        ),
+      ]),
+    );
   }
 
   Widget _giftTile(Map<String, dynamic> g) {

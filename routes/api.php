@@ -114,6 +114,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
         Route::post('/report/{registrationId}',   [MobileController::class, 'reportProfile']);
         Route::get('/gifts',                      [MobileController::class, 'gifts']);
+        Route::get('/compose/status/{target}',    [MobileController::class, 'composeStatus']);
         Route::post('/compose/send',              [MobileController::class, 'composeSend']);
         Route::get('/who-viewed',                 [MobileController::class, 'whoViewed']);
         Route::post('/favorites/toggle',          [MobileController::class, 'toggleFavorite']);

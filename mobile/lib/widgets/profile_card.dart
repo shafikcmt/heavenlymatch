@@ -25,6 +25,7 @@ class ProfileCard extends StatefulWidget {
 
 class _ProfileCardState extends State<ProfileCard> {
   late bool star, heart, sent;
+  bool declined = false;
   bool _busy = false;
 
   @override
@@ -34,6 +35,7 @@ class _ProfileCardState extends State<ProfileCard> {
     star = r['is_shortlisted'] == true;
     heart = r['is_favorite'] == true;
     sent = r['interest_sent'] == true;
+    declined = r['interest_status'] == 'declined';
   }
 
   void _toast(String m) {
@@ -43,7 +45,20 @@ class _ProfileCardState extends State<ProfileCard> {
 
   Future<void> _interest() async {
     if (_busy) return;
-    if (sent) { _toast(isBn ? 'আগ্রহ আগেই পাঠানো হয়েছে' : 'Interest already sent'); return; }
+    if (sent) {
+      // Already sent (or declined): the same box offers a reminder.
+      _busy = true;
+      try {
+        await LiveActions.remind(widget.m.id);
+        if (mounted) setState(() => declined = false);
+        _toast(isBn ? 'রিমাইন্ডার পাঠানো হয়েছে' : 'Reminder sent');
+      } on ApiException catch (e) {
+        _toast(e.message);
+      } finally {
+        _busy = false;
+      }
+      return;
+    }
     _busy = true;
     setState(() => sent = true);
     try {
@@ -145,7 +160,7 @@ class _ProfileCardState extends State<ProfileCard> {
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
+                  : SolidButton(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_sent') : t('send_interest'), color: declined ? const Color(0xFFDC2626) : sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
             ),
             const SizedBox(width: 8),
             GestureDetector(

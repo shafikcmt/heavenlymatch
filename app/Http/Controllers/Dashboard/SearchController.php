@@ -343,6 +343,7 @@ class SearchController extends Controller
                 ->whereIn('receiver_id', $pageIds)
                 ->pluck('reminder_count', 'receiver_id')
                 ->all();
+        $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
         $shortlistedIds = array_flip(
             DB::table('shortlists')
                 ->where('user_id', $user->registration_id)
@@ -460,6 +461,7 @@ class SearchController extends Controller
             $pageIds = $matches->pluck('registration_id')->all();
             $sentInterestIds = ConnectionRequest::where('sender_id', $user->registration_id)
                     ->whereIn('receiver_id', $pageIds)->pluck('reminder_count', 'receiver_id')->all();
+            $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
             $shortlistedIds = array_flip(
                 DB::table('shortlists')->where('user_id', $user->registration_id)
                     ->whereIn('shortlisted_id', $pageIds)->pluck('shortlisted_id')->all()
@@ -655,6 +657,9 @@ class SearchController extends Controller
      * @param  array<string,bool>  $viewedIds
      * @return array<string,mixed>
      */
+    /** @var array<string,string> receiver id => interest status for the cards being built */
+    private array $interestStatuses = [];
+
     private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = [], array $contactedIds = []): array
     {
         $reg    = $biodata->registration;
@@ -694,6 +699,7 @@ class SearchController extends Controller
             'match_score'           => null,
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
+            'interest_status'       => $this->interestStatuses[$biodata->registration_id] ?? null,
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
             'contacted'             => isset($contactedIds[$biodata->registration_id]),
             'plan_name'             => $biodata->registration?->hasActiveMembership() ? $biodata->registration->membership_plan_name : null,

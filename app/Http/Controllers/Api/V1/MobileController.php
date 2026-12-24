@@ -378,6 +378,21 @@ class MobileController extends Controller
         return app(\App\Http\Controllers\Dashboard\ComposeController::class)->send($request);
     }
 
+    /** GET /api/v1/compose/status/{target} — my last message to that member and whether they have read it. */
+    public function composeStatus(Request $request, string $target): JsonResponse
+    {
+        $me = $request->user()->registration_id;
+        $conv = \App\Models\Conversation::where(fn ($q) => $q->where('user_a_id', $me)->where('user_b_id', $target))
+            ->orWhere(fn ($q) => $q->where('user_a_id', $target)->where('user_b_id', $me))
+            ->first();
+        $last = $conv ? \App\Models\Message::where('conversation_id', $conv->id)->where('sender_id', $me)->latest('id')->first() : null;
+
+        return response()->json([
+            'conversation_id' => $conv?->id,
+            'last' => $last ? ['body' => $last->body, 'created_at' => $last->created_at?->toIso8601String(), 'read_at' => $last->read_at?->toIso8601String()] : null,
+        ]);
+    }
+
     /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
     public function whoViewed(Request $request): JsonResponse
     {
