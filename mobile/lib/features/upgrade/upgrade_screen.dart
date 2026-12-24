@@ -70,15 +70,15 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       child: ListView(padding: const EdgeInsets.fromLTRB(12, 22, 12, 24), children: [
         Container(
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hm.primary900, Hm.primary600], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200), borderRadius: BorderRadius.circular(20)),
           child: Row(children: [
-            Container(width: 52, height: 52, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), shape: BoxShape.circle), child: const CrownIcon(color: Color(0xFFFFD66B), size: 28, filled: true)),
+            Container(width: 52, height: 52, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const CrownIcon(color: Color(0xFFE0A100), size: 28, filled: true)),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('choose_plan'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text(t('choose_plan'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Hm.ink)),
                 const SizedBox(height: 3),
-                Text(isBn ? 'আনলিমিটেড মেসেজ ও যোগাযোগ তথ্য দেখুন' : 'Unlimited messages and contact details', style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+                Text(isBn ? 'আনলিমিটেড মেসেজ ও যোগাযোগ তথ্য দেখুন' : 'Unlimited messages and contact details', style: const TextStyle(fontSize: 13, color: Hm.stone500)),
               ]),
             ),
           ]),
@@ -213,18 +213,18 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     final price = num.tryParse('${p['price']}') ?? 0;
     final perMonth = months > 0 ? (price / months).round() : price;
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: current ? col : Hm.slate100, width: current ? 2 : 1.2), boxShadow: [BoxShadow(color: col.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 8))]),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: current ? col : Hm.slate100, width: current ? 2 : 1.2), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 12, offset: const Offset(0, 4))]),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          decoration: BoxDecoration(gradient: LinearGradient(colors: [col, Color.lerp(col, Colors.black, .28)!], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+          color: col.withValues(alpha: .10),
           child: Row(children: [
-            CrownIcon(color: Colors.white, size: 22, filled: true),
+            CrownIcon(color: col, size: 22, filled: true),
             const SizedBox(width: 10),
-            Expanded(child: Text('${p['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))),
+            Expanded(child: Text('${p['name']}', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: col))),
             if (p['badge'] != null || p['is_popular'] == true)
-              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .22), borderRadius: BorderRadius.circular(20)), child: Text('${p['badge'] ?? (isBn ? 'জনপ্রিয়' : 'Popular')}', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text('${p['badge'] ?? (isBn ? 'জনপ্রিয়' : 'Popular')}', style: TextStyle(color: col, fontSize: 11.5, fontWeight: FontWeight.w800))),
           ]),
         ),
         Padding(
@@ -261,7 +261,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             child: Container(
               height: 50,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(14)),
               child: Text(current ? (isBn ? 'নবায়ন করুন' : 'Renew') : (isBn ? 'এই প্ল্যান নিন' : 'Choose plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
             ),
           ),
