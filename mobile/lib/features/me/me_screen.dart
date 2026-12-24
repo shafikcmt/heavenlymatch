@@ -17,8 +17,7 @@ class MeScreen extends StatelessWidget {
     // Same list and order as the website's account drawer.
     final account = <(IconData, String, String)>[
       (Icons.person_outline_rounded, t('my_profile'), '/profile/$rid'),
-      (Icons.phone_outlined, isBn ? 'আমি যাদের দেখেছি' : 'People I viewed', '/contacts?tab=0'),
-      (Icons.phone_callback_outlined, isBn ? 'যারা আমার দেখেছে' : 'Viewed my contact', '/contacts?tab=1'),
+      (Icons.contact_phone_outlined, isBn ? 'যোগাযোগ তথ্য' : 'Contact info', '/contacts?tab=0'),
       (Icons.manage_accounts_outlined, isBn ? 'অ্যাকাউন্ট তথ্য' : 'Account info', '/settings?s=account'),
       (Icons.shield_outlined, isBn ? 'প্রাইভেসি সেটিংস' : 'Privacy settings', '/settings?s=privacy'),
       (Icons.block_rounded, isBn ? 'ব্লক করা প্রোফাইল' : 'Blocked profiles', '/settings?s=privacy'),

@@ -220,7 +220,7 @@ class ContactHistoryScreen extends StatelessWidget {
             bottom: TabBar(
               labelColor: Hm.primary700,
               indicatorColor: Hm.primary700,
-              tabs: [Tab(text: isBn ? 'আমি দেখেছি' : 'I viewed'), Tab(text: isBn ? 'আমার দেখেছেন' : 'Viewed mine')],
+              tabs: [Tab(text: isBn ? 'আমি যোগাযোগ করেছি' : 'I contacted'), Tab(text: isBn ? 'আমার সাথে যোগাযোগ করেছে' : 'Contacted me')],
             ),
           ),
           body: const TabBarView(children: [_HistoryList('mine'), _HistoryList('viewers')]),
