@@ -26,7 +26,6 @@ class MeScreen extends StatelessWidget {
       (Icons.visibility_off_outlined, isBn ? 'ডিঅ্যাক্টিভেট / প্রোফাইল হাইড' : 'Deactivate / hide profile', '/settings?s=privacy'),
     ];
     final more = <(IconData, String, String)>[
-      (Icons.edit_note_rounded, t('edit_biodata'), '/wizard'),
       (Icons.mail_outline_rounded, t('tab_interests'), '/interests'),
       (Icons.favorite_border_rounded, t('favorites'), '/favorites'),
       (Icons.lock_open_rounded, t('contact_requests'), '/contact-requests'),

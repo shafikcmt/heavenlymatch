@@ -38,6 +38,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
       await EduData.load();
       final r = await Live.profile(widget.id);
       if (mounted) {
+        if (Live.cache[widget.id] == null || r['isOwnProfile'] == true) _seedFromBio(r);
         setState(() {
           bio = r;
           sent = r['interestSent'] == true;
@@ -51,9 +52,40 @@ class _ProfileDetailState extends State<ProfileDetail> {
     }
   }
 
+  /// Own profile (or a profile opened without a list card): build the header from what we know
+  /// instead of falling back to a sample member.
+  void _seedFromBio(Map<String, dynamic> r) {
+    final p = Map<String, dynamic>.from(r['profile'] ?? {});
+    final b = Map<String, dynamic>.from(r['biodata'] ?? {});
+    final own = r['isOwnProfile'] == true;
+    final me = Api.me ?? const <String, dynamic>{};
+    final bd = DateTime.tryParse('${b['birth_date'] ?? ''}');
+    Live.fromCard({
+      'registration_id': widget.id,
+      'name': p['name'] ?? (own ? me['name'] : null) ?? '',
+      'gender': p['gender'] ?? 'male',
+      'platform_mode': p['platform_mode'] ?? 'general',
+      'age': bd == null ? 0 : DateTime.now().difference(bd).inDays ~/ 365,
+      'marital_status': b['marital_status'],
+      'highest_qualification': b['highest_qualification'],
+      'occupation': b['occupation'] ?? '',
+      'district': b['district'],
+      'division': b['division'],
+      'height_cm': b['height_cm'],
+      'is_premium': r['premium_tier'] != null,
+      'premium_tier': r['premium_tier'],
+      'completeness_score': b['completeness_score'] ?? 0,
+      'photo_url': own ? me['photo_url'] : Live.cache[widget.id]?.photoUrl,
+      'blurred': false,
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    if (Live.cache[widget.id] == null && widget.id == '${Api.me?['registration_id']}') {
+      _seedFromBio({'isOwnProfile': true, 'profile': {'name': Api.me?['name'], 'gender': Api.me?['gender']}, 'biodata': {}, 'premium_tier': Api.me?['premium_tier']});
+    }
     _loadBio();
     _sc.addListener(() => WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _spy();
@@ -196,7 +228,9 @@ class _ProfileDetailState extends State<ProfileDetail> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))]),
-                  child: Row(children: [
+                  child: bio?['isOwnProfile'] == true || widget.id == '${Api.me?['registration_id']}'
+                      ? SolidButton(isBn ? 'বায়োডাটা সম্পাদনা করুন' : 'Edit biodata', icon: Icons.edit_outlined, color: Hm.primary700, height: 40, radius: 14, onTap: () => context.push('/wizard'))
+                      : Row(children: [
                     Expanded(child: SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 36, radius: 11, onTap: () => _contact(context))),
                     const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
