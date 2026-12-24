@@ -126,13 +126,13 @@ class _ProfileCardState extends State<ProfileCard> {
                       tap();
                       SharePlus.instance.share(ShareParams(text: 'https://heavenlymatch.net/profile/${m.id}', subject: '${nameOf(m)} — HeavenlyMatch'));
                     },
-                    child: const Padding(padding: EdgeInsets.fromLTRB(14, 6, 2, 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
+                    child: const Padding(padding: EdgeInsets.fromLTRB(14, m.premium ? 0 : 6, 2, m.premium ? 0 : 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
                   ),
                 ]),
                 if (m.premium) Builder(builder: (_) {
                   final st = tierStyle(m.tier);
                   return Transform.translate(
-                    offset: const Offset(0, -3),
+                    offset: const Offset(0, -5),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
                       const SizedBox(width: 4),
