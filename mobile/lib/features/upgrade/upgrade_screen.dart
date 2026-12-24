@@ -9,6 +9,8 @@ import '../pay/pay_sheet.dart';
 /// packs, with in-app purchase (manual payment proof now; online gateways later).
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({super.key});
+  /// Test hook: renders the page from this data without a network call.
+  static Map<String, dynamic>? debugData;
   @override
   State<UpgradeScreen> createState() => _UpgradeScreenState();
 }
@@ -17,6 +19,9 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   Map<String, dynamic>? d;
   List<Map<String, dynamic>> packs = [];
   String? err;
+  int? _dur;
+  int _page = 0;
+  PageController _pc = PageController(viewportFraction: .88);
 
   @override
   void initState() {
@@ -25,6 +30,10 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
   }
 
   Future<void> _load() async {
+    if (UpgradeScreen.debugData != null) {
+      if (mounted) setState(() => d = UpgradeScreen.debugData);
+      return;
+    }
     try {
       final r = await Api.get('/v1/membership');
       try {
@@ -59,12 +68,22 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.fromLTRB(12, 22, 12, 24), children: [
-        Column(children: [
-          const Icon(Icons.star_border_rounded, size: 50, color: Hm.amber400),
-          const SizedBox(height: 10),
-          Text(t('choose_plan'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hm.primary900, Hm.primary600], begin: Alignment.topLeft, end: Alignment.bottomRight), borderRadius: BorderRadius.circular(22)),
+          child: Row(children: [
+            Container(width: 52, height: 52, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), shape: BoxShape.circle), child: const CrownIcon(color: Color(0xFFFFD66B), size: 28, filled: true)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('choose_plan'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                const SizedBox(height: 3),
+                Text(isBn ? 'আনলিমিটেড মেসেজ ও যোগাযোগ তথ্য দেখুন' : 'Unlimited messages and contact details', style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: .85))),
+              ]),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: active ? Hm.primary50 : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
@@ -96,7 +115,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
           ),
         ],
         const SizedBox(height: 18),
-        for (final p in plans) _planCard(p, '${p['id']}' == '${cur['plan_id']}' && active),
+        ..._planSection(plans, cur, active),
         if (packs.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(isBn ? 'কনট্যাক্ট প্যাক' : 'Contact packs', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -133,6 +152,55 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     if (ok) _load();
   }
 
+  List<Widget> _planSection(List<Map<String, dynamic>> plans, Map<String, dynamic> cur, bool active) {
+    if (plans.isEmpty) return [];
+    final durs = {for (final p in plans) (p['duration_months'] as num).toInt()}.toList()..sort();
+    _dur ??= durs.contains(6) ? 6 : durs.first;
+    final shown = plans.where((p) => (p['duration_months'] as num).toInt() == _dur).toList();
+    final maxFeats = shown.fold<int>(0, (m, p) => ((p['features'] as List?)?.length ?? 0) > m ? (p['features'] as List).length : m);
+    return [
+      Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: Hm.slate100, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          for (final dm in durs)
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  tap();
+                  setState(() { _dur = dm; _page = 0; _pc.dispose(); _pc = PageController(viewportFraction: .88); });
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: _dur == dm ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(12), boxShadow: _dur == dm ? [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 6, offset: const Offset(0, 2))] : null),
+                  child: Text(dm == 12 ? (isBn ? '১ বছর' : '1 Year') : (isBn ? '${_digits(dm)} মাস' : '$dm Months'), style: TextStyle(fontWeight: FontWeight.w800, color: _dur == dm ? Hm.primary700 : Hm.stone500)),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 14),
+      SizedBox(
+        height: 262 + maxFeats * 34.0,
+        child: PageView.builder(
+          controller: _pc,
+          padEnds: false,
+          itemCount: shown.length,
+          onPageChanged: (i) => setState(() => _page = i),
+          itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(right: 10), child: _planCard(shown[i], '${shown[i]['id']}' == '${cur['plan_id']}' && active)),
+        ),
+      ),
+      const SizedBox(height: 10),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var i = 0; i < shown.length; i++)
+          AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == _page ? 20 : 7, height: 7, decoration: BoxDecoration(color: i == _page ? Hm.primary600 : Hm.slate200, borderRadius: BorderRadius.circular(4))),
+      ]),
+      const SizedBox(height: 22),
+    ];
+  }
+
   Widget _planCard(Map<String, dynamic> p, bool current) {
     Color col;
     try {
@@ -141,26 +209,62 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
       col = Hm.primary700;
     }
     final feats = [for (final f in (p['features'] as List? ?? [])) '$f'];
-    final months = p['duration_months'];
+    final months = (p['duration_months'] as num).toInt();
+    final price = num.tryParse('${p['price']}') ?? 0;
+    final perMonth = months > 0 ? (price / months).round() : price;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: current ? col : Hm.slate100, width: current ? 2 : 1.2)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: current ? col : Hm.slate100, width: current ? 2 : 1.2), boxShadow: [BoxShadow(color: col.withValues(alpha: .12), blurRadius: 18, offset: const Offset(0, 8))]),
+      clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text('${p['name']}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: col))),
-          if (p['badge'] != null) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(color: col.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Text('${p['badge']}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: col))),
-        ]),
-        const SizedBox(height: 4),
-        Text('${_money(p['price'])} / ${isBn ? '${_digits(months)} মাস' : '$months months'}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        for (final f in feats)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.check_rounded, size: 18, color: col), const SizedBox(width: 8), Expanded(child: Text(f, style: const TextStyle(height: 1.4)))])),
-        if (current) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('current_plan'), style: TextStyle(fontWeight: FontWeight.w800, color: col))),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () { tap(); _buy('${p['name']}', num.tryParse('${p['price']}') ?? 0, {'plan_id': p['id']}); },
-          child: Container(height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(14)), child: Text(current ? (isBn ? 'নবায়ন করুন' : 'Renew') : (isBn ? 'এই প্ল্যান নিন' : 'Choose this plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [col, Color.lerp(col, Colors.black, .28)!], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+          child: Row(children: [
+            CrownIcon(color: Colors.white, size: 22, filled: true),
+            const SizedBox(width: 10),
+            Expanded(child: Text('${p['name']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white))),
+            if (p['badge'] != null || p['is_popular'] == true)
+              Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .22), borderRadius: BorderRadius.circular(20)), child: Text('${p['badge'] ?? (isBn ? 'জনপ্রিয়' : 'Popular')}', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800))),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(_money(p['price']), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: Hm.ink, height: 1)),
+            const SizedBox(width: 6),
+            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(isBn ? '/ ${_digits(months)} মাস' : '/ $months mo', style: const TextStyle(color: Hm.stone500, fontWeight: FontWeight.w600))),
+            const Spacer(),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: col.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)), child: Text(isBn ? 'মাসে ${_money(perMonth)}' : '${_money(perMonth)}/mo', style: TextStyle(color: col, fontSize: 12, fontWeight: FontWeight.w800))),
+          ]),
+        ),
+        const Padding(padding: EdgeInsets.fromLTRB(18, 14, 18, 6), child: Divider(height: 1, color: Hm.slate100)),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+            child: Column(children: [
+              for (final f in feats)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Container(width: 20, height: 20, margin: const EdgeInsets.only(top: 1), decoration: BoxDecoration(color: col.withValues(alpha: .12), shape: BoxShape.circle), child: Icon(Icons.check_rounded, size: 14, color: col)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(f, style: const TextStyle(height: 1.35, color: Color(0xFF334155), fontSize: 14))),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+          child: GestureDetector(
+            onTap: () { tap(); _buy('${p['name']}', price, {'plan_id': p['id']}); },
+            child: Container(
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(16)),
+              child: Text(current ? (isBn ? 'নবায়ন করুন' : 'Renew') : (isBn ? 'এই প্ল্যান নিন' : 'Choose plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+            ),
+          ),
         ),
       ]),
     );

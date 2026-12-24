@@ -127,3 +127,5 @@ Notes:
 3. Grep the code for any feature before building it (`rg -n "<keyword>" app resources lang`).
 4. Work on a dev branch; ship only on the "Merge and push same" phrase.
 - 2026-12-22: Mobile app (Flutter, mobile/) UI rebuilt to mirror the website's mobile layout (header, blue tab bar, cards, profile, inbox, plans); heart-only launcher icon; Remember-me login via secure storage.
+
+- Mobile 1.9.0–1.12.0 (dev branch): nearby list matches either address by district/division with spelling-insensitive keys (SearchController::placeKey); Bengali digits drawn from a Noto Sans Bengali subset (BnDigits font fallback); home: referral card + compact plan button, "Heavenly Services" advert grid replaces "Todays match"; compose sheet send button in the box corner + read receipt (GET /v1/compose/status/{target}); card interest box shows declined (interest_status) and taps send a reminder (remind() re-opens a declined interest); Me menu has one "Contact info" entry; Upgrade page redesigned (hero, duration switch, swipeable plan cards).

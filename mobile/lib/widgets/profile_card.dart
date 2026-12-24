@@ -126,7 +126,7 @@ class _ProfileCardState extends State<ProfileCard> {
                       tap();
                       SharePlus.instance.share(ShareParams(text: 'https://heavenlymatch.net/profile/${m.id}', subject: '${nameOf(m)} — HeavenlyMatch'));
                     },
-                    child: const Padding(padding: EdgeInsets.fromLTRB(14, m.premium ? 0 : 6, 2, m.premium ? 0 : 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
+                    child: Padding(padding: EdgeInsets.fromLTRB(14, m.premium ? 0 : 6, 2, m.premium ? 0 : 6), child: const Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
                   ),
                 ]),
                 if (m.premium) Builder(builder: (_) {
