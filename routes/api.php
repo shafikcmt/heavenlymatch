@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\BiodataController;
 use App\Http\Controllers\Api\ConnectionController;
 use App\Http\Controllers\Api\MatchController;
 use App\Http\Controllers\Api\PhotoController;
@@ -12,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 
 // Authentication
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login',    [AuthController::class, 'login']);
+    // Registration is website-only: it verifies email/phone by OTP first.
+    Route::post('/login', [AuthController::class, 'login']);
 });
 
 // Photo serving — signed token enforces privacy server-side; no auth required
@@ -21,21 +20,12 @@ Route::post('/photo/token', [PhotoController::class, 'issueToken'])->name('api.p
 // Note: photo serve is handled by the web route (api.photo.serve) to support both
 // session-auth (Inertia) and token-auth (mobile) via the same HMAC-signed URL.
 
-// Public biodata profile view (approved only)
-Route::get('/profile/{registrationId}', [BiodataController::class, 'profile']);
-
 // ── Authenticated ─────────────────────────────────────────────────────────────
 Route::middleware('auth:sanctum')->group(function () {
 
     // Auth
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me',      [AuthController::class, 'me']);
-
-    // Biodata (own profile)
-    Route::prefix('biodata')->group(function () {
-        Route::get('/me',  [BiodataController::class, 'show']);
-        Route::put('/me',  [BiodataController::class, 'update']);
-    });
 
     // Matches & Search
     Route::prefix('matches')->group(function () {

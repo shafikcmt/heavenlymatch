@@ -7,52 +7,11 @@ use App\Models\Registration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
-    /**
-     * POST /api/auth/register
-     */
-    public function register(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'name'          => 'required|string|max:150',
-            'email'         => 'required|email|unique:registrations,email',
-            'password'      => ['required', 'confirmed', Password::min(8)],
-            'gender'        => 'required|in:male,female',
-            'platform_mode' => 'required|in:general,islamic',   // lowercase — matches DB enum
-            'mobile_number' => 'nullable|string|max:20',
-            'country_code'  => 'nullable|string|max:5',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
-        }
-
-        $reg = Registration::create([
-            'name'          => $request->name,
-            'email'         => $request->email,
-            'password'      => Hash::make($request->password),
-            'gender'        => $request->gender,
-            'looking_for'   => $request->gender === 'male' ? 'bride' : 'groom',
-            'platform_mode' => $request->platform_mode,
-            'photo_visibility' => null, // member must choose explicitly
-            'mobile_number' => $request->mobile_number,
-            'country_code'  => $request->country_code ?? '+880',
-            // account_status and role omitted — migration defaults: 'active' / 'user'
-        ]);
-
-        $token = $reg->createToken('api')->plainTextToken;
-
-        return response()->json([
-            'message'          => 'Registration successful.',
-            'registration_id'  => $reg->registration_id,
-            'token'            => $token,
-        ], 201);
-    }
-
     /**
      * POST /api/auth/login
      */
@@ -67,16 +26,30 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
+        // Same limit as the website login: 5 failed attempts per minute per email+IP.
+        $throttleKey = 'api-login:' . mb_strtolower($request->email) . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return response()->json([
+                'message' => __('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)]),
+            ], 429)->header('Retry-After', (string) $seconds);
+        }
+
         $reg = Registration::where('email', $request->email)->first();
 
         if (! $reg || ! Hash::check($request->password, $reg->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return response()->json(['message' => 'Invalid credentials.'], 401);
         }
 
-        if ($reg->account_status === 'banned') {
+        if (in_array($reg->account_status, ['banned', 'suspended'], true)) {
             return response()->json(['message' => 'Account has been suspended.'], 403);
         }
 
+        RateLimiter::clear($throttleKey);
         $reg->update(['last_login_at' => now()]);
         $token = $reg->createToken('api')->plainTextToken;
 

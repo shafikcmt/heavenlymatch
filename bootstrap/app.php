@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -26,7 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Behind Cloudflare Tunnel / nginx: trust forwarded proto/host so URLs are https.
-        $middleware->trustProxies(at: '*');
+        // Only client IP and scheme: a forwarded host/prefix could be forged by the visitor
+        // to point password-reset and other generated links at another site.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         // Named middleware aliases
         $middleware->alias([
