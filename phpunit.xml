@@ -19,10 +19,18 @@
     </coverage>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Throwaway key for tests only. -->
+        <env name="APP_KEY" value="base64:aGVhdmVubHltYXRjaC10ZXN0cy1vbmx5LWtleS0zMmI="/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_DRIVER" value="array"/>
-        <!-- <env name="DB_CONNECTION" value="sqlite"/> -->
-        <!-- <env name="DB_DATABASE" value=":memory:"/> -->
+        <env name="CACHE_STORE" value="array"/>
+        <!-- Migrations are MySQL-only. Own database, forced: RefreshDatabase must never wipe real data.
+             <server> as well, because Laravel reads $_SERVER before $_ENV.
+             Create it once: CREATE DATABASE heavenlymatch_test; -->
+        <env name="DB_CONNECTION" value="mysql" force="true"/>
+        <server name="DB_CONNECTION" value="mysql" force="true"/>
+        <env name="DB_DATABASE" value="heavenlymatch_test" force="true"/>
+        <server name="DB_DATABASE" value="heavenlymatch_test" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
