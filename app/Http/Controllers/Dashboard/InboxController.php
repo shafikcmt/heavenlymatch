@@ -37,6 +37,8 @@ class InboxController extends Controller
             ->paginate(20)
             ->through(function ($convo) use ($myId) {
                 $other = $convo->user_a_id === $myId ? $convo->userB : $convo->userA;
+                $convo->latestMessage?->setAttribute('delivered', $convo->latestMessage->sender_id === $myId
+                    && $other && MessageStatus::delivered($convo->latestMessage, MessageStatus::lastActive($other->registration_id)));
                 $convo->other_participant = $other ? [
                     'registration_id' => $other->registration_id,
                     'name'            => $other->name,
@@ -82,6 +84,8 @@ class InboxController extends Controller
             : $conversation->user_a_id;
 
         $other = Registration::with('biodata')->where('registration_id', $otherId)->first();
+        $messages->each(fn (Message $m) => $m->setAttribute('delivered',
+            $m->sender_id === $myId && MessageStatus::delivered($m, $other?->biodata?->last_active_at)));
 
         return Inertia::render('Dashboard/Inbox/Thread', [
             'conversation'  => $conversation,
@@ -127,6 +131,9 @@ class InboxController extends Controller
                         'body'       => $latest->body,
                         'sender_id'  => $latest->sender_id,
                         'created_at' => $latest->created_at,
+                        'read_at'    => $latest->read_at,
+                        'delivered'  => $latest->sender_id === $myId && $other
+                            && MessageStatus::delivered($latest, MessageStatus::lastActive($other->registration_id)),
                     ] : null,
                     'other_participant' => $other ? [
                         'registration_id' => $other->registration_id,
@@ -202,7 +209,7 @@ class InboxController extends Controller
         $user = Auth::user();
         $myId = $user->registration_id;
 
-        Conversation::where(function ($q) use ($myId) {
+        $conversation = Conversation::where(function ($q) use ($myId) {
                 $q->where('user_a_id', $myId)->orWhere('user_b_id', $myId);
             })
             ->findOrFail($conversationId);
@@ -222,10 +229,16 @@ class InboxController extends Controller
 
         // ?states=1 also reports read/reaction changes of recent messages (older app builds expect the bare list).
         if ($request->boolean('states')) {
+            $active = MessageStatus::lastActive((string) ($conversation->user_a_id === $myId ? $conversation->user_b_id : $conversation->user_a_id));
+
             return response()->json([
                 'messages' => $messages,
-                'states'   => Message::where('conversation_id', $conversationId)
-                    ->latest('id')->limit(50)->get(['id', 'read_at', 'reaction']),
+                'states'   => Message::where('conversation_id', $conversationId)->latest('id')->limit(50)
+                    ->get(['id', 'sender_id', 'read_at', 'reaction', 'created_at'])
+                    ->map(fn (Message $m) => [
+                        'id' => $m->id, 'read_at' => $m->read_at, 'reaction' => $m->reaction,
+                        'delivered' => $m->sender_id === $myId && MessageStatus::delivered($m, $active),
+                    ]),
             ]);
         }
 

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import '../chat/message_status.dart' show Ticks;
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../core/api.dart';
@@ -122,7 +123,10 @@ class _InboxScreenState extends State<InboxScreen> {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(w.nameBn.isEmpty ? '${(c['other'] as Map?)?['name']}' : nameOf(w), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                               const SizedBox(height: 3),
-                              Text('${last?['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: unread > 0 ? Hm.ink : Hm.stone500, fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400)),
+                              Row(children: [
+                                if (last != null && last['sender_id'] == '${Api.me?['registration_id']}') ...[Ticks(delivered: last['delivered'] == true, read: last['read_at'] != null, size: 16), const SizedBox(width: 4)],
+                                Expanded(child: Text('${last?['body'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: unread > 0 ? Hm.ink : Hm.stone500, fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400))),
+                              ]),
                             ]),
                           ),
                           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

@@ -52,13 +52,13 @@ export function MessageThread({ conversation, initialMessages, other, myId, chat
   useEffect(() => {
     const poll = async () => {
       try {
-        const { data } = await axios.get<{ messages: ChatMessage[]; states: Pick<ChatMessage, 'id' | 'read_at' | 'reaction'>[] }>(
+        const { data } = await axios.get<{ messages: ChatMessage[]; states: Pick<ChatMessage, 'id' | 'read_at' | 'delivered' | 'reaction'>[] }>(
           route('inbox.poll', { conversationId: conversation.id, afterId: lastIdRef.current, states: 1 }),
         )
         const states = new Map(data.states.map(s => [s.id, s]))
         setMessages(prev => {
           // Keep the same array when nothing changed, so the thread does not re-render every poll.
-          const changed = prev.some(m => { const s = states.get(m.id); return s && ((s.read_at ?? null) !== (m.read_at ?? null) || (s.reaction ?? null) !== (m.reaction ?? null)) })
+          const changed = prev.some(m => { const s = states.get(m.id); return s && ((s.read_at ?? null) !== (m.read_at ?? null) || !!s.delivered !== !!m.delivered || (s.reaction ?? null) !== (m.reaction ?? null)) })
           if (!changed && !data.messages.length) return prev
           return [...prev, ...data.messages].map(m => ({ ...m, ...states.get(m.id) }))
         })

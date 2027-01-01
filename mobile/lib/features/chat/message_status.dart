@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
+import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/live.dart';
 import '../../widgets/common.dart';
@@ -113,34 +114,60 @@ class _ReactionSheetState extends State<_ReactionSheet> {
       );
 }
 
-/// My last message to a member: sent → read → their reaction. Used in the compose sheet and on the profile.
+const _readBlue = Color(0xFF0284C7);
+
+/// "2:11 PM"-style time in the member's own time zone; older messages get the date too.
+String msgTime(Object? iso) {
+  final d = DateTime.tryParse('${iso ?? ''}')?.toLocal();
+  if (d == null) return '';
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final time = '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}';
+  final n = DateTime.now();
+  return num2(d.year == n.year && d.month == n.month && d.day == n.day ? time : '${d.day}/${d.month}/${d.year}, $time');
+}
+
+/// WhatsApp-style ticks: one = sent, two grey = delivered, two blue = read.
+class Ticks extends StatelessWidget {
+  final bool delivered, read;
+  final double size;
+  const Ticks({super.key, required this.delivered, required this.read, this.size = 17});
+  @override
+  Widget build(BuildContext context) => Icon(read || delivered ? Icons.done_all_rounded : Icons.done_rounded, size: size, color: read ? _readBlue : Hm.stone500);
+}
+
+String tickLabel({required bool delivered, required bool read}) => Lang.t('dashboard', read ? 'msg_read' : delivered ? 'msg_delivered' : 'msg_sent');
+
+/// My last message to a member: ticks (sent, delivered, read) and their reaction.
+/// Used in the compose sheet and on the profile.
 class MyMessageStatus extends StatelessWidget {
   final Map<String, dynamic> last;
   const MyMessageStatus(this.last, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final read = last['read_at'] != null;
+    final read = last['read_at'] != null, delivered = last['delivered'] == true;
     final r = last['reaction'] as String?;
     final dec = isDecline(r);
-    final good = !dec && (read || r != null);
-    final c = dec ? _rose700 : good ? Hm.emerald700 : const Color(0xFF475569);
     final body = '${last['body'] ?? ''}'.trim();
-    final text = r == null
-        ? Lang.t('dashboard', read ? 'msg_read' : 'msg_sent')
-        : Lang.t('dashboard', dec ? 'msg_declined' : 'msg_reacted').replaceAll(':reaction', reactionText(r));
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-      decoration: BoxDecoration(color: dec ? _rose50 : good ? Hm.emerald50 : Hm.slate50, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: dec ? _rose50 : r != null ? Hm.emerald50 : read ? const Color(0xFFF0F9FF) : Hm.slate50, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(Lang.t('dashboard', 'msg_mine'), style: const TextStyle(fontSize: 12, color: Hm.stone500)),
         if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.35))),
         const SizedBox(height: 6),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (r == null) ...[Icon(read ? Icons.done_all_rounded : Icons.done_rounded, size: 18, color: c), const SizedBox(width: 6)],
-          Expanded(child: Text(text, style: TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w700, color: c))),
+        Row(children: [
+          Ticks(delivered: delivered, read: read, size: 19),
+          const SizedBox(width: 6),
+          Flexible(child: Text(tickLabel(delivered: delivered, read: read), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: read ? _readBlue : Hm.stone500))),
+          Text('  ·  ${msgTime(last['read_at'] ?? last['created_at'])}', style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
         ]),
+        if (r != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(Lang.t('dashboard', dec ? 'msg_declined' : 'msg_reacted').replaceAll(':reaction', reactionText(r)), style: TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w700, color: reactionColor(r))),
+          ),
       ]),
     );
   }

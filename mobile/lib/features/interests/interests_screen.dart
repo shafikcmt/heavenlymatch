@@ -115,10 +115,19 @@ class _InterestsScreenState extends State<InterestsScreen> {
                             itemBuilder: (_, i) {
                               final r = rows[i];
                               final p = Map<String, dynamic>.from(r['person']);
-                              final m = Live.fromCard({...p, 'is_premium': false});
+                              final m = Live.fromCard({
+                                ...p,
+                                'is_premium': false,
+                                if (box == 'sent') ...{
+                                  'interest_sent': true,
+                                  'interest_status': r['status'],
+                                  'interest_reminders': r['reminder_count'] ?? 0,
+                                  'interest_cooldown': DateTime.tryParse('${r['last_reminded_at'] ?? ''}')?.add(const Duration(hours: 24)).toIso8601String(),
+                                },
+                              });
                               final pending = r['status'] == 'pending';
                               return Column(children: [
-                                ProfileCard(m, index: i),
+                                ProfileCard(m, key: ValueKey('$box-${r['id']}'), index: i, contacted: r['status'] == 'accepted'),
                                 if (pending)
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
@@ -129,8 +138,6 @@ class _InterestsScreenState extends State<InterestsScreen> {
                                             Expanded(child: OutlinedButton(onPressed: () => _do(() => LiveActions.respond(r['id'] as int, false)), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: Hm.red, side: const BorderSide(color: Hm.red), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: Text(_l('প্রত্যাখ্যান', 'Decline')))),
                                           ])
                                         : Row(children: [
-                                            Expanded(child: OutlinedButton(onPressed: () => _do(() => LiveActions.remind(p['registration_id'] as String)), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: Text(_l('রিমাইন্ড', 'Remind')))),
-                                            const SizedBox(width: 10),
                                             Expanded(child: OutlinedButton(onPressed: () => _do(() => LiveActions.withdraw(r['id'] as int)), style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), foregroundColor: Hm.red, side: const BorderSide(color: Hm.red), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))), child: Text(_l('প্রত্যাহার', 'Withdraw')))),
                                           ]),
                                   ),

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Link } from '@inertiajs/react'
 import axios from 'axios'
 import { Check, CheckCheck, Mail, MessagesSquare, SmilePlus, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, relativeTime } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { useToast } from '@/components/ui/Toast'
 
@@ -16,8 +16,38 @@ const EMOJI: Record<string, string> = { like: '👍', love: '❤️', interested
 export const isDecline = (r?: string | null) => !!r?.startsWith('declined_')
 export const reactionEmoji = (r: string) => EMOJI[r] ?? '🙏'
 
-export interface StatusMessage { id: number; body: string | null; created_at: string; read_at: string | null; reaction: string | null }
+export interface StatusMessage { id: number; body: string | null; created_at: string; read_at: string | null; delivered?: boolean; reaction: string | null }
 export interface MessageStatus { conversation_id: number | null; last: StatusMessage | null; received: StatusMessage | null }
+
+/** WhatsApp-style ticks: ✓ sent, grey ✓✓ delivered, blue ✓✓ read. */
+export function Ticks({ m, size = 15, className }: { m: { read_at?: string | null; delivered?: boolean }; size?: number; className?: string }) {
+  const { t } = useTranslation()
+  const key = m.read_at ? 'msg_read' : m.delivered ? 'msg_delivered' : 'msg_sent'
+  const Icon = key === 'msg_sent' ? Check : CheckCheck
+  return <Icon size={size} role="img" aria-label={t('dashboard', key)} className={cn('shrink-0', m.read_at ? 'text-sky-600' : 'text-slate-400', className)} />
+}
+
+/** My last message: text, then ticks or their reaction. */
+export function MyMessageStatus({ last }: { last: StatusMessage }) {
+  const { t } = useTranslation()
+  const declined = isDecline(last.reaction)
+  return (
+    <div className={cn('rounded-lg p-3', declined ? 'bg-rose-50' : last.reaction ? 'bg-emerald-50' : last.read_at ? 'bg-sky-50' : 'bg-slate-50')}>
+      <p className="text-xs text-slate-500">{t('dashboard', 'msg_mine')}</p>
+      <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[13.5px] text-slate-700">{last.body}</p>
+      <p className={cn('mt-2 flex items-center gap-1.5 text-[13px] font-semibold', last.read_at ? 'text-sky-700' : 'text-slate-500')}>
+        <Ticks m={last} size={17} />
+        {t('dashboard', last.read_at ? 'msg_read' : last.delivered ? 'msg_delivered' : 'msg_sent')}
+        <span className="font-normal text-slate-500">· {relativeTime(last.read_at ?? last.created_at)}</span>
+      </p>
+      {last.reaction && (
+        <p className={cn('mt-1 text-[13.5px] font-semibold', declined ? 'text-rose-700' : 'text-emerald-700')}>
+          {t('dashboard', declined ? 'msg_declined' : 'msg_reacted', { reaction: `${declined ? '' : reactionEmoji(last.reaction) + ' '}${t('dashboard', `react_${last.reaction}`)}` })}
+        </p>
+      )}
+    </div>
+  )
+}
 
 /** Button + picker for reacting to a received message. */
 export function ReactionButton({ messageId, reaction, onChange, className }: {
@@ -90,7 +120,6 @@ export function MessageStatusCard({ status, name, onCompose }: { status: Message
   if (!last && !received) return null
 
   const label = (r: string) => t('dashboard', `react_${r}`)
-  const declined = isDecline(last?.reaction)
   const chat = conversation_id ? route('inbox.show', { conversationId: conversation_id }) : null
 
   return (
@@ -99,20 +128,7 @@ export function MessageStatusCard({ status, name, onCompose }: { status: Message
         <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900"><MessagesSquare size={18} className="text-[#02359e]" />{t('dashboard', 'msg_status_title')}</h2>
         {chat && <Link href={chat} className="text-[13px] font-semibold text-[#02359e] hover:underline">{t('dashboard', 'msg_open_chat')}</Link>}
       </div>
-      {last && (
-        <div className={cn('rounded-lg p-3', declined ? 'bg-rose-50' : last.reaction ? 'bg-emerald-50' : 'bg-slate-50')}>
-          <p className="text-xs text-slate-500">{t('dashboard', 'msg_mine')}</p>
-          <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[13.5px] text-slate-700">{last.body}</p>
-          <p className={cn('mt-2 flex items-start gap-1.5 text-[13.5px] font-semibold', declined ? 'text-rose-700' : last.reaction || last.read_at ? 'text-emerald-700' : 'text-slate-500')}>
-            {last.reaction
-              ? !declined && <span className="leading-none">{reactionEmoji(last.reaction)}</span>
-              : last.read_at ? <CheckCheck size={16} className="mt-0.5 shrink-0" /> : <Check size={16} className="mt-0.5 shrink-0" />}
-            {last.reaction
-              ? t('dashboard', declined ? 'msg_declined' : 'msg_reacted', { reaction: label(last.reaction) })
-              : t('dashboard', last.read_at ? 'msg_read' : 'msg_sent')}
-          </p>
-        </div>
-      )}
+      {last && <MyMessageStatus last={last} />}
       {received && (
         <div className={cn('rounded-lg bg-[#f5f8ff] p-3', last && 'mt-2')}>
           <p className="text-xs text-slate-500">{t('dashboard', 'msg_theirs', { name })}</p>

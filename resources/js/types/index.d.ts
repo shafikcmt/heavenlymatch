@@ -101,6 +101,8 @@ export interface ProfileCard {
   score_breakdown: Record<string, number> | null
   interest_sent?: boolean
   interest_reminders?: number
+  /** When the next reminder is allowed (null = now). */
+  interest_cooldown?: string | null
   /** Contact details viewed or interest accepted. */
   contacted?: boolean
   /** Active membership plan name (tier crown). */

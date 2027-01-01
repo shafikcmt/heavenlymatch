@@ -63,6 +63,26 @@ class MessageReactionTest extends TestCase
         $this->assertSame('declined_profession', $this->statusFor($this->sender, 'HMT002')['last']['reaction']);
     }
 
+    public function test_message_counts_as_delivered_once_the_receiver_was_active_after_it(): void
+    {
+        $bio = \App\Models\Biodata::where('registration_id', 'HMT002');
+        $bio->update(['last_active_at' => now()->subHour()]);
+        $this->assertFalse($this->statusFor($this->sender, 'HMT002')['last']['delivered']);
+
+        $bio->update(['last_active_at' => now()->addMinute()]);
+        $this->assertTrue($this->statusFor($this->sender, 'HMT002')['last']['delivered']);
+        $this->actingAs($this->sender, 'sanctum')->getJson('/api/v1/conversations')->assertOk()
+            ->assertJsonPath('data.0.last_message.delivered', true)->assertJsonPath('data.0.last_message.read_at', null);
+    }
+
+    public function test_using_the_app_updates_last_active(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget('last_active:HMT002'); // throttled to once in 2 minutes
+        $token = $this->receiver->createToken('app')->plainTextToken;
+        $this->withToken($token)->getJson('/api/v1/conversations')->assertOk();
+        $this->assertNotNull(\App\Models\Biodata::where('registration_id', 'HMT002')->value('last_active_at'));
+    }
+
     public function test_unread_text_is_withheld_from_the_receiver_on_the_profile(): void
     {
         $this->assertNull($this->statusFor($this->receiver, 'HMT001')['received']['body']);

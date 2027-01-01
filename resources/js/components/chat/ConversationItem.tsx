@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react'
 import { cn, relativeTime } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { ChatAvatar } from './ChatAvatar'
+import { Ticks } from './reactions'
 import { isIslamic, type ConversationSummary } from './types'
 
 export function ConversationItem({
@@ -39,7 +40,8 @@ export function ConversationItem({
           </span>
         </div>
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className={cn('truncate text-xs', hasUnread ? 'font-medium text-slate-700' : 'text-slate-400')}>
+          {preview && preview.sender_id === myId && <Ticks m={preview} size={14} />}
+          <p className={cn('min-w-0 flex-1 truncate text-xs', hasUnread ? 'font-medium text-slate-700' : 'text-slate-400')}>
             {preview
               ? `${preview.sender_id === myId ? t('inbox', 'you_prefix') : ''}${preview.body}`
               : t('inbox', 'no_messages')}

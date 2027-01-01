@@ -16,10 +16,11 @@ class _Msg {
   final int id;
   final String text;
   final bool mine;
-  bool read;
+  final Object? at;
+  bool read, delivered;
   String? reaction;
-  _Msg(this.id, this.text, this.mine, {this.read = false, this.reaction});
-  factory _Msg.from(Map x, String myId) => _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId, read: x['read_at'] != null, reaction: x['reaction'] as String?);
+  _Msg(this.id, this.text, this.mine, {this.at, this.read = false, this.delivered = false, this.reaction});
+  factory _Msg.from(Map x, String myId) => _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId, at: x['created_at'], read: x['read_at'] != null, delivered: x['delivered'] == true, reaction: x['reaction'] as String?);
 }
 
 /// `id` is a conversation id, or a member registration id (HM…) which is resolved to one.
@@ -88,16 +89,17 @@ class _ChatScreenState extends State<ChatScreen> {
       final n = await LiveChat.poll(cid!, after);
       if (!mounted) return;
       final st = {for (final x in n.states) x['id'] as int: x};
-      final changed = msgs.any((x) => st[x.id] != null && ((st[x.id]!['read_at'] != null) != x.read || st[x.id]!['reaction'] != x.reaction));
+      final changed = msgs.any((x) => st[x.id] != null && ((st[x.id]!['read_at'] != null) != x.read || (st[x.id]!['delivered'] == true) != x.delivered || st[x.id]!['reaction'] != x.reaction));
       if (n.messages.isEmpty && !changed) return;
       setState(() {
         for (final x in msgs) {
           final s = st[x.id];
           if (s == null) continue;
           x.read = s['read_at'] != null;
+          x.delivered = s['delivered'] == true;
           x.reaction = s['reaction'] as String?;
         }
-        msgs.addAll([for (final x in n.messages) _Msg(x['id'] as int, '${x['body']}', false)]);
+        msgs.addAll([for (final x in n.messages) _Msg.from(x, myId)]);
       });
       if (n.messages.isNotEmpty) _toEnd();
     } catch (_) {}
@@ -131,7 +133,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       final r = await LiveChat.send(cid!, s);
       _ctl.clear();
-      if (mounted) setState(() => msgs.add(_Msg(r['id'] as int, '${r['body']}', true)));
+      if (mounted) setState(() => msgs.add(_Msg(r['id'] as int, '${r['body']}', true, at: r['created_at'])));
       _toEnd();
     } on ApiException catch (e) {
       if (e.status == 402 && e.data is Map) {
@@ -272,13 +274,20 @@ class _Bubble extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(m.read ? Icons.done_all_rounded : Icons.done_rounded, size: 15, color: m.read ? Hm.emerald600 : Hm.stone500),
+              Text(msgTime(m.at), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
               const SizedBox(width: 4),
-              Text(m.read ? (isBn ? 'পড়েছেন' : 'Read') : (isBn ? 'পাঠানো হয়েছে' : 'Sent'), style: TextStyle(fontSize: 11.5, color: m.read ? Hm.emerald600 : Hm.stone500)),
+              Semantics(label: tickLabel(delivered: m.delivered, read: m.read), child: Ticks(delivered: m.delivered, read: m.read)),
             ]),
           )
         else
-          Padding(padding: const EdgeInsets.only(top: 5), child: ReactButton(messageId: m.id, current: r, onChanged: onReact)),
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ReactButton(messageId: m.id, current: r, onChanged: onReact),
+              const SizedBox(width: 8),
+              Text(msgTime(m.at), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
+            ]),
+          ),
       ]),
     ).animate().fadeIn(duration: 260.ms).slideY(begin: .2, end: 0).scale(begin: const Offset(.96, .96));
   }

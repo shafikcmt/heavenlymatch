@@ -381,7 +381,9 @@ class MobileController extends Controller
     /** GET /api/v1/compose/status/{target} — my last message to that member and whether they have read it. */
     public function composeStatus(Request $request, string $target): JsonResponse
     {
-        return response()->json(\App\Services\MessageStatus::between($request->user()->registration_id, $target));
+        Auth::shouldUse('sanctum');
+
+        return app(\App\Http\Controllers\Dashboard\ComposeController::class)->status($target);
     }
 
     /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
@@ -453,6 +455,8 @@ class MobileController extends Controller
                 'body'       => $r['latest_message']['body'] ?? '',
                 'sender_id'  => $r['latest_message']['sender_id'] ?? null,
                 'created_at' => $r['latest_message']['created_at'] ?? null,
+                'read_at'    => $r['latest_message']['read_at'] ?? null,
+                'delivered'  => (bool) ($r['latest_message']['delivered'] ?? false),
             ] : null,
         ])->values()->all();
 
@@ -489,7 +493,7 @@ class MobileController extends Controller
             ],
             'messages'        => collect($p['messages'] ?? [])->map(fn ($m) => [
                 'id' => $m['id'], 'sender_id' => $m['sender_id'], 'body' => $m['body'],
-                'read_at' => $m['read_at'] ?? null, 'reaction' => $m['reaction'] ?? null, 'created_at' => $m['created_at'] ?? null,
+                'read_at' => $m['read_at'] ?? null, 'reaction' => $m['reaction'] ?? null, 'delivered' => (bool) ($m['delivered'] ?? false), 'created_at' => $m['created_at'] ?? null,
             ])->values()->all(),
             // Non-null when the member must use a chat coupon / upgrade before sending.
             'chat_offer'      => $p['chatOffer'] ?? null,

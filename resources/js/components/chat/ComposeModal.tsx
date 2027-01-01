@@ -4,6 +4,7 @@ import { X, Gift as GiftIcon, Send, ShoppingBag } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { toBnDigits } from '@/lib/eduOptions'
 import { useToast } from '@/components/ui/Toast'
+import { MyMessageStatus, type StatusMessage } from './reactions'
 
 interface GiftItem { id: number; emoji: string; name_en: string; name_bn: string; price: number; owned: number; pending: number }
 interface Gateway { id: number; name: string; instructions: string | null }
@@ -40,7 +41,9 @@ export default function ComposeModal() {
   const [busy, setBusy] = useState(false)
   const [offer, setOffer] = useState<{ message: string; url: string; price: number } | null>(null)
 
-  const close = () => { setTarget(null); setBody(''); setGiftId(null); setBuying(null); setOffer(null) }
+  const [last, setLast] = useState<StatusMessage | null>(null)
+
+  const close = () => { setTarget(null); setLast(null); setBody(''); setGiftId(null); setBuying(null); setOffer(null) }
   const loadGifts = () => api(route('compose.gifts'), 'GET').then(d => { setGifts(d.gifts); setGateways(d.gateways) }).catch(() => {})
 
   useEffect(() => {
@@ -48,6 +51,16 @@ export default function ComposeModal() {
     window.addEventListener('open-compose', on)
     return () => window.removeEventListener('open-compose', on)
   }, [])
+
+  // My last message and its ticks; refreshed while the window is open.
+  const targetId = target?.id
+  const loadStatus = (id: string) => api(route('compose.status', { target: id }), 'GET').then(d => setLast(d.last)).catch(() => {})
+  useEffect(() => {
+    if (!targetId) return
+    loadStatus(targetId)
+    const timer = setInterval(() => loadStatus(targetId), 6000)
+    return () => clearInterval(timer)
+  }, [targetId])
 
   if (!target) return null
   const gname = (g: GiftItem) => (locale === 'bn' ? g.name_bn : g.name_en)
@@ -58,7 +71,10 @@ export default function ComposeModal() {
     try {
       await api(route('compose.send'), 'POST', { target_id: target.id, body, gift_id: giftId })
       toast.success(t('dashboard', 'compose_sent'))
-      close()
+      // Stay open, so the ticks of the message just sent are visible.
+      setBody(''); setGiftId(null); setOffer(null)
+      await loadStatus(target.id)
+      loadGifts()
     } catch (e) {
       const d = (e as { data?: { coupon?: string; message: string; url: string; price: number } }).data
       if (d?.coupon) setOffer({ message: d.message, url: d.url, price: d.price })
@@ -86,6 +102,7 @@ export default function ComposeModal() {
 
         {!buying ? (
           <>
+            {last && <div className="mb-3"><MyMessageStatus last={last} /></div>}
             <textarea value={body} onChange={e => setBody(e.target.value)} rows={3} maxLength={2000} placeholder={t('dashboard', 'compose_ph')}
               className="w-full resize-none rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
 

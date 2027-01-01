@@ -16,6 +16,7 @@ interface Props {
   isShortlisted?: boolean
   interestSent?: boolean
   interestReminders?: number
+  interestCooldown?: string | null
   className?: string
 }
 
@@ -99,7 +100,7 @@ function CompletionGuard({ nextStepUrl, onClose }: { nextStepUrl: string; onClos
   )
 }
 
-export function ProfileCard({ profile, isShortlisted = false, interestSent = false, interestReminders = 0, className }: Props) {
+export function ProfileCard({ profile, isShortlisted = false, interestSent = false, interestReminders = 0, interestCooldown = null, className }: Props) {
   const { completion } = usePage<PageProps>().props
   const { t } = useTranslation()
 
@@ -110,7 +111,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
   const [showGuard, setShowGuard]         = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy]   = useState(false)
-  const rem = useInterestReminder(profile.registration_id, interestReminders)
+  const rem = useInterestReminder(profile.registration_id, interestReminders, interestCooldown)
 
   const isActive = profile.last_active_at
     ? Date.now() - new Date(profile.last_active_at).getTime() < 3_600_000
@@ -361,6 +362,9 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               →
             </Link>
           </div>
+          {rem.notice && interested && (
+            <p role="status" className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+          )}
         </div>
       </article>
     </>

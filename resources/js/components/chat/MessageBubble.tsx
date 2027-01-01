@@ -1,7 +1,6 @@
-import { Check, CheckCheck } from 'lucide-react'
 import { cn, relativeTime } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
-import { ReactionButton, isDecline, reactionEmoji } from './reactions'
+import { ReactionButton, Ticks, isDecline, reactionEmoji } from './reactions'
 import type { ChatMessage } from './types'
 
 /**
@@ -41,9 +40,7 @@ export function MessageBubble({
         )}
         <div className={cn('mt-1 flex items-center gap-1.5 text-xs text-slate-400', mine ? 'justify-end' : 'justify-start')}>
           {relativeTime(message.created_at)}
-          {mine && (message.read_at
-            ? <CheckCheck size={14} className="text-emerald-600" aria-label={t('dashboard', 'msg_read')} />
-            : <Check size={14} aria-label={t('dashboard', 'msg_sent')} />)}
+          {mine && <Ticks m={message} />}
           {!mine && onReact && <ReactionButton messageId={message.id} reaction={r} onChange={onReact} className="px-2.5 py-1 text-[11px]" />}
         </div>
       </div>

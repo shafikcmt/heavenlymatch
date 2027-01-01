@@ -23,9 +23,23 @@ class ProfileCard extends StatefulWidget {
   State<ProfileCard> createState() => _ProfileCardState();
 }
 
+/// Note under the "remind" button: how many reminders were sent and how long to wait,
+/// or what to do after the fifth. Null when a reminder can be sent now.
+String? remindNotice(int count, DateTime? until) {
+  if (count >= 5) return t('remind_limit');
+  final wait = until?.difference(DateTime.now());
+  if (count < 1 || wait == null || wait.inSeconds <= 0) return null;
+  final h = num2((wait.inMinutes / 60).ceil().clamp(1, 24));
+  return isBn
+      ? '${const ['১ম', '২য়', '৩য়', '৪র্থ'][count - 1]} বার রিমাইন্ড দেওয়া হয়েছে। $h ঘণ্টা অপেক্ষা করুন।'
+      : '${const ['1st', '2nd', '3rd', '4th'][count - 1]} reminder sent. Please wait $h hours.';
+}
+
 class _ProfileCardState extends State<ProfileCard> {
   late bool star, heart, sent;
   bool declined = false;
+  int reminders = 0;
+  DateTime? remindAt; // next reminder allowed
   bool _busy = false;
 
   @override
@@ -36,7 +50,12 @@ class _ProfileCardState extends State<ProfileCard> {
     heart = r['is_favorite'] == true;
     sent = r['interest_sent'] == true;
     declined = r['interest_status'] == 'declined';
+    reminders = (r['interest_reminders'] ?? 0) as int;
+    remindAt = DateTime.tryParse('${r['interest_cooldown'] ?? ''}');
   }
+
+  /// Keep the list data in step, so the card is right again after it scrolls away and back.
+  void _remember(Map<String, dynamic> v) => Live.raw[widget.m.id] = {...?Live.raw[widget.m.id], ...v};
 
   void _toast(String m) {
     if (m.isEmpty || !mounted) return;
@@ -49,9 +68,16 @@ class _ProfileCardState extends State<ProfileCard> {
       // Already sent (or declined): the same box offers a reminder.
       _busy = true;
       try {
-        await LiveActions.remind(widget.m.id);
-        if (mounted) setState(() => declined = false);
-        _toast(isBn ? 'রিমাইন্ডার পাঠানো হয়েছে' : 'Reminder sent');
+        final r = await LiveActions.remind(widget.m.id);
+        final ok = r['ok'] == true;
+        _remember({'interest_reminders': r['count'], 'interest_cooldown': r['cooldown_until'], if (ok) 'interest_status': 'pending'});
+        if (mounted) {
+          setState(() {
+            if (ok) declined = false;
+            reminders = r['count'] as int;
+            remindAt = DateTime.tryParse('${r['cooldown_until'] ?? ''}');
+          });
+        }
       } on ApiException catch (e) {
         _toast(e.message);
       } finally {
@@ -63,6 +89,7 @@ class _ProfileCardState extends State<ProfileCard> {
     setState(() => sent = true);
     try {
       _toast(await LiveActions.sendInterest(widget.m.id));
+      _remember({'interest_sent': true, 'interest_status': 'pending'});
     } on ApiException catch (e) {
       if (mounted) setState(() => sent = false);
       _toast(e.message);
@@ -93,6 +120,7 @@ class _ProfileCardState extends State<ProfileCard> {
   @override
   Widget build(BuildContext context) {
     final m = widget.m;
+    final note = sent && !widget.contacted ? remindNotice(reminders, remindAt) : null;
     final facts = '${num2(m.age)} ${t('years')} · ${num2(m.height)} · ${t(m.maritalKey)}';
     return GestureDetector(
       onTap: () {
@@ -161,7 +189,7 @@ class _ProfileCardState extends State<ProfileCard> {
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : SolidButton(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_sent') : t('send_interest'), color: declined ? const Color(0xFFDC2626) : sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
+                  : SolidButton(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_remind') : t('send_interest'), color: declined ? const Color(0xFFDC2626) : sent ? const Color(0xFFD97706) : Hm.magenta, height: 38, radius: 11, onTap: _interest),
             ),
             const SizedBox(width: 8),
             GestureDetector(
@@ -185,6 +213,14 @@ class _ProfileCardState extends State<ProfileCard> {
             const SizedBox(width: 8),
             _sq(Icons.favorite_rounded, Icons.favorite_border_rounded, heart, Hm.love400, () => _toggle(false)),
           ]),
+          if (note != null)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(10)),
+              child: Text(note, style: const TextStyle(fontSize: 12.5, height: 1.35, fontWeight: FontWeight.w600, color: Color(0xFF92400E))),
+            ),
         ]),
       ),
     ).animate().fadeIn(duration: 380.ms, delay: (60 * (widget.index % 6)).ms).slideY(begin: .06, end: 0, curve: Curves.easeOutCubic);

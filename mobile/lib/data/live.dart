@@ -92,7 +92,17 @@ class LiveActions {
   static Future<String> sendInterest(String id) => _msg(Api.post('/v1/interests', {'receiver_id': id}));
   static Future<String> respond(int id, bool accept) => _msg(Api.post('/v1/interests/$id/respond', {'action': accept ? 'accept' : 'reject'}));
   static Future<String> withdraw(int id) => _msg(Api.delete('/v1/interests/$id'));
-  static Future<String> remind(String receiverId) => _msg(Api.post('/v1/interests/remind', {'receiver_id': receiverId}));
+  /// Reminds a sent interest. Returns {count, cooldown_until, message, limited}; "wait" (429) and
+  /// "limit reached" (422 + max) are normal answers, so they are not thrown.
+  static Future<Map<String, dynamic>> remind(String receiverId) async {
+    try {
+      return Map<String, dynamic>.from(await Api.post('/v1/interests/remind', {'receiver_id': receiverId}));
+    } on ApiException catch (e) {
+      final d = e.data;
+      if (d is Map && d['count'] is int) return Map<String, dynamic>.from(d);
+      rethrow;
+    }
+  }
 
   /// Returns (nowShortlisted, message).
   static Future<(bool, String)> toggleShortlist(String id) async {

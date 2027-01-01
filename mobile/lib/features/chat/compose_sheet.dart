@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
@@ -14,27 +15,30 @@ import '../profile/profile_sections.dart' show Lang;
 Future<bool> showComposeSheet(BuildContext context, Member m, {Object? chatId}) async {
   await Lang.load();
   if (!context.mounted) return false;
-  final r = await showModalBottomSheet<bool>(
+  var sent = false;
+  await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _ComposeSheet(m, chatId),
+    builder: (_) => _ComposeSheet(m, chatId, () => sent = true),
   );
-  return r == true;
+  return sent;
 }
 
 class _ComposeSheet extends StatefulWidget {
   final Member m;
   final Object? chatId;
-  const _ComposeSheet(this.m, this.chatId);
+  final VoidCallback onSent;
+  const _ComposeSheet(this.m, this.chatId, this.onSent);
   @override
   State<_ComposeSheet> createState() => _ComposeSheetState();
 }
 
 class _ComposeSheetState extends State<_ComposeSheet> {
   final _ctl = TextEditingController();
+  Timer? _timer;
   List<Map<String, dynamic>> gifts = [];
   int? giftId;
   bool busy = false;
@@ -49,20 +53,33 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     super.initState();
     chatId = widget.chatId;
     _ctl.addListener(() => setState(() {}));
-    Api.get('/v1/compose/status/${widget.m.id}').then((r) {
+    _loadStatus();
+    _timer = Timer.periodic(const Duration(seconds: 6), (_) => _loadStatus());
+    _loadGifts();
+  }
+
+  /// My last message and its ticks; refreshed while the sheet is open.
+  Future<void> _loadStatus() async {
+    try {
+      final r = await Api.get('/v1/compose/status/${widget.m.id}');
       if (!mounted) return;
       setState(() {
         last = r['last'] == null ? null : Map<String, dynamic>.from(r['last']);
         chatId ??= r['conversation_id'];
       });
-    }, onError: (_) {});
-    Api.get('/v1/gifts').then((r) {
+    } on ApiException catch (_) {}
+  }
+
+  Future<void> _loadGifts() async {
+    try {
+      final r = await Api.get('/v1/gifts');
       if (mounted) setState(() => gifts = [for (final g in r['gifts'] as List) Map<String, dynamic>.from(g)]);
-    }, onError: (_) {});
+    } on ApiException catch (_) {}
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _ctl.dispose();
     super.dispose();
   }
@@ -71,9 +88,15 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     setState(() { busy = true; offer = null; });
     try {
       await Api.post('/v1/compose/send', {'target_id': widget.m.id, 'body': _ctl.text.trim(), if (giftId != null) 'gift_id': giftId});
+      widget.onSent();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l('compose_sent')), behavior: SnackBarBehavior.floating));
-      Navigator.pop(context, true);
+      // Stay open, so the ticks of the message just sent are visible.
+      FocusScope.of(context).unfocus();
+      final gift = giftId != null;
+      _ctl.clear();
+      giftId = null;
+      await _loadStatus();
+      if (gift) await _loadGifts();
     } on ApiException catch (e) {
       if (e.status == 402 && e.data is Map && (e.data as Map)['coupon'] != null) {
         if (mounted) setState(() => offer = Map<String, dynamic>.from(e.data as Map));

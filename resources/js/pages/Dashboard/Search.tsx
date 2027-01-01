@@ -86,6 +86,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   contacted={profile.contacted ?? false}
                   interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}
+                  interestCooldown={profile.interest_cooldown ?? null}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
                   showModeTag={listMode === 'premium'}
@@ -104,6 +105,7 @@ export default function Search({ results, filters, membershipTier, platformMode,
                   className="!m-0 h-full"
                   interestSent={profile.interest_sent ?? false}
                   interestReminders={profile.interest_reminders ?? 0}
+                  interestCooldown={profile.interest_cooldown ?? null}
                   isShortlisted={profile.is_shortlisted ?? false}
                   isNew={profile.is_new ?? false}
                   showModeTag={listMode === 'premium'}

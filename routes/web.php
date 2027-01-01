@@ -184,6 +184,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/compose/gifts',          [\App\Http\Controllers\Dashboard\ComposeController::class, 'gifts'])->name('compose.gifts');
         Route::post('/compose/gifts/{gift}/purchase', [\App\Http\Controllers\Dashboard\ComposeController::class, 'purchase'])->name('compose.purchase')->whereNumber('gift');
         Route::post('/compose/send',          [\App\Http\Controllers\Dashboard\ComposeController::class, 'send'])->name('compose.send');
+        Route::get('/compose/status/{target}', [\App\Http\Controllers\Dashboard\ComposeController::class, 'status'])->name('compose.status');
 
         // Notifications
         Route::get('/notifications',           [NotificationController::class, 'index'])->name('notifications.index');

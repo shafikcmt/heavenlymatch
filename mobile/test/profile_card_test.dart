@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:heavenlymatch/core/i18n.dart';
 import 'package:heavenlymatch/core/theme.dart';
+import 'package:heavenlymatch/data/live.dart';
 import 'package:heavenlymatch/data/mock.dart';
 import 'package:heavenlymatch/features/profile/profile_sections.dart';
 import 'package:heavenlymatch/widgets/common.dart';
@@ -18,6 +19,15 @@ void main() {
     expect(cmToFeetInches(152), "5'0\"");
     expect(cmToFeetInches(157), "5'2\"");
     expect(cmToFeetInches(168), "5'6\"");
+  });
+
+  test('reminder note counts, waits and ends after the fifth', () {
+    lang.value = 'bn';
+    final until = DateTime.now().add(const Duration(hours: 24));
+    expect(remindNotice(0, null), isNull);
+    expect(remindNotice(4, until), '৪র্থ বার রিমাইন্ড দেওয়া হয়েছে। ২৪ ঘণ্টা অপেক্ষা করুন।');
+    expect(remindNotice(4, DateTime.now().subtract(const Duration(hours: 1))), isNull);
+    expect(remindNotice(5, until), 'আপনি মেসেজের মাধ্যমে অথবা সরাসরি যোগাযোগ করুন।');
   });
 
   testWidgets('membership label sits above the name without touching it', (tester) async {
@@ -38,6 +48,7 @@ void main() {
     addTearDown(tester.view.reset);
     final tone = members.first.tone;
     Member m(String id, String name, String? tier, int mins) => Member(id: id, nameBn: name, nameEn: name, female: false, age: 29, height: '5\'2"', occupationBn: 'Software Engineer', occupationEn: 'Software Engineer', locBn: 'Jhalakathi', locEn: 'Jhalakathi', eduBn: '', eduEn: '', premium: tier != null, tier: tier, match: 0, minsAgo: mins, tone: tone);
+    Live.raw['HM000002'] = {'interest_sent': true, 'interest_reminders': 4, 'interest_cooldown': DateTime.now().add(const Duration(hours: 24)).toIso8601String()};
     await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(backgroundColor: Hm.bg, body: Column(children: [
       const SizedBox(height: 12),
       ProfileCard(m('HM000001', 'Md Sample Member', 'platinum', 6 * 1440), contacted: true),
