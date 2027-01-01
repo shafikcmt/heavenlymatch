@@ -211,7 +211,7 @@ class InterestController extends Controller
 
         $interest = ConnectionRequest::where('sender_id', $user->registration_id)
             ->where('receiver_id', $data['receiver_id'])
-            ->pending()
+            ->whereIn('status', ['pending', 'declined'])
             ->first();
         if (! $interest) {
             return response()->json(['message' => __('common.error')], 404);
@@ -237,7 +237,8 @@ class InterestController extends Controller
             return response()->json(['message' => __('common.error')], 403);
         }
 
-        $interest->update(['reminder_count' => $count + 1, 'last_reminded_at' => now()]);
+        // A declined interest can be re-sent with a reminder: it goes back to pending.
+        $interest->update(['reminder_count' => $count + 1, 'last_reminded_at' => now(), 'status' => 'pending', 'responded_at' => null]);
 
         $receiver = Registration::where('registration_id', $data['receiver_id'])
             ->select(['id', 'registration_id', 'preferred_language'])->first();

@@ -25,6 +25,7 @@ class ProfileCard extends StatefulWidget {
 
 class _ProfileCardState extends State<ProfileCard> {
   late bool star, heart, sent;
+  bool declined = false;
   bool _busy = false;
 
   @override
@@ -34,6 +35,7 @@ class _ProfileCardState extends State<ProfileCard> {
     star = r['is_shortlisted'] == true;
     heart = r['is_favorite'] == true;
     sent = r['interest_sent'] == true;
+    declined = r['interest_status'] == 'declined';
   }
 
   void _toast(String m) {
@@ -43,7 +45,20 @@ class _ProfileCardState extends State<ProfileCard> {
 
   Future<void> _interest() async {
     if (_busy) return;
-    if (sent) { _toast(isBn ? 'আগ্রহ আগেই পাঠানো হয়েছে' : 'Interest already sent'); return; }
+    if (sent) {
+      // Already sent (or declined): the same box offers a reminder.
+      _busy = true;
+      try {
+        await LiveActions.remind(widget.m.id);
+        if (mounted) setState(() => declined = false);
+        _toast(isBn ? 'রিমাইন্ডার পাঠানো হয়েছে' : 'Reminder sent');
+      } on ApiException catch (e) {
+        _toast(e.message);
+      } finally {
+        _busy = false;
+      }
+      return;
+    }
     _busy = true;
     setState(() => sent = true);
     try {
@@ -104,24 +119,35 @@ class _ProfileCardState extends State<ProfileCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, height: m.premium ? 1.0 : 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       tap();
                       SharePlus.instance.share(ShareParams(text: 'https://heavenlymatch.net/profile/${m.id}', subject: '${nameOf(m)} — HeavenlyMatch'));
                     },
-                    child: const Padding(padding: EdgeInsets.fromLTRB(14, 6, 2, 6), child: Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
+                    child: Padding(padding: EdgeInsets.fromLTRB(14, m.premium ? 0 : 6, 2, m.premium ? 0 : 6), child: const Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
                   ),
                 ]),
-                const SizedBox(height: 3),
+                if (m.premium) Builder(builder: (_) {
+                  final st = tierStyle(m.tier);
+                  return Transform.translate(
+                    offset: const Offset(0, -5),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
+                      const SizedBox(width: 4),
+                      CrownIcon(color: st.color, size: 12, filled: true),
+                    ]),
+                  );
+                }),
+                SizedBox(height: m.premium ? 1 : 3),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),
                   if (widget.showMode) ...[const SizedBox(width: 8), ModeTag(m.mode)],
                 ]),
-                const SizedBox(height: 6),
+                SizedBox(height: m.premium ? 3 : 6),
                 Text(facts, style: const TextStyle(fontSize: 14, color: Hm.ink)),
-                const SizedBox(height: 4),
+                SizedBox(height: m.premium ? 2 : 4),
                 _fact(Icons.work_outline_rounded, isBn ? m.occupationBn : m.occupationEn),
                 const SizedBox(height: 3),
                 _fact(Icons.place_outlined, '${isBn ? m.locBn : m.locEn}${isBn ? ', বাংলাদেশ' : ', Bangladesh'}'),
@@ -134,7 +160,7 @@ class _ProfileCardState extends State<ProfileCard> {
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : SolidButton(sent ? t('interest_sent') : t('send_interest'), color: sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
+                  : SolidButton(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_sent') : t('send_interest'), color: declined ? const Color(0xFFDC2626) : sent ? Hm.emerald600 : Hm.magenta, height: 38, radius: 11, onTap: _interest),
             ),
             const SizedBox(width: 8),
             GestureDetector(
