@@ -233,18 +233,19 @@ class ReactButton extends StatelessWidget {
   final int messageId;
   final String? current;
   final ValueChanged<String?> onChanged;
-  const ReactButton({super.key, required this.messageId, this.current, required this.onChanged});
+  final bool quiet; // chat: small grey text, so the message itself stands out
+  const ReactButton({super.key, required this.messageId, this.current, required this.onChanged, this.quiet = false});
   @override
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showReactionSheet(context, messageId: messageId, current: current, onChanged: onChanged),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
+          padding: quiet ? const EdgeInsets.fromLTRB(4, 5, 6, 8) : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: quiet ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.add_reaction_outlined, size: 16, color: Hm.primary700),
-            const SizedBox(width: 6),
-            Text(Lang.t('dashboard', current == null ? 'react_btn' : 'react_change'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.primary700)),
+            Icon(Icons.add_reaction_outlined, size: quiet ? 14 : 16, color: quiet ? Hm.stone500 : Hm.primary700),
+            SizedBox(width: quiet ? 4 : 6),
+            Text(Lang.t('dashboard', current == null ? 'react_btn' : 'react_change'), style: TextStyle(fontSize: quiet ? 11 : 12.5, fontWeight: quiet ? FontWeight.w400 : FontWeight.w700, color: quiet ? Hm.stone500 : Hm.primary700)),
           ]),
         ),
       );

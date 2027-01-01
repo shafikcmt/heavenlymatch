@@ -70,10 +70,10 @@ export function ChatInput({ onSend, sending, islamic, showGreetings, onGift }: P
           <button
             type="button"
             onClick={onGift}
-            aria-label={t('dashboard', 'compose_gift')}
-            className="mb-1 shrink-0 rounded-full bg-amber-50 p-2 text-amber-600 transition-colors hover:bg-amber-100"
+            className="flex shrink-0 flex-col items-center rounded-xl px-1 text-amber-700 transition-colors hover:bg-amber-50"
           >
-            <Gift size={18} />
+            <Gift size={28} aria-hidden="true" />
+            <span className="whitespace-nowrap text-[10.5px] font-semibold leading-tight">{t('dashboard', 'compose_gift')}</span>
           </button>
         )}
 
@@ -86,7 +86,7 @@ export function ChatInput({ onSend, sending, islamic, showGreetings, onGift }: P
             onKeyDown={onKeyDown}
             rows={1}
             placeholder={t('inbox', 'type_placeholder')}
-            className="block w-full resize-none rounded-2xl border border-slate-300 bg-white py-2.5 pl-4 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500/20"
+            className="block w-full resize-none rounded-2xl border border-slate-300 bg-white py-2 pl-4 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500/20"
           />
           <button
             type="button"

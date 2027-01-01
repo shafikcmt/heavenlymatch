@@ -205,7 +205,18 @@ class _ChatScreenState extends State<ChatScreen> {
                       padding: EdgeInsets.fromLTRB(12, 8, 8, 8 + MediaQuery.of(context).padding.bottom),
                       color: Colors.white,
                       child: Row(children: [
-                        IconButton(onPressed: _gift, icon: const Icon(Icons.card_giftcard_rounded, color: Hm.love600)),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _gift,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(2, 2, 10, 2),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              const Icon(Icons.card_giftcard_rounded, size: 32, color: Hm.love600),
+                              const SizedBox(height: 1),
+                              Text(Lang.t('dashboard', 'compose_gift'), style: const TextStyle(fontSize: 10.5, height: 1.3, fontWeight: FontWeight.w600, color: Hm.love600)),
+                            ]),
+                          ),
+                        ),
                         Expanded(
                           child: TextField(
                             controller: _ctl,
@@ -213,9 +224,13 @@ class _ChatScreenState extends State<ChatScreen> {
                             maxLines: 4,
                             maxLength: 2000,
                             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                            style: const TextStyle(fontSize: 15),
                             decoration: InputDecoration(
+                              isDense: true,
                               hintText: t('type_message'),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              hintStyle: const TextStyle(fontSize: 15, color: Hm.stone500),
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: const BorderSide(color: Hm.primary600, width: 1.4)),
                               border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: const BorderSide(color: Hm.slate200)),
                               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: const BorderSide(color: Hm.slate200)),
                             ),
@@ -280,14 +295,11 @@ class _Bubble extends StatelessWidget {
             ]),
           )
         else
-          Padding(
-            padding: const EdgeInsets.only(top: 5),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              ReactButton(messageId: m.id, current: r, onChanged: onReact),
-              const SizedBox(width: 8),
-              Text(msgTime(m.at), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
-            ]),
-          ),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            ReactButton(messageId: m.id, current: r, onChanged: onReact, quiet: true),
+            const SizedBox(width: 6),
+            Text(msgTime(m.at), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
+          ]),
       ]),
     ).animate().fadeIn(duration: 260.ms).slideY(begin: .2, end: 0).scale(begin: const Offset(.96, .96));
   }

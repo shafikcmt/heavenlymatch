@@ -41,7 +41,7 @@ export function MessageBubble({
         <div className={cn('mt-1 flex items-center gap-1.5 text-xs text-slate-400', mine ? 'justify-end' : 'justify-start')}>
           {relativeTime(message.created_at)}
           {mine && <Ticks m={message} />}
-          {!mine && onReact && <ReactionButton messageId={message.id} reaction={r} onChange={onReact} className="px-2.5 py-1 text-[11px]" />}
+          {!mine && onReact && <ReactionButton messageId={message.id} reaction={r} onChange={onReact} className="gap-1 border-0 bg-transparent px-1 py-1 text-[11px] font-normal text-slate-500 hover:bg-slate-100" />}
         </div>
       </div>
     </div>

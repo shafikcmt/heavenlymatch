@@ -15,7 +15,7 @@ export function ChatLayout({
   hasActive: boolean
 }) {
   return (
-    <div className="flex h-[calc(100vh-8rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+    <div className="flex h-[calc(100dvh-10rem)] lg:h-[calc(100vh-8rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
       <aside
         className={cn(
           'w-full flex-col md:flex md:w-80 md:shrink-0 md:border-r md:border-slate-200',
