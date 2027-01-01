@@ -10,6 +10,7 @@ import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { ProfileTypeBanner } from '@/components/profile/ProfileTypeBanner'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
+import { MessageStatusCard, type MessageStatus } from '@/components/chat/reactions'
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
@@ -234,6 +235,7 @@ interface Props {
   interestReceived: boolean
   isConnected: boolean
   conversationId?: number | null
+  messageStatus?: MessageStatus | null
   isShortlisted: boolean
   isOwnProfile: boolean
   isAlreadyReported: boolean
@@ -252,7 +254,7 @@ interface CustomFieldValue {
 
 export default function ProfileShow({
   profile, biodata, photos,
-  interestSent, interestReminders = 0, interestCooldown = null, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota, contactViewed,
+  interestSent, interestReminders = 0, interestCooldown = null, interestReceived, isConnected, conversationId, messageStatus, isShortlisted, isOwnProfile, contactQuota, contactViewed,
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -934,9 +936,6 @@ export default function ProfileShow({
             {/* Interest: one button — "Send interest" turns into "Remind (1st time) … (5th time)" */}
             {!isOwnProfile && !isConnected && !contactViewed && !interestReceived && (
               <div className="space-y-2">
-                {sent && rem.notice && (
-                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{rem.notice}</p>
-                )}
                 {!sent ? (
                   <button onClick={sendInterest} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-love-600 text-[14px] font-semibold text-white transition hover:bg-love-700 active:scale-[0.99]">
                     {t('dashboard', 'interest_btn')}
@@ -947,8 +946,13 @@ export default function ProfileShow({
                     {rem.label}
                   </button>
                 )}
+                {sent && rem.notice && (
+                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+                )}
               </div>
             )}
+
+            {!isOwnProfile && messageStatus && <MessageStatusCard status={messageStatus} name={profile.name} onCompose={() => openCompose(profile.registration_id, profile.name)} />}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
             {sections.length > 2 && (

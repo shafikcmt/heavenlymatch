@@ -11,9 +11,9 @@ class Message extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['conversation_id', 'sender_id', 'body', 'type', 'read_at'];
+    protected $fillable = ['conversation_id', 'sender_id', 'body', 'type', 'read_at', 'reaction', 'reacted_at'];
 
-    protected $casts = ['read_at' => 'datetime'];
+    protected $casts = ['read_at' => 'datetime', 'reacted_at' => 'datetime'];
 
     protected $dates = ['deleted_at'];
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../chat/compose_sheet.dart';
+import '../chat/message_status.dart';
 import '../../core/api.dart';
 import '../../data/live.dart';
 import 'contact_sheet.dart';
@@ -22,6 +23,10 @@ class ProfileDetail extends StatefulWidget {
 class _ProfileDetailState extends State<ProfileDetail> {
   bool sent = false, fav = false, unlocked = false;
   bool get _contacted => bio?['contacted'] == true || Live.raw[widget.id]?['contacted'] == true;
+  /// Contact already viewed (paid) by me: the details stay open on the page, free of charge.
+  /// An accepted interest alone is also shown as "contacted" but must still be opened by hand.
+  bool get _contactOpen => bio?['contactViewed'] == true;
+  final _contactKey = GlobalKey();
   int active = 0;
   final _sc = ScrollController();
   final _chipSc = ScrollController();
@@ -38,6 +43,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
       await EduData.load();
       final r = await Live.profile(widget.id);
       if (mounted) {
+        if (Live.cache[widget.id] == null || r['isOwnProfile'] == true) _seedFromBio(r);
         setState(() {
           bio = r;
           sent = r['interestSent'] == true;
@@ -51,9 +57,40 @@ class _ProfileDetailState extends State<ProfileDetail> {
     }
   }
 
+  /// Own profile (or a profile opened without a list card): build the header from what we know
+  /// instead of falling back to a sample member.
+  void _seedFromBio(Map<String, dynamic> r) {
+    final p = Map<String, dynamic>.from(r['profile'] ?? {});
+    final b = Map<String, dynamic>.from(r['biodata'] ?? {});
+    final own = r['isOwnProfile'] == true;
+    final me = Api.me ?? const <String, dynamic>{};
+    final bd = DateTime.tryParse('${b['birth_date'] ?? ''}');
+    Live.fromCard({
+      'registration_id': widget.id,
+      'name': p['name'] ?? (own ? me['name'] : null) ?? '',
+      'gender': p['gender'] ?? 'male',
+      'platform_mode': p['platform_mode'] ?? 'general',
+      'age': bd == null ? 0 : DateTime.now().difference(bd).inDays ~/ 365,
+      'marital_status': b['marital_status'],
+      'highest_qualification': b['highest_qualification'],
+      'occupation': b['occupation'] ?? '',
+      'district': b['district'],
+      'division': b['division'],
+      'height_cm': b['height_cm'],
+      'is_premium': r['premium_tier'] != null,
+      'premium_tier': r['premium_tier'],
+      'completeness_score': b['completeness_score'] ?? 0,
+      'photo_url': own ? me['photo_url'] : Live.cache[widget.id]?.photoUrl,
+      'blurred': false,
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    if (Live.cache[widget.id] == null && widget.id == '${Api.me?['registration_id']}') {
+      _seedFromBio({'isOwnProfile': true, 'profile': {'name': Api.me?['name'], 'gender': Api.me?['gender']}, 'biodata': {}, 'premium_tier': Api.me?['premium_tier']});
+    }
     _loadBio();
     _sc.addListener(() => WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _spy();
@@ -167,18 +204,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   if (m.verified) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.verified_rounded, color: Hm.primary600, size: 22)),
                   if (m.premium || bio?['premium_tier'] != null) Padding(padding: const EdgeInsets.only(left: 6), child: TierCrown('${bio?['premium_tier'] ?? m.tier ?? 'gold'}', size: 26)),
                 ]),
-                if (m.premium || bio?['premium_tier'] != null) Builder(builder: (_) {
-                  final tier = '${bio?['premium_tier'] ?? m.tier ?? 'gold'}';
-                  final st = tierStyle(tier);
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: st.color)),
-                      const SizedBox(width: 4),
-                      CrownIcon(color: st.color, size: 12, filled: true),
-                    ]),
-                  );
-                }),
                 const SizedBox(height: 2),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: .5)),
@@ -208,12 +233,14 @@ class _ProfileDetailState extends State<ProfileDetail> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200), boxShadow: [BoxShadow(color: Hm.primary700.withValues(alpha: .08), blurRadius: 14, offset: const Offset(0, 5))]),
-                  child: Row(children: [
+                  child: bio?['isOwnProfile'] == true || widget.id == '${Api.me?['registration_id']}'
+                      ? SolidButton(isBn ? 'বায়োডাটা সম্পাদনা করুন' : 'Edit biodata', icon: Icons.edit_outlined, color: Hm.primary700, height: 40, radius: 14, onTap: () => context.push('/wizard'))
+                      : Row(children: [
                     Expanded(child: SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 36, radius: 11, onTap: () => _contact(context))),
                     const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 6),
-                    _sq(Icons.chat_bubble_outline_rounded, () => showComposeSheet(context, m)),
+                    _sq(Icons.chat_bubble_outline_rounded, () => _compose(m)),
                     const SizedBox(width: 6),
                     _sq(Icons.more_vert_rounded, _more),
                   ]),
@@ -221,6 +248,13 @@ class _ProfileDetailState extends State<ProfileDetail> {
               ]),
             ),
           ),
+          if (MessageStatusCard.has(_msgStatus))
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                child: MessageStatusCard(_msgStatus!, name: nameOf(m), onCompose: () => _compose(m), onChanged: _loadBio),
+              ),
+            ),
           SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),
           SliverToBoxAdapter(child: _Body(m, _keys, bio, loadingBio, bioErr)),
           if (bio != null) SliverToBoxAdapter(child: _bottomBlock(context)),
@@ -336,7 +370,8 @@ class _ProfileDetailState extends State<ProfileDetail> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
+        if (!own && _contactOpen) ContactDetailsCard(widget.id, key: _contactKey)
+        else if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -382,7 +417,21 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   void _contact(BuildContext context) {
     tap();
-    showContactSheet(context, widget.id);
+    final open = _contactKey.currentContext;
+    if (_contactOpen && open != null) {
+      Scrollable.ensureVisible(open, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic, alignment: .3);
+      return;
+    }
+    showContactSheet(context, widget.id, onRevealed: () {
+      if (mounted) setState(() => bio = {...?bio, 'contactViewed': true, 'contacted': true});
+    });
+  }
+
+  Map<String, dynamic>? get _msgStatus => bio?['messageStatus'] is Map ? Map<String, dynamic>.from(bio!['messageStatus'] as Map) : null;
+
+  Future<void> _compose(Member m) async {
+    tap();
+    if (await showComposeSheet(context, m, chatId: _msgStatus?['conversation_id'] ?? bio?['conversationId'])) await _loadBio();
   }
 
   Widget _sq(IconData i, VoidCallback f, {Color color = Hm.primary700}) => GestureDetector(

@@ -64,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/conversations/{id}',                  [MobileController::class, 'thread'])->whereNumber('id');
         Route::post('/conversations/{id}/messages',        [MobileController::class, 'sendMessage'])->whereNumber('id');
         Route::get('/conversations/{id}/poll/{afterId}',   [MobileController::class, 'pollMessages'])->whereNumber(['id', 'afterId']);
+        Route::post('/messages/{id}/react',                [MobileController::class, 'reactMessage'])->whereNumber('id')->middleware('throttle:30,1');
 
         Route::get('/notifications',                       [MobileController::class, 'notifications']);
         Route::post('/notifications/read-all',             [MobileController::class, 'readAllNotifications']);
@@ -104,6 +105,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/shortlist/toggle',          [MobileController::class, 'toggleShortlist']);
         Route::post('/report/{registrationId}',   [MobileController::class, 'reportProfile']);
         Route::get('/gifts',                      [MobileController::class, 'gifts']);
+        Route::get('/compose/status/{target}',    [MobileController::class, 'composeStatus']);
         Route::post('/compose/send',              [MobileController::class, 'composeSend']);
         Route::get('/who-viewed',                 [MobileController::class, 'whoViewed']);
         Route::post('/favorites/toggle',          [MobileController::class, 'toggleFavorite']);

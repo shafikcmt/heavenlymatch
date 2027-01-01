@@ -92,7 +92,17 @@ class LiveActions {
   static Future<String> sendInterest(String id) => _msg(Api.post('/v1/interests', {'receiver_id': id}));
   static Future<String> respond(int id, bool accept) => _msg(Api.post('/v1/interests/$id/respond', {'action': accept ? 'accept' : 'reject'}));
   static Future<String> withdraw(int id) => _msg(Api.delete('/v1/interests/$id'));
-  static Future<String> remind(String receiverId) => _msg(Api.post('/v1/interests/remind', {'receiver_id': receiverId}));
+  /// Reminds a sent interest. Returns {count, cooldown_until, message, limited}; "wait" (429) and
+  /// "limit reached" (422 + max) are normal answers, so they are not thrown.
+  static Future<Map<String, dynamic>> remind(String receiverId) async {
+    try {
+      return Map<String, dynamic>.from(await Api.post('/v1/interests/remind', {'receiver_id': receiverId}));
+    } on ApiException catch (e) {
+      final d = e.data;
+      if (d is Map && d['count'] is int) return Map<String, dynamic>.from(d);
+      rethrow;
+    }
+  }
 
   /// Returns (nowShortlisted, message).
   static Future<(bool, String)> toggleShortlist(String id) async {
@@ -150,10 +160,15 @@ class LiveChat {
 
   static Future<Map<String, dynamic>> send(int id, String body) async => Map<String, dynamic>.from(await Api.post('/v1/conversations/$id/messages', {'body': body}));
 
-  static Future<List<Map<String, dynamic>>> poll(int id, int after) async {
-    final r = await Api.get('/v1/conversations/$id/poll/$after');
-    return [for (final x in (r as List)) Map<String, dynamic>.from(x)];
+  /// New messages + current read/reaction state of recent ones (a server without `states` answers a bare list).
+  static Future<({List<Map<String, dynamic>> messages, List<Map<String, dynamic>> states})> poll(int id, int after) async {
+    final r = await Api.get('/v1/conversations/$id/poll/$after', query: {'states': 1});
+    List<Map<String, dynamic>> rows(dynamic l) => [for (final x in (l as List? ?? const [])) Map<String, dynamic>.from(x)];
+    return r is Map ? (messages: rows(r['messages']), states: rows(r['states'])) : (messages: rows(r), states: const <Map<String, dynamic>>[]);
   }
+
+  /// React to a message I received; null removes the reaction.
+  static Future<void> react(int messageId, String? reaction) => Api.post('/v1/messages/$messageId/react', {'reaction': reaction});
 
   /// Finds the conversation id with a member (by registration id), or null.
   static Future<int?> idWith(String registrationId) async {

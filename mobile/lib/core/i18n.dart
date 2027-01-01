@@ -162,6 +162,8 @@ const Map<String, List<String>> _strings = {
   'contact_sec': ['যোগাযোগ', 'Contact'],
   'verified': ['যাচাইকৃত', 'Verified'],
   'send_interest': ['আগ্রহ জানান', 'Send interest'],
+  'interest_remind': ['আগ্রহ রিমাইন্ড দিন', 'Remind interest'],
+  'remind_limit': ['আপনি মেসেজের মাধ্যমে অথবা সরাসরি যোগাযোগ করুন।', 'Please send a message or contact them directly.'],
   'interest_sent': ['আগ্রহ পাঠানো হয়েছে', 'Interest sent'],
   'message': ['বার্তা', 'Message'],
   'shortlist': ['শর্টলিস্ট', 'Shortlist'],

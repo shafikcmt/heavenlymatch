@@ -51,9 +51,9 @@ class Lang {
 String bnDigits(Object s) => '$s'.replaceAllMapped(RegExp(r'\d'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
 
 String cmToFeetInches(num cm) {
-  final total = cm / 2.54;
-  final feet = (total / 12).floor();
-  final inches = (total % 12).round();
+  final total = (cm / 2.54).round(); // round first, so 152 cm is 5'0" and never 4'12"
+  final feet = total ~/ 12;
+  final inches = total % 12;
   return "$feet'$inches\"";
 }
 

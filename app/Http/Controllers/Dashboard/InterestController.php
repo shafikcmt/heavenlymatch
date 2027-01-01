@@ -202,6 +202,34 @@ class InterestController extends Controller
     public const MAX_REMINDERS = 5;
     public const REMINDER_COOLDOWN_HOURS = 24;
 
+    /** "4th reminder sent. Please wait 24 hours." — or, after the last one, "send a message or contact directly". */
+    public static function reminderNotice(int $count, \Carbon\CarbonInterface $until): string
+    {
+        if ($count >= self::MAX_REMINDERS) {
+            return __('dashboard.interest_remind_limit');
+        }
+        $hours = (string) max(1, (int) ceil(now()->diffInMinutes($until, true) / 60));
+
+        return __('dashboard.interest_remind_wait', [
+            'nth' => __('dashboard.interest_nth_' . max(1, $count)),
+            'h'   => app()->getLocale() === 'bn' ? strtr($hours, ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']) : $hours,
+        ]);
+    }
+
+    /**
+     * When the next reminder is allowed, for the interests still cooling down.
+     *
+     * @return array<string,string> receiver id => ISO time
+     */
+    public static function reminderCooldowns(string $senderId, array $receiverIds): array
+    {
+        return ConnectionRequest::where('sender_id', $senderId)->whereIn('receiver_id', $receiverIds)
+            ->where('last_reminded_at', '>', now()->subHours(self::REMINDER_COOLDOWN_HOURS))
+            ->get(['receiver_id', 'last_reminded_at'])
+            ->mapWithKeys(fn ($r) => [$r->receiver_id => $r->last_reminded_at->copy()->addHours(self::REMINDER_COOLDOWN_HOURS)->toIso8601String()])
+            ->all();
+    }
+
     /** Re-notify the receiver of a still-pending interest (up to 5 times). JSON response. */
     public function remind(Request $request): \Illuminate\Http\JsonResponse
     {
@@ -211,7 +239,7 @@ class InterestController extends Controller
 
         $interest = ConnectionRequest::where('sender_id', $user->registration_id)
             ->where('receiver_id', $data['receiver_id'])
-            ->pending()
+            ->whereIn('status', ['pending', 'declined'])
             ->first();
         if (! $interest) {
             return response()->json(['message' => __('common.error')], 404);
@@ -229,7 +257,7 @@ class InterestController extends Controller
         if ($next && $next->isFuture()) {
             return response()->json([
                 'count' => $count, 'cooldown_until' => $next->toIso8601String(),
-                'message' => __('dashboard.interest_remind_wait'),
+                'message' => self::reminderNotice($count, $next),
             ], 429);
         }
 
@@ -237,7 +265,8 @@ class InterestController extends Controller
             return response()->json(['message' => __('common.error')], 403);
         }
 
-        $interest->update(['reminder_count' => $count + 1, 'last_reminded_at' => now()]);
+        // A declined interest can be re-sent with a reminder: it goes back to pending.
+        $interest->update(['reminder_count' => $count + 1, 'last_reminded_at' => now(), 'status' => 'pending', 'responded_at' => null]);
 
         $receiver = Registration::where('registration_id', $data['receiver_id'])
             ->select(['id', 'registration_id', 'preferred_language'])->first();
@@ -256,6 +285,7 @@ class InterestController extends Controller
             'ok' => true,
             'count' => $count + 1,
             'max' => ($count + 1) >= self::MAX_REMINDERS,
+            'message' => self::reminderNotice($count + 1, now()->addHours(self::REMINDER_COOLDOWN_HOURS)),
             'cooldown_until' => now()->addHours(self::REMINDER_COOLDOWN_HOURS)->toIso8601String(),
         ]);
     }

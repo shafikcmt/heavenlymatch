@@ -17,8 +17,7 @@ class MeScreen extends StatelessWidget {
     // Same list and order as the website's account drawer.
     final account = <(IconData, String, String)>[
       (Icons.person_outline_rounded, t('my_profile'), '/profile/$rid'),
-      (Icons.phone_outlined, isBn ? 'আমি যাদের দেখেছি' : 'People I viewed', '/contacts?tab=0'),
-      (Icons.phone_callback_outlined, isBn ? 'যারা আমার দেখেছে' : 'Viewed my contact', '/contacts?tab=1'),
+      (Icons.contact_phone_outlined, isBn ? 'যোগাযোগ তথ্য' : 'Contact info', '/contacts?tab=0'),
       (Icons.manage_accounts_outlined, isBn ? 'অ্যাকাউন্ট তথ্য' : 'Account info', '/settings?s=account'),
       (Icons.shield_outlined, isBn ? 'প্রাইভেসি সেটিংস' : 'Privacy settings', '/settings?s=privacy'),
       (Icons.block_rounded, isBn ? 'ব্লক করা প্রোফাইল' : 'Blocked profiles', '/settings?s=privacy'),
@@ -27,7 +26,6 @@ class MeScreen extends StatelessWidget {
       (Icons.visibility_off_outlined, isBn ? 'ডিঅ্যাক্টিভেট / প্রোফাইল হাইড' : 'Deactivate / hide profile', '/settings?s=privacy'),
     ];
     final more = <(IconData, String, String)>[
-      (Icons.edit_note_rounded, t('edit_biodata'), '/wizard'),
       (Icons.mail_outline_rounded, t('tab_interests'), '/interests'),
       (Icons.favorite_border_rounded, t('favorites'), '/favorites'),
       (Icons.lock_open_rounded, t('contact_requests'), '/contact-requests'),
@@ -55,7 +53,9 @@ class MeScreen extends StatelessWidget {
           color: const Color(0xFFF3F7FF),
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
           child: Row(children: [
-            Stack(clipBehavior: Clip.none, children: [
+            GestureDetector(
+              onTap: () { tap(); context.push('/photos'); },
+              child: Stack(clipBehavior: Clip.none, children: [
               Container(
                 width: 64, height: 64,
                 margin: const EdgeInsets.only(top: 8),
@@ -67,7 +67,7 @@ class MeScreen extends StatelessWidget {
                     : Text(name.isEmpty ? '' : name.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
               ),
               if (premium) Positioned(top: -10, left: 16, child: TierCrown('${me['premium_tier'] ?? 'gold'}', size: 32)),
-            ]),
+            ])),
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (premium) Row(children: [TierCrown('${me['premium_tier'] ?? 'gold'}', size: 15), const SizedBox(width: 4), Text(isBn ? tierStyle(me['premium_tier'] as String?).bn : tierStyle(me['premium_tier'] as String?).en, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: tierStyle(me['premium_tier'] as String?).color))]),

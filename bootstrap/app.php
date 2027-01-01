@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
             \App\Http\Middleware\TouchLastActive::class,
         ]);
+        // The app counts as activity too (last seen, "delivered" ticks).
+        $middleware->api(append: [\App\Http\Middleware\TouchLastActive::class]);
 
         // Behind Cloudflare Tunnel / nginx: trust forwarded proto/host so URLs are https.
         // Only client IP and scheme: a forwarded host/prefix could be forged by the visitor

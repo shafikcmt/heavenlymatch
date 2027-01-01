@@ -53,13 +53,12 @@ class MobileController extends Controller
     {
         abort_unless(in_array($list, ['all', 'general', 'islamic', 'premium', 'matches', 'nearby'], true), 404);
         if ($list === 'nearby') {
-            // Members living in the same district (else division) as the viewer.
+            // Members whose permanent or present address is in the viewer's district (shown first) or division.
             $bio = $request->user()?->biodata;
-            if ($bio?->district) {
-                $request->merge(['district' => $bio->district]);
-            } elseif ($bio?->division) {
-                $request->merge(['division' => $bio->division]);
-            }
+            $request->merge([
+                'nearby_district' => implode(',', array_filter([$bio?->district, $bio?->current_district])),
+                'nearby_division' => implode(',', array_filter([$bio?->division, $bio?->current_division])),
+            ]);
         }
         $c = app(SearchController::class);
         $p = $this->props($request, fn () => match ($list) {
@@ -379,6 +378,14 @@ class MobileController extends Controller
         return app(\App\Http\Controllers\Dashboard\ComposeController::class)->send($request);
     }
 
+    /** GET /api/v1/compose/status/{target} — my last message to that member and whether they have read it. */
+    public function composeStatus(Request $request, string $target): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(\App\Http\Controllers\Dashboard\ComposeController::class)->status($target);
+    }
+
     /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
     public function whoViewed(Request $request): JsonResponse
     {
@@ -448,6 +455,8 @@ class MobileController extends Controller
                 'body'       => $r['latest_message']['body'] ?? '',
                 'sender_id'  => $r['latest_message']['sender_id'] ?? null,
                 'created_at' => $r['latest_message']['created_at'] ?? null,
+                'read_at'    => $r['latest_message']['read_at'] ?? null,
+                'delivered'  => (bool) ($r['latest_message']['delivered'] ?? false),
             ] : null,
         ])->values()->all();
 
@@ -484,7 +493,7 @@ class MobileController extends Controller
             ],
             'messages'        => collect($p['messages'] ?? [])->map(fn ($m) => [
                 'id' => $m['id'], 'sender_id' => $m['sender_id'], 'body' => $m['body'],
-                'read_at' => $m['read_at'] ?? null, 'created_at' => $m['created_at'] ?? null,
+                'read_at' => $m['read_at'] ?? null, 'reaction' => $m['reaction'] ?? null, 'delivered' => (bool) ($m['delivered'] ?? false), 'created_at' => $m['created_at'] ?? null,
             ])->values()->all(),
             // Non-null when the member must use a chat coupon / upgrade before sending.
             'chat_offer'      => $p['chatOffer'] ?? null,
@@ -504,7 +513,15 @@ class MobileController extends Controller
     {
         Auth::shouldUse('sanctum');
 
-        return app(InboxController::class)->poll($id, $afterId);
+        return app(InboxController::class)->poll($request, $id, $afterId);
+    }
+
+    /** POST /api/v1/messages/{id}/react  {reaction: key|null} */
+    public function reactMessage(Request $request, int $id): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(InboxController::class)->react($request, $id);
     }
 
     /** GET /api/v1/notifications */

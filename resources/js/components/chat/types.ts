@@ -3,6 +3,9 @@ export interface ChatMessage {
   sender_id: string
   body: string
   created_at: string
+  read_at?: string | null
+  delivered?: boolean
+  reaction?: string | null
 }
 
 export interface ChatParticipant {
@@ -16,7 +19,7 @@ export interface ConversationSummary {
   id: number
   updated_at: string
   unread_count: number
-  latest_message?: { body: string; sender_id: string; created_at: string } | null
+  latest_message?: { body: string; sender_id: string; created_at: string; read_at?: string | null; delivered?: boolean } | null
   other_participant?: ChatParticipant | null
 }
 

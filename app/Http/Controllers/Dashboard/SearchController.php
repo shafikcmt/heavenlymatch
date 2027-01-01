@@ -101,6 +101,36 @@ class SearchController extends Controller
         'quran_recitation'        => ['quran_recitation', 'enum'],
     ];
 
+    /** Spelling-insensitive key for a place name: Jhalakathi / Jhalokati / Jhalakati, Comilla / Cumilla … share one key. */
+    private function placeKey(string $n): string
+    {
+        $n = strtolower(preg_replace('/\s*[\[(].*$/', '', trim($n)));
+        $n = preg_replace('/[^a-z]/', '', $n);
+        $aliases = ['dacca' => 'dhaka', 'chittagong' => 'chattogram', 'bogra' => 'bogura', 'barisal' => 'barishal', 'jessore' => 'jashore', 'comilla' => 'cumilla', 'chattagram' => 'chattogram', 'noakhali' => 'noakhali'];
+        $n = $aliases[$n] ?? $n;
+        $n = str_replace(['chh', 'ch', 'sh', 'th', 'dh', 'jh', 'gh', 'kh', 'bh', 'ph'], ['c', 'c', 's', 't', 'd', 'j', 'g', 'k', 'b', 'f'], $n);
+        $n = preg_replace('/[aeiouy]/', 'a', $n);
+
+        return preg_replace('/(.)\1+/', '$1', $n);
+    }
+
+    /** Every stored spelling (lower-case) of the given place names, found by comparing placeKey() with what is in the table. */
+    private function placeVariants(array $names): array
+    {
+        if (! $names) {
+            return [];
+        }
+        $keys = array_map(fn ($n) => $this->placeKey($n), $names);
+        $stored = collect(['district', 'current_district', 'division', 'current_division'])
+            ->flatMap(fn ($c) => Biodata::query()->whereNotNull($c)->distinct()->pluck($c))
+            ->unique()
+            ->filter(fn ($v) => in_array($this->placeKey((string) $v), $keys, true))
+            ->map(fn ($v) => strtolower(trim((string) $v)))
+            ->all();
+
+        return array_values(array_unique(array_merge(array_map(fn ($n) => strtolower(trim($n)), $names), $stored)));
+    }
+
     private function listingQuery(Request $request, Registration $user, ?string $forceMode, bool $premiumOnly): array
     {
         $filters = $request->only([
@@ -112,6 +142,7 @@ class SearchController extends Controller
             'income_min', 'income_max', 'keyword', 'id', 'sort',
             'mother_tongue', 'family_financial_status', 'hide_contacted', 'with_photo',
             ...array_keys(self::ISLAMIC_FILTERS),
+            'nearby_district', 'nearby_division',
         ]);
         // Multi-select values arrive comma-separated ("Dhaka,Gazipur").
         $many = fn (?string $v): array => array_values(array_filter(array_map('trim', explode(',', (string) $v)), fn ($x) => $x !== ''));
@@ -278,6 +309,24 @@ class SearchController extends Controller
         [$query, $filters] = $this->listingQuery($request, $user, $forceMode, $premiumOnly);
 
         // Sorting
+        // "Nearby": permanent OR present address in the viewer's district (listed first) or division.
+        if (! empty($filters['nearby_district']) || ! empty($filters['nearby_division'])) {
+            $split = fn (string $v): array => array_values(array_filter(array_map('trim', explode(',', $v)), fn ($x) => $x !== ''));
+            $dist = $this->placeVariants($split((string) ($filters['nearby_district'] ?? '')));
+            $div  = $this->placeVariants($split((string) ($filters['nearby_division'] ?? '')));
+            $in   = fn (array $v) => implode(',', array_fill(0, count($v), '?'));
+            $query->where(function ($w) use ($dist, $div) {
+                foreach ([['district', $dist], ['current_district', $dist], ['division', $div], ['current_division', $div]] as [$col, $vals]) {
+                    if ($vals) {
+                        $w->orWhereIn(\DB::raw("LOWER(biodatas.$col)"), $vals);
+                    }
+                }
+            });
+            if ($dist) {
+                $query->orderByRaw("(LOWER(biodatas.district) IN ({$in($dist)}) OR LOWER(biodatas.current_district) IN ({$in($dist)})) DESC", [...$dist, ...$dist]);
+            }
+        }
+
         $sort = $filters['sort'] ?? 'newest';
         match ($sort) {
             'last_active' => $query->orderByDesc('last_active_at'),
@@ -294,6 +343,8 @@ class SearchController extends Controller
                 ->whereIn('receiver_id', $pageIds)
                 ->pluck('reminder_count', 'receiver_id')
                 ->all();
+        $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
+        $this->interestCooldowns = InterestController::reminderCooldowns($user->registration_id, $pageIds);
         $shortlistedIds = array_flip(
             DB::table('shortlists')
                 ->where('user_id', $user->registration_id)
@@ -411,6 +462,8 @@ class SearchController extends Controller
             $pageIds = $matches->pluck('registration_id')->all();
             $sentInterestIds = ConnectionRequest::where('sender_id', $user->registration_id)
                     ->whereIn('receiver_id', $pageIds)->pluck('reminder_count', 'receiver_id')->all();
+            $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
+            $this->interestCooldowns = InterestController::reminderCooldowns($user->registration_id, $pageIds);
             $shortlistedIds = array_flip(
                 DB::table('shortlists')->where('user_id', $user->registration_id)
                     ->whereIn('shortlisted_id', $pageIds)->pluck('shortlisted_id')->all()
@@ -606,6 +659,12 @@ class SearchController extends Controller
      * @param  array<string,bool>  $viewedIds
      * @return array<string,mixed>
      */
+    /** @var array<string,string> receiver id => interest status for the cards being built */
+    private array $interestStatuses = [];
+
+    /** @var array<string,string> receiver id => when the next reminder is allowed */
+    private array $interestCooldowns = [];
+
     private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = [], array $contactedIds = []): array
     {
         $reg    = $biodata->registration;
@@ -645,7 +704,9 @@ class SearchController extends Controller
             'match_score'           => null,
             'score_breakdown'       => null,
             'interest_sent'         => isset($sentInterestIds[$biodata->registration_id]),
+            'interest_status'       => $this->interestStatuses[$biodata->registration_id] ?? null,
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
+            'interest_cooldown'     => $this->interestCooldowns[$biodata->registration_id] ?? null,
             'contacted'             => isset($contactedIds[$biodata->registration_id]),
             'plan_name'             => $biodata->registration?->hasActiveMembership() ? $biodata->registration->membership_plan_name : null,
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),

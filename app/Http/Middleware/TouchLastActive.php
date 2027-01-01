@@ -19,7 +19,7 @@ class TouchLastActive
         $response = $next($request);
 
         try {
-            $id = Auth::guard('web')->user()?->registration_id;
+            $id = (Auth::guard('web')->user() ?? $request->user('sanctum'))?->registration_id; // website or app
             if ($id && Cache::add("last_active:{$id}", 1, 120)) {
                 DB::table('biodatas')->where('registration_id', $id)->update(['last_active_at' => now()]);
             }

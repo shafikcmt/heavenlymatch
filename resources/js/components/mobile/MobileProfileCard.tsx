@@ -34,6 +34,7 @@ interface Props {
   isShortlisted?: boolean
   interestSent?: boolean
   interestReminders?: number
+  interestCooldown?: string | null
   /** Premium list: tag the card as Islamic / General. */
   showModeTag?: boolean
   /** Running number of this profile in the list. */
@@ -88,6 +89,7 @@ export function MobileProfileCard({
   isShortlisted = false,
   interestSent = false,
   interestReminders = 0,
+  interestCooldown = null,
   showModeTag = false,
   serial,
   contacted = false,
@@ -104,7 +106,7 @@ export function MobileProfileCard({
   const [showGuard, setShowGuard]         = useState(false)
   const [shortlistBusy, setShortlistBusy] = useState(false)
   const [interestBusy, setInterestBusy]   = useState(false)
-  const rem = useInterestReminder(profile.registration_id, interestReminders)
+  const rem = useInterestReminder(profile.registration_id, interestReminders, interestCooldown)
 
   // "Online now" when the profile was active within the last hour (mirrors the
   // desktop ProfileCard rule).
@@ -280,10 +282,7 @@ export function MobileProfileCard({
         </div>
 
         {/* Actions — interest | message (middle, bigger) | shortlist | favourite */}
-        {rem.notice && interested && !contacted && (
-          <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
-        )}
-        <div className={cn('flex items-center gap-2', rem.notice && interested && !contacted ? 'mt-1.5' : 'mt-3')}>
+        <div className="mt-3 flex items-center gap-2">
           {contacted ? (
             <div className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
               <CheckCircle2 size={16} aria-hidden="true" />
@@ -340,6 +339,9 @@ export function MobileProfileCard({
             <Heart size={18} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
           </button>
         </div>
+        {rem.notice && interested && !contacted && (
+          <p role="status" className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+        )}
       </motion.article>
     </>
   )

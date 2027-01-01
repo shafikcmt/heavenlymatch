@@ -62,6 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const _StatusCard(),
       const MembershipCard(),
       SectionCard(padding: const EdgeInsets.all(12), child: _Referral()),
+      const _ServicesCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (err != null)
@@ -76,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ]),
         )
       else ...[
-        if (daily.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_rounded, iconColor: Hm.love600, iconBg: Hm.love50, title: t('daily_matches'), list: daily, onAll: () => context.go('/search?mode=matches')),
         if (general.isNotEmpty) _CarouselCard(icon: Icons.auto_awesome_outlined, iconColor: const Color(0xFF7C3AED), iconBg: const Color(0xFFF3EEFF), title: t('general_profiles'), list: general, onAll: () => context.go('/search?mode=general')),
         if (islamic.isNotEmpty) _CarouselCard(icon: Icons.mosque_outlined, iconColor: Hm.emerald700, iconBg: Hm.emerald50, title: t('islamic_profiles'), list: islamic, onAll: () => context.go('/search?mode=islamic')),
       ],
@@ -153,14 +153,18 @@ class MembershipCard extends StatelessWidget {
             tap();
             context.go('/upgrade');
           },
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(14)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(t('manage_plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15.5)),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_outward_rounded, size: 18, color: Colors.white),
-            ]),
+          child: Align(
+            alignment: Alignment.center,
+            child: Container(
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(12)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(t('manage_plan'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                const SizedBox(width: 7),
+                const Icon(Icons.arrow_outward_rounded, size: 16, color: Colors.white),
+              ]),
+            ),
           ),
         ),
       ]),
@@ -174,9 +178,16 @@ class MembershipCard extends StatelessWidget {
   }
 }
 
+/// Referral card: open by default; the title is a centred button that opens the full referral page.
 class _Referral extends StatelessWidget {
   @override
+  Widget build(BuildContext context) => _ReferralBody();
+}
+
+class _ReferralBody extends StatelessWidget {
+  @override
   Widget build(BuildContext context) {
+    final code = '${Api.me?['registration_id'] ?? ''}';
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -185,19 +196,40 @@ class _Referral extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.card_giftcard_rounded, color: Hm.primary700, size: 20),
-          const SizedBox(width: 8),
-          Text(t('referral_earn'), style: const TextStyle(color: Hm.ink, fontWeight: FontWeight.w700, fontSize: 16)),
-        ]),
+        GestureDetector(
+          onTap: () {
+            tap();
+            context.push('/referral');
+          },
+          child: Container(
+            height: 46,
+            decoration: BoxDecoration(color: Hm.primary600, borderRadius: BorderRadius.circular(13)),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              const Icon(Icons.card_giftcard_rounded, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Text(t('referral_earn'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+            ]),
+          ),
+        ),
         const SizedBox(height: 8),
         Text(t('referral_desc'), style: const TextStyle(color: Hm.stone500, fontSize: 13.5, height: 1.5)),
         const SizedBox(height: 12),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.fromLTRB(13, 4, 4, 4),
           decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Hm.line), borderRadius: BorderRadius.circular(12)),
-          child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.stone500), children: [TextSpan(text: '${Api.me?['registration_id'] ?? ''}', style: TextStyle(fontWeight: FontWeight.w800, color: Hm.ink))])),
+          child: Row(children: [
+            Expanded(child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.stone500), children: [TextSpan(text: code, style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.ink))]))),
+            TextButton.icon(
+              onPressed: () {
+                tap();
+                Clipboard.setData(ClipboardData(text: code));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isBn ? 'রেফার কোড কপি হয়েছে' : 'Referral code copied')));
+              },
+              icon: const Icon(Icons.copy_rounded, size: 17),
+              label: Text(isBn ? 'কপি' : 'Copy'),
+            ),
+          ]),
         ),
         const SizedBox(height: 10),
         Row(children: [
@@ -398,6 +430,90 @@ class _StatusCard extends StatelessWidget {
             ]),
           ),
         ],
+      ]),
+    );
+  }
+}
+
+
+/// "Heavenly Services": wedding-related vendors shown as an advert block on the dashboard.
+class _ServicesCard extends StatelessWidget {
+  const _ServicesCard();
+  static const _items = <(IconData, String, String, Color)>[
+    (Icons.photo_camera_outlined, 'ওয়েডিং ফটোগ্রাফি', 'Wedding Photography', Color(0xFF0A47B8)),
+    (Icons.videocam_outlined, 'ভিডিওগ্রাফি', 'Videography', Color(0xFF7C3AED)),
+    (Icons.event_available_outlined, 'ইভেন্ট ম্যানেজমেন্ট', 'Event Management', Color(0xFF0E9F6E)),
+    (Icons.celebration_outlined, 'স্টেজ ও হলুদ ডেকোরেশন', 'Stage & Holud Decor', Color(0xFFE0A100)),
+    (Icons.lightbulb_outline_rounded, 'আলোকসজ্জা', 'Lighting', Color(0xFFF59E0B)),
+    (Icons.apartment_rounded, 'কমিউনিটি সেন্টার', 'Community Centre', Color(0xFF0369A1)),
+    (Icons.restaurant_outlined, 'ক্যাটারিং', 'Catering', Color(0xFFDC2626)),
+    (Icons.brush_outlined, 'ব্রাইডাল মেকআপ', 'Bridal Makeup', Color(0xFFDB2777)),
+    (Icons.directions_car_outlined, 'বিয়ের গাড়ি ভাড়া', 'Wedding Car Rental', Color(0xFF0891B2)),
+    (Icons.mail_outline_rounded, 'বিয়ের কার্ড', 'Wedding Cards', Color(0xFFEA580C)),
+  ];
+
+  void _open(BuildContext context, String name) {
+    tap();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.storefront_outlined, size: 40, color: Hm.primary700),
+          const SizedBox(height: 10),
+          Text(name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Hm.ink), textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            isBn ? 'এই সার্ভিসের সেরা প্রতিষ্ঠানগুলোর বিজ্ঞাপন খুব শীঘ্রই এখানে আসছে।' : 'Ads from top providers of this service are coming here very soon.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Hm.stone500, height: 1.5),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.storefront_rounded, color: Hm.primary700, size: 22)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(isBn ? 'হেভেনলি সার্ভিস' : 'Heavenly Services', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink)),
+              Text(isBn ? 'আপনার বিয়ের সব আয়োজন এক জায়গায়' : 'Everything for your wedding, in one place', style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 1.32,
+          children: [
+            for (final it in _items)
+              GestureDetector(
+                onTap: () => _open(context, isBn ? it.$2 : it.$3),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  decoration: BoxDecoration(color: it.$4.withValues(alpha: .07), borderRadius: BorderRadius.circular(14), border: Border.all(color: it.$4.withValues(alpha: .18))),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(width: 32, height: 32, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Icon(it.$1, color: it.$4, size: 18)),
+                    const SizedBox(height: 5),
+                    Text(isBn ? it.$2 : it.$3, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, height: 1.15, fontWeight: FontWeight.w700, color: Hm.ink)),
+                  ]),
+                ),
+              ),
+          ],
+        ),
       ]),
     );
   }

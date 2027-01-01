@@ -1,55 +1,85 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../pay/pay_sheet.dart';
+import 'message_status.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../profile/profile_sections.dart' show Lang;
 
 /// The website's "send message" window (ComposeModal): text box, quick messages,
 /// gift grid, send. Returns true when something was sent.
-Future<bool> showComposeSheet(BuildContext context, Member m) async {
+Future<bool> showComposeSheet(BuildContext context, Member m, {Object? chatId}) async {
   await Lang.load();
   if (!context.mounted) return false;
-  final r = await showModalBottomSheet<bool>(
+  var sent = false;
+  await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _ComposeSheet(m),
+    builder: (_) => _ComposeSheet(m, chatId, () => sent = true),
   );
-  return r == true;
+  return sent;
 }
 
 class _ComposeSheet extends StatefulWidget {
   final Member m;
-  const _ComposeSheet(this.m);
+  final Object? chatId;
+  final VoidCallback onSent;
+  const _ComposeSheet(this.m, this.chatId, this.onSent);
   @override
   State<_ComposeSheet> createState() => _ComposeSheetState();
 }
 
 class _ComposeSheetState extends State<_ComposeSheet> {
   final _ctl = TextEditingController();
+  Timer? _timer;
   List<Map<String, dynamic>> gifts = [];
   int? giftId;
   bool busy = false;
   Map<String, dynamic>? offer;
+  Map<String, dynamic>? last; // my previous message to this member + read state
+  Object? chatId;
 
   String l(String k) => Lang.t('dashboard', k);
 
   @override
   void initState() {
     super.initState();
+    chatId = widget.chatId;
     _ctl.addListener(() => setState(() {}));
-    Api.get('/v1/gifts').then((r) {
+    _loadStatus();
+    _timer = Timer.periodic(const Duration(seconds: 6), (_) => _loadStatus());
+    _loadGifts();
+  }
+
+  /// My last message and its ticks; refreshed while the sheet is open.
+  Future<void> _loadStatus() async {
+    try {
+      final r = await Api.get('/v1/compose/status/${widget.m.id}');
+      if (!mounted) return;
+      setState(() {
+        last = r['last'] == null ? null : Map<String, dynamic>.from(r['last']);
+        chatId ??= r['conversation_id'];
+      });
+    } on ApiException catch (_) {}
+  }
+
+  Future<void> _loadGifts() async {
+    try {
+      final r = await Api.get('/v1/gifts');
       if (mounted) setState(() => gifts = [for (final g in r['gifts'] as List) Map<String, dynamic>.from(g)]);
-    }, onError: (_) {});
+    } on ApiException catch (_) {}
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _ctl.dispose();
     super.dispose();
   }
@@ -58,9 +88,15 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     setState(() { busy = true; offer = null; });
     try {
       await Api.post('/v1/compose/send', {'target_id': widget.m.id, 'body': _ctl.text.trim(), if (giftId != null) 'gift_id': giftId});
+      widget.onSent();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l('compose_sent')), behavior: SnackBarBehavior.floating));
-      Navigator.pop(context, true);
+      // Stay open, so the ticks of the message just sent are visible.
+      FocusScope.of(context).unfocus();
+      final gift = giftId != null;
+      _ctl.clear();
+      giftId = null;
+      await _loadStatus();
+      if (gift) await _loadGifts();
     } on ApiException catch (e) {
       if (e.status == 402 && e.data is Map && (e.data as Map)['coupon'] != null) {
         if (mounted) setState(() => offer = Map<String, dynamic>.from(e.data as Map));
@@ -107,15 +143,47 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             Expanded(child: Text(l('compose_title').replaceAll(':name', name), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink))),
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.slate400)),
           ]),
+          if (chatId != null)
+            GestureDetector(
+              onTap: () {
+                final id = chatId;
+                Navigator.pop(context);
+                GoRouter.of(context).push('/chat/$id');
+              },
+              child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
+            ),
+          if (last != null) Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: MyMessageStatus(last!)),
           const SizedBox(height: 6),
+          Stack(children: [
           TextField(
             controller: _ctl,
             minLines: 5,
             maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.all(14), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
+            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 58), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
           ),
+          Positioned(
+            right: 8,
+            bottom: 8,
+            child: GestureDetector(
+              onTap: canSend ? () { tap(); _send(); } : null,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(color: canSend ? Hm.primary600 : Hm.slate200, borderRadius: BorderRadius.circular(21)),
+                child: busy
+                    ? const SizedBox(width: 42, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))))
+                    : Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(picked == null ? l('compose_send') : '${picked['emoji']}  ${l('compose_send')}', style: TextStyle(color: canSend ? Colors.white : Hm.slate400, fontWeight: FontWeight.w700)),
+                        const SizedBox(width: 6),
+                        Icon(Icons.send_rounded, size: 17, color: canSend ? Colors.white : Hm.slate400),
+                      ]),
+              ),
+            ),
+          ),
+          ]),
           const SizedBox(height: 14),
           Text(l('compose_suggest'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.slate400)),
           const SizedBox(height: 8),
@@ -152,8 +220,6 @@ class _ComposeSheetState extends State<_ComposeSheet> {
               return Wrap(spacing: 8, runSpacing: 8, children: [for (final g in gifts) SizedBox(width: w, child: _giftTile(g))]);
             }),
           ],
-          const SizedBox(height: 16),
-          Opacity(opacity: canSend ? 1 : .5, child: SolidButton(picked == null ? l('compose_send') : '${picked['emoji']}  ${l('compose_send')}', icon: Icons.send_outlined, color: Hm.primary600, height: 50, radius: 14, onTap: canSend ? _send : null)),
         ]),
       ),
     );

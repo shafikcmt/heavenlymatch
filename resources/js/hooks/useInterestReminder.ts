@@ -1,18 +1,27 @@
 import { useState } from 'react'
 import { useToast } from '@/components/ui/Toast'
 import { useTranslation } from '@/lib/i18n'
+import { toBnDigits } from '@/lib/eduOptions'
 
 /**
  * Shared reminder state for a sent interest. The same button that says
  * "Send interest" becomes "Remind (1st time)…(5th time)" once sent.
  */
 export function useInterestReminder(receiverId: string, initialCount = 0, initialCooldown: string | null = null) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const toast = useToast()
   const [reminders, setReminders] = useState(initialCount)
   const [cooldownUntil, setCooldownUntil] = useState<string | null>(initialCooldown)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  /** Shown under the button: how many reminders were sent and how long to wait, or what to do after the last one. */
+  const waitMs = cooldownUntil ? new Date(cooldownUntil).getTime() - Date.now() : 0
+  const hours = String(Math.max(1, Math.ceil(waitMs / 3_600_000)))
+  const standing = reminders >= 5
+    ? t('dashboard', 'interest_remind_limit')
+    : reminders > 0 && waitMs > 0
+      ? t('dashboard', 'interest_remind_wait', { nth: t('dashboard', `interest_nth_${reminders}`), h: locale === 'bn' ? toBnDigits(hours) : hours })
+      : null
   const say = (m: string) => { setNotice(m); window.setTimeout(() => setNotice(null), 6000) }
 
   /** "Remind (1st time)" — the ordinal of the NEXT reminder, capped at the 5th. */
@@ -21,8 +30,8 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
 
   const remind = async () => {
     if (busy) return
-    if (limitReached) { say(t('dashboard', 'interest_remind_feedback')); return }
-    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) { say(t('dashboard', 'interest_remind_wait')); return }
+    if (limitReached) return // the standing note below the button says what to do
+    if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) return
     setBusy(true)
     try {
       const xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) ?? [])[1] ?? '')
@@ -39,12 +48,12 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
       } else {
         if (typeof d.count === 'number') setReminders(d.count)
         if (d.cooldown_until) setCooldownUntil(d.cooldown_until)
-        say(d.message ?? t('common', 'error'))
+        if (!d.cooldown_until && !d.max) say(d.message ?? t('common', 'error'))
       }
     } finally {
       setBusy(false)
     }
   }
 
-  return { reminders, label, limitReached, busy, remind, notice }
+  return { reminders, label, limitReached, busy, remind, notice: notice ?? standing }
 }

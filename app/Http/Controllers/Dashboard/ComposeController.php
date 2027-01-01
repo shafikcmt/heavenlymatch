@@ -57,6 +57,12 @@ class ComposeController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** My last message to that member: sent, delivered, read, reaction. */
+    public function status(string $target): JsonResponse
+    {
+        return response()->json(\App\Services\MessageStatus::between(Auth::user()->registration_id, $target));
+    }
+
     public function send(Request $request): JsonResponse
     {
         /** @var Registration $user */
