@@ -22,6 +22,10 @@ class ProfileDetail extends StatefulWidget {
 class _ProfileDetailState extends State<ProfileDetail> {
   bool sent = false, fav = false, unlocked = false;
   bool get _contacted => bio?['contacted'] == true || Live.raw[widget.id]?['contacted'] == true;
+  /// Contact already viewed (paid) by me: the details stay open on the page, free of charge.
+  /// An accepted interest alone is also shown as "contacted" but must still be opened by hand.
+  bool get _contactOpen => bio?['contactViewed'] == true;
+  final _contactKey = GlobalKey();
   int active = 0;
   final _sc = ScrollController();
   final _chipSc = ScrollController();
@@ -199,18 +203,6 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   if (m.verified) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.verified_rounded, color: Hm.primary600, size: 22)),
                   if (m.premium || bio?['premium_tier'] != null) Padding(padding: const EdgeInsets.only(left: 6), child: TierCrown('${bio?['premium_tier'] ?? m.tier ?? 'gold'}', size: 26)),
                 ]),
-                if (m.premium || bio?['premium_tier'] != null) Builder(builder: (_) {
-                  final tier = '${bio?['premium_tier'] ?? m.tier ?? 'gold'}';
-                  final st = tierStyle(tier);
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 3),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: .6, color: st.color)),
-                      const SizedBox(width: 4),
-                      CrownIcon(color: st.color, size: 12, filled: true),
-                    ]),
-                  );
-                }),
                 const SizedBox(height: 2),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: .5)),
@@ -370,7 +362,8 @@ class _ProfileDetailState extends State<ProfileDetail> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
+        if (!own && _contactOpen) ContactDetailsCard(widget.id, key: _contactKey)
+        else if (!own) SolidButton(_contacted ? t('contacted') : t('contact_btn'), icon: _contacted ? Icons.check_circle_outline_rounded : Icons.phone_outlined, color: Hm.primary700, height: 54, radius: 16, onTap: () => _contact(context)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -416,7 +409,14 @@ class _ProfileDetailState extends State<ProfileDetail> {
 
   void _contact(BuildContext context) {
     tap();
-    showContactSheet(context, widget.id);
+    final open = _contactKey.currentContext;
+    if (_contactOpen && open != null) {
+      Scrollable.ensureVisible(open, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic, alignment: .3);
+      return;
+    }
+    showContactSheet(context, widget.id, onRevealed: () {
+      if (mounted) setState(() => bio = {...?bio, 'contactViewed': true, 'contacted': true});
+    });
   }
 
   Widget _sq(IconData i, VoidCallback f, {Color color = Hm.primary700}) => GestureDetector(

@@ -11,18 +11,31 @@ import '../../widgets/common.dart';
 String _l(String bn, String en) => isBn ? bn : en;
 
 /// Contact-details flow: confirm (a reveal uses quota) → reveal → show numbers / request status / upgrade notice.
-Future<void> showContactSheet(BuildContext context, String registrationId) {
+/// [onRevealed] runs once the numbers are shown, so the profile page can keep them open.
+Future<void> showContactSheet(BuildContext context, String registrationId, {VoidCallback? onRevealed}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _ContactSheet(registrationId),
+    builder: (_) => _ContactSheet(registrationId, onRevealed: onRevealed),
   );
+}
+
+/// Contact details kept open on the profile page. Use it ONLY for profiles whose contact
+/// was already viewed (`contactViewed`): loading it for any other profile would spend a
+/// contact view / coupon without asking the member.
+class ContactDetailsCard extends StatelessWidget {
+  final String id;
+  const ContactDetailsCard(this.id, {super.key});
+  @override
+  Widget build(BuildContext context) => _ContactSheet(id, inline: true);
 }
 
 class _ContactSheet extends StatefulWidget {
   final String id;
-  const _ContactSheet(this.id);
+  final bool inline;
+  final VoidCallback? onRevealed;
+  const _ContactSheet(this.id, {this.inline = false, this.onRevealed});
   @override
   State<_ContactSheet> createState() => _ContactSheetState();
 }
@@ -32,6 +45,16 @@ class _ContactSheetState extends State<_ContactSheet> {
   int status = 0;
   Map<String, dynamic>? res;
   String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.inline) _go();
+  }
+
+  void _close() {
+    if (!widget.inline) Navigator.pop(context);
+  }
 
   Future<void> _go() async {
     setState(() {
@@ -46,6 +69,7 @@ class _ContactSheetState extends State<_ContactSheet> {
           status = r.$1;
           res = r.$2;
         });
+        if (r.$1 == 200 && r.$2['request'] == null) widget.onRevealed?.call();
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => err = e.status == 0 ? _l('ইন্টারনেট সংযোগ নেই', 'No internet connection') : e.message);
@@ -75,11 +99,11 @@ class _ContactSheetState extends State<_ContactSheet> {
         if (!limit && r['coupon'] == 'contact')
           SolidButton(_l('কুপন কিনুন ৳${num2(r['price'] ?? 200)}', 'Buy coupon ৳${r['price'] ?? 200}'), icon: Icons.shopping_bag_outlined, color: Hm.primary700, onTap: () async {
             final ok = await showPaySheet(context, title: _l('কনট্যাক্ট কুপন', 'Contact coupon'), subtitle: widget.id, price: (r['price'] ?? 200) as num, checkout: {'coupon': 'contact', 'target_id': widget.id});
-            if (ok && mounted) Navigator.pop(context);
+            if (ok && mounted) _close();
           })
         else
           SolidButton(_l('প্ল্যান দেখুন', 'See plans'), icon: Icons.workspace_premium_outlined, color: Hm.primary700, onTap: () {
-            Navigator.pop(context);
+            _close();
             GoRouter.of(context).go('/upgrade');
           }),
       ]);
@@ -118,11 +142,25 @@ class _ContactSheetState extends State<_ContactSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => widget.inline ? _card() : Container(
         padding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.of(context).padding.bottom),
         decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t('contact_sec'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 12),
+          _body(),
+        ]),
+      );
+
+  Widget _card() => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.check_circle_outline_rounded, color: Hm.primary700, size: 22),
+            const SizedBox(width: 10),
+            Expanded(child: Text(t('contact_sec'), style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, color: Hm.ink))),
+          ]),
           const SizedBox(height: 12),
           _body(),
         ]),

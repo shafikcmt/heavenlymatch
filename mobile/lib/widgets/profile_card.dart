@@ -118,8 +118,20 @@ class _ProfileCardState extends State<ProfileCard> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // Membership label on its own line above the name, with a small gap.
+                if (m.premium) Builder(builder: (_) {
+                  final st = tierStyle(m.tier);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.3, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
+                      const SizedBox(width: 4),
+                      CrownIcon(color: st.color, size: 12, filled: true),
+                    ]),
+                  );
+                }),
                 Row(children: [
-                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, height: m.premium ? 1.0 : 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -129,18 +141,7 @@ class _ProfileCardState extends State<ProfileCard> {
                     child: Padding(padding: EdgeInsets.fromLTRB(14, m.premium ? 0 : 6, 2, m.premium ? 0 : 6), child: const Icon(Icons.share_outlined, size: 21, color: Hm.primary600)),
                   ),
                 ]),
-                if (m.premium) Builder(builder: (_) {
-                  final st = tierStyle(m.tier);
-                  return Transform.translate(
-                    offset: const Offset(0, -5),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text((isBn ? st.bn : st.en).toUpperCase(), style: TextStyle(fontSize: 11, height: 1.0, fontWeight: FontWeight.w700, letterSpacing: .5, color: st.color)),
-                      const SizedBox(width: 4),
-                      CrownIcon(color: st.color, size: 12, filled: true),
-                    ]),
-                  );
-                }),
-                SizedBox(height: m.premium ? 1 : 3),
+                const SizedBox(height: 3),
                 Row(children: [
                   Text(m.id, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700, letterSpacing: .4)),
                   if (widget.showMode) ...[const SizedBox(width: 8), ModeTag(m.mode)],
@@ -175,7 +176,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: Hm.stone500),
                   const SizedBox(height: 1),
-                  Text(activeLabel(m.minsAgo), maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: m.minsAgo < 5 ? Hm.emerald600 : Hm.ink)),
+                  Text(activeLabel(m.minsAgo), maxLines: 1, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w500, color: m.minsAgo < 5 ? Hm.emerald600 : Hm.stone500)),
                 ]),
               ),
             ),
