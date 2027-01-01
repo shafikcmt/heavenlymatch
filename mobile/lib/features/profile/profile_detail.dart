@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../chat/compose_sheet.dart';
+import '../chat/message_status.dart';
 import '../../core/api.dart';
 import '../../data/live.dart';
 import 'contact_sheet.dart';
@@ -239,7 +240,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                     const SizedBox(width: 6),
                     _sq(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, _toggleShortlist, color: fav ? Hm.love400 : Hm.primary700),
                     const SizedBox(width: 6),
-                    _sq(Icons.chat_bubble_outline_rounded, () => showComposeSheet(context, m, chatId: bio?['conversationId'])),
+                    _sq(Icons.chat_bubble_outline_rounded, () => _compose(m)),
                     const SizedBox(width: 6),
                     _sq(Icons.more_vert_rounded, _more),
                   ]),
@@ -247,6 +248,13 @@ class _ProfileDetailState extends State<ProfileDetail> {
               ]),
             ),
           ),
+          if (MessageStatusCard.has(_msgStatus))
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+                child: MessageStatusCard(_msgStatus!, name: nameOf(m), onCompose: () => _compose(m), onChanged: _loadBio),
+              ),
+            ),
           SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),
           SliverToBoxAdapter(child: _Body(m, _keys, bio, loadingBio, bioErr)),
           if (bio != null) SliverToBoxAdapter(child: _bottomBlock(context)),
@@ -417,6 +425,13 @@ class _ProfileDetailState extends State<ProfileDetail> {
     showContactSheet(context, widget.id, onRevealed: () {
       if (mounted) setState(() => bio = {...?bio, 'contactViewed': true, 'contacted': true});
     });
+  }
+
+  Map<String, dynamic>? get _msgStatus => bio?['messageStatus'] is Map ? Map<String, dynamic>.from(bio!['messageStatus'] as Map) : null;
+
+  Future<void> _compose(Member m) async {
+    tap();
+    if (await showComposeSheet(context, m, chatId: _msgStatus?['conversation_id'] ?? bio?['conversationId'])) await _loadBio();
   }
 
   Widget _sq(IconData i, VoidCallback f, {Color color = Hm.primary700}) => GestureDetector(

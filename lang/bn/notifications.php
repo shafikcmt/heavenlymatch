@@ -23,6 +23,10 @@ return [
     'photo_denied_body'     => ':name আপনার ছবির অনুরোধ প্রত্যাখ্যান করেছেন।',
 
     // ── Messaging ─────────────────────────────────────────────────────────────
+    'message_reaction_title' => ':name আপনার মেসেজে প্রতিক্রিয়া দিয়েছেন',
+    'message_reaction_body' => 'প্রতিক্রিয়া: :reaction',
+    'message_declined_title' => ':name আপনার মেসেজ প্রত্যাখ্যান করেছেন',
+    'message_declined_body' => 'কারণ: :reaction',
     'message_received_title' => ':name এর কাছ থেকে নতুন বার্তা',
     'message_received_body'  => ':name আপনাকে একটি বার্তা পাঠিয়েছেন।',
 

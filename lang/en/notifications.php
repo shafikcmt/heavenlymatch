@@ -27,6 +27,10 @@ return [
     'photo_denied_body'         => ':name has declined your photo request.',
 
     // ── Messaging ─────────────────────────────────────────────────────────────
+    'message_reaction_title' => ':name reacted to your message',
+    'message_reaction_body' => 'Reaction: :reaction',
+    'message_declined_title' => ':name declined your message',
+    'message_declined_body' => 'Reason: :reaction',
     'message_received_title'    => 'New message from :name',
     'message_received_body'     => ':name sent you a message.',
 

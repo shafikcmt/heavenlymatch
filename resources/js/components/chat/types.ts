@@ -3,6 +3,8 @@ export interface ChatMessage {
   sender_id: string
   body: string
   created_at: string
+  read_at?: string | null
+  reaction?: string | null
 }
 
 export interface ChatParticipant {

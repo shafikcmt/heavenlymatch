@@ -150,10 +150,15 @@ class LiveChat {
 
   static Future<Map<String, dynamic>> send(int id, String body) async => Map<String, dynamic>.from(await Api.post('/v1/conversations/$id/messages', {'body': body}));
 
-  static Future<List<Map<String, dynamic>>> poll(int id, int after) async {
-    final r = await Api.get('/v1/conversations/$id/poll/$after');
-    return [for (final x in (r as List)) Map<String, dynamic>.from(x)];
+  /// New messages + current read/reaction state of recent ones (a server without `states` answers a bare list).
+  static Future<({List<Map<String, dynamic>> messages, List<Map<String, dynamic>> states})> poll(int id, int after) async {
+    final r = await Api.get('/v1/conversations/$id/poll/$after', query: {'states': 1});
+    List<Map<String, dynamic>> rows(dynamic l) => [for (final x in (l as List? ?? const [])) Map<String, dynamic>.from(x)];
+    return r is Map ? (messages: rows(r['messages']), states: rows(r['states'])) : (messages: rows(r), states: const <Map<String, dynamic>>[]);
   }
+
+  /// React to a message I received; null removes the reaction.
+  static Future<void> react(int messageId, String? reaction) => Api.post('/v1/messages/$messageId/react', {'reaction': reaction});
 
   /// Finds the conversation id with a member (by registration id), or null.
   static Future<int?> idWith(String registrationId) async {

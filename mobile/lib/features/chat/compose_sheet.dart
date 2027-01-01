@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../pay/pay_sheet.dart';
+import 'message_status.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../profile/profile_sections.dart' show Lang;
@@ -128,7 +129,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
               },
               child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
             ),
-          if (last != null) _lastStatus(),
+          if (last != null) Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: MyMessageStatus(last!)),
           const SizedBox(height: 6),
           Stack(children: [
           TextField(
@@ -231,27 +232,6 @@ class _ComposeSheetState extends State<_ComposeSheet> {
           ),
         ),
     ]);
-  }
-
-  Widget _lastStatus() {
-    final read = last!['read_at'] != null;
-    final body = '${last!['body'] ?? ''}'.trim();
-    final c = read ? Hm.emerald600 : Hm.slate400;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6, top: 2),
-      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-      decoration: BoxDecoration(color: read ? const Color(0xFFECFDF5) : Hm.slate50, borderRadius: BorderRadius.circular(12), border: Border.all(color: read ? const Color(0xFFA7F3D0) : Hm.slate200)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(read ? Icons.done_all_rounded : Icons.done_rounded, size: 18, color: c),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(read ? (isBn ? 'আপনার আগের মেসেজটি দেখেছেন' : 'Your last message was read') : (isBn ? 'আগের মেসেজ পাঠানো হয়েছে, এখনও দেখেননি' : 'Last message sent, not read yet'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: read ? Hm.emerald700 : const Color(0xFF475569))),
-            if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: Hm.stone500, height: 1.3))),
-          ]),
-        ),
-      ]),
-    );
   }
 
   Widget _giftTile(Map<String, dynamic> g) {

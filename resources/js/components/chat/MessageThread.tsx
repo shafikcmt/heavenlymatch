@@ -52,13 +52,17 @@ export function MessageThread({ conversation, initialMessages, other, myId, chat
   useEffect(() => {
     const poll = async () => {
       try {
-        const { data } = await axios.get<ChatMessage[]>(
-          route('inbox.poll', { conversationId: conversation.id, afterId: lastIdRef.current }),
+        const { data } = await axios.get<{ messages: ChatMessage[]; states: Pick<ChatMessage, 'id' | 'read_at' | 'reaction'>[] }>(
+          route('inbox.poll', { conversationId: conversation.id, afterId: lastIdRef.current, states: 1 }),
         )
-        if (data.length) {
-          setMessages(prev => [...prev, ...data])
-          lastIdRef.current = data[data.length - 1]!.id
-        }
+        const states = new Map(data.states.map(s => [s.id, s]))
+        setMessages(prev => {
+          // Keep the same array when nothing changed, so the thread does not re-render every poll.
+          const changed = prev.some(m => { const s = states.get(m.id); return s && ((s.read_at ?? null) !== (m.read_at ?? null) || (s.reaction ?? null) !== (m.reaction ?? null)) })
+          if (!changed && !data.messages.length) return prev
+          return [...prev, ...data.messages].map(m => ({ ...m, ...states.get(m.id) }))
+        })
+        if (data.messages.length) lastIdRef.current = data.messages[data.messages.length - 1]!.id
       } catch {
         /* transient network errors are ignored between polls */
       }
@@ -172,7 +176,8 @@ export function MessageThread({ conversation, initialMessages, other, myId, chat
                   <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-400">{label}</span>
                 </div>
               )}
-              <MessageBubble message={msg} mine={msg.sender_id === myId} animate={!initialIds.current.has(msg.id)} />
+              <MessageBubble message={msg} mine={msg.sender_id === myId} animate={!initialIds.current.has(msg.id)}
+                onReact={r => setMessages(all => all.map(m => (m.id === msg.id ? { ...m, reaction: r } : m)))} />
             </div>
           )
         })}

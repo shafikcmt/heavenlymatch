@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api.dart';
 import 'compose_sheet.dart';
+import 'message_status.dart';
+import '../profile/profile_sections.dart' show Lang;
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../data/live.dart';
@@ -14,7 +16,10 @@ class _Msg {
   final int id;
   final String text;
   final bool mine;
-  _Msg(this.id, this.text, this.mine);
+  bool read;
+  String? reaction;
+  _Msg(this.id, this.text, this.mine, {this.read = false, this.reaction});
+  factory _Msg.from(Map x, String myId) => _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId, read: x['read_at'] != null, reaction: x['reaction'] as String?);
 }
 
 /// `id` is a conversation id, or a member registration id (HM…) which is resolved to one.
@@ -58,6 +63,7 @@ class _ChatScreenState extends State<ChatScreen> {
         err = isBn ? 'এই সদস্যের সাথে এখনো কথোপকথন শুরু হয়নি। আগ্রহ গ্রহণ হলে চ্যাট চালু হবে।' : 'No conversation yet. Chat opens once an interest is accepted.';
         return;
       }
+      await Lang.load();
       final r = await LiveChat.thread(cid!);
       myId = '${r['my_id']}';
       final o = Map<String, dynamic>.from(r['other']);
@@ -65,7 +71,7 @@ class _ChatScreenState extends State<ChatScreen> {
       offer = r['chat_offer'] == null ? null : Map<String, dynamic>.from(r['chat_offer']);
       msgs
         ..clear()
-        ..addAll([for (final x in r['messages'] as List) _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId)]);
+        ..addAll([for (final x in r['messages'] as List) _Msg.from(x as Map, myId)]);
       _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
       _toEnd();
     } on ApiException catch (e) {
@@ -80,10 +86,20 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       final after = msgs.isEmpty ? 0 : msgs.last.id;
       final n = await LiveChat.poll(cid!, after);
-      if (n.isNotEmpty && mounted) {
-        setState(() => msgs.addAll([for (final x in n) _Msg(x['id'] as int, '${x['body']}', false)]));
-        _toEnd();
-      }
+      if (!mounted) return;
+      final st = {for (final x in n.states) x['id'] as int: x};
+      final changed = msgs.any((x) => st[x.id] != null && ((st[x.id]!['read_at'] != null) != x.read || st[x.id]!['reaction'] != x.reaction));
+      if (n.messages.isEmpty && !changed) return;
+      setState(() {
+        for (final x in msgs) {
+          final s = st[x.id];
+          if (s == null) continue;
+          x.read = s['read_at'] != null;
+          x.reaction = s['reaction'] as String?;
+        }
+        msgs.addAll([for (final x in n.messages) _Msg(x['id'] as int, '${x['body']}', false)]);
+      });
+      if (n.messages.isNotEmpty) _toEnd();
     } catch (_) {}
   }
 
@@ -97,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
     setState(() => msgs
       ..clear()
-      ..addAll([for (final x in r['messages'] as List) _Msg(x['id'] as int, '${x['body']}', x['sender_id'] == myId)]));
+      ..addAll([for (final x in r['messages'] as List) _Msg.from(x as Map, myId)]));
     _toEnd();
   }
 
@@ -161,7 +177,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             controller: _sc,
                             padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                             itemCount: msgs.length,
-                            itemBuilder: (_, i) => _Bubble(msgs[i]),
+                            itemBuilder: (_, i) => _Bubble(msgs[i], key: ValueKey(msgs[i].id), onReact: (r) => setState(() => msgs[i].reaction = r)),
                           ),
                   ),
                   if (offer != null)
@@ -223,13 +239,14 @@ class _ChatScreenState extends State<ChatScreen> {
 
 class _Bubble extends StatelessWidget {
   final _Msg m;
-  const _Bubble(this.m);
+  final ValueChanged<String?> onReact;
+  const _Bubble(this.m, {super.key, required this.onReact});
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: m.mine ? Alignment.centerRight : Alignment.centerLeft,
+    final r = m.reaction;
+    final bubble = GestureDetector(
+      onLongPress: m.mine ? null : () => showReactionSheet(context, messageId: m.id, current: r, onChanged: onReact),
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .78),
         decoration: BoxDecoration(
@@ -244,8 +261,26 @@ class _Bubble extends StatelessWidget {
           boxShadow: m.mine ? null : Hm.softShadow,
         ),
         child: Text(m.text, style: TextStyle(fontSize: 15, height: 1.35, color: m.mine ? Colors.white : Hm.ink)),
-      ).animate().fadeIn(duration: 260.ms).slideY(begin: .2, end: 0).scale(begin: const Offset(.96, .96)),
+      ),
     );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(crossAxisAlignment: m.mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+        bubble,
+        if (r != null) Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 0), child: Text(reactionText(r), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: reactionColor(r)))),
+        if (m.mine)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(m.read ? Icons.done_all_rounded : Icons.done_rounded, size: 15, color: m.read ? Hm.emerald600 : Hm.stone500),
+              const SizedBox(width: 4),
+              Text(m.read ? (isBn ? 'পড়েছেন' : 'Read') : (isBn ? 'পাঠানো হয়েছে' : 'Sent'), style: TextStyle(fontSize: 11.5, color: m.read ? Hm.emerald600 : Hm.stone500)),
+            ]),
+          )
+        else
+          Padding(padding: const EdgeInsets.only(top: 5), child: ReactButton(messageId: m.id, current: r, onChanged: onReact)),
+      ]),
+    ).animate().fadeIn(duration: 260.ms).slideY(begin: .2, end: 0).scale(begin: const Offset(.96, .96));
   }
 }
 

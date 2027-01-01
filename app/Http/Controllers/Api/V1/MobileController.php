@@ -381,16 +381,7 @@ class MobileController extends Controller
     /** GET /api/v1/compose/status/{target} — my last message to that member and whether they have read it. */
     public function composeStatus(Request $request, string $target): JsonResponse
     {
-        $me = $request->user()->registration_id;
-        $conv = \App\Models\Conversation::where(fn ($q) => $q->where('user_a_id', $me)->where('user_b_id', $target))
-            ->orWhere(fn ($q) => $q->where('user_a_id', $target)->where('user_b_id', $me))
-            ->first();
-        $last = $conv ? \App\Models\Message::where('conversation_id', $conv->id)->where('sender_id', $me)->latest('id')->first() : null;
-
-        return response()->json([
-            'conversation_id' => $conv?->id,
-            'last' => $last ? ['body' => $last->body, 'created_at' => $last->created_at?->toIso8601String(), 'read_at' => $last->read_at?->toIso8601String()] : null,
-        ]);
+        return response()->json(\App\Services\MessageStatus::between($request->user()->registration_id, $target));
     }
 
     /** GET /api/v1/who-viewed — same list (and free-plan limit) as the website page. */
@@ -498,7 +489,7 @@ class MobileController extends Controller
             ],
             'messages'        => collect($p['messages'] ?? [])->map(fn ($m) => [
                 'id' => $m['id'], 'sender_id' => $m['sender_id'], 'body' => $m['body'],
-                'read_at' => $m['read_at'] ?? null, 'created_at' => $m['created_at'] ?? null,
+                'read_at' => $m['read_at'] ?? null, 'reaction' => $m['reaction'] ?? null, 'created_at' => $m['created_at'] ?? null,
             ])->values()->all(),
             // Non-null when the member must use a chat coupon / upgrade before sending.
             'chat_offer'      => $p['chatOffer'] ?? null,
@@ -518,7 +509,15 @@ class MobileController extends Controller
     {
         Auth::shouldUse('sanctum');
 
-        return app(InboxController::class)->poll($id, $afterId);
+        return app(InboxController::class)->poll($request, $id, $afterId);
+    }
+
+    /** POST /api/v1/messages/{id}/react  {reaction: key|null} */
+    public function reactMessage(Request $request, int $id): JsonResponse
+    {
+        Auth::shouldUse('sanctum');
+
+        return app(InboxController::class)->react($request, $id);
     }
 
     /** GET /api/v1/notifications */

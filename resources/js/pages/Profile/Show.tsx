@@ -10,6 +10,7 @@ import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { ProfileTypeBanner } from '@/components/profile/ProfileTypeBanner'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
+import { MessageStatusCard, type MessageStatus } from '@/components/chat/reactions'
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
@@ -234,6 +235,7 @@ interface Props {
   interestReceived: boolean
   isConnected: boolean
   conversationId?: number | null
+  messageStatus?: MessageStatus | null
   isShortlisted: boolean
   isOwnProfile: boolean
   isAlreadyReported: boolean
@@ -252,7 +254,7 @@ interface CustomFieldValue {
 
 export default function ProfileShow({
   profile, biodata, photos,
-  interestSent, interestReminders = 0, interestCooldown = null, interestReceived, isConnected, conversationId, isShortlisted, isOwnProfile, contactQuota, contactViewed,
+  interestSent, interestReminders = 0, interestCooldown = null, interestReceived, isConnected, conversationId, messageStatus, isShortlisted, isOwnProfile, contactQuota, contactViewed,
   isAlreadyReported, photoAccessStatus, profileTrust, customFields = [],
 }: Props) {
   const { completion } = usePage<PageProps>().props
@@ -949,6 +951,8 @@ export default function ProfileShow({
                 )}
               </div>
             )}
+
+            {!isOwnProfile && messageStatus && <MessageStatusCard status={messageStatus} name={profile.name} onCompose={() => openCompose(profile.registration_id, profile.name)} />}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
             {sections.length > 2 && (

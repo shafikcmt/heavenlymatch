@@ -178,6 +178,10 @@ class ProfileViewController extends Controller
             'interestReceived'   => $interestReceived,
             'isConnected'        => $isConnected,
             'conversationId'     => $conversationId,
+            // My last message to this member (read? reaction?) and theirs to me.
+            'messageStatus'      => $viewerId && $viewerId !== $registrationId
+                ? \App\Services\MessageStatus::between($viewerId, $registrationId)
+                : null,
             'isShortlisted'      => $isShortlisted,
             'isOwnProfile'       => $viewerId === $registrationId,
             'isAlreadyReported'  => $isAlreadyReported,

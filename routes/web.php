@@ -170,6 +170,7 @@ Route::middleware(['auth', 'verified.user'])->group(function () {
         Route::get('/inbox/{conversationId}',            [InboxController::class, 'show'])->name('inbox.show');
         Route::post('/inbox/{conversationId}/send',      [InboxController::class, 'send'])->name('inbox.send');
         Route::get('/inbox/{conversationId}/poll/{afterId}', [InboxController::class, 'poll'])->name('inbox.poll');
+        Route::post('/inbox/messages/{messageId}/react', [InboxController::class, 'react'])->name('inbox.react')->whereNumber('messageId')->middleware('throttle:30,1');
 
         // Shortlist
         Route::get('/shortlist',   [ShortlistController::class, 'index'])->name('shortlist.index');
