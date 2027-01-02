@@ -145,3 +145,4 @@ Notes:
 - App 1.16.1 + website: names on app cards stay on one line (slightly smaller, then "…") so photos keep one height; "সক্রিয়/Active" before the last-active time on cards; remind button teal instead of brown (red is only for a declined interest); no empty strip above the profile tabs in the app.
 - App 1.16.2 + website: colon after "সক্রিয়/Active" in the last-active label.
 - App 1.16.3 + website: the card's interest, star and heart boxes are as slim as the message bubble's body; only its tail hangs below.
+- App 1.16.4: the card's message state no longer depends on the server sending `message_state` (falls back to `/v1/conversations` + `/v1/compose/status`), updates at once after the compose window or profile, and opening a chat no longer wipes the card's stored data.

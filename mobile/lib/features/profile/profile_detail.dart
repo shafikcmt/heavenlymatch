@@ -42,6 +42,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
     try {
       await EduData.load();
       final r = await Live.profile(widget.id);
+      if (r['messageStatus'] is Map) Live.setLastMessage(widget.id, r['messageStatus']['last'] as Map?);
       if (mounted) {
         if (Live.cache[widget.id] == null || r['isOwnProfile'] == true) _seedFromBio(r);
         setState(() {

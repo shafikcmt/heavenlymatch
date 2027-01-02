@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../core/api.dart';
+import '../features/chat/message_status.dart' show messageState;
 import '../features/wizard/education_section.dart';
 import 'mock.dart';
 
@@ -60,8 +62,22 @@ class Live {
       blurred: c['blurred'] == true,
     );
     cache[m.id] = m;
-    raw[m.id] = c;
+    // Merge: the chat screen passes a short card, which must not wipe what the lists know.
+    raw[m.id] = {...?raw[m.id], ...c};
+    if (!c.containsKey('message_state')) _MessageStates.want(m.id);
     return m;
+  }
+
+  /// Goes up when a member's message state changes, so cards already on screen repaint.
+  static final messageStates = ValueNotifier<int>(0);
+
+  /// [last] is my latest message to them, as the API sends it (null when I never wrote).
+  static void setLastMessage(String id, Map? last) => setMessageState(id, last == null ? null : messageState(last));
+
+  static void setMessageState(String id, String? state) {
+    if (raw[id]?['message_state'] == state) return;
+    raw[id] = {...?raw[id], 'message_state': state};
+    messageStates.value++;
   }
 
   /// list: all | general | islamic | premium
@@ -79,6 +95,59 @@ class Live {
   }
 
   static Future<Map<String, dynamic>> profile(String id) async => Map<String, dynamic>.from(await Api.get('/v1/profile/$id'));
+}
+
+/// Fills in the message state of cards when the server's lists do not carry it (older server):
+/// my conversations tell whom I wrote to, and only those members are asked about.
+class _MessageStates {
+  static final Set<String> _wanted = {};
+  static Timer? _timer;
+  static String? _token; // whose conversations [_conv] holds
+  static DateTime? _at;
+  static final Map<String, Map<String, dynamic>> _conv = {};
+
+  static void want(String id) {
+    if (Api.token == null) return;
+    _wanted.add(id);
+    _timer ??= Timer(const Duration(milliseconds: 50), _run);
+  }
+
+  static Future<void> _run() async {
+    final ids = {..._wanted};
+    _wanted.clear();
+    try {
+      if (_token != Api.token || _at == null || DateTime.now().difference(_at!).inSeconds > 30) {
+        final token = Api.token;
+        final found = <String, Map<String, dynamic>>{};
+        for (var page = 1, last = 1; page <= last && page <= 3; page++) {
+          final r = await Api.get('/v1/conversations', query: {'page': page});
+          last = (r['meta']?['last_page'] ?? 1) as int;
+          for (final c in r['data'] as List) {
+            final o = '${c['other']?['registration_id'] ?? ''}';
+            if (o.isNotEmpty) found[o] = {'mine': c['last_message']?['sender_id'] == r['my_id'], 'last': c['last_message']};
+          }
+        }
+        _conv..clear()..addAll(found);
+        _token = token;
+        _at = DateTime.now();
+      }
+      for (final id in ids) {
+        final c = _conv[id];
+        if (c == null || c['last'] == null) continue;
+        // Mine and unread: the list says it all. Otherwise ask, for a reaction or my earlier message.
+        if (c['mine'] == true && c['last']['read_at'] == null) {
+          Live.setLastMessage(id, c['last'] as Map);
+        } else {
+          Live.setLastMessage(id, (await Api.get('/v1/compose/status/$id'))['last'] as Map?);
+        }
+      }
+    } catch (_) {
+      // Only a hint on the card: try again with the next list.
+    } finally {
+      _timer = null;
+      if (_wanted.isNotEmpty) want(_wanted.first);
+    }
+  }
 }
 
 /// Interests + shortlist (website controllers behind /api/v1).

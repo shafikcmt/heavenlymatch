@@ -42,7 +42,11 @@ class _ProfileCardState extends State<ProfileCard> {
   int reminders = 0;
   DateTime? remindAt; // next reminder allowed
   bool _busy = false;
-  String? msgState; // my last message to them: sent, waiting, read, declined
+  /// My last message to them: sent, waiting, read, declined.
+  String? get msgState => Live.raw[widget.m.id]?['message_state'] as String?;
+  void _onMessage() {
+    if (mounted) setState(() {});
+  }
 
   // The reminder note appears after a tap on the button and goes away with the card.
   bool _noteOn = false;
@@ -63,6 +67,7 @@ class _ProfileCardState extends State<ProfileCard> {
 
   @override
   void dispose() {
+    Live.messageStates.removeListener(_onMessage);
     _pos?.isScrollingNotifier.removeListener(_onScrollState);
     super.dispose();
   }
@@ -89,7 +94,7 @@ class _ProfileCardState extends State<ProfileCard> {
   void initState() {
     super.initState();
     final r = Live.raw[widget.m.id] ?? const {};
-    msgState = r['message_state'] as String?;
+    Live.messageStates.addListener(_onMessage);
     star = r['is_shortlisted'] == true;
     heart = r['is_favorite'] == true;
     sent = r['interest_sent'] == true;
@@ -244,10 +249,7 @@ class _ProfileCardState extends State<ProfileCard> {
             GestureDetector(
               onTap: () async {
                 tap();
-                if (await showComposeSheet(context, m)) {
-                  _remember({'message_state': 'sent'});
-                  if (mounted) setState(() => msgState = 'sent');
-                }
+                await showComposeSheet(context, m); // it keeps the message state up to date
               },
               // The message sign itself is the button: a speech bubble with the tick and state inside.
               child: CustomPaint(

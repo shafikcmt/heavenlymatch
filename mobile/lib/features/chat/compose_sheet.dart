@@ -6,6 +6,7 @@ import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../pay/pay_sheet.dart';
 import 'message_status.dart';
+import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
 import '../profile/profile_sections.dart' show Lang;
@@ -59,6 +60,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
   Future<void> _loadStatus() async {
     try {
       final r = await Api.get('/v1/compose/status/${widget.m.id}');
+      Live.setLastMessage(widget.m.id, r['last'] as Map?);
       if (!mounted) return;
       setState(() {
         last = r['last'] == null ? null : Map<String, dynamic>.from(r['last']);
@@ -86,6 +88,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     try {
       await Api.post('/v1/compose/send', {'target_id': widget.m.id, 'body': _ctl.text.trim(), if (giftId != null) 'gift_id': giftId});
       widget.onSent();
+      Live.setMessageState(widget.m.id, 'sent');
       if (!mounted) return;
       // Stay open, so the ticks of the message just sent are visible.
       FocusScope.of(context).unfocus();
