@@ -285,10 +285,10 @@ export function MobileProfileCard({
           </Link>
         </div>
 
-        {/* Actions — interest | message (middle, bigger) | shortlist | favourite */}
-        <div className="mt-3 flex items-center gap-2">
+        {/* Actions — interest | message | shortlist | favourite. One height; only the bubble's tail hangs below. */}
+        <div className="-mb-1 mt-3 flex items-start gap-2">
           {contacted ? (
-            <div className="flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-emerald-50 px-1 text-sm font-semibold leading-tight text-emerald-700 ring-1 ring-emerald-200">
+            <div className="flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-emerald-50 px-1 text-sm font-semibold leading-tight text-emerald-700 ring-1 ring-emerald-200">
               <span className="flex max-w-full items-center gap-1.5">
                 <CheckCircle2 size={15} aria-hidden="true" className="shrink-0" />
                 <span className="truncate">{t('dashboard', 'contacted_label')}</span>
@@ -300,7 +300,7 @@ export function MobileProfileCard({
               onClick={handleInterest}
               disabled={interestBusy || rem.busy}
               className={cn(
-                'flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-sm font-semibold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
+                'flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-sm font-semibold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
                 interested
                   ? 'bg-teal-700 text-white hover:bg-teal-800'
                   : 'bg-love-600 text-white hover:bg-love-700',
@@ -331,7 +331,7 @@ export function MobileProfileCard({
             disabled={shortlistBusy}
             aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
             title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
+            className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
             <Star size={18} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
           </button>
@@ -341,7 +341,7 @@ export function MobileProfileCard({
             disabled={fav.busy}
             aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
             title={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
-            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
+            className="flex h-[38px] w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
             <Heart size={18} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
           </button>

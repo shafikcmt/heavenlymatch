@@ -178,7 +178,7 @@ class _ProfileCardState extends State<ProfileCard> {
       },
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
@@ -233,7 +233,7 @@ class _ProfileCardState extends State<ProfileCard> {
             ),
           ]))),
           const SizedBox(height: 8),
-          Row(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               flex: 5,
               child: widget.contacted
@@ -254,7 +254,7 @@ class _ProfileCardState extends State<ProfileCard> {
                 painter: const _BubblePainter(),
                 child: Container(
                   width: 92,
-                  height: _btnH,
+                  height: _btnH + _BubblePainter.tail,
                   padding: const EdgeInsets.fromLTRB(7, 0, 7, _BubblePainter.tail),
                   alignment: Alignment.center,
                   child: FittedBox(
@@ -289,7 +289,8 @@ class _ProfileCardState extends State<ProfileCard> {
     ).animate().fadeIn(duration: 380.ms, delay: (60 * (widget.index % 6)).ms).slideY(begin: .06, end: 0, curve: Curves.easeOutCubic);
   }
 
-  static const double _btnH = 44;
+  /// All four boxes share this height; only the bubble's tail hangs below it.
+  static const double _btnH = 38;
 
   /// Last active, small, below the button's label. Hidden when the server did not send it.
   Widget _active(Color c) => widget.m.minsAgo == Member.activeUnknown
@@ -370,7 +371,7 @@ class _BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const i = .9, r = Radius.circular(10);
-    final right = size.width - i, bottom = size.height - tail;
+    final right = size.width - i, bottom = size.height - tail - i;
     final p = Path()
       ..moveTo(i, 10 + i)
       ..arcToPoint(const Offset(10 + i, i), radius: r)
