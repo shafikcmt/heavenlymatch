@@ -107,6 +107,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
   /// Biodata completeness. Members opened from the inbox have no list card, so the profile's own value wins.
   int _complete(Member m) => ((bio?['biodata'] as Map?)?['completeness_score'] as num?)?.toInt() ?? m.match;
 
+  static const double _photoH = 430;
   double get _barBottom => MediaQuery.of(context).padding.top + 72;
 
   void _spy() {
@@ -153,14 +154,23 @@ class _ProfileDetailState extends State<ProfileDetail> {
   Widget build(BuildContext context) {
     final m = Live.cache[widget.id] ?? members.firstWhere((e) => e.id == widget.id, orElse: () => members.first);
     final islamic = m.mode == Mode.islamic;
+    final pad = MediaQuery.of(context).padding.top;
     return Scaffold(
       backgroundColor: Hm.bg,
       body: Stack(children: [
         CustomScrollView(controller: _sc, slivers: [
+          // Keeps the status-bar strip free for the pinned tabs. Clear over the photo, filled once the photo is gone.
+          PinnedHeaderSliver(
+            child: ListenableBuilder(
+              listenable: _sc,
+              builder: (_, _) => Container(height: pad, color: _sc.hasClients && _sc.offset >= _photoH - pad ? Hm.bg : null),
+            ),
+          ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 430,
-              child: Stack(fit: StackFit.expand, children: [
+              height: _photoH - pad,
+              // The photo reaches up behind the status bar.
+              child: Stack(clipBehavior: Clip.none, children: [Positioned(top: -pad, left: 0, right: 0, height: _photoH, child: Stack(fit: StackFit.expand, children: [
                 Hero(tag: 'avatar-${m.id}', child: Avatar(m, size: 500, radius: 0, blurred: islamic)),
                 const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0x66000000), Colors.transparent, Colors.transparent, Color(0x55000000)], stops: [0, .25, .7, 1], begin: Alignment.topCenter, end: Alignment.bottomCenter))),
                 Positioned(top: MediaQuery.of(context).padding.top + 8, left: 12, child: _circle(Icons.arrow_back_rounded, () => context.pop())),
@@ -194,7 +204,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                       AnimatedContainer(duration: const Duration(milliseconds: 300), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == 0 ? 24 : 7, height: 7, decoration: BoxDecoration(color: Colors.white.withValues(alpha: i == 0 ? 1 : .6), borderRadius: BorderRadius.circular(4))),
                   ]),
                 ),
-              ]),
+              ]))]),
             ),
           ),
           SliverToBoxAdapter(
@@ -258,7 +268,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                 child: MessageStatusLine(_msgStatus!, onReturn: _loadBio),
               ),
             ),
-          SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),
+          SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc)),
           SliverToBoxAdapter(child: _Body(m, _keys, bio, loadingBio, bioErr)),
           if (bio != null) SliverToBoxAdapter(child: _bottomBlock(context)),
           const SliverToBoxAdapter(child: SizedBox(height: 40)),
@@ -459,14 +469,13 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
   final Future<void> Function(int) on;
   final List<GlobalKey> keys;
   final ScrollController sc;
-  final double top;
-  _TabsDelegate(this.active, this.on, this.keys, this.sc, this.top);
+  _TabsDelegate(this.active, this.on, this.keys, this.sc);
   @override
-  double get minExtent => 56 + top;
+  double get minExtent => 62;
   @override
-  double get maxExtent => 56 + top;
+  double get maxExtent => 62;
   @override
-  bool shouldRebuild(_TabsDelegate o) => o.active != active || o.top != top;
+  bool shouldRebuild(_TabsDelegate o) => o.active != active;
   @override
   Widget build(BuildContext context, double shrink, bool overlaps) {
     final items = [
@@ -478,7 +487,7 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
     ];
     return Container(
       color: Hm.bg.withValues(alpha: overlaps ? 1 : 1),
-      padding: EdgeInsets.fromLTRB(10, top + 2, 10, 6),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
       child: Container(
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .10), blurRadius: 14, offset: const Offset(0, 4))]),
         child: ListView.builder(

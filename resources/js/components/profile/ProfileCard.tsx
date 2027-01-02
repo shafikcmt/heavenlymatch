@@ -347,7 +347,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
               className={cn(
                 'flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-[colors,transform] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 disabled:opacity-70 motion-reduce:active:scale-100',
                 interested
-                  ? 'bg-amber-500 text-white hover:bg-amber-600'
+                  ? 'bg-teal-700 text-white hover:bg-teal-800'
                   : 'bg-primary-600 text-white hover:bg-primary-700',
               )}
             >

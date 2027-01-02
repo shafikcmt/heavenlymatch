@@ -302,7 +302,7 @@ export function MobileProfileCard({
               className={cn(
                 'flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-sm font-semibold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
                 interested
-                  ? 'bg-amber-700 text-white hover:bg-amber-800'
+                  ? 'bg-teal-700 text-white hover:bg-teal-800'
                   : 'bg-love-600 text-white hover:bg-love-700',
               )}
             >

@@ -348,8 +348,10 @@ class CardHeading extends StatelessWidget {
       ]);
 }
 
-String activeLabel(int mins) {
+/// [prefix] puts "Active" before the time, for places where a bare "9 days ago" could be misread.
+String activeLabel(int mins, {bool prefix = false}) {
   if (mins < 5) return t('online');
+  if (prefix) return '${isBn ? 'সক্রিয়' : 'Active'} ${activeLabel(mins)}';
   if (mins < 60) return '${num2(mins)} ${t('min_ago')}';
   if (mins < 1440) return '${num2(mins ~/ 60)} ${t('hr_ago')}';
   return '${num2(mins ~/ 1440)} ${t('day_ago')}';

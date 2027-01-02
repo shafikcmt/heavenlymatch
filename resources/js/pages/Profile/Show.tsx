@@ -943,7 +943,7 @@ export default function ProfileShow({
                   </button>
                 ) : (
                   <button onClick={rem.remind} disabled={rem.busy}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-[14px] font-semibold text-white transition hover:bg-amber-600 active:scale-[0.99] disabled:opacity-60">
+                    className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 text-[14px] font-semibold text-white transition hover:bg-teal-800 active:scale-[0.99] disabled:opacity-60">
                     {rem.label}
                   </button>
                 )}

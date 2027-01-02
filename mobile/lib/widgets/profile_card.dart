@@ -208,7 +208,7 @@ class _ProfileCardState extends State<ProfileCard> {
                   );
                 }),
                 Row(children: [
-                  Expanded(child: Text(nameOf(m), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink))),
+                  Expanded(child: _OneLineName(nameOf(m))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -238,7 +238,7 @@ class _ProfileCardState extends State<ProfileCard> {
               flex: 5,
               child: widget.contacted
                   ? _contacted()
-                  : _interestBtn(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_remind') : t('send_interest'), declined ? const Color(0xFFDC2626) : sent ? const Color(0xFFB45309) : Hm.magenta),
+                  : _interestBtn(declined ? (isBn ? 'আগ্রহ প্রত্যাখ্যান' : 'Interest declined') : sent ? t('interest_remind') : t('send_interest'), declined ? const Color(0xFFDC2626) : sent ? const Color(0xFF0F766E) : Hm.magenta),
             ),
             const SizedBox(width: 8),
             GestureDetector(
@@ -294,7 +294,7 @@ class _ProfileCardState extends State<ProfileCard> {
   /// Last active, small, below the button's label. Hidden when the server did not send it.
   Widget _active(Color c) => widget.m.minsAgo == Member.activeUnknown
       ? const SizedBox.shrink()
-      : Text(activeLabel(widget.m.minsAgo), maxLines: 1, style: TextStyle(fontSize: 10, height: 1.25, fontWeight: FontWeight.w500, color: c));
+      : Text(activeLabel(widget.m.minsAgo, prefix: true), maxLines: 1, style: TextStyle(fontSize: 10, height: 1.25, fontWeight: FontWeight.w500, color: c));
 
   Widget _interestBtn(String label, Color color) => GestureDetector(
         onTap: () {
@@ -394,4 +394,31 @@ class _BubblePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BubblePainter old) => false;
+}
+
+/// A name that always takes one line, so every card keeps the same height: slightly smaller
+/// letters when it is long, then "…". The full name is on the profile page.
+class _OneLineName extends StatelessWidget {
+  final String name;
+  const _OneLineName(this.name);
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    TextStyle style(double size) => DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: size, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink));
+    return SizedBox(
+      // Fixed height: the card asks for intrinsic heights, which LayoutBuilder cannot answer.
+      height: (scaler.scale(17) * 1.2).ceilToDouble() + 1,
+      child: LayoutBuilder(builder: (_, box) {
+        var size = 17.0;
+        for (; size > 14; size -= .5) {
+          final p = TextPainter(text: TextSpan(text: name, style: style(size)), maxLines: 1, textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+          final fits = p.width <= box.maxWidth;
+          p.dispose();
+          if (fits) break;
+        }
+        return Align(alignment: Alignment.centerLeft, child: Text(name, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: style(size)));
+      }),
+    );
+  }
 }

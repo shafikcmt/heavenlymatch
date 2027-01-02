@@ -596,6 +596,7 @@ return [
     'filter_financial' => 'Family financial status',
     'filter_with_photo' => 'Only with photo',
     'active_now' => 'Active now',
+    'active_prefix' => 'Active',
     'filter_mode_all' => 'All profiles',
     'filter_done' => 'Done',
     'filter_unselect_all' => 'Unselect all',
