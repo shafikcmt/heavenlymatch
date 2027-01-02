@@ -16,14 +16,11 @@ Future<bool> showComposeSheet(BuildContext context, Member m, {Object? chatId}) 
   await Lang.load();
   if (!context.mounted) return false;
   var sent = false;
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _ComposeSheet(m, chatId, () => sent = true),
-  );
+  // Full screen, above the tab bar, so the gifts are in view without scrolling.
+  await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
+    fullscreenDialog: true,
+    builder: (_) => Scaffold(backgroundColor: Colors.white, body: SafeArea(child: _ComposeSheet(m, chatId, () => sent = true))),
+  ));
   return sent;
 }
 
@@ -134,10 +131,9 @@ class _ComposeSheetState extends State<_ComposeSheet> {
     final name = isBn ? widget.m.nameBn : widget.m.nameEn;
     final picked = gifts.where((g) => g['id'] == giftId).firstOrNull;
     final canSend = !busy && (_ctl.text.trim().isNotEmpty || giftId != null);
-    final sheet = Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+    final sheet = SizedBox.expand(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(l('compose_title').replaceAll(':name', name), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink))),
@@ -157,7 +153,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
           Stack(children: [
           TextField(
             controller: _ctl,
-            minLines: 5,
+            minLines: 4,
             maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
@@ -229,7 +225,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
         Positioned(
           left: 14,
           right: 14,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 78,
+          bottom: 16,
           child: Material(
             elevation: 10,
             shadowColor: Colors.black45,
