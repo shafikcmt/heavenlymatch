@@ -380,6 +380,16 @@ class MobileController extends Controller
         return $this->flashed($request, fn () => app(\App\Http\Controllers\ReportController::class)->store($request, $registrationId));
     }
 
+    /** GET /api/v1/showcase — pictures of our work uploaded in admin; url is null until one is uploaded. */
+    public function showcase(): JsonResponse
+    {
+        return response()->json(['data' => array_map(function (string $key) {
+            $path = \App\Models\SystemSetting::get("marketing.{$key}_image", '');
+
+            return ['key' => $key, 'url' => $path ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($path)) : null];
+        }, \App\Http\Controllers\Admin\AdminSettingsController::SHOWCASE_KEYS)]);
+    }
+
     /** GET /api/v1/gifts — catalogue + what the member owns (buying stays on the website). */
     public function gifts(Request $request): JsonResponse
     {

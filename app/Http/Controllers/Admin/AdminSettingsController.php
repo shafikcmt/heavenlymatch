@@ -17,7 +17,10 @@ use Inertia\Response;
 
 class AdminSettingsController extends Controller
 {
-    private const VALID_MEDIA_KEYS = ['hero', 'success', 'testimonial'];
+    /** Five moving pictures on the app's home screen (GET /api/v1/showcase). */
+    public const SHOWCASE_KEYS = ['work_wedding', 'work_photography', 'work_decor', 'work_catering', 'work_car'];
+
+    private const VALID_MEDIA_KEYS = ['hero', 'success', 'testimonial', ...self::SHOWCASE_KEYS];
 
     private const EDITABLE_KEYS = [
         'general.site_name',
@@ -63,9 +66,8 @@ class AdminSettingsController extends Controller
         // Gateways are managed on their own dedicated page — Settings only shows a summary.
         $gatewayCount = PaymentGateway::where('is_active', true)->count();
 
-        $mediaKeys = ['hero', 'success', 'testimonial'];
         $mediaUrls = [];
-        foreach ($mediaKeys as $mk) {
+        foreach (self::VALID_MEDIA_KEYS as $mk) {
             $path = SystemSetting::get("marketing.{$mk}_image", '');
             $mediaUrls[$mk] = $path ? Storage::disk('public')->url($path) : null;
         }
@@ -134,7 +136,7 @@ class AdminSettingsController extends Controller
             abort(422, 'Invalid media key.');
         }
 
-        $request->validate(['image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048']);
+        $request->validate(['image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120']);
 
         $oldPath = SystemSetting::get("marketing.{$key}_image", '');
         if ($oldPath && Storage::disk('public')->exists($oldPath)) {

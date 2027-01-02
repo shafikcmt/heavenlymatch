@@ -288,11 +288,10 @@ export function MobileProfileCard({
         {/* Actions — interest | message | shortlist | favourite. One height; only the bubble's tail hangs below. */}
         <div className="-mb-1 mt-3 flex items-start gap-2">
           {contacted ? (
-            <div className="flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-emerald-50 px-1 text-sm font-semibold leading-tight text-emerald-700 ring-1 ring-emerald-200">
-              <span className="flex max-w-full items-center gap-1.5">
-                <CheckCircle2 size={15} aria-hidden="true" className="shrink-0" />
-                <span className="truncate">{t('dashboard', 'contacted_label')}</span>
-              </span>
+            <div className="relative flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-emerald-50 px-1 text-[13px] font-bold leading-tight text-emerald-700 ring-1 ring-emerald-200">
+              {/* The tick sits on the corner, so both lines stay centred. */}
+              <CheckCircle2 size={17} aria-hidden="true" className="absolute -right-1 -top-1.5 rounded-full fill-primary-600 text-white" />
+              <span className="max-w-full truncate">{t('dashboard', 'contacted_label')}</span>
               {active && <span className="whitespace-nowrap text-[10.5px] font-medium">{active.text}</span>}
             </div>
           ) : (
@@ -300,7 +299,7 @@ export function MobileProfileCard({
               onClick={handleInterest}
               disabled={interestBusy || rem.busy}
               className={cn(
-                'flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-sm font-semibold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
+                'flex h-[38px] min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-[13px] font-bold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
                 interested
                   ? 'bg-teal-700 text-white hover:bg-teal-800'
                   : 'bg-love-600 text-white hover:bg-love-700',

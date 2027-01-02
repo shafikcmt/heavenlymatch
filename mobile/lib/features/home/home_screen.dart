@@ -10,6 +10,7 @@ import '../profile/profile_sections.dart' show Lang;
 import '../../data/live.dart';
 import '../../data/mock.dart';
 import '../../widgets/common.dart';
+import 'showcase_card.dart';
 
 /// Dashboard — same section order as the website's mobile dashboard:
 /// membership, referral, daily matches, general profiles, profile completion.
@@ -63,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const MembershipCard(),
       SectionCard(padding: const EdgeInsets.all(12), child: _Referral()),
       const _ServicesCard(),
+      const ShowcaseCard(),
       if (loading)
         const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
       else if (err != null)
@@ -212,14 +214,14 @@ class _ReferralBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(t('referral_desc'), style: const TextStyle(color: Hm.stone500, fontSize: 13.5, height: 1.5)),
+        Text(t('referral_desc'), style: const TextStyle(color: Hm.primary700, fontSize: 13.5, height: 1.5)),
         const SizedBox(height: 12),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(13, 4, 4, 4),
           decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Hm.line), borderRadius: BorderRadius.circular(12)),
           child: Row(children: [
-            Expanded(child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.stone500), children: [TextSpan(text: code, style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.ink))]))),
+            Expanded(child: Text.rich(TextSpan(text: '${t('ref_code_label')}: ', style: const TextStyle(color: Hm.primary700), children: [TextSpan(text: code, style: const TextStyle(fontWeight: FontWeight.w800, color: Hm.primary700))]))),
             TextButton.icon(
               onPressed: () {
                 tap();

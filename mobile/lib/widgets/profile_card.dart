@@ -213,7 +213,7 @@ class _ProfileCardState extends State<ProfileCard> {
                   );
                 }),
                 Row(children: [
-                  Expanded(child: _OneLineName(nameOf(m))),
+                  Expanded(child: Text(nameOf(m), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w700, color: Hm.ink))),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -263,7 +263,7 @@ class _ProfileCardState extends State<ProfileCard> {
                     fit: BoxFit.scaleDown,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (msgState != null) Padding(padding: const EdgeInsets.only(right: 4), child: MessageStateIcon(msgState!, size: 16)),
-                      Text(t('msg_state_${msgState ?? 'none'}'), maxLines: 1, style: TextStyle(fontSize: 13.5, height: 1.25, fontWeight: FontWeight.w700, color: messageStateColor(msgState))),
+                      Text(t('msg_state_${msgState ?? 'none'}'), maxLines: 1, style: TextStyle(fontSize: _labelSize, height: 1.25, fontWeight: FontWeight.w700, color: messageStateColor(msgState))),
                     ]),
                   ),
                 ),
@@ -293,6 +293,7 @@ class _ProfileCardState extends State<ProfileCard> {
 
   /// All four boxes share this height; only the bubble's tail hangs below it.
   static const double _btnH = 38;
+  static const double _labelSize = 13.5; // interest, contacted and message labels
 
   /// Last active, small, below the button's label. Hidden when the server did not send it.
   Widget _active(Color c) => widget.m.minsAgo == Member.activeUnknown
@@ -312,30 +313,40 @@ class _ProfileCardState extends State<ProfileCard> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(label, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.25, fontWeight: FontWeight.w700)),
+              Text(label, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: _labelSize, height: 1.25, fontWeight: FontWeight.w700)),
               _active(Colors.white),
             ]),
           ),
         ),
       );
 
-  Widget _contacted() => Container(
-        height: _btnH,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(11)),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.check_circle_outline_rounded, size: 17, color: Hm.primary700),
-              const SizedBox(width: 5),
-              Text(t('contacted'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25, color: Hm.primary700, fontSize: 14)),
+  /// The tick sits on the corner, so both lines stay centred.
+  Widget _contacted() => Stack(clipBehavior: Clip.none, children: [
+        Container(
+          width: double.infinity,
+          height: _btnH,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Hm.primary50, border: Border.all(color: Hm.primary200, width: 1.4), borderRadius: BorderRadius.circular(11)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(t('contacted'), maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700, height: 1.25, color: Hm.primary700, fontSize: _labelSize)),
+              _active(Hm.stone500),
             ]),
-            _active(Hm.stone500),
-          ]),
+          ),
         ),
-      );
+        Positioned(
+          top: -5,
+          right: -4,
+          child: Container(
+            width: 17,
+            height: 17,
+            decoration: BoxDecoration(color: Hm.primary600, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
+            child: const Icon(Icons.check_rounded, size: 11, color: Colors.white),
+          ),
+        ),
+      ]);
 
   Widget _fact(IconData i, String s) => Row(children: [
         Icon(i, size: 17, color: Hm.slate400),
@@ -397,31 +408,4 @@ class _BubblePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BubblePainter old) => false;
-}
-
-/// A name that always takes one line, so every card keeps the same height: slightly smaller
-/// letters when it is long, then "…". The full name is on the profile page.
-class _OneLineName extends StatelessWidget {
-  final String name;
-  const _OneLineName(this.name);
-
-  @override
-  Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    TextStyle style(double size) => DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: size, height: 1.2, fontWeight: FontWeight.w700, color: Hm.ink));
-    return SizedBox(
-      // Fixed height: the card asks for intrinsic heights, which LayoutBuilder cannot answer.
-      height: (scaler.scale(17) * 1.2).ceilToDouble() + 1,
-      child: LayoutBuilder(builder: (_, box) {
-        var size = 17.0;
-        for (; size > 14; size -= .5) {
-          final p = TextPainter(text: TextSpan(text: name, style: style(size)), maxLines: 1, textDirection: TextDirection.ltr, textScaler: scaler)..layout();
-          final fits = p.width <= box.maxWidth;
-          p.dispose();
-          if (fits) break;
-        }
-        return Align(alignment: Alignment.centerLeft, child: Text(name, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: style(size)));
-      }),
-    );
-  }
 }

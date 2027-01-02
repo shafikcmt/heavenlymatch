@@ -146,3 +146,4 @@ Notes:
 - App 1.16.2 + website: colon after "সক্রিয়/Active" in the last-active label.
 - App 1.16.3 + website: the card's interest, star and heart boxes are as slim as the message bubble's body; only its tail hangs below.
 - App 1.16.4: the card's message state no longer depends on the server sending `message_state` (falls back to `/v1/conversations` + `/v1/compose/status`), updates at once after the compose window or profile, and opening a chat no longer wipes the card's stored data.
+- App 1.17.0: one name size on all cards, one label size on the card buttons, contacted tick on the corner; referral text blue; home strip "আমাদের সফল কার্যক্রম" (`showcase_card.dart`) moving right to left, pictures from Admin → Settings → Branding (`work_*` media keys, `GET /v1/showcase`), drawings until real photos are uploaded.
