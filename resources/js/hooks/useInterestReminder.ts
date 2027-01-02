@@ -5,7 +5,8 @@ import { toBnDigits } from '@/lib/eduOptions'
 
 /**
  * Shared reminder state for a sent interest. The same button that says
- * "Send interest" becomes "Remind (1st time)…(5th time)" once sent.
+ * "Send interest" becomes "Remind" once sent. The note appears after a click and is
+ * dismissed when the card leaves the screen.
  */
 export function useInterestReminder(receiverId: string, initialCount = 0, initialCooldown: string | null = null) {
   const { t, locale } = useTranslation()
@@ -14,6 +15,7 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
   const [cooldownUntil, setCooldownUntil] = useState<string | null>(initialCooldown)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const [noteOn, setNoteOn] = useState(false)
   /** Shown under the button: how many reminders were sent and how long to wait, or what to do after the last one. */
   const waitMs = cooldownUntil ? new Date(cooldownUntil).getTime() - Date.now() : 0
   const hours = String(Math.max(1, Math.ceil(waitMs / 3_600_000)))
@@ -24,12 +26,12 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
       : null
   const say = (m: string) => { setNotice(m); window.setTimeout(() => setNotice(null), 6000) }
 
-  /** "Remind (1st time)" — the ordinal of the NEXT reminder, capped at the 5th. */
-  const label = `${t('dashboard', 'interest_remind_btn')} (${t('dashboard', `interest_ord_${Math.min(reminders + 1, 5)}`)})`
+  const label = t('dashboard', 'interest_remind_btn')
   const limitReached = reminders >= 5
 
   const remind = async () => {
     if (busy) return
+    setNoteOn(true)
     if (limitReached) return // the standing note below the button says what to do
     if (cooldownUntil && new Date(cooldownUntil).getTime() > Date.now()) return
     setBusy(true)
@@ -55,5 +57,5 @@ export function useInterestReminder(receiverId: string, initialCount = 0, initia
     }
   }
 
-  return { reminders, label, limitReached, busy, remind, notice: notice ?? standing }
+  return { reminders, label, limitReached, busy, remind, notice: notice ?? (noteOn ? standing : null), dismiss: () => setNoteOn(false) }
 }

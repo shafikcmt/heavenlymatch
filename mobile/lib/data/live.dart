@@ -54,7 +54,7 @@ class Live {
       verified: c['is_verified'] == true,
       isNew: c['is_new'] == true,
       match: (c['match_score'] ?? c['completeness_score'] ?? 0) as int,
-      minsAgo: last == null ? 9999 : DateTime.now().toUtc().difference(last).inMinutes.clamp(0, 99999),
+      minsAgo: last == null ? Member.activeUnknown : DateTime.now().toUtc().difference(last).inMinutes.clamp(0, 99998),
       tone: female ? _pinkT : _blueT,
       photoUrl: c['photo_url'] as String?,
       blurred: c['blurred'] == true,

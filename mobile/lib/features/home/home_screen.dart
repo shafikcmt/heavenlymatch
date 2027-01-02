@@ -492,6 +492,7 @@ class _ServicesCard extends StatelessWidget {
         ]),
         const SizedBox(height: 14),
         GridView.count(
+          padding: EdgeInsets.zero, // otherwise it adds the status bar height above the grid
           crossAxisCount: 3,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

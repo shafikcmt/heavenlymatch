@@ -617,6 +617,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
                   Text('${isBn ? 'আমার ছবি' : 'My photos'} (${num2(photos.length)}/${num2(max)})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 8),
                   GridView.count(
+                    padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: 2,

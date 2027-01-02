@@ -19,6 +19,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Registration;
+use App\Services\MessageStatus;
 use App\Services\PhotoPrivacyService;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Response as InertiaResponse;
@@ -162,11 +163,14 @@ class MobileController extends Controller
         $photos = app(PhotoPrivacyService::class);
 
         // Whitelist only: the website's props carry the full Registration/Biodata models.
-        $rows = collect($i['data'] ?? [])->map(function (array $row) use ($box, $viewer, $photos) {
-            $other = $row[$box === 'received' ? 'sender' : 'receiver'] ?? [];
+        $side = $box === 'received' ? 'sender' : 'receiver';
+        $ids = collect($i['data'] ?? [])->pluck($side . '.registration_id')->filter()->values()->all();
+        $states = MessageStatus::states($viewer->registration_id, $ids);
+        $rows = collect($i['data'] ?? [])->map(function (array $row) use ($side, $viewer, $photos, $states) {
+            $other = $row[$side] ?? [];
             $bio   = $other['biodata'] ?? [];
             $rid   = $other['registration_id'] ?? null;
-            $reg   = $rid ? Registration::where('registration_id', $rid)->first() : null;
+            $reg   = $rid ? Registration::with('biodata')->where('registration_id', $rid)->first() : null;
 
             return [
                 'id'              => $row['id'],
@@ -193,6 +197,8 @@ class MobileController extends Controller
                     'residing_country'      => $bio['residing_country'] ?? 'Bangladesh',
                     'photo_url'             => ! empty($bio['photos']) && $rid ? $photos->photoUrl($rid, 0, $viewer->registration_id) : null,
                     'blurred'               => $reg ? $photos->shouldBlur($reg, $viewer) : true,
+                    'last_active_at'        => $reg?->biodata?->last_active_at?->toISOString(),
+                    'message_state'         => $states[$rid] ?? null,
                 ],
             ];
         })->values()->all();
@@ -235,9 +241,10 @@ class MobileController extends Controller
         $c = app(ShortlistController::class);
         $p = $this->props($request, fn () => $c->index());
         $s = $p['shortlisted'] ?? [];
+        $s['data'] = $this->withMessageStates($request, collect($s['data'] ?? [])->map(fn ($r) => (array) $r)->all());
 
         return response()->json([
-            'data' => $s['data'] ?? [],
+            'data' => $s['data'],
             'meta' => ['current_page' => $s['current_page'] ?? 1, 'last_page' => $s['last_page'] ?? 1, 'total' => $s['total'] ?? 0],
         ]);
     }
@@ -277,7 +284,18 @@ class MobileController extends Controller
                 return $row;
             });
 
-        return response()->json(['data' => $rows, 'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => $rows->count()]]);
+        return response()->json([
+            'data' => $this->withMessageStates($request, $rows->map(fn ($r) => (array) $r)->all()),
+            'meta' => ['current_page' => 1, 'last_page' => 1, 'total' => $rows->count()],
+        ]);
+    }
+
+    /** Adds the state of my last message to each card row. */
+    private function withMessageStates(Request $request, array $rows): array
+    {
+        $states = MessageStatus::states($request->user()->registration_id, array_column($rows, 'registration_id'));
+
+        return array_map(fn (array $r) => $r + ['message_state' => $states[$r['registration_id'] ?? ''] ?? null], $rows);
     }
 
     /**

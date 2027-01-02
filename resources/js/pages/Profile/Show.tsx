@@ -7,10 +7,11 @@ import { burst } from '@/lib/confetti'
 import { useFavorite } from '@/hooks/useFavorite'
 import { useToast } from '@/components/ui/Toast'
 import { useInterestReminder } from '@/hooks/useInterestReminder'
+import RemindNote from '@/components/profile/RemindNote'
 import { ProfileTypeBanner } from '@/components/profile/ProfileTypeBanner'
 import ContactButton, { type ContactQuota } from '@/components/profile/ContactDetails'
 import { openCompose } from '@/components/chat/ComposeModal'
-import { MessageStatusCard, type MessageStatus } from '@/components/chat/reactions'
+import { MessageStatusLine, type MessageStatus } from '@/components/chat/reactions'
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import AppLayout from '@/layouts/AppLayout'
 import { Button } from '@/components/ui/Button'
@@ -947,12 +948,12 @@ export default function ProfileShow({
                   </button>
                 )}
                 {sent && rem.notice && (
-                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+                  <RemindNote rem={rem} />
                 )}
               </div>
             )}
 
-            {!isOwnProfile && messageStatus && <MessageStatusCard status={messageStatus} name={profile.name} onCompose={() => openCompose(profile.registration_id, profile.name)} />}
+            {!isOwnProfile && messageStatus && <MessageStatusLine status={messageStatus} />}
 
             {/* One continuous page: sticky section tabs + every section stacked under its heading */}
             {sections.length > 2 && (

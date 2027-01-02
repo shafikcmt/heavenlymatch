@@ -15,7 +15,7 @@ class MessageStatus
     /** Labels: lang dashboard.react_<key>. Mirrored in chat/reactions.tsx and the app's message_status.dart. */
     public const REACTIONS = [
         'like', 'love', 'interested', 'thinking',
-        'declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_other',
+        'declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_profile', 'declined_other',
     ];
 
     public static function isDecline(?string $reaction): bool
@@ -36,6 +36,40 @@ class MessageStatus
     public static function lastActive(string $registrationId): ?CarbonInterface
     {
         return Biodata::where('registration_id', $registrationId)->first(['id', 'registration_id', 'last_active_at'])?->last_active_at;
+    }
+
+    /** One word for the message box: sent | waiting (delivered, not read) | read | declined. */
+    public static function state(Message $m, ?CarbonInterface $receiverLastActive): string
+    {
+        return match (true) {
+            self::isDecline($m->reaction)               => 'declined',
+            $m->read_at !== null                        => 'read',
+            self::delivered($m, $receiverLastActive)    => 'waiting',
+            default                                     => 'sent',
+        };
+    }
+
+    /**
+     * State of my latest message to each of these members (three queries for the whole page).
+     *
+     * @return array<string,string> member id => state; members I never wrote to are left out
+     */
+    public static function states(string $me, array $others): array
+    {
+        $convs = Conversation::where(fn ($q) => $q->where('user_a_id', $me)->whereIn('user_b_id', $others))
+            ->orWhere(fn ($q) => $q->where('user_b_id', $me)->whereIn('user_a_id', $others))
+            ->get(['id', 'user_a_id', 'user_b_id'])
+            ->mapWithKeys(fn ($c) => [$c->id => $c->user_a_id === $me ? $c->user_b_id : $c->user_a_id]);
+        if ($convs->isEmpty()) {
+            return [];
+        }
+        $active = Biodata::whereIn('registration_id', $convs->values())->get(['id', 'registration_id', 'last_active_at'])
+            ->pluck('last_active_at', 'registration_id');
+
+        return Message::whereIn('id', Message::whereIn('conversation_id', $convs->keys())->where('sender_id', $me)->groupBy('conversation_id')->selectRaw('max(id)'))
+            ->get(['id', 'conversation_id', 'read_at', 'reaction', 'created_at'])
+            ->mapWithKeys(fn (Message $m) => [$convs[$m->conversation_id] => self::state($m, $active[$convs[$m->conversation_id]] ?? null)])
+            ->all();
     }
 
     public static function conversation(string $me, string $other): ?Conversation

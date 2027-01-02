@@ -296,7 +296,7 @@ class _Bubble extends StatelessWidget {
           )
         else
           Row(mainAxisSize: MainAxisSize.min, children: [
-            ReactButton(messageId: m.id, current: r, onChanged: onReact, quiet: true),
+            ReactButton(messageId: m.id, current: r, onChanged: onReact),
             const SizedBox(width: 6),
             Text(msgTime(m.at), style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
           ]),

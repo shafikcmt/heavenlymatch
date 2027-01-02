@@ -104,6 +104,9 @@ class _ProfileDetailState extends State<ProfileDetail> {
     super.dispose();
   }
 
+  /// Biodata completeness. Members opened from the inbox have no list card, so the profile's own value wins.
+  int _complete(Member m) => ((bio?['biodata'] as Map?)?['completeness_score'] as num?)?.toInt() ?? m.match;
+
   double get _barBottom => MediaQuery.of(context).padding.top + 72;
 
   void _spy() {
@@ -210,10 +213,10 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text('${num2(m.match)}%', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14)),
+                      Text('${num2(_complete(m))}%', style: const TextStyle(color: Hm.primary700, fontWeight: FontWeight.w800, fontSize: 14)),
                       const SizedBox(height: 0),
                       TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: (m.match / 100).clamp(0, 1).toDouble()),
+                        tween: Tween(begin: 0, end: (_complete(m) / 100).clamp(0, 1).toDouble()),
                         duration: const Duration(milliseconds: 1000),
                         curve: Curves.easeOutCubic,
                         builder: (_, v, _) => ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 8, backgroundColor: Hm.slate100, valueColor: const AlwaysStoppedAnimation(Hm.primary600))),
@@ -248,11 +251,11 @@ class _ProfileDetailState extends State<ProfileDetail> {
               ]),
             ),
           ),
-          if (MessageStatusCard.has(_msgStatus))
+          if (MessageStatusLine.has(_msgStatus))
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
-                child: MessageStatusCard(_msgStatus!, name: nameOf(m), onCompose: () => _compose(m), onChanged: _loadBio),
+                child: MessageStatusLine(_msgStatus!, onReturn: _loadBio),
               ),
             ),
           SliverPersistentHeader(pinned: true, delegate: _TabsDelegate(active, _jump, _chipKeys, _chipSc, MediaQuery.of(context).padding.top)),

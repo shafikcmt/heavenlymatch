@@ -345,6 +345,7 @@ class SearchController extends Controller
                 ->all();
         $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
         $this->interestCooldowns = InterestController::reminderCooldowns($user->registration_id, $pageIds);
+        $this->messageStates = \App\Services\MessageStatus::states($user->registration_id, $pageIds);
         $shortlistedIds = array_flip(
             DB::table('shortlists')
                 ->where('user_id', $user->registration_id)
@@ -464,6 +465,7 @@ class SearchController extends Controller
                     ->whereIn('receiver_id', $pageIds)->pluck('reminder_count', 'receiver_id')->all();
             $this->interestStatuses = ConnectionRequest::where('sender_id', $user->registration_id)->whereIn('receiver_id', $pageIds)->pluck('status', 'receiver_id')->all();
             $this->interestCooldowns = InterestController::reminderCooldowns($user->registration_id, $pageIds);
+            $this->messageStates = \App\Services\MessageStatus::states($user->registration_id, $pageIds);
             $shortlistedIds = array_flip(
                 DB::table('shortlists')->where('user_id', $user->registration_id)
                     ->whereIn('shortlisted_id', $pageIds)->pluck('shortlisted_id')->all()
@@ -665,6 +667,9 @@ class SearchController extends Controller
     /** @var array<string,string> receiver id => when the next reminder is allowed */
     private array $interestCooldowns = [];
 
+    /** @var array<string,string> member id => state of my last message to them */
+    private array $messageStates = [];
+
     private function toCard(Biodata $biodata, Registration $user, array $sentInterestIds, array $shortlistedIds, array $newIds = [], array $viewedIds = [], array $contactedIds = []): array
     {
         $reg    = $biodata->registration;
@@ -707,6 +712,7 @@ class SearchController extends Controller
             'interest_status'       => $this->interestStatuses[$biodata->registration_id] ?? null,
             'interest_reminders'    => (int) ($sentInterestIds[$biodata->registration_id] ?? 0),
             'interest_cooldown'     => $this->interestCooldowns[$biodata->registration_id] ?? null,
+            'message_state'         => $this->messageStates[$biodata->registration_id] ?? null,
             'contacted'             => isset($contactedIds[$biodata->registration_id]),
             'plan_name'             => $biodata->registration?->hasActiveMembership() ? $biodata->registration->membership_plan_name : null,
             'is_shortlisted'        => isset($shortlistedIds[$biodata->registration_id]),

@@ -103,6 +103,8 @@ export interface ProfileCard {
   interest_reminders?: number
   /** When the next reminder is allowed (null = now). */
   interest_cooldown?: string | null
+  /** My last message to this member. */
+  message_state?: 'sent' | 'waiting' | 'read' | 'declined' | null
   /** Contact details viewed or interest accepted. */
   contacted?: boolean
   /** Active membership plan name (tier crown). */

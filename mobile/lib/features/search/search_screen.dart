@@ -174,7 +174,23 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final list = _list;
     return Stack(children: [
-      Column(children: [
+      CustomScrollView(
+        key: ValueKey(_mode),
+        controller: _sc,
+        slivers: [
+          // Search box and count slide away while browsing down and return when scrolling up.
+          SliverAppBar(
+            floating: true,
+            snap: true,
+            primary: false,
+            automaticallyImplyLeading: false,
+            backgroundColor: Hm.bg,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            titleSpacing: 0,
+            toolbarHeight: _mode == 'matches' ? 126 : 108,
+            title: DefaultTextStyle.merge(style: const TextStyle(fontWeight: FontWeight.w400), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Row(children: [
@@ -210,32 +226,34 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
           ]),
         ),
-        Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _err != null
-                  ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ])),
+          ),
+          if (_loading)
+            const SliverFillRemaining(hasScrollBody: false, child: Center(child: CircularProgressIndicator()))
+          else if (_err != null)
+            SliverFillRemaining(hasScrollBody: false, child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.wifi_off_rounded, size: 56, color: Hm.slate400),
                       const SizedBox(height: 10),
                       Text(_err!, style: const TextStyle(color: Hm.stone500)),
                       const SizedBox(height: 10),
                       OutlinedButton(onPressed: _load, child: Text(isBn ? 'আবার চেষ্টা করুন' : 'Retry')),
-                    ]))
-                  : list.isEmpty
-              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    ])))
+          else if (list.isEmpty)
+            SliverFillRemaining(hasScrollBody: false, child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.search_off_rounded, size: 64, color: Hm.slate400),
                   const SizedBox(height: 10),
                   Text(isBn ? 'কোনো প্রোফাইল পাওয়া যায়নি' : 'No profiles found', style: const TextStyle(color: Hm.stone500)),
-                ]))
-              : ListView.builder(
-                  key: ValueKey(_mode),
-                  controller: _sc,
-                  padding: const EdgeInsets.only(bottom: 96),
-                  itemCount: list.length + (_more ? 1 : 0),
-                  itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: _itemKeys.putIfAbsent(i, GlobalKey.new), child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
-                ),
-        ),
-      ]),
+                ])))
+          else
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: 96),
+              sliver: SliverList.builder(
+                itemCount: list.length + (_more ? 1 : 0),
+                itemBuilder: (_, i) => i >= list.length ? const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())) : KeyedSubtree(key: _itemKeys.putIfAbsent(i, GlobalKey.new), child: ProfileCard(list[i], index: i, showMode: _mode == 'premium', contacted: Live.raw[list[i].id]?['contacted'] == true)),
+              ),
+            ),
+        ],
+      ),
       Positioned(
         left: 0,
         top: 96,

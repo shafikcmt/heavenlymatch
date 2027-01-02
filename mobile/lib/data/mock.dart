@@ -16,6 +16,7 @@ class Member {
   final bool premium, verified, isNew;
   final String? tier; // gold | diamond | platinum
   final int match;
+  static const activeUnknown = 99999; // last-active time not sent by the server
   final int minsAgo;
   final List<Color> tone;
   final String? photoUrl;

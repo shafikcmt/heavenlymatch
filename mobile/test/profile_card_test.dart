@@ -25,7 +25,7 @@ void main() {
     lang.value = 'bn';
     final until = DateTime.now().add(const Duration(hours: 24));
     expect(remindNotice(0, null), isNull);
-    expect(remindNotice(4, until), '৪র্থ বার রিমাইন্ড দেওয়া হয়েছে। ২৪ ঘণ্টা অপেক্ষা করুন।');
+    expect(remindNotice(4, until), '৪র্থ বার আগ্রহ রিমাইন্ড দেওয়া হয়েছে। ২৪ ঘণ্টা অপেক্ষা করুন।');
     expect(remindNotice(4, DateTime.now().subtract(const Duration(hours: 1))), isNull);
     expect(remindNotice(5, until), 'আপনি মেসেজের মাধ্যমে অথবা সরাসরি যোগাযোগ করুন।');
   });
@@ -43,17 +43,20 @@ void main() {
       await l.load();
     }
     lang.value = 'bn';
-    tester.view.physicalSize = const Size(1080, 1300);
+    tester.view.physicalSize = const Size(1080, 1400);
     tester.view.devicePixelRatio = 1080 / 390;
     addTearDown(tester.view.reset);
     final tone = members.first.tone;
     Member m(String id, String name, String? tier, int mins) => Member(id: id, nameBn: name, nameEn: name, female: false, age: 29, height: '5\'2"', occupationBn: 'Software Engineer', occupationEn: 'Software Engineer', locBn: 'Jhalakathi', locEn: 'Jhalakathi', eduBn: '', eduEn: '', premium: tier != null, tier: tier, match: 0, minsAgo: mins, tone: tone);
-    Live.raw['HM000002'] = {'interest_sent': true, 'interest_reminders': 4, 'interest_cooldown': DateTime.now().add(const Duration(hours: 24)).toIso8601String()};
+    Live.raw['HM000001'] = {'message_state': 'read'};
+    Live.raw['HM000002'] = {'message_state': 'declined', 'interest_sent': true, 'interest_reminders': 4, 'interest_cooldown': DateTime.now().add(const Duration(hours: 24)).toIso8601String()};
     await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(backgroundColor: Hm.bg, body: Column(children: [
       const SizedBox(height: 12),
       ProfileCard(m('HM000001', 'Md Sample Member', 'platinum', 6 * 1440), contacted: true),
       ProfileCard(m('HM000002', 'Plain Member', null, 24 * 1440)),
     ]))));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('রিমাইন্ড দিন'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
@@ -61,5 +64,48 @@ void main() {
     final name = tester.getRect(find.text('Md Sample Member'));
     expect(name.top - label.bottom, greaterThanOrEqualTo(2));
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('$dir/card.png'));
+  });
+
+  testWidgets('reminder note shows on tap, stays one line and is gone after the card scrolls away', (tester) async {
+    lang.value = 'bn';
+    tester.view.physicalSize = const Size(1080, 2000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final tone = members.first.tone;
+    Member m(int i) => Member(id: 'HM10000$i', nameBn: 'Member $i', nameEn: 'Member $i', female: false, age: 29, height: '5\'2"', occupationBn: 'Teacher', occupationEn: 'Teacher', locBn: 'Dhaka', locEn: 'Dhaka', eduBn: '', eduEn: '', match: 0, minsAgo: 3000, tone: tone);
+    Live.raw['HM100000'] = {'message_state': 'waiting', 'interest_sent': true, 'interest_reminders': 1, 'interest_cooldown': DateTime.now().add(const Duration(hours: 24)).toIso8601String()};
+    final sc = ScrollController();
+    await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: ListView(controller: sc, children: [for (var i = 0; i < 8; i++) ProfileCard(m(i), index: i)]))));
+    await tester.pumpAndSettle();
+    final note = find.textContaining('একবার আগ্রহ রিমাইন্ড দেওয়া হয়েছে');
+    expect(note, findsNothing);
+    expect(find.text('ওয়েটিং'), findsOneWidget);
+    await tester.tap(find.text('রিমাইন্ড দিন'));
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget);
+    // Another page on top takes the note away as well.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(note, findsNothing);
+    await tester.tap(find.text('রিমাইন্ড দিন'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(note, findsOneWidget, reason: 'still in view');
+    // Just out of view: the card is still built, and the next card must not jump when the note goes.
+    final next = find.text('Member 2');
+    final g = await tester.startGesture(const Offset(180, 500));
+    await g.moveBy(const Offset(0, -30)); // starts the drag
+    await g.moveBy(const Offset(0, -250));
+    await tester.pump();
+    final y = tester.getTopLeft(next).dy;
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('একবার আগ্রহ', skipOffstage: false), findsNothing);
+    expect(find.text('Member 0', skipOffstage: false), findsOneWidget);
+    expect(tester.getTopLeft(next).dy, closeTo(y, 1));
   });
 }

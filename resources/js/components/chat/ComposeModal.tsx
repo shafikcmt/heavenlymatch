@@ -28,6 +28,13 @@ export function openCompose(id: string, name: string) {
   window.dispatchEvent(new CustomEvent('open-compose', { detail: { id, name } }))
 }
 
+/** Runs `fn` when a message to this member is sent from the compose window. Returns the unsubscribe function. */
+export function onMessageSent(id: string, fn: () => void) {
+  const on = (e: Event) => { if ((e as CustomEvent<string>).detail === id) fn() }
+  window.addEventListener('message-sent', on)
+  return () => window.removeEventListener('message-sent', on)
+}
+
 export default function ComposeModal() {
   const { t, locale } = useTranslation()
   const toast = useToast()
@@ -71,6 +78,7 @@ export default function ComposeModal() {
     try {
       await api(route('compose.send'), 'POST', { target_id: target.id, body, gift_id: giftId })
       toast.success(t('dashboard', 'compose_sent'))
+      window.dispatchEvent(new CustomEvent('message-sent', { detail: target.id }))
       // Stay open, so the ticks of the message just sent are visible.
       setBody(''); setGiftId(null); setOffer(null)
       await loadStatus(target.id)

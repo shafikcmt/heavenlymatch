@@ -9,7 +9,7 @@ import '../profile/profile_sections.dart' show Lang;
 
 /// Same keys as the server's App\Services\MessageStatus::REACTIONS.
 const _positive = ['like', 'love', 'interested', 'thinking'];
-const _declines = ['declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_other'];
+const _declines = ['declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_profile', 'declined_other'];
 const _emoji = {'like': '👍', 'love': '❤️', 'interested': '🤝', 'thinking': '🤔'};
 
 const _rose50 = Color(0xFFFFF1F2);
@@ -138,7 +138,7 @@ class Ticks extends StatelessWidget {
 String tickLabel({required bool delivered, required bool read}) => Lang.t('dashboard', read ? 'msg_read' : delivered ? 'msg_delivered' : 'msg_sent');
 
 /// My last message to a member: ticks (sent, delivered, read) and their reaction.
-/// Used in the compose sheet and on the profile.
+/// Used in the compose sheet.
 class MyMessageStatus extends StatelessWidget {
   final Map<String, dynamic> last;
   const MyMessageStatus(this.last, {super.key});
@@ -173,12 +173,31 @@ class MyMessageStatus extends StatelessWidget {
   }
 }
 
-/// Profile page: the state of our messages, right below the name and action buttons.
-class MessageStatusCard extends StatelessWidget {
+/// sent | waiting (delivered, not read) | read | declined. Same rule as the server's MessageStatus::state.
+String messageState(Map last) => isDecline(last['reaction'] as String?)
+    ? 'declined'
+    : last['read_at'] != null
+        ? 'read'
+        : last['delivered'] == true
+            ? 'waiting'
+            : 'sent';
+
+Color messageStateColor(String? state) => switch (state) { 'declined' => _rose700, 'read' => _readBlue, _ => Hm.stone500 };
+
+/// The tick changes with the state: one, two grey, two blue; a cross when declined.
+class MessageStateIcon extends StatelessWidget {
+  final String state;
+  final double size;
+  const MessageStateIcon(this.state, {super.key, this.size = 17});
+  @override
+  Widget build(BuildContext context) => state == 'declined' ? Icon(Icons.close_rounded, size: size, color: _rose700) : Ticks(delivered: state == 'waiting', read: state == 'read', size: size);
+}
+
+/// Profile page: the state of our messages in one line. Tap to open the chat.
+class MessageStatusLine extends StatelessWidget {
   final Map<String, dynamic> status;
-  final String name;
-  final VoidCallback onCompose, onChanged;
-  const MessageStatusCard(this.status, {super.key, required this.name, required this.onCompose, required this.onChanged});
+  final VoidCallback onReturn;
+  const MessageStatusLine(this.status, {super.key, required this.onReturn});
 
   static bool has(Map<String, dynamic>? s) => s != null && (s['last'] != null || s['received'] != null);
 
@@ -187,65 +206,50 @@ class MessageStatusCard extends StatelessWidget {
     String l(String k) => Lang.t('dashboard', k);
     final last = status['last'] as Map?;
     final rec = status['received'] as Map?;
-    final mine = rec?['reaction'] as String?;
-    void openChat() {
-      tap();
-      context.push('/chat/${status['conversation_id']}').then((_) => onChanged());
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (last != null) MyMessageStatus(Map<String, dynamic>.from(last)),
-        if (rec != null) ...[
-          if (last != null) const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-            decoration: BoxDecoration(color: Hm.primary50, borderRadius: BorderRadius.circular(12)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l('msg_theirs').replaceAll(':name', name), style: const TextStyle(fontSize: 12, color: Hm.stone500)),
-              const SizedBox(height: 2),
-              if (rec['body'] == null)
-                GestureDetector(onTap: openChat, child: Text(l('msg_new'), style: const TextStyle(fontSize: 14, height: 1.4, fontWeight: FontWeight.w700, color: Hm.primary700)))
-              else ...[
-                Text('${rec['body']}'.trim(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.35)),
-                if (mine != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(l('react_mine').replaceAll(':reaction', reactionText(mine)), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: reactionColor(mine)))),
-                const SizedBox(height: 8),
-                ReactButton(messageId: rec['id'] as int, current: mine, onChanged: (_) => onChanged()),
-              ],
-            ]),
-          ),
-        ],
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: SolidButton(l('msg_send_again'), icon: Icons.mail_outline_rounded, color: Hm.primary700, height: 40, radius: 12, onTap: onCompose)),
+    final unread = rec != null && rec['read_at'] == null;
+    final r = last?['reaction'] as String?;
+    final state = last == null ? null : messageState(last);
+    final (Widget icon, String text, Color color) = unread || last == null
+        ? (const Icon(Icons.mark_chat_unread_outlined, size: 18, color: Hm.primary700), l(unread ? 'msg_new' : 'msg_open_chat'), Hm.primary700)
+        : r != null && !isDecline(r)
+            ? (MessageStateIcon(state!, size: 18), l('msg_reacted').replaceAll(':reaction', reactionText(r)), reactionColor(r))
+            : (MessageStateIcon(state!, size: 18), l('msg_line_$state').replaceAll(':reason', r == null ? '' : reactionLabel(r)), messageStateColor(state));
+    return GestureDetector(
+      onTap: () {
+        tap();
+        context.push('/chat/${status['conversation_id']}').then((_) => onReturn());
+      },
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Hm.primary200)),
+        child: Row(children: [
+          icon,
           const SizedBox(width: 8),
-          TextButton(onPressed: openChat, child: Text(l('msg_open_chat'), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Hm.primary700))),
+          Expanded(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color))),
+          const Icon(Icons.chevron_right_rounded, size: 20, color: Hm.slate400),
         ]),
-      ]),
+      ),
     );
   }
 }
 
+/// Chat: small grey text, so the message itself stands out.
 class ReactButton extends StatelessWidget {
   final int messageId;
   final String? current;
   final ValueChanged<String?> onChanged;
-  final bool quiet; // chat: small grey text, so the message itself stands out
-  const ReactButton({super.key, required this.messageId, this.current, required this.onChanged, this.quiet = false});
+  const ReactButton({super.key, required this.messageId, this.current, required this.onChanged});
   @override
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => showReactionSheet(context, messageId: messageId, current: current, onChanged: onChanged),
-        child: Container(
-          padding: quiet ? const EdgeInsets.fromLTRB(4, 5, 6, 8) : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: quiet ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: Hm.primary200)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 5, 6, 8),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.add_reaction_outlined, size: quiet ? 14 : 16, color: quiet ? Hm.stone500 : Hm.primary700),
-            SizedBox(width: quiet ? 4 : 6),
-            Text(Lang.t('dashboard', current == null ? 'react_btn' : 'react_change'), style: TextStyle(fontSize: quiet ? 11 : 12.5, fontWeight: quiet ? FontWeight.w400 : FontWeight.w700, color: quiet ? Hm.stone500 : Hm.primary700)),
+            const Icon(Icons.add_reaction_outlined, size: 14, color: Hm.stone500),
+            const SizedBox(width: 4),
+            Text(Lang.t('dashboard', current == null ? 'react_btn' : 'react_change'), style: const TextStyle(fontSize: 11, color: Hm.stone500)),
           ]),
         ),
       );

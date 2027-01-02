@@ -1,4 +1,5 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import RemindNote from '@/components/profile/RemindNote'
 import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
@@ -363,7 +364,7 @@ export function ProfileCard({ profile, isShortlisted = false, interestSent = fal
             </Link>
           </div>
           {rem.notice && interested && (
-            <p role="status" className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+            <RemindNote rem={rem} />
           )}
         </div>
       </article>

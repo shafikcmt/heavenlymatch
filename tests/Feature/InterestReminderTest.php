@@ -27,8 +27,8 @@ class InterestReminderTest extends TestCase
         app()->setLocale('bn');
         $remind = fn () => $this->postJson('/api/v1/interests/remind', ['receiver_id' => 'HMT002'], ['Accept-Language' => 'bn']);
 
-        foreach (['১ম', '২য়', '৩য়', '৪র্থ'] as $nth) {
-            $expected = "$nth বার রিমাইন্ড দেওয়া হয়েছে। ২৪ ঘণ্টা অপেক্ষা করুন।";
+        foreach (['একবার', '২য় বার', '৩য় বার', '৪র্থ বার'] as $nth) {
+            $expected = "$nth আগ্রহ রিমাইন্ড দেওয়া হয়েছে। ২৪ ঘণ্টা অপেক্ষা করুন।";
             $remind()->assertOk()->assertJsonPath('message', $expected);
             $remind()->assertStatus(429)->assertJsonPath('message', $expected);
             $card = collect($this->getJson('/api/v1/browse/all')->assertOk()->json('data'))->firstWhere('registration_id', 'HMT002');

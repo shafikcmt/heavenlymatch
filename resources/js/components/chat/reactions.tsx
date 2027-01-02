@@ -3,14 +3,14 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from '@inertiajs/react'
 import axios from 'axios'
-import { Check, CheckCheck, Mail, MessagesSquare, SmilePlus, X } from 'lucide-react'
+import { Check, CheckCheck, ChevronRight, MessagesSquare, SmilePlus, X } from 'lucide-react'
 import { cn, relativeTime } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { useToast } from '@/components/ui/Toast'
 
 /** Same keys as App\Services\MessageStatus::REACTIONS. */
 const POSITIVE = ['like', 'love', 'interested', 'thinking'] as const
-const DECLINES = ['declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_other'] as const
+const DECLINES = ['declined_profession', 'declined_education', 'declined_age', 'declined_location', 'declined_profile', 'declined_other'] as const
 const EMOJI: Record<string, string> = { like: '👍', love: '❤️', interested: '🤝', thinking: '🤔' }
 
 export const isDecline = (r?: string | null) => !!r?.startsWith('declined_')
@@ -112,42 +112,45 @@ export function ReactionButton({ messageId, reaction, onChange, className }: {
   )
 }
 
-/** Profile page: did they read my message, how did they react, and my reaction to theirs. */
-export function MessageStatusCard({ status, name, onCompose }: { status: MessageStatus; name: string; onCompose: () => void }) {
+export type MessageState = 'sent' | 'waiting' | 'read' | 'declined'
+
+/** Same rule as App\Services\MessageStatus::state. */
+export const messageState = (m: StatusMessage): MessageState =>
+  isDecline(m.reaction) ? 'declined' : m.read_at ? 'read' : m.delivered ? 'waiting' : 'sent'
+
+const STATE_COLOR: Record<MessageState, string> = { sent: 'text-slate-600', waiting: 'text-slate-600', read: 'text-sky-700', declined: 'text-rose-700' }
+
+/** The tick changes with the state (✓, grey ✓✓, blue ✓✓, ✕), followed by its text. */
+export function MessageStateLabel({ state, text, size = 13, className }: { state: MessageState; text?: string; size?: number; className?: string }) {
+  const { t } = useTranslation()
+  const Icon = state === 'declined' ? X : state === 'sent' ? Check : CheckCheck
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-1', STATE_COLOR[state], className)}>
+      <Icon size={size} aria-hidden="true" className="shrink-0" />
+      <span className="truncate">{text ?? t('dashboard', `msg_state_${state}`)}</span>
+    </span>
+  )
+}
+
+/** Profile page: the state of our messages in one line; opens the chat. */
+export function MessageStatusLine({ status }: { status: MessageStatus }) {
   const { t } = useTranslation()
   const { last, received, conversation_id } = status
-  const [mine, setMine] = useState<string | null>(received?.reaction ?? null)
-  if (!last && !received) return null
+  if (!conversation_id || (!last && !received)) return null
 
+  const unread = !!received && !received.read_at
   const label = (r: string) => t('dashboard', `react_${r}`)
-  const chat = conversation_id ? route('inbox.show', { conversationId: conversation_id }) : null
-
   return (
-    <section className="rounded-xl border border-[#b4cbf2] bg-white p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900"><MessagesSquare size={18} className="text-[#02359e]" />{t('dashboard', 'msg_status_title')}</h2>
-        {chat && <Link href={chat} className="text-[13px] font-semibold text-[#02359e] hover:underline">{t('dashboard', 'msg_open_chat')}</Link>}
-      </div>
-      {last && <MyMessageStatus last={last} />}
-      {received && (
-        <div className={cn('rounded-lg bg-[#f5f8ff] p-3', last && 'mt-2')}>
-          <p className="text-xs text-slate-500">{t('dashboard', 'msg_theirs', { name })}</p>
-          {received.body === null ? (
-            <Link href={chat ?? '#'} className="mt-0.5 block text-[13.5px] font-semibold text-[#02359e]">{t('dashboard', 'msg_new')}</Link>
-          ) : (
-            <>
-              <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[13.5px] text-slate-700">{received.body}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {mine && <span className="text-[13px] font-semibold text-slate-700">{t('dashboard', 'react_mine', { reaction: `${isDecline(mine) ? '' : reactionEmoji(mine) + ' '}${label(mine)}` })}</span>}
-                <ReactionButton messageId={received.id} reaction={mine} onChange={setMine} />
-              </div>
-            </>
-          )}
-        </div>
+    <Link href={route('inbox.show', { conversationId: conversation_id })}
+      className="flex h-11 items-center gap-2 rounded-xl border border-[#b4cbf2] bg-white px-4 text-[14px] font-semibold text-[#02359e] hover:bg-[#f5f8ff]">
+      {unread || !last ? (
+        <><MessagesSquare size={17} aria-hidden="true" className="shrink-0" /><span className="truncate">{t('dashboard', unread ? 'msg_new' : 'msg_open_chat')}</span></>
+      ) : last.reaction && !isDecline(last.reaction) ? (
+        <MessageStateLabel state={messageState(last)} size={17} className="gap-2 text-emerald-700" text={t('dashboard', 'msg_reacted', { reaction: `${reactionEmoji(last.reaction)} ${label(last.reaction)}` })} />
+      ) : (
+        <MessageStateLabel state={messageState(last)} size={17} className="gap-2" text={t('dashboard', `msg_line_${messageState(last)}`, { reason: last.reaction ? label(last.reaction) : '' })} />
       )}
-      <button type="button" onClick={onCompose} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-[#02359e] px-4 text-[13.5px] font-semibold text-white hover:bg-[#022a7d]">
-        <Mail size={16} />{t('dashboard', 'msg_send_again')}
-      </button>
-    </section>
+      <ChevronRight size={18} aria-hidden="true" className="ml-auto shrink-0 text-slate-400" />
+    </Link>
   )
 }

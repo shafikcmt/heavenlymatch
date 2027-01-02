@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ConnectionRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\ProfileBlock;
@@ -61,6 +62,31 @@ class MessageReactionTest extends TestCase
 
         $this->react($this->receiver, 'declined_profession')->assertOk();
         $this->assertSame('declined_profession', $this->statusFor($this->sender, 'HMT002')['last']['reaction']);
+    }
+
+    public function test_list_cards_carry_the_state_of_my_last_message(): void
+    {
+        $state = fn () => \App\Services\MessageStatus::states('HMT001', ['HMT002', 'HMT999'])['HMT002'];
+        $bio = \App\Models\Biodata::where('registration_id', 'HMT002');
+        $bio->update(['last_active_at' => now()->subHour()]);
+        $this->assertSame('sent', $state());
+        $bio->update(['last_active_at' => now()->addMinute()]);
+        $this->assertSame('waiting', $state());
+        $this->message->update(['read_at' => now()]);
+        $this->assertSame('read', $state());
+        $this->react($this->receiver, 'declined_profile')->assertOk();
+        $this->assertSame('declined', $state());
+
+        // Only the latest message counts, and the receiver (who wrote nothing) has no state.
+        Message::create(['conversation_id' => $this->message->conversation_id, 'sender_id' => 'HMT001', 'body' => 'Again']);
+        $this->assertSame('waiting', $state());
+        $this->assertSame([], \App\Services\MessageStatus::states('HMT002', ['HMT001']));
+
+        \Illuminate\Support\Facades\DB::table('favorites')->insert(['user_id' => 'HMT001', 'favorite_id' => 'HMT002', 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($this->sender, 'sanctum')->getJson('/api/v1/people/favorites')->assertOk()->assertJsonPath('data.0.message_state', 'waiting');
+        $this->actingAs($this->sender, 'sanctum')->getJson('/api/v1/shortlist')->assertOk();
+        ConnectionRequest::create(['sender_id' => 'HMT001', 'receiver_id' => 'HMT002', 'status' => 'pending']);
+        $this->actingAs($this->sender, 'sanctum')->getJson('/api/v1/interests/sent')->assertOk()->assertJsonPath('data.0.person.message_state', 'waiting');
     }
 
     public function test_message_counts_as_delivered_once_the_receiver_was_active_after_it(): void

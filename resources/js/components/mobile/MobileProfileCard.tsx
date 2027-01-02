@@ -1,15 +1,16 @@
 /// <reference path="../../types/ziggy.d.ts" />
+import RemindNote from '@/components/profile/RemindNote'
 import { useInterestReminder } from '@/hooks/useInterestReminder'
 import { burst } from '@/lib/confetti'
 import { Link, router, usePage } from '@inertiajs/react'
 import { useFavorite } from '@/hooks/useFavorite'
 import ShareButton from '@/components/profile/ShareButton'
-import { openCompose } from '@/components/chat/ComposeModal'
+import { onMessageSent, openCompose } from '@/components/chat/ComposeModal'
+import { MessageStateLabel, type MessageState } from '@/components/chat/reactions'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   Star,
   CheckCircle2,
-  MessageSquare,
   Heart,
   MapPin,
   Briefcase,
@@ -23,7 +24,7 @@ import { cn, cmToFeetInches } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
 import { toBnDigits } from '@/lib/eduOptions'
 import { activeAgo } from '@/lib/activeAgo'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ProfileBadge } from '@/components/profile/ProfileBadge'
 import { AvatarFallback } from '@/components/profile/AvatarFallback'
 
@@ -115,6 +116,9 @@ export function MobileProfileCard({
     : false
 
   const fav = useFavorite(profile.registration_id)
+  const [msgState, setMsgState] = useState<MessageState | null>(profile.message_state ?? null)
+  useEffect(() => setMsgState(profile.message_state ?? null), [profile.message_state])
+  useEffect(() => onMessageSent(profile.registration_id, () => setMsgState('sent')), [profile.registration_id])
   const active = activeAgo(profile.last_active_at, t)
 
   const toggleShortlist = (e: React.MouseEvent) => {
@@ -284,39 +288,42 @@ export function MobileProfileCard({
         {/* Actions — interest | message (middle, bigger) | shortlist | favourite */}
         <div className="mt-3 flex items-center gap-2">
           {contacted ? (
-            <div className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <CheckCircle2 size={16} aria-hidden="true" />
-              <span className="truncate">{t('dashboard', 'contacted_label')}</span>
+            <div className="flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl bg-emerald-50 px-1 text-sm font-semibold leading-tight text-emerald-700 ring-1 ring-emerald-200">
+              <span className="flex max-w-full items-center gap-1.5">
+                <CheckCircle2 size={15} aria-hidden="true" className="shrink-0" />
+                <span className="truncate">{t('dashboard', 'contacted_label')}</span>
+              </span>
+              {active && <span className="whitespace-nowrap text-[10.5px] font-medium">{active.text}</span>}
             </div>
           ) : (
             <button
               onClick={handleInterest}
               disabled={interestBusy || rem.busy}
               className={cn(
-                'flex h-10 min-w-0 flex-1 items-center justify-center rounded-xl px-2 text-sm font-semibold transition active:scale-[0.98] motion-reduce:active:scale-100',
+                'flex h-11 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1.5 text-sm font-semibold leading-tight transition active:scale-[0.98] motion-reduce:active:scale-100',
                 interested
-                  ? 'bg-amber-500 text-white hover:bg-amber-600'
+                  ? 'bg-amber-700 text-white hover:bg-amber-800'
                   : 'bg-love-600 text-white hover:bg-love-700',
               )}
             >
-              <span className={cn('truncate', interested && 'text-[12.5px]')}>
-                {interested ? rem.label : t('dashboard', 'interest_btn')}
-              </span>
+              <span className="max-w-full truncate">{interested ? rem.label : t('dashboard', 'interest_btn')}</span>
+              {active && <span className="whitespace-nowrap text-[10.5px] font-medium">{active.text}</span>}
             </button>
           )}
 
           <button
             type="button"
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); openCompose(profile.registration_id, profile.name) }}
-            aria-label={t('dashboard', 'chat_now')}
             title={t('dashboard', 'chat_now')}
-            className={cn(
-              'flex h-10 min-w-[76px] shrink-0 flex-col items-center justify-center rounded-xl border-2 bg-white px-2.5 transition active:scale-95',
-              active?.online ? 'border-primary-400 text-primary-700' : 'border-slate-300 text-slate-600',
-            )}
+            className="relative flex h-11 w-[92px] shrink-0 items-center justify-center px-1.5 pb-[7px] text-slate-600 transition active:scale-95"
           >
-            <MessageSquare size={17} />
-            {active && <span className="mt-px whitespace-nowrap text-[10.5px] font-semibold leading-none">{active.text}</span>}
+            {/* The message sign itself is the button: a speech bubble with the tick and state inside. */}
+            <svg viewBox="0 0 92 44" aria-hidden="true" className="absolute inset-0 h-full w-full fill-white stroke-slate-400" strokeWidth="1.6" strokeLinejoin="round">
+              <path d="M1 11A10 10 0 0 1 11 1H81A10 10 0 0 1 91 11V27A10 10 0 0 1 81 37H10L1 43Z" />
+            </svg>
+            <span className="relative flex max-w-full text-[13px] font-bold leading-none">
+              {msgState ? <MessageStateLabel state={msgState} size={15} /> : t('dashboard', 'msg_state_none')}
+            </span>
           </button>
 
           <button
@@ -324,7 +331,7 @@ export function MobileProfileCard({
             disabled={shortlistBusy}
             aria-label={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
             title={shortlisted ? t('dashboard', 'shortlist_remove') : t('dashboard', 'shortlist_add')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
+            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
             <Star size={18} className={cn(shortlisted && 'fill-accent-400 text-accent-500')} />
           </button>
@@ -334,13 +341,13 @@ export function MobileProfileCard({
             disabled={fav.busy}
             aria-label={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
             title={fav.fav ? t('dashboard', 'favorite_remove') : t('dashboard', 'favorite_add')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
+            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition active:scale-95 disabled:opacity-60"
           >
             <Heart size={18} className={cn(fav.fav && 'fill-rose-500 text-rose-500')} />
           </button>
         </div>
         {rem.notice && interested && !contacted && (
-          <p role="status" className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-[12.5px] font-medium leading-snug text-amber-800">{rem.notice}</p>
+          <RemindNote rem={rem} />
         )}
       </motion.article>
     </>

@@ -79,7 +79,8 @@ class MatchController extends Controller
         // Transform into ProfileCard-shaped objects
         $contactedIds = \App\Services\ContactState::forViewer($user->registration_id, $candidateIds);
         $cooldowns = InterestController::reminderCooldowns($user->registration_id, $candidateIds);
-        $transformed = $matches->map(function (array $item) use ($user, $cooldowns, $sentInterestIds, $shortlistedIds, $viewedIds, $contactedIds) {
+        $messageStates = \App\Services\MessageStatus::states($user->registration_id, $candidateIds);
+        $transformed = $matches->map(function (array $item) use ($user, $cooldowns, $messageStates, $sentInterestIds, $shortlistedIds, $viewedIds, $contactedIds) {
             $candidate = $item['biodata'];
             $reg       = $candidate->registration;
             $photos    = $candidate->photos ?? [];
@@ -120,6 +121,7 @@ class MatchController extends Controller
                 'interest_sent'         => isset($sentInterestIds[$candidate->registration_id]),
                 'interest_reminders'    => (int) ($sentInterestIds[$candidate->registration_id] ?? 0),
                 'interest_cooldown'     => $cooldowns[$candidate->registration_id] ?? null,
+                'message_state'         => $messageStates[$candidate->registration_id] ?? null,
                 'contacted'             => isset($contactedIds[$candidate->registration_id]),
                 'plan_name'             => $reg?->hasActiveMembership() ? $reg->membership_plan_name : null,
                 'is_shortlisted'        => isset($shortlistedIds[$candidate->registration_id]),
