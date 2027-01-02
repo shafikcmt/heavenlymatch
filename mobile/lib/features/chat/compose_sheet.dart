@@ -142,25 +142,17 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             Expanded(child: Text(l('compose_title').replaceAll(':name', name), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Hm.ink))),
             IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Hm.slate400)),
           ]),
-          if (chatId != null)
-            GestureDetector(
-              onTap: () {
-                final id = chatId;
-                Navigator.pop(context);
-                GoRouter.of(context).push('/chat/$id');
-              },
-              child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
-            ),
           if (last != null) Padding(padding: const EdgeInsets.only(top: 2, bottom: 6), child: MyMessageStatus(last!)),
           const SizedBox(height: 6),
           Stack(children: [
           TextField(
             controller: _ctl,
-            minLines: 5,
+            minLines: 4,
+            textAlignVertical: TextAlignVertical.top,
             maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.fromLTRB(14, 14, 14, 58), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
+            decoration: InputDecoration(hintText: l('compose_ph'), contentPadding: const EdgeInsets.fromLTRB(14, 12, 14, 52), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFCBD5E1)))),
           ),
           Positioned(
             right: 8,
@@ -183,7 +175,17 @@ class _ComposeSheetState extends State<_ComposeSheet> {
             ),
           ),
           ]),
-          const SizedBox(height: 14),
+          if (chatId != null)
+            GestureDetector(
+              onTap: () {
+                final id = chatId;
+                Navigator.pop(context);
+                GoRouter.of(context).push('/chat/$id');
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Padding(padding: const EdgeInsets.only(top: 10, bottom: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.history_rounded, size: 16, color: Hm.primary600), const SizedBox(width: 5), Text(isBn ? 'আগের চ্যাট দেখুন' : 'View previous chat', style: const TextStyle(color: Hm.primary600, fontWeight: FontWeight.w700, fontSize: 13.5))])),
+            ),
+          const SizedBox(height: 12),
           Text(l('compose_suggest'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Hm.slate400)),
           const SizedBox(height: 8),
           SizedBox(

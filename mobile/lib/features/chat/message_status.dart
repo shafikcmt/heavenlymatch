@@ -158,10 +158,10 @@ class MyMessageStatus extends StatelessWidget {
         if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.35))),
         const SizedBox(height: 6),
         Row(children: [
-          Ticks(delivered: delivered, read: read, size: 19),
-          const SizedBox(width: 6),
-          Flexible(child: Text(tickLabel(delivered: delivered, read: read), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: read ? _readBlue : Hm.stone500))),
-          Text('  ·  ${msgTime(last['read_at'] ?? last['created_at'])}', style: const TextStyle(fontSize: 12.5, color: Hm.stone500)),
+          Ticks(delivered: delivered, read: read, size: 15),
+          const SizedBox(width: 4),
+          Flexible(child: Text(tickLabel(delivered: delivered, read: read), style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: read ? _readBlue : Hm.stone500))),
+          Text('  ·  ${msgTime(last['read_at'] ?? last['created_at'])}', style: const TextStyle(fontSize: 11.5, color: Hm.stone500)),
         ]),
         if (r != null)
           Padding(

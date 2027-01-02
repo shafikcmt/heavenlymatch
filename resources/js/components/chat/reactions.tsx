@@ -35,8 +35,8 @@ export function MyMessageStatus({ last }: { last: StatusMessage }) {
     <div className={cn('rounded-lg p-3', declined ? 'bg-rose-50' : last.reaction ? 'bg-emerald-50' : last.read_at ? 'bg-sky-50' : 'bg-slate-50')}>
       <p className="text-xs text-slate-500">{t('dashboard', 'msg_mine')}</p>
       <p className="mt-0.5 line-clamp-2 whitespace-pre-line text-[13.5px] text-slate-700">{last.body}</p>
-      <p className={cn('mt-2 flex items-center gap-1.5 text-[13px] font-semibold', last.read_at ? 'text-sky-700' : 'text-slate-500')}>
-        <Ticks m={last} size={17} />
+      <p className={cn('mt-2 flex items-center gap-1.5 text-[11.5px] font-semibold', last.read_at ? 'text-sky-700' : 'text-slate-500')}>
+        <Ticks m={last} size={15} />
         {t('dashboard', last.read_at ? 'msg_read' : last.delivered ? 'msg_delivered' : 'msg_sent')}
         <span className="font-normal text-slate-500">· {relativeTime(last.read_at ?? last.created_at)}</span>
       </p>
