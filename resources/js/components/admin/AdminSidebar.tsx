@@ -3,7 +3,7 @@ import BrandMark from '@/components/BrandMark'
 import { Link } from '@inertiajs/react'
 import {
   LayoutDashboard, ShieldAlert, Users, FileText, CreditCard, Wallet, Gem, Ticket,
-  Flag, Settings, Gift, UserX, SlidersHorizontal, X, ChevronsLeft, ChevronsRight,
+  Activity, Images, Flag, Settings, Gift, UserX, SlidersHorizontal, X, ChevronsLeft, ChevronsRight,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -22,6 +22,7 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
   const NAV = [
     { label: t('admin', 'nav_dashboard'),        href: route('admin.dashboard'),             match: '/admin',                icon: LayoutDashboard, exact: true },
     { label: t('admin', 'nav_users'),            href: route('admin.users.index'),           match: '/admin/users',          icon: Users },
+    { label: t('admin', 'nav_activity'),         href: route('admin.activity.index'),        match: '/admin/activity',       icon: Activity },
     { label: t('admin', 'nav_biodatas'),         href: route('admin.biodatas.index'),        match: '/admin/biodatas',       icon: FileText },
     { label: t('admin', 'nav_field_control'),    href: route('admin.biodata-fields.index'),  match: '/admin/biodata-fields', icon: SlidersHorizontal },
     { label: t('admin', 'nav_payments'),         href: route('admin.payments.index'),        match: '/admin/payments',       icon: CreditCard },
@@ -31,6 +32,7 @@ export default function AdminSidebar({ collapsed, onToggleCollapse, mobileOpen, 
     { label: t('admin', 'nav_contact_requests'), href: route('admin.contact-requests.index'), match: '/admin/contact-requests', icon: ShieldAlert },
     { label: t('admin', 'nav_referrals'),        href: route('admin.referrals.index'),     match: '/admin/referrals',      icon: Gift },
     { label: t('admin', 'nav_gifts'),            href: route('admin.gifts.index'),          match: '/admin/gifts',          icon: Gift },
+    { label: t('admin', 'nav_showcase'),         href: route('admin.showcase.index'),        match: '/admin/showcase',       icon: Images },
     { label: t('admin', 'nav_deletions'),        href: route('admin.deletion-requests.index'), match: '/admin/deletion-requests', icon: UserX },
     { label: t('admin', 'nav_reports'),          href: route('admin.reports.index'),         match: '/admin/reports',        icon: Flag },
     { label: t('admin', 'nav_settings'),         href: route('admin.settings.index'),        match: '/admin/settings',       icon: Settings },

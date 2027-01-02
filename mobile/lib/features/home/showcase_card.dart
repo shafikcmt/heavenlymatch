@@ -5,7 +5,7 @@ import '../../core/i18n.dart';
 import '../../widgets/common.dart';
 
 /// "Our successful work": five pictures that keep moving from right to left.
-/// The pictures come from Admin → Settings → Branding; a drawing stands in for a missing one.
+/// The list is managed in Admin → Moving pictures; the five bundled drawings are used until it has loaded.
 class ShowcaseCard extends StatefulWidget {
   const ShowcaseCard({super.key});
   @override
@@ -13,17 +13,16 @@ class ShowcaseCard extends StatefulWidget {
 }
 
 class _ShowcaseCardState extends State<ShowcaseCard> with SingleTickerProviderStateMixin {
-  // Keys match AdminSettingsController::SHOWCASE_KEYS.
-  static const _items = <(String, String, String, IconData, List<Color>)>[
-    ('work_wedding', 'সফল বিয়ে', 'Successful weddings', Icons.favorite_rounded, [Color(0xFFBE185D), Color(0xFFF472B6)]),
-    ('work_photography', 'ওয়েডিং ফটোগ্রাফি', 'Wedding photography', Icons.photo_camera_rounded, [Color(0xFF02359E), Color(0xFF4D8AEE)]),
-    ('work_decor', 'স্টেজ ও হলুদ ডেকোরেশন', 'Stage & holud decor', Icons.celebration_rounded, [Color(0xFFB45309), Color(0xFFFBBF24)]),
-    ('work_catering', 'ক্যাটারিং', 'Catering', Icons.restaurant_rounded, [Color(0xFF0F766E), Color(0xFF34D399)]),
-    ('work_car', 'বিয়ের গাড়ি', 'Wedding car', Icons.directions_car_rounded, [Color(0xFF5B21B6), Color(0xFFA78BFA)]),
+  static const _bundled = <Map<String, dynamic>>[
+    {'asset': 'wedding', 'title_bn': 'সফল বিয়ে', 'title_en': 'Successful weddings'},
+    {'asset': 'photography', 'title_bn': 'ওয়েডিং ফটোগ্রাফি', 'title_en': 'Wedding photography'},
+    {'asset': 'decor', 'title_bn': 'স্টেজ ও হলুদ ডেকোরেশন', 'title_en': 'Stage & holud decor'},
+    {'asset': 'catering', 'title_bn': 'ক্যাটারিং', 'title_en': 'Catering'},
+    {'asset': 'car', 'title_bn': 'বিয়ের গাড়ি', 'title_en': 'Wedding car'},
   ];
   static const _w = 230.0, _gap = 10.0, _speed = 32.0; // pixels per second
 
-  static Map<String, String> _urls = {};
+  static List<Map<String, dynamic>> _items = _bundled;
   final _sc = ScrollController();
   late final Ticker _ticker = createTicker(_move);
   Duration _last = Duration.zero;
@@ -51,8 +50,8 @@ class _ShowcaseCardState extends State<ShowcaseCard> with SingleTickerProviderSt
     if (Api.token == null) return;
     try {
       final r = await Api.get('/v1/showcase');
-      final urls = {for (final x in r['data'] as List) if (x['url'] != null) '${x['key']}': '${x['url']}'};
-      if (mounted) setState(() => _urls = urls);
+      final items = [for (final x in r['data'] as List) Map<String, dynamic>.from(x as Map)];
+      if (mounted) setState(() => _items = items);
     } catch (_) {
       // Older server or no connection: the drawings stay.
     }
@@ -74,7 +73,9 @@ class _ShowcaseCardState extends State<ShowcaseCard> with SingleTickerProviderSt
   }
 
   @override
-  Widget build(BuildContext context) => SectionCard(
+  Widget build(BuildContext context) {
+    if (_items.isEmpty) return const SizedBox.shrink(); // all hidden in admin
+    return SectionCard(
         padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
@@ -99,50 +100,28 @@ class _ShowcaseCardState extends State<ShowcaseCard> with SingleTickerProviderSt
           ),
         ]),
       );
+  }
 
-  Widget _picture((String, String, String, IconData, List<Color>) it) {
-    final url = _urls[it.$1];
-    final drawing = _Drawing(it.$4, it.$5);
+  Widget _picture(Map<String, dynamic> it) {
+    const blank = ColoredBox(color: Color(0xFFDCE8FF));
+    final asset = it['asset'];
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: Stack(fit: StackFit.expand, children: [
-        if (url == null)
-          drawing
+        if (asset != null)
+          Image.asset('assets/showcase/$asset.jpg', fit: BoxFit.cover)
         else
-          Image.network(url, fit: BoxFit.cover, cacheWidth: 700, errorBuilder: (_, _, _) => drawing, loadingBuilder: (_, child, p) => p == null ? child : drawing),
+          Image.network('${it['url']}', fit: BoxFit.cover, cacheWidth: 700, gaplessPlayback: true, errorBuilder: (_, _, _) => blank, loadingBuilder: (_, child, p) => p == null ? child : blank),
         Align(
           alignment: Alignment.bottomCenter,
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(12, 18, 12, 8),
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xB3000000)])),
-            child: Text(isBn ? it.$2 : it.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+            child: Text('${isBn ? it['title_bn'] : it['title_en']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           ),
         ),
       ]),
     );
   }
-}
-
-class _Drawing extends StatelessWidget {
-  final IconData icon;
-  final List<Color> colors;
-  const _Drawing(this.icon, this.colors);
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors)),
-        child: Stack(children: [
-          for (final (x, y, r) in const [(-30.0, -34.0, 100.0), (168.0, -26.0, 84.0), (150.0, 78.0, 110.0), (14.0, 92.0, 46.0)])
-            Positioned(left: x, top: y, child: Container(width: r, height: r, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .12)))),
-          Align(
-            alignment: const Alignment(0, -.35),
-            child: Container(
-              width: 66,
-              height: 66,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .22), border: Border.all(color: Colors.white.withValues(alpha: .6), width: 1.5)),
-              child: Icon(icon, size: 34, color: Colors.white),
-            ),
-          ),
-        ]),
-      );
 }

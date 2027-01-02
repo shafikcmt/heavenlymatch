@@ -311,6 +311,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/gifts',                [\App\Http\Controllers\Admin\AdminGiftController::class, 'store'])->name('gifts.store');
     Route::put('/gifts/{id}',            [\App\Http\Controllers\Admin\AdminGiftController::class, 'update'])->name('gifts.update')->whereNumber('id');
     Route::delete('/gifts/{id}',         [\App\Http\Controllers\Admin\AdminGiftController::class, 'destroy'])->name('gifts.destroy')->whereNumber('id');
+    // Moving pictures on the app's home screen
+    Route::get('/showcase',              [\App\Http\Controllers\Admin\AdminShowcaseController::class, 'index'])->name('showcase.index');
+    Route::post('/showcase',             [\App\Http\Controllers\Admin\AdminShowcaseController::class, 'store'])->name('showcase.store');
+    Route::post('/showcase/{id}',        [\App\Http\Controllers\Admin\AdminShowcaseController::class, 'update'])->name('showcase.update');
+    Route::post('/showcase/{id}/move',   [\App\Http\Controllers\Admin\AdminShowcaseController::class, 'move'])->name('showcase.move');
+    Route::delete('/showcase/{id}',      [\App\Http\Controllers\Admin\AdminShowcaseController::class, 'destroy'])->name('showcase.destroy');
+
+    // Members by last activity
+    Route::get('/activity',              [\App\Http\Controllers\Admin\AdminActivityController::class, 'index'])->name('activity.index');
+    Route::get('/activity/export',       [\App\Http\Controllers\Admin\AdminActivityController::class, 'export'])->name('activity.export');
+    Route::post('/activity/{registrationId}/contacted', [\App\Http\Controllers\Admin\AdminActivityController::class, 'contacted'])->name('activity.contacted');
+
     Route::post('/gift-purchases/{id}',  [\App\Http\Controllers\Admin\AdminGiftController::class, 'review'])->name('gift-purchases.review')->whereNumber('id');
 
     Route::get('/payment-gateways',               [\App\Http\Controllers\Admin\AdminPaymentGatewayController::class, 'index'])->name('payment-gateways.index');

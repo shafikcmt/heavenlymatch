@@ -380,14 +380,14 @@ class MobileController extends Controller
         return $this->flashed($request, fn () => app(\App\Http\Controllers\ReportController::class)->store($request, $registrationId));
     }
 
-    /** GET /api/v1/showcase — pictures of our work uploaded in admin; url is null until one is uploaded. */
+    /** GET /api/v1/showcase — the moving pictures on the home screen, managed in Admin → Moving pictures. */
     public function showcase(): JsonResponse
     {
-        return response()->json(['data' => array_map(function (string $key) {
-            $path = \App\Models\SystemSetting::get("marketing.{$key}_image", '');
+        $items = array_filter(\App\Http\Controllers\Admin\AdminShowcaseController::items(), fn (array $i) => $i['active']);
 
-            return ['key' => $key, 'url' => $path ? url(\Illuminate\Support\Facades\Storage::disk('public')->url($path)) : null];
-        }, \App\Http\Controllers\Admin\AdminSettingsController::SHOWCASE_KEYS)]);
+        return response()->json(['data' => array_values(array_map(fn (array $i) => [
+            'url' => \App\Http\Controllers\Admin\AdminShowcaseController::url($i), 'title_bn' => $i['title_bn'], 'title_en' => $i['title_en'],
+        ], $items))]);
     }
 
     /** GET /api/v1/gifts — catalogue + what the member owns (buying stays on the website). */

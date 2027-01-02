@@ -37,11 +37,6 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
     hero: heroRef,
     success: successRef,
     testimonial: testimonialRef,
-    work_wedding: useRef<HTMLInputElement>(null),
-    work_photography: useRef<HTMLInputElement>(null),
-    work_decor: useRef<HTMLInputElement>(null),
-    work_catering: useRef<HTMLInputElement>(null),
-    work_car: useRef<HTMLInputElement>(null),
   }
 
   const uploadImage = (key: string) => {
@@ -506,11 +501,6 @@ export default function Settings({ settings, mail, gatewayCount, mediaUrls, appI
               { key: 'hero',        labelKey: 'settings_hero_image' },
               { key: 'success',     labelKey: 'settings_success_image' },
               { key: 'testimonial', labelKey: 'settings_testimonial_image' },
-              { key: 'work_wedding', labelKey: 'settings_work_wedding' },
-              { key: 'work_photography', labelKey: 'settings_work_photography' },
-              { key: 'work_decor', labelKey: 'settings_work_decor' },
-              { key: 'work_catering', labelKey: 'settings_work_catering' },
-              { key: 'work_car', labelKey: 'settings_work_car' },
             ] as const).map(({ key, labelKey }) => (
               <div key={key}>
                 <p className="text-sm font-medium text-slate-700 mb-2">{t('admin', labelKey)}</p>

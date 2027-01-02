@@ -21,7 +21,8 @@ class TouchLastActive
         try {
             $id = (Auth::guard('web')->user() ?? $request->user('sanctum'))?->registration_id; // website or app
             if ($id && Cache::add("last_active:{$id}", 1, 120)) {
-                DB::table('biodatas')->where('registration_id', $id)->update(['last_active_at' => now()]);
+                // active_days first: MySQL applies the assignments in order, and it compares the old date.
+                DB::update('UPDATE biodatas SET active_days = active_days + CASE WHEN last_active_at IS NULL OR last_active_at < ? THEN 1 ELSE 0 END, last_active_at = ? WHERE registration_id = ?', [today(), now(), $id]);
             }
         } catch (\Throwable) {
             // never break a page because of activity tracking
