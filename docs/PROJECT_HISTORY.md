@@ -143,3 +143,4 @@ Notes:
 - App 1.15.1: the compose window opens full screen (root navigator, above the tab bar) with a slightly shorter text box, so the gift grid is visible without scrolling.
 - App 1.16.0: the membership page follows the website's `Upgrade/Plans.tsx` (banners, duration tabs, selectable plan cards, comparison table, packs); `pricing.*` texts added to the app's lang.json; an unfinished payment can be completed from its banner; `/v1/membership` returns `carryover`. Prices no longer show "6900.0" (app) or "6900.00" (website). Compose text box back to five lines.
 - App 1.16.1 + website: names on app cards stay on one line (slightly smaller, then "…") so photos keep one height; "সক্রিয়/Active" before the last-active time on cards; remind button teal instead of brown (red is only for a declined interest); no empty strip above the profile tabs in the app.
+- App 1.16.2 + website: colon after "সক্রিয়/Active" in the last-active label.
