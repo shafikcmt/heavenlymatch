@@ -153,7 +153,7 @@ class _ComposeSheetState extends State<_ComposeSheet> {
           Stack(children: [
           TextField(
             controller: _ctl,
-            minLines: 4,
+            minLines: 5,
             maxLines: 8,
             maxLength: 2000,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,

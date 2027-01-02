@@ -58,6 +58,9 @@ interface Props {
   pendingPayment: PendingPayment | null
 }
 
+/** Prices arrive as decimal strings ("6900.00"), so convert before formatting. */
+const money = (v: number | string) => Number(v).toLocaleString('en-BD')
+
 function durationLabel(months: number, t: (ns: string, k: string) => string): string {
   if (months === 1)  return t('pricing', 'duration_monthly')
   if (months === 3)  return t('pricing', 'duration_quarterly')
@@ -169,7 +172,7 @@ export default function Plans({
                 {t('pricing', 'payment_pending')}
               </p>
               <p className="text-xs text-amber-600 mt-0.5">
-                {pendingPayment.plan_name} — ৳{pendingPayment.amount.toLocaleString('en-BD')}
+                {pendingPayment.plan_name} — ৳{money(pendingPayment.amount)}
               </p>
             </div>
             {!pendingPayment.is_submitted && (
@@ -266,7 +269,7 @@ export default function Plans({
                         'text-3xl font-extrabold',
                         isSelected ? 'text-primary-600' : isCurrentActive ? 'text-emerald-600' : 'text-slate-900',
                       )}>
-                        ৳{plan.price.toLocaleString('en-BD')}
+                        ৳{money(plan.price)}
                       </span>
                       <span className="text-xs text-slate-400">
                         / {durationLabel(plan.duration_months, t)}
@@ -450,7 +453,7 @@ export default function Plans({
                   className="min-w-56"
                 >
                   {getCtaLabel(selectedPlan, currentPlanId, membershipStatus, t)}
-                  {' — ৳'}{selectedPlan.price.toLocaleString('en-BD')}
+                  {' — ৳'}{money(selectedPlan.price)}
                 </Button>
               )}
             </div>
@@ -499,7 +502,7 @@ function PackSection({ packs, credits, gateways, paymentsEnabled }: { packs: Pac
               <p className="mt-1 text-2xl font-extrabold text-slate-900">
                 {p.profile_count === 1 ? t('pricing', 'pack_one_profile') : t('pricing', 'pack_profiles_label').replace(':n', String(p.profile_count))}
               </p>
-              <p className="mt-2 text-3xl font-extrabold text-primary-700">৳{p.price.toLocaleString('en-BD')}</p>
+              <p className="mt-2 text-3xl font-extrabold text-primary-700">৳{money(p.price)}</p>
               {p.profile_count > 1 && (
                 <p className="text-xs text-slate-400">{t('pricing', 'pack_per_profile').replace(':p', String(Math.round(p.price / p.profile_count)))}</p>
               )}
@@ -529,7 +532,7 @@ function PackSection({ packs, credits, gateways, paymentsEnabled }: { packs: Pac
             </div>
           )}
           <Button size="lg" variant="premium" disabled={!gw || busy || !paymentsEnabled} isLoading={busy} onClick={buy} className="min-w-56">
-            {t('pricing', 'pack_buy')}{' — ৳'}{sel.price.toLocaleString('en-BD')}
+            {t('pricing', 'pack_buy')}{' — ৳'}{money(sel.price)}
           </Button>
         </div>
       )}

@@ -14,16 +14,16 @@ String _l(String bn, String en) => isBn ? bn : en;
 /// later through the gateway `type` — anything other than `manual` is shown as "coming soon" until
 /// its checkout step is added in [_PaySheetState._submit].
 ///
-/// Give either [giftId] or [checkout] (`{plan_id}` | `{pack_id}` | `{coupon: chat|contact, target_id}`).
+/// Give [txn] to finish an order that is still waiting for its payment proof, else [giftId] or [checkout] (`{plan_id}` | `{pack_id}` | `{coupon: chat|contact, target_id}`).
 /// Returns true once the payment proof was submitted.
-Future<bool> showPaySheet(BuildContext context, {required String title, required num price, int? giftId, Map<String, dynamic>? checkout, String? subtitle}) async {
+Future<bool> showPaySheet(BuildContext context, {required String title, required num price, int? giftId, Map<String, dynamic>? checkout, String? txn, String? subtitle}) async {
   final r = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-    builder: (_) => _PaySheet(title: title, subtitle: subtitle, price: price, giftId: giftId, checkout: checkout),
+    builder: (_) => _PaySheet(title: title, subtitle: subtitle, price: price, giftId: giftId, checkout: checkout, txn: txn),
   );
   return r == true;
 }
@@ -34,7 +34,8 @@ class _PaySheet extends StatefulWidget {
   final num price;
   final int? giftId;
   final Map<String, dynamic>? checkout;
-  const _PaySheet({required this.title, this.subtitle, required this.price, this.giftId, this.checkout});
+  final String? txn;
+  const _PaySheet({required this.title, this.subtitle, required this.price, this.giftId, this.checkout, this.txn});
   @override
   State<_PaySheet> createState() => _PaySheetState();
 }
@@ -81,6 +82,8 @@ class _PaySheetState extends State<_PaySheet> {
     try {
       if (widget.giftId != null) {
         await Api.post('/v1/gifts/${widget.giftId}/purchase', {'gateway_name': g['name'], 'sender_number': _num.text.trim(), 'trx_id': _trx.text.trim()});
+      } else if (widget.txn != null) {
+        await Api.post('/v1/pay/${widget.txn}/submit', {'sender_number': _num.text.trim(), 'external_transaction_id': _trx.text.trim()});
       } else {
         // Manual gateway: create the pending transaction, then attach the payment proof.
         // (Online gateways: create the transaction here and open its checkout instead.)

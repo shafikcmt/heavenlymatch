@@ -794,6 +794,11 @@ class MobileController extends Controller
                 'is_submitted'   => (bool) $latest->external_transaction_id,
                 'created_at'     => $latest->created_at->toDateTimeString(),
             ] : null,
+            'carryover' => [
+                'enabled'   => \App\Services\MembershipService::carryoverEnabled(),
+                'count'     => app(\App\Services\MembershipService::class)->carryoverAvailable($user),
+                'is_active' => (bool) $user->hasActiveMembership(),
+            ],
             'plans' => $plans,
         ]);
     }
